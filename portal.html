@@ -4,29 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0A192F">
-  <title>GPN Student & Parent Portal</title>
+  <title>Guided Path Noida — Student, Parent &amp; Customer Portal</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/app.css">
 </head>
 <body>
   <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-brand">
-      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
-      <div>
-        <div class="gpn-brand-title">Guided Path Noida Portal</div>
-        <div class="gpn-brand-sub" id="portalIdentity">Loading session...</div>
+    <div class="gpn-topbar-left">
+      <button type="button" class="gpn-menu-toggle" id="btnPortalMenu" aria-label="Toggle Navigation" aria-expanded="false">☰</button>
+      <div class="gpn-brand">
+        <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
+        <div class="gpn-brand-text">
+          <div class="gpn-brand-title" id="portalBrandTitle">Guided Path Noida Portal</div>
+          <div class="gpn-brand-sub" id="portalIdentity">Loading session...</div>
+        </div>
       </div>
     </div>
     <div class="gpn-topbar-actions">
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./estore.html" target="_blank" rel="noopener">🛒 Store</a>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPortalPw">🔑 Password</button>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPortalReport">⚠ Report Error</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./estore.html">🛒 <span class="gpn-btn-label-hide-sm">E-Store</span></a>
+      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPortalPw">🔑 <span class="gpn-btn-label-hide-sm">Password</span></button>
+      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPortalReport">⚠ <span class="gpn-btn-label-hide-sm">Report Error</span></button>
       <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnPortalLogout">Logout</button>
     </div>
   </header>
 
   <div class="gpn-shell">
-    <nav class="gpn-sidebar gpn-no-print" id="portalNav" aria-label="Portal Navigation"></nav>
+    <nav class="gpn-sidebar gpn-no-print" id="portalNav" aria-label="Portal Navigation">
+      <div class="gpn-sidebar-head">
+        <strong style="color:var(--gpn-gold)">My Portal</strong>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" data-drawer-close aria-label="Close Menu">✕</button>
+      </div>
+      <div id="portalNavList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </nav>
     <main class="gpn-main">
       <div id="portalAnnouncements"></div>
       <div id="portalMain">
@@ -44,6 +53,8 @@
       const loadedScripts = {};
       let activeUser = null;
       let activeModule = null;
+      let allowedModules = [];
+      let drawerCtrl = null;
 
       function loadScript(src) {
         if (loadedScripts[src]) return loadedScripts[src];
@@ -57,28 +68,41 @@
         return loadedScripts[src];
       }
 
-      async function loadAnnouncements(role) {
-        const res = await GPN.api('promos.public.bundle', {}, { silentAuthRedirect: true });
-        if (!res.ok || !res.data || !Array.isArray(res.data.announcements)) return;
-        const list = res.data.announcements.filter((a) => {
-          const aud = String(a.Audience || 'ALL').toUpperCase();
-          return aud === 'ALL' || aud === role;
-        });
-        if (!list.length) return;
+      async function loadTargetedAnnouncements() {
+        // #38: Backend filters strictly by 5-tier Audience, Class & IST Date Window
+        const res = await GPN.api('promos.portal.announcements', {}, { silentAuthRedirect: true });
+        if (!res.ok || !res.data || !Array.isArray(res.data.announcements) || !res.data.announcements.length) return;
         const el = document.getElementById('portalAnnouncements');
-        el.innerHTML = list.slice(0, 3).map((a) =>
-          '<div class="gpn-alert">' +
-            '<strong>📢 ' + GPN.ui.esc(a.Title) + ':</strong> ' + GPN.ui.esc(a.Message) +
-            (a.CTA_URL ? ' <a href="' + GPN.ui.esc(a.CTA_URL) + '" target="_blank" rel="noopener"><strong>' + GPN.ui.esc(a.CTA_Label || 'Open') + ' →</strong></a>' : '') +
-          '</div>'
-        ).join('');
+        el.innerHTML = res.data.announcements.slice(0, 4).map((a) => {
+          const pri = String(a.Priority || 'INFO').toUpperCase();
+          const cls = pri === 'URGENT' ? 'gpn-alert gpn-alert-err' : (pri === 'IMPORTANT' ? 'gpn-alert gpn-alert-warn' : 'gpn-alert');
+          return (
+            '<div class="' + cls + '">' +
+              '<div><strong>📢 ' + GPN.ui.esc(a.Title) + '</strong> ' +
+                (a.Target_Class ? '<span class="gpn-badge gpn-badge-gold">' + GPN.ui.esc(a.Target_Class) + '</span>' : '') +
+              '</div>' +
+              '<div>' + GPN.ui.esc(a.Message) +
+                (a.CTA_URL ? ' <a href="' + GPN.ui.esc(a.CTA_URL) + '" target="_blank" rel="noopener"><strong>' + GPN.ui.esc(a.CTA_Label || 'Open') + ' →</strong></a>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       async function openModule(mod) {
         activeModule = mod;
-        document.querySelectorAll('#portalNav .gpn-nav-btn').forEach((b) => {
+        if (drawerCtrl) drawerCtrl.close();
+
+        document.querySelectorAll('#portalNavList .gpn-nav-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.modId === mod.id);
         });
+
+        try {
+          if (window.location.hash !== '#' + mod.id) {
+            history.replaceState(null, '', '#' + mod.id);
+          }
+        } catch (e) {}
+
         const main = document.getElementById('portalMain');
         main.innerHTML = GPN.ui.loading('Loading ' + mod.label + '...');
 
@@ -91,23 +115,42 @@
           }
           await handler.render(main, activeUser);
         } catch (err) {
-          main.innerHTML = '<div class="gpn-alert gpn-alert-err">' + GPN.ui.esc(err.message || 'Failed to load module.') + '</div>';
+          main.innerHTML =
+            '<div class="gpn-alert gpn-alert-err">' +
+              '<div>' + GPN.ui.esc(err.message || 'Failed to load module.') + '</div>' +
+              '<div class="gpn-mt"><button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRetryPortalMod">Retry</button></div>' +
+            '</div>';
+          const retry = document.getElementById('btnRetryPortalMod');
+          if (retry) retry.addEventListener('click', () => openModule(mod));
         }
       }
+
+      window.GPN_PORTAL_NAV = {
+        goTo(modId) {
+          const mod = allowedModules.find((m) => m.id === modId);
+          if (mod) openModule(mod);
+        }
+      };
 
       async function boot() {
         GPN.registerSW();
         GPN.initFooter('gpnFooter');
+        drawerCtrl = GPN.ui.bindDrawer('btnPortalMenu', 'portalNav');
 
-        activeUser = await GPN.auth.requireAuth(['STUDENT', 'PARENT']);
+        // Supports Enrolled Students (Sxxxx), Parents (Pxxxx), and Non-Student E-Store Customers (Uxxxx #36)
+        activeUser = await GPN.auth.requireAuth(['STUDENT', 'PARENT', 'CUSTOMER']);
         if (!activeUser) return;
 
+        const roleTitle = activeUser.role === 'CUSTOMER'
+          ? 'GPN E-Store Customer Portal'
+          : (activeUser.role === 'PARENT' ? 'GPN Parent Portal' : 'GPN Student Portal');
+        document.getElementById('portalBrandTitle').textContent = roleTitle;
         document.getElementById('portalIdentity').textContent =
           activeUser.displayName + ' (' + activeUser.userId + ') • ' + activeUser.role;
 
         document.getElementById('btnPortalPw').addEventListener('click', () => GPN.openChangePasswordModal(false));
         document.getElementById('btnPortalReport').addEventListener('click', () => {
-          GPN.openReportErrorModal('Student/Parent Portal', activeModule ? activeModule.label : 'Home');
+          GPN.openReportErrorModal(roleTitle, activeModule ? activeModule.label : 'Home');
         });
         document.getElementById('btnPortalLogout').addEventListener('click', () => GPN.auth.logout());
 
@@ -115,37 +158,39 @@
 
         // Post-login ONLY WhatsApp Support widget
         GPN.initSupportWidget();
-        loadAnnouncements(activeUser.role);
+        loadTargetedAnnouncements();
 
         let manifest = [];
         try {
-          const r = await fetch('./modules/modules.json');
+          const r = await fetch('./modules/modules.json', { cache: 'no-cache' });
           manifest = await r.json();
         } catch (e) {
           document.getElementById('portalMain').innerHTML = '<div class="gpn-alert gpn-alert-err">Could not load ./modules/modules.json.</div>';
           return;
         }
 
-        const allowed = manifest.filter((m) =>
+        allowedModules = manifest.filter((m) =>
           m.shell === 'portal' && (!m.roles || !m.roles.length || m.roles.includes(activeUser.role))
         );
 
-        const nav = document.getElementById('portalNav');
-        nav.innerHTML = allowed.map((m) =>
+        const navList = document.getElementById('portalNavList');
+        navList.innerHTML = allowedModules.map((m) =>
           '<button type="button" class="gpn-nav-btn" data-mod-id="' + GPN.ui.esc(m.id) + '">' +
-            '<span>' + GPN.ui.esc(m.icon || '•') + '</span>' +
+            '<span class="gpn-nav-icon">' + GPN.ui.esc(m.icon || '•') + '</span>' +
             '<span>' + GPN.ui.esc(m.label) + '</span>' +
           '</button>'
         ).join('');
 
-        nav.querySelectorAll('.gpn-nav-btn').forEach((btn) => {
+        navList.querySelectorAll('.gpn-nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const mod = allowed.find((m) => m.id === btn.dataset.modId);
+            const mod = allowedModules.find((m) => m.id === btn.dataset.modId);
             if (mod) openModule(mod);
           });
         });
 
-        if (allowed.length) openModule(allowed[0]);
+        const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
+        const initialMod = allowedModules.find((m) => m.id === hashId) || allowedModules[0];
+        if (initialMod) openModule(initialMod);
       }
 
       boot();

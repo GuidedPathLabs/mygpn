@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A192F">
+  <title>Guided Path Noida — Official Student Leaderboard</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/app.css">
+  <style>
+    .lb-hero {
+      text-align: center;
+      padding: 18px 14px 8px;
+    }
+    .lb-hero h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      color: var(--gpn-gold);
+      letter-spacing: 0.2px;
+    }
+    .lb-hero p {
+      margin: 6px 0 0;
+      color: var(--gpn-muted);
+      font-size: 0.9rem;
+    }
+    .lb-badge-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .lb-legend-item {
+      background: var(--gpn-surface-2);
+      border: 1px solid var(--gpn-border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+    }
+    .lb-legend-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .lb-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: var(--gpn-surface-2);
+      border: 1px solid var(--gpn-border-soft);
+      color: var(--gpn-text);
+    }
+    .lb-rank-pill.r1 { background: rgba(255, 213, 79, 0.22); border-color: var(--gpn-gold); color: var(--gpn-gold); }
+    .lb-rank-pill.r2 { background: rgba(203, 213, 225, 0.2); border-color: #CBD5E1; color: #F1F5F9; }
+    .lb-rank-pill.r3 { background: rgba(205, 127, 50, 0.22); border-color: #CD7F32; color: #FDBA74; }
+    body.lb-embed .gpn-main { padding: 10px; }
+  </style>
+</head>
+<body>
+  <header class="gpn-topbar" id="lbTopbar">
+    <div class="gpn-topbar-left">
+      <div class="gpn-brand">
+        <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
+        <div class="gpn-brand-text">
+          <div class="gpn-brand-title">Guided Path Noida</div>
+          <div class="gpn-brand-sub" id="lbSessionSub">Official Top Performers • 2026–27</div>
+        </div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./estore.html">🛒 <span class="gpn-btn-label-hide-sm">E-Store</span></a>
+      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="./index.html">Portal Login</a>
+    </div>
+  </header>
+
+  <main class="gpn-main">
+    <section class="lb-hero">
+      <h1>🏆 Guided Path Noida Top Performers</h1>
+      <p id="lbUpdatedNote">Verified Online Assessments &amp; Merit Badges • Privacy-Protected Public Board</p>
+    </section>
+
+    <div class="gpn-card">
+      <div class="gpn-between gpn-mb">
+        <div class="gpn-flex">
+          <select class="gpn-select" id="lbClassFilter" style="max-width:190px;min-height:38px" aria-label="Filter by Class"></select>
+          <select class="gpn-select" id="lbLimitFilter" style="max-width:140px;min-height:38px" aria-label="Show Top">
+            <option value="10">Top 10</option>
+            <option value="25" selected>Top 25</option>
+            <option value="50">Top 50</option>
+          </select>
+        </div>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnLbReload">↻ Refresh</button>
+      </div>
+
+      <div id="lbContent">
+        <div class="gpn-center gpn-muted">Loading live leaderboard...</div>
+      </div>
+    </div>
+
+    <div class="gpn-card">
+      <h3 class="gpn-card-title">🎖 GPN Merit Badge System</h3>
+      <div class="lb-badge-legend">
+        <div class="lb-legend-item"><span class="lb-legend-icon">👑</span><div><strong>Elite</strong><div class="gpn-muted">95%+ Avg Score</div></div></div>
+        <div class="lb-legend-item"><span class="lb-legend-icon">🔥</span><div><strong>On Fire</strong><div class="gpn-muted">Top Streak &amp; Growth</div></div></div>
+        <div class="lb-legend-item"><span class="lb-legend-icon">🎯</span><div><strong>Consistent</strong><div class="gpn-muted">Regular Top Accuracy</div></div></div>
+        <div class="lb-legend-item"><span class="lb-legend-icon">⚡</span><div><strong>Striker</strong><div class="gpn-muted">Fast &amp; Sharp Problem Solver</div></div></div>
+        <div class="lb-legend-item"><span class="lb-legend-icon">🌟</span><div><strong>Legend</strong><div class="gpn-muted">Sustained #1 Excellence</div></div></div>
+        <div class="lb-legend-item"><span class="lb-legend-icon">🚀</span><div><strong>Rocket</strong><div class="gpn-muted">Biggest Score Jump</div></div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="gpnFooter" class="gpn-footer"></footer>
+
+  <script src="./assets/core.js"></script>
+  <script>
+    (function () {
+      const { esc, classOptions, empty, loading } = GPN.ui;
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+
+      if (isEmbed) {
+        document.body.classList.add('lb-embed');
+        document.getElementById('lbTopbar').classList.add('gpn-hidden');
+        document.getElementById('gpnFooter').classList.add('gpn-hidden');
+      } else {
+        GPN.registerSW();
+        GPN.initFooter('gpnFooter');
+      }
+
+      const clsSel = document.getElementById('lbClassFilter');
+      const limSel = document.getElementById('lbLimitFilter');
+      const contentEl = document.getElementById('lbContent');
+
+      const paramClass = params.get('class') || 'ALL';
+      const paramLimit = params.get('limit') || '25';
+      clsSel.innerHTML = classOptions(GPN.CLASSES.includes(paramClass) ? paramClass : 'ALL', { includeAll: true });
+      if (['10', '25', '50'].includes(paramLimit)) limSel.value = paramLimit;
+
+      function tierBadgeFor(row) {
+        const pct = Number(row.score_percent || 0);
+        const pts = Number(row.badge_points || 0);
+        if (row.rank === 1 && pct >= 90) return '<span class="gpn-badge gpn-badge-official">🌟 Legend</span>';
+        if (pct >= 95) return '<span class="gpn-badge gpn-badge-gold">👑 Elite</span>';
+        if (pct >= 85) return '<span class="gpn-badge gpn-badge-ok">🎯 Consistent</span>';
+        if (pts >= 10) return '<span class="gpn-badge gpn-badge-info">🔥 On Fire</span>';
+        if (pct >= 75) return '<span class="gpn-badge gpn-badge-info">⚡ Striker</span>';
+        return '<span class="gpn-badge gpn-badge-gold">🚀 Rising</span>';
+      }
+
+      async function loadLeaderboard() {
+        contentEl.innerHTML = loading('Fetching verified rankings...');
+        const res = await GPN.api('offline.leaderboard.public', {
+          className: clsSel.value,
+          limit: Number(limSel.value || 25)
+        }, { silentAuthRedirect: true });
+
+        if (!res.ok) {
+          contentEl.innerHTML =
+            '<div class="gpn-alert gpn-alert-err">' +
+              '<div>' + esc(res.error || 'Could not load leaderboard.') + '</div>' +
+              '<div class="gpn-mt"><button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRetryLb">Retry</button></div>' +
+            '</div>';
+          const retry = document.getElementById('btnRetryLb');
+          if (retry) retry.addEventListener('click', loadLeaderboard);
+          return;
+        }
+
+        const data = res.data || {};
+        if (data.session) {
+          document.getElementById('lbSessionSub').textContent = 'Official Top Performers • Session ' + data.session;
+        }
+        if (data.updatedAt) {
+          document.getElementById('lbUpdatedNote').textContent =
+            'Last Updated: ' + data.updatedAt + ' (IST) • Verified Online Tests & Merit Badges • Zero Student PII Exposed';
+        }
+
+        if (data.enabled === false) {
+          contentEl.innerHTML = empty('The public leaderboard is temporarily paused by Guided Path Noida Administration.');
+          return;
+        }
+
+        const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        if (!rows.length) {
+          contentEl.innerHTML = empty('No published online exam rankings for this class yet. Check back after the next test!');
+          return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const top3 = rows.slice(0, 3);
+        const podiumHtml =
+          '<div class="gpn-podium">' +
+            top3.map((r, idx) =>
+              '<div class="gpn-podium-card rank-' + (idx + 1) + '">' +
+                '<div class="gpn-podium-medal">' + medals[idx] + '</div>' +
+                '<div class="gpn-badge gpn-badge-gold">Rank #' + esc(r.rank) + '</div>' +
+                '<div class="gpn-podium-name gpn-mt">' + esc(r.display_name) + '</div>' +
+                '<div class="gpn-muted">' + esc(r.class_name || 'GPN') + '</div>' +
+                '<div class="gpn-podium-score">' + esc(r.leaderboard_score) + ' pts</div>' +
+                '<div class="gpn-muted" style="margin-top:4px">Avg: ' + esc(r.score_percent) + '% • Badges: +' + esc(r.badge_points) + '</div>' +
+                '<div style="margin-top:8px">' + tierBadgeFor(r) + '</div>' +
+              '</div>'
+            ).join('') +
+          '</div>';
+
+        const tableRows = rows.map((r) => {
+          const rCls = r.rank <= 3 ? (' r' + r.rank) : '';
+          return (
+            '<tr>' +
+              '<td><span class="lb-rank-pill' + rCls + '">#' + esc(r.rank) + '</span></td>' +
+              '<td><strong>' + esc(r.display_name) + '</strong>' + (r.exam_title ? '<div class="gpn-muted">Latest: ' + esc(r.exam_title) + (r.exam_date_ist ? (' • ' + esc(r.exam_date_ist)) : '') + '</div>' : '') + '</td>' +
+              '<td><span class="gpn-badge gpn-badge-gold">' + esc(r.class_name || '-') + '</span></td>' +
+              '<td>' + esc(r.tests_taken || 0) + '</td>' +
+              '<td><strong>' + esc(r.score_percent || 0) + '%</strong></td>' +
+              '<td>+' + esc(r.badge_points || 0) + '</td>' +
+              '<td>' + tierBadgeFor(r) + '</td>' +
+              '<td><strong style="color:var(--gpn-gold)">' + esc(r.leaderboard_score) + '</strong></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        contentEl.innerHTML =
+          podiumHtml +
+          '<div class="gpn-table-wrap">' +
+            '<table class="gpn-table"><thead><tr>' +
+              '<th>Rank</th><th>Student</th><th>Class</th><th>Tests</th><th>Avg %</th><th>Badge Pts</th><th>Tier</th><th>Total Score</th>' +
+            '</tr></thead><tbody>' + tableRows + '</tbody></table>' +
+          '</div>';
+      }
+
+      clsSel.addEventListener('change', loadLeaderboard);
+      limSel.addEventListener('change', loadLeaderboard);
+      document.getElementById('btnLbReload').addEventListener('click', loadLeaderboard);
+
+      loadLeaderboard();
+    })();
+  </script>
+</body>
+</html>
