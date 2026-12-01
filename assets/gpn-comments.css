@@ -1,0 +1,424 @@
+/* ============================================================================
+ * GPN CENTRAL SYSTEM 2026 — Scoped Blogger Discussion Widget Styles (#42)
+ * Hosted at: https://my.guidedpathnoida.in/assets/gpn-comments.css
+ * Strictly scoped to #gpn-discussion-root / .gpnc-* to avoid clashing with
+ * existing Guided Path Noida Blogger theme CSS on desktop & mobile.
+ * ============================================================================ */
+
+#gpn-discussion-root {
+  margin: 28px 0 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  color: #E6F1FF;
+  line-height: 1.55;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+#gpn-discussion-root *,
+#gpn-discussion-root *::before,
+#gpn-discussion-root *::after {
+  box-sizing: border-box;
+}
+
+.gpnc-shell {
+  background: #0A192F;
+  border: 1px solid rgba(255, 213, 79, 0.28);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(2, 12, 27, 0.45);
+}
+
+.gpnc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(230, 241, 255, 0.12);
+}
+
+.gpnc-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gpnc-title {
+  margin: 0 !important;
+  font-size: 1.18rem !important;
+  font-weight: 800 !important;
+  color: #FFD54F !important;
+  line-height: 1.3 !important;
+}
+
+.gpnc-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #00E5FF;
+}
+
+/* ---- Badges ---- */
+.gpnc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.gpnc-badge-label {
+  background: rgba(0, 229, 255, 0.14);
+  color: #00E5FF;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
+
+.gpnc-badge-class {
+  background: rgba(230, 241, 255, 0.08);
+  color: #CBD5E1;
+  border: 1px solid rgba(230, 241, 255, 0.16);
+}
+
+.gpnc-badge-pin {
+  background: rgba(255, 213, 79, 0.16);
+  color: #FFD54F;
+  border: 1px solid rgba(255, 213, 79, 0.4);
+}
+
+.gpnc-badge-official {
+  background: linear-gradient(135deg, #FFD54F, #F59E0B);
+  color: #061325;
+  border: 1px solid #FFE082;
+  box-shadow: 0 2px 10px rgba(255, 213, 79, 0.3);
+}
+
+/* ---- Form ---- */
+.gpnc-form {
+  background: #112240;
+  border: 1px solid rgba(230, 241, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.gpnc-reply-form {
+  margin-top: 12px;
+  margin-bottom: 4px;
+  background: #0D1E38;
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.gpnc-form-row {
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.gpnc-reply-form .gpnc-form-row {
+  grid-template-columns: 1fr;
+}
+
+.gpnc-input,
+.gpnc-select,
+.gpnc-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(230, 241, 255, 0.16);
+  background: #071324;
+  color: #E6F1FF;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.gpnc-input:focus,
+.gpnc-select:focus,
+.gpnc-textarea:focus {
+  border-color: #00E5FF;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.22);
+}
+
+.gpnc-textarea {
+  resize: vertical;
+  min-height: 86px;
+}
+
+.gpnc-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.gpnc-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.gpnc-char-count {
+  font-size: 0.78rem;
+  color: #94A3B8;
+}
+
+.gpnc-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gpnc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.14s, transform 0.08s;
+}
+.gpnc-btn:active { transform: scale(0.98); }
+.gpnc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.gpnc-btn-gold {
+  background: #FFD54F;
+  color: #061325;
+}
+
+.gpnc-btn-ghost {
+  background: transparent;
+  border-color: rgba(230, 241, 255, 0.22);
+  color: #E6F1FF;
+}
+.gpnc-btn-ghost:hover:not(:disabled) {
+  border-color: #00E5FF;
+  color: #00E5FF;
+}
+
+.gpnc-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.gpnc-feedback.gpnc-ok {
+  background: rgba(16, 185, 129, 0.15);
+  border-left: 4px solid #10B981;
+  color: #6EE7B7;
+}
+.gpnc-feedback.gpnc-err {
+  background: rgba(239, 68, 68, 0.15);
+  border-left: 4px solid #EF4444;
+  color: #FCA5A5;
+}
+.gpnc-hidden { display: none !important; }
+
+/* ---- Comments & Threaded Replies ---- */
+.gpnc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gpnc-empty {
+  text-align: center;
+  padding: 24px 14px;
+  background: #112240;
+  border: 1px dashed rgba(230, 241, 255, 0.16);
+  border-radius: 10px;
+  color: #94A3B8;
+  font-size: 0.9rem;
+}
+
+.gpnc-item {
+  background: #112240;
+  border: 1px solid rgba(230, 241, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.gpnc-item.gpnc-is-pinned {
+  border-color: rgba(255, 213, 79, 0.5);
+  background: linear-gradient(160deg, rgba(255, 213, 79, 0.08), #112240 40%);
+}
+
+.gpnc-item.gpnc-is-official {
+  border-color: rgba(255, 213, 79, 0.65);
+  border-left: 4px solid #FFD54F;
+  background: linear-gradient(160deg, rgba(255, 213, 79, 0.11), #13284A 50%);
+}
+
+.gpnc-item.gpnc-is-reply {
+  background: #0D1E38;
+  border-left: 3px solid #00E5FF;
+  padding: 12px;
+}
+
+.gpnc-item.gpnc-is-reply.gpnc-is-official {
+  border-left: 4px solid #FFD54F;
+  background: linear-gradient(160deg, rgba(255, 213, 79, 0.12), #102442 55%);
+}
+
+.gpnc-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gpnc-author-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gpnc-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #172A45;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: #00E5FF;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.gpnc-avatar-gold {
+  background: linear-gradient(135deg, #FFD54F, #F59E0B);
+  border-color: #FFE082;
+  color: #061325;
+}
+
+.gpnc-author-meta {
+  min-width: 0;
+}
+
+.gpnc-author-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gpnc-author-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.gpnc-date {
+  font-size: 0.76rem;
+  color: #94A3B8;
+  margin-top: 2px;
+}
+
+.gpnc-content {
+  margin: 10px 0;
+  font-size: 0.94rem;
+  color: #E6F1FF;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gpnc-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.gpnc-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 241, 255, 0.16);
+  background: rgba(23, 42, 69, 0.8);
+  color: #CBD5E1;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s;
+}
+.gpnc-act-btn:hover:not(:disabled) {
+  border-color: #00E5FF;
+  color: #00E5FF;
+}
+.gpnc-act-btn.gpnc-liked {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  cursor: default;
+}
+
+.gpnc-reply-count {
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+.gpnc-replies-list {
+  margin-top: 12px;
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gpnc-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(230, 241, 255, 0.12);
+}
+
+.gpnc-page-info {
+  font-size: 0.84rem;
+  color: #94A3B8;
+}
+
+.gpnc-foot {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: #64748B;
+}
+
+@media (max-width: 600px) {
+  .gpnc-shell { padding: 14px; border-radius: 12px; }
+  .gpnc-form-row { grid-template-columns: 1fr; }
+  .gpnc-replies-list { margin-left: 10px; }
+  .gpnc-btn-group { width: 100%; justify-content: flex-end; }
+}
