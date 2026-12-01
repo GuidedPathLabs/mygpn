@@ -2,9 +2,12 @@
   {
     "id": "admin-overview",
     "shell": "admin",
-    "label": "Overview & Settings",
+    "label": "Overview & Reports",
     "icon": "📊",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN"
+    ],
     "script": "mod-admin-overview.js"
   },
   {
@@ -12,15 +15,22 @@
     "shell": "admin",
     "label": "Students & Contacts",
     "icon": "🎓",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN"
+    ],
     "script": "mod-admin-students.js"
   },
   {
     "id": "admin-offline",
     "shell": "admin",
-    "label": "Offline Ops",
+    "label": "Batches & Offline",
     "icon": "🏫",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN",
+      "TEACHER"
+    ],
     "script": "mod-admin-offline.js"
   },
   {
@@ -28,7 +38,11 @@
     "shell": "admin",
     "label": "Online & Exams",
     "icon": "💻",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN",
+      "TEACHER"
+    ],
     "script": "mod-admin-online.js"
   },
   {
@@ -36,7 +50,10 @@
     "shell": "admin",
     "label": "Fees & Automation",
     "icon": "💰",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN"
+    ],
     "script": "mod-admin-fees.js"
   },
   {
@@ -44,31 +61,67 @@
     "shell": "admin",
     "label": "E-Store & Promos",
     "icon": "🛒",
-    "roles": ["SUPER_ADMIN", "ADMIN"],
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN"
+    ],
     "script": "mod-admin-estore-promos.js"
+  },
+  {
+    "id": "admin-discussions",
+    "shell": "admin",
+    "label": "Student Discussions",
+    "icon": "💬",
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN",
+      "TEACHER"
+    ],
+    "script": "mod-admin-discussions.js"
   },
   {
     "id": "portal-home",
     "shell": "portal",
     "label": "Home & Fees",
     "icon": "🏠",
-    "roles": ["STUDENT", "PARENT"],
+    "roles": [
+      "STUDENT",
+      "PARENT"
+    ],
     "script": "mod-portal.js"
   },
   {
     "id": "portal-offline",
     "shell": "portal",
-    "label": "Offline & Files",
+    "label": "Batches & Files",
     "icon": "📚",
-    "roles": ["STUDENT", "PARENT"],
+    "roles": [
+      "STUDENT",
+      "PARENT"
+    ],
     "script": "mod-portal.js"
   },
   {
     "id": "portal-online",
     "shell": "portal",
-    "label": "Online & Tests",
+    "label": "Online & Exams",
     "icon": "📝",
-    "roles": ["STUDENT", "PARENT"],
+    "roles": [
+      "STUDENT",
+      "PARENT"
+    ],
+    "script": "mod-portal.js"
+  },
+  {
+    "id": "portal-purchases",
+    "shell": "portal",
+    "label": "My Purchases",
+    "icon": "📦",
+    "roles": [
+      "STUDENT",
+      "PARENT",
+      "CUSTOMER"
+    ],
     "script": "mod-portal.js"
   },
   {
@@ -76,7 +129,10 @@
     "shell": "portal",
     "label": "Leaderboard",
     "icon": "🏆",
-    "roles": ["STUDENT", "PARENT"],
+    "roles": [
+      "STUDENT",
+      "PARENT"
+    ],
     "script": "mod-portal.js"
   }
 ]
