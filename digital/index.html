@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GPN Info &amp; Policy Hub — Guided Path Noida</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/app.css">
+  <style>
+    .dh-desktop-only { display: inline-flex; }
+    @media (max-width: 720px) {
+      .dh-desktop-only { display: none !important; }
+    }
+    .dh-stage {
+      min-height: 420px;
+    }
+    .dh-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--gpn-border-soft);
+    }
+    .dh-stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dh-stage-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--gpn-border);
+      background: #0A192F;
+      flex-shrink: 0;
+    }
+    .dh-group-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gpn-muted);
+      padding: 6px 8px 2px;
+    }
+    @media (max-width: 899px) {
+      .dh-group-lbl { display: none; }
+    }
+    .dh-quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .dh-info-box {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(8, 20, 39, 0.72);
+      border: 1px solid var(--gpn-border-soft);
+      margin: 10px 0;
+    }
+    .dh-info-box.gold {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(160deg, #1A3158 0%, #0E1F3B 100%);
+    }
+  </style>
+</head>
+<body>
+  <header class="gpn-topbar gpn-no-print">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="hubLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="digital_title">GPN Info &amp; Policy Hub</div>
+        <div class="gpn-brand-sub" data-i18n="digital_sub">Rules • Fee Guide • Contact • Official Channels</div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <div id="hubLangSlot"></div>
+      <button type="button" class="gpn-help-btn" data-gpn-help="digital-hub" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm dh-desktop-only" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
+        🌐 <span data-i18n="visit_website">Visit GPN Website ↗</span>
+      </a>
+      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html" data-i18n="back_home">← Back to Home</a>
+    </div>
+  </header>
+
+  <main class="gpn-main" style="max-width:1160px">
+    <div class="dh-quick-bar gpn-no-print">
+      <div class="gpn-flex">
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../estore.html">🛒 E-Store</a>
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../leaderboard.html">🏆 Toppers</a>
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">🌐 Main Website ↗</a>
+      </div>
+      <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrintChannel">🖨️ Print / Save PDF</button>
+    </div>
+
+    <div class="gpn-digital-shell">
+      <!-- TV-Channel Strip (Horizontal on Mobile / Left Rail on Tablet & Desktop) -->
+      <nav class="gpn-channel-rail gpn-no-print" id="channelRail" aria-label="Information Channels">
+        <div class="gpn-skeleton gpn-skeleton-line" style="width:180px"></div>
+        <div class="gpn-skeleton gpn-skeleton-line" style="width:160px"></div>
+      </nav>
+
+      <!-- Active Channel Stage -->
+      <section class="gpn-card dh-stage" id="channelStage" aria-live="polite">
+        <div class="gpn-skeleton gpn-skeleton-line" style="width:55%"></div>
+        <div class="gpn-skeleton gpn-skeleton-card"></div>
+      </section>
+    </div>
+
+    <div class="gpn-report-strip gpn-no-print">
+      <button type="button" class="gpn-report-link" data-gpn-report-trigger="Digital Info Hub">
+        ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
+      </button>
+    </div>
+  </main>
+
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+
+  <script src="../assets/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const { esc } = GPN.ui;
+      let pages = [];
+      let activeId = 'about';
+      const htmlCache = {};
+
+      // Root-scope Service Worker (/sw.js, scope: '/') — never ./sw.js inside /digital/
+      GPN.registerSW();
+      GPN.initFooter('gpnFooter', { hideReport: true });
+
+      const logo = document.getElementById('hubLogo');
+      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+
+      document.getElementById('hubLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
+
+      function getRequestedHashId() {
+        const raw = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+        return raw || 'about';
+      }
+
+      function renderChannelRail() {
+        const rail = document.getElementById('channelRail');
+        const isHi = GPN.i18n.getLang() === 'hi';
+        let lastGroup = '';
+        let html = '';
+
+        pages.forEach((p) => {
+          if (p.group && p.group !== lastGroup) {
+            lastGroup = p.group;
+            html += '<div class="dh-group-lbl">' + esc(p.group) + '</div>';
+          }
+          const title = isHi ? (p.titleHi || p.title) : p.title;
+          const iconSrc = GPN.resolveAsset(p.icon || ('assets/digital/' + p.id + '.jpg'));
+          const fb = GPN.ui.svgFallback(p.id);
+          html +=
+            '<button type="button" class="gpn-channel-btn' + (p.id === activeId ? ' active' : '') + '" data-ch-id="' + esc(p.id) + '">' +
+              '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
+              '<span>' + esc(title) + '</span>' +
+            '</button>';
+        });
+
+        rail.innerHTML = html;
+        rail.querySelectorAll('[data-ch-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextId = btn.dataset.chId;
+            if (window.location.hash !== '#' + nextId) {
+              window.location.hash = '#' + nextId;
+            } else {
+              loadChannel(nextId);
+            }
+          });
+        });
+      }
+
+      async function loadChannel(id) {
+        if (!pages.length) return;
+        const page = pages.find((p) => p.id === id) || pages[0];
+        activeId = page.id;
+
+        document.querySelectorAll('#channelRail [data-ch-id]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.chId === activeId);
+        });
+
+        const isHi = GPN.i18n.getLang() === 'hi';
+        const displayTitle = isHi ? (page.titleHi || page.title) : page.title;
+        document.title = displayTitle + ' — Guided Path Noida';
+
+        const stage = document.getElementById('channelStage');
+        stage.innerHTML =
+          '<div class="gpn-skeleton gpn-skeleton-line" style="width:45%"></div>' +
+          '<div class="gpn-skeleton gpn-skeleton-card"></div>';
+
+        try {
+          let extractedHtml = htmlCache[page.file];
+          if (!extractedHtml) {
+            const resp = await fetch('./' + page.file + '?v=' + encodeURIComponent(GPN.VERSION));
+            if (!resp.ok) throw new Error('Channel page could not be loaded (HTTP ' + resp.status + ').');
+            const rawHtml = await resp.text();
+
+            // MANDATORY Zero Duplicate Chrome Rule: Parse with DOMParser and extract ONLY #gpnDigitalContent
+            const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+            const mainNode = doc.querySelector('#gpnDigitalContent');
+            if (!mainNode) {
+              throw new Error('Channel file "' + page.file + '" is missing required #gpnDigitalContent wrapper.');
+            }
+            // Strip any stray script tags defensively
+            mainNode.querySelectorAll('script').forEach((s) => s.remove());
+            extractedHtml = mainNode.innerHTML;
+            htmlCache[page.file] = extractedHtml;
+          }
+
+          const iconSrc = GPN.resolveAsset(page.icon || ('assets/digital/' + page.id + '.jpg'));
+          const fb = GPN.ui.svgFallback(page.id);
+
+          stage.innerHTML =
+            '<div class="dh-stage-head">' +
+              '<div class="dh-stage-title-wrap">' +
+                '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
+                '<div>' +
+                  '<h1 class="gpn-card-title" style="font-size:1.18rem">' + esc(displayTitle) + '</h1>' +
+                  '<div class="gpn-muted" style="font-size:0.78rem">' + esc(page.group || 'Information') + ' • Guided Path Noida</div>' +
+                '</div>' +
+              '</div>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-no-print" href="./' + esc(page.file) + '" target="_blank" rel="noopener noreferrer">Standalone Page ↗</a>' +
+            '</div>' +
+            '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>';
+
+          // Hydrate any fallback images inside injected content
+          stage.querySelectorAll('img[data-gpn-fb]').forEach((img) => {
+            const k = img.getAttribute('data-gpn-fb');
+            img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback(k); };
+          });
+
+          // Toggle bilingual blocks inside channel article if present
+          applyArticleLang();
+        } catch (err) {
+          stage.innerHTML =
+            '<div class="gpn-alert gpn-alert-err">' + esc(err.message || 'Unable to load channel content.') + '</div>';
+        }
+      }
+
+      function applyArticleLang() {
+        const lang = GPN.i18n.getLang();
+        document.querySelectorAll('#activeChannelArticle [data-lang-block]').forEach((el) => {
+          const blk = el.getAttribute('data-lang-block');
+          el.classList.toggle('gpn-hidden', blk !== lang);
+        });
+      }
+
+      document.getElementById('btnPrintChannel').addEventListener('click', () => {
+        const page = pages.find((p) => p.id === activeId);
+        const article = document.getElementById('activeChannelArticle');
+        if (!article) return;
+        const title = page ? page.title : 'Guided Path Noida Information';
+        const body =
+          '<div class="hdr"><div class="hdr-left">' +
+            '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+            '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
+          '</div><div class="meta">Official App Declaration</div></div>' +
+          article.innerHTML;
+        GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);
+      });
+
+      window.addEventListener('hashchange', () => {
+        loadChannel(getRequestedHashId());
+      });
+
+      window.addEventListener('gpn:langchange', () => {
+        renderChannelRail();
+        loadChannel(activeId);
+      });
+
+      (async function boot() {
+        try {
+          const r = await fetch('./pages.json?v=' + encodeURIComponent(GPN.VERSION));
+          pages = await r.json();
+        } catch (e) {
+          document.getElementById('channelStage').innerHTML =
+            '<div class="gpn-alert gpn-alert-err">Could not load ./pages.json channel registry.</div>';
+          return;
+        }
+        renderChannelRail();
+        loadChannel(getRequestedHashId());
+      })();
+    })();
+  </script>
+</body>
+</html>

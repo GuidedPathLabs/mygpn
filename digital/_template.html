@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Channel Template — Guided Path Noida</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+  <!-- Standalone Chrome (Automatically ignored when loaded inside digital/index.html via DOMParser) -->
+  <header class="gpn-topbar gpn-no-print">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="tplLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title">Guided Path Noida</div>
+        <div class="gpn-brand-sub">GPN Info &amp; Policy Hub</div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html">← Back to Info Hub</a>
+      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html">← Back to App Home</a>
+    </div>
+  </header>
+
+  <div class="gpn-main" style="max-width:900px">
+    <div class="gpn-card">
+      <!-- REQUIRED WRAPPER: digital/index.html extracts ONLY #gpnDigitalContent -->
+      <main id="gpnDigitalContent" class="gpn-digital-article">
+        <h2>Channel Heading</h2>
+        <p class="gpn-muted">
+          Duplicate this <code>_template.html</code> file as <code>digital/&lt;slug&gt;.html</code>,
+          write your clean institutional content inside <code>&lt;main id="gpnDigitalContent"&gt;</code>,
+          and append 1 JSON entry inside <code>digital/pages.json</code>. Zero backend edits required.
+        </p>
+
+        <h3>Section 1 — Overview</h3>
+        <p>Replace this paragraph with clear, parent-friendly information in Guided Path Noida's institutional voice.</p>
+
+        <h3>Section 2 — Key Points</h3>
+        <ul>
+          <li>All dates follow IST (<code>dd-MMM-yyyy</code>).</li>
+          <li>Always refer to center fees as <strong>GPN Center Fees</strong>.</li>
+          <li>Link to other app channels using <code>./index.html#about</code>, <code>./index.html#fees</code>, or <code>./index.html#refunds</code>.</li>
+        </ul>
+      </main>
+    </div>
+  </div>
+
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+
+  <script src="../assets/core.js"></script>
+  <script>
+    (function () {
+      GPN.registerSW();
+      GPN.initFooter('gpnFooter');
+      const img = document.getElementById('tplLogo');
+      if (img) img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+    })();
+  </script>
+</body>
+</html>
