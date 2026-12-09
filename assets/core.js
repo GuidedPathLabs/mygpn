@@ -1,30 +1,43 @@
 /* ============================================================================
- * GPN CENTRAL SYSTEM 2026 — Shared Core Engine (v2.0.0)
- * API Client, Session Auth, Google Sign-In (GIS #36), Razorpay Checkout (#7),
- * Locked Nursery-Class 12 Helpers (#11), IST Date Helpers, Welcome Kit PDF
- * (#13), Slide-Over Drawer (COR-01), Modals (COR-02), Dynamic Social Icons
- * (#39), Admin Error-Button Guard (#40).
- * Strictly ZERO secrets & ZERO public phone exposure.
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.3.1)
+ * Shared Core Engine: API, Auth, Sync #gpn_token= Handoff, Google Sign-In,
+ * 7-Layer Razorpay Checkout, Bilingual EN | हिन्दी, 3D (!) Help Sheets,
+ * Pure-White PDF Engine, Unified PWA App Shell, Profile Modal & SVG Fallbacks.
+ * Strictly Zero Secrets & Zero Public Phone Exposure.
  * ============================================================================ */
 
 (function (global) {
   'use strict';
 
+  /* ---- PRESERVED LIVE APPS SCRIPT /exec URL (DO NOT CHANGE) ---- */
   const API_URL = 'https://script.google.com/macros/s/AKfycbye5oa2t3zqUPMURBvDcuOXwoexdSKrtz7RMiK9WDVzFwYCWXKmNoHxza4i4i77Sf3g/exec';
 
+  const VERSION = '2026.3.1';
+
+  /* ---- Official Production URLs (In-App Links Strictly /digital/#...) ---- */
   const URLS = {
     WEBSITE: 'https://www.guidedpathnoida.in',
+    YOUTUBE: 'https://www.youtube.com/@GPNPathshala',
     PORTAL: 'https://my.guidedpathnoida.in/',
-    ABOUT: 'https://www.guidedpathnoida.in/about',
-    FEES: 'https://www.guidedpathnoida.in/fees',
-    REFUNDS: 'https://www.guidedpathnoida.in/refunds',
-    CONTACT: 'https://www.guidedpathnoida.in/contact',
+    DIGITAL_HUB: 'https://my.guidedpathnoida.in/digital/',
+    ABOUT: 'https://my.guidedpathnoida.in/digital/#about',
+    PRIVACY: 'https://my.guidedpathnoida.in/digital/#privacy',
+    REFUNDS: 'https://my.guidedpathnoida.in/digital/#refunds',
+    DISCLAIMER: 'https://my.guidedpathnoida.in/digital/#disclaimer',
+    FEES: 'https://my.guidedpathnoida.in/digital/#fees',
+    EXAM_RULES: 'https://my.guidedpathnoida.in/digital/#exam-rules',
+    CONTACT: 'https://my.guidedpathnoida.in/digital/#contact',
+    ONLINE_PRESENCE: 'https://my.guidedpathnoida.in/digital/#online-presence',
     LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
+    YT_BANNER: 'https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg',
     FILES_BASE: 'https://files.guidedpathnoida.in/',
-    DOWNLOAD_BASE: 'https://download.guidedpathnoida.in/'
+    DOWNLOAD_BASE: 'https://download.guidedpathnoida.in/',
+    SECURE_DL_BASE: 'https://secure-dl.guidedpathnoida.in',
+    COMMENTS_API_BASE: 'https://comments.guidedpathnoida.in',
+    DEFAULT_WHATSAPP: 'https://wa.me/919599411511'
   };
 
-  // Canonical Locked Class List (COR-05 / #11)
+  /* ---- Locked Global Class List (Nursery through Class 12) ---- */
   const CLASSES = [
     'Nursery', 'LKG', 'UKG',
     'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
@@ -32,27 +45,506 @@
     'Class 11', 'Class 12'
   ];
 
-  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
   const SES_TOKEN_KEY = 'gpn_session_token';
   const SES_USER_KEY = 'gpn_session_user';
-  let _bootstrapPromise = null;
-  let _gisScriptPromise = null;
-  let _rzpScriptPromise = null;
+  const SES_CHILD_KEY = 'gpn_active_child_id';
+  const LANG_KEY = 'gpn_lang';
 
-  /* ---- Built-in SVG Social Icons (#39) ---- */
-  const SOCIAL_SVGS = {
-    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
-    whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.85L2 22l5.3-1.4A9.9 9.9 0 1 0 12.04 2zm5.8 14.02c-.25.7-1.45 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.3-5-4.37-5.15-4.57-.15-.2-1.23-1.63-1.23-3.11 0-1.48.77-2.21 1.05-2.51.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.52.25.6.86 2.1.94 2.25.08.15.13.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.13 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.13.08.73-.17 1.43z"/></svg>',
-    telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.2 18.6 19.8c-.25 1.1-.9 1.37-1.82.85l-5.04-3.71-2.43 2.34c-.27.27-.5.5-1.02.5l.36-5.14 9.36-8.46c.41-.36-.09-.56-.63-.2L5.8 13.45.82 11.9c-1.08-.34-1.1-1.08.23-1.6L20.5 2.8c.9-.33 1.69.21 1.4 1.4z"/></svg>',
-    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.5-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>',
-    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26L22.82 21.75h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>',
-    email: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>',
-    website: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.1 8.1 0 0 1 0-4h3.38a16.5 16.5 0 0 0-.14 2c0 .68.05 1.35.14 2H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm2.95-8H5.07a8.03 8.03 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.6 14.6 0 0 1-.16-2c0-.68.06-1.35.16-2h4.68c.1.65.16 1.32.16 2s-.06 1.35-.16 2zm.26 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.09-.65.14-1.32.14-2s-.05-1.35-.14-2h3.38a8.1 8.1 0 0 1 0 4h-3.38z"/></svg>'
+  /* ==========================================================================
+   * SYNCHRONOUS #gpn_token= CROSS-ORIGIN HANDOFF (Runs BEFORE requireAuth)
+   * Used when Blogger /gpn-hub (?embed=1) logs in and breaks out to top-level.
+   * ========================================================================== */
+  (function consumeEmbedTokenHashSync() {
+    try {
+      const h = String(window.location.hash || '');
+      if (h.indexOf('gpn_token=') >= 0) {
+        const match = h.match(/gpn_token=([^&]+)/);
+        if (match && match[1]) {
+          const incomingToken = decodeURIComponent(match[1]).trim();
+          if (incomingToken) {
+            wipeAllScopedData();
+            sessionStorage.setItem(SES_TOKEN_KEY, incomingToken);
+          }
+        }
+        // Strip token hash immediately from URL bar & history
+        const cleanedHash = h.replace(/(^#|&)gpn_token=[^&]*/g, '').replace(/^&/, '#');
+        const nextUrl = window.location.pathname + window.location.search + (cleanedHash && cleanedHash !== '#' ? cleanedHash : '');
+        window.history.replaceState(null, '', nextUrl);
+      }
+    } catch (e) {}
+  })();
+
+  function wipeAllScopedData() {
+    try {
+      sessionStorage.removeItem(SES_CHILD_KEY);
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && (k.indexOf('gpn_cart_') === 0 || k.indexOf('gpn_cache_') === 0)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+      for (let j = localStorage.length - 1; j >= 0; j--) {
+        const lk = localStorage.key(j);
+        if (lk && (lk.indexOf('gpn_cart_') === 0 || lk === SES_CHILD_KEY)) {
+          localStorage.removeItem(lk);
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ==========================================================================
+   * SUBFOLDER-SAFE PATH & ASSET RESOLVER (Root / vs /digital/)
+   * ========================================================================== */
+  function isInSubfolder() {
+    const p = String(window.location.pathname || '');
+    return /\/digital(\/|$)/i.test(p);
+  }
+
+  function resolveAsset(relPath) {
+    const raw = String(relPath || '').trim();
+    if (!raw) return '';
+    if (/^(https?:|data:|blob:|\/)/i.test(raw)) return raw;
+    const clean = raw.replace(/^\.?\//, '');
+    return (isInSubfolder() ? '../' : './') + clean;
+  }
+
+  function resolvePage(pagePath) {
+    const raw = String(pagePath || '').trim();
+    if (!raw) return isInSubfolder() ? '../index.html' : './index.html';
+    if (/^(https?:|mailto:|tel:|#)/i.test(raw)) return raw;
+    const clean = raw.replace(/^\.?\//, '');
+    return (isInSubfolder() ? '../' : './') + clean;
+  }
+
+  /* ==========================================================================
+   * INLINE SVG FALLBACK ICONS (Zero Broken Images Until .jpg Files Uploaded)
+   * ========================================================================== */
+  const SVG_META = {
+    student: { bg: '#0E7490', fg: '#FACC15', label: 'ST' },
+    parent: { bg: '#059669', fg: '#FFFFFF', label: 'PR' },
+    estore: { bg: '#CA8A04', fg: '#061325', label: 'ES' },
+    admin: { bg: '#1E3A5F', fg: '#FACC15', label: 'AD' },
+    about: { bg: '#0E7490', fg: '#FFFFFF', label: 'GPN' },
+    privacy: { bg: '#1E3A5F', fg: '#67E8F9', label: 'PRV' },
+    refunds: { bg: '#B45309', fg: '#FFFFFF', label: 'REF' },
+    disclaimer: { bg: '#475569', fg: '#FDE047', label: 'DSC' },
+    fees: { bg: '#059669', fg: '#FFFFFF', label: '₹' },
+    'exam-rules': { bg: '#0369A1', fg: '#FDE047', label: 'EXM' },
+    contact: { bg: '#0F766E', fg: '#FFFFFF', label: 'LOC' },
+    'online-presence': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'WEB' },
+    youtube: { bg: '#DC2626', fg: '#FFFFFF', label: 'YT' },
+    instagram: { bg: '#C026D3', fg: '#FFFFFF', label: 'IG' },
+    facebook: { bg: '#1D4ED8', fg: '#FFFFFF', label: 'FB' },
+    whatsapp: { bg: '#16A34A', fg: '#FFFFFF', label: 'WA' },
+    'whatsapp-channel': { bg: '#15803D', fg: '#FDE047', label: 'WC' },
+    telegram: { bg: '#0284C7', fg: '#FFFFFF', label: 'TG' },
+    x: { bg: '#0F172A', fg: '#FFFFFF', label: 'X' },
+    'google-maps': { bg: '#0D9488', fg: '#FDE047', label: 'MAP' },
+    logo: { bg: '#0A192F', fg: '#FACC15', label: 'GPN' },
+    product: { bg: '#172E52', fg: '#FACC15', label: 'GPN' }
   };
 
-  /* ---- XSS-Safe & Formatting Utilities ---- */
+  function svgFallback(key) {
+    const k = String(key || 'logo').toLowerCase().replace(/^.*\/|\.[^.]+$/g, '');
+    const m = SVG_META[k] || SVG_META.logo;
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + m.bg + '"/><stop offset="100%" stop-color="#0A192F"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="96" height="96" rx="20" fill="url(#g)"/>' +
+      '<rect x="3" y="3" width="90" height="90" rx="17" fill="none" stroke="#FACC15" stroke-opacity="0.45" stroke-width="2"/>' +
+      '<text x="48" y="56" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="26" fill="' + m.fg + '">' + m.label + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  function imgWithFallback(src, fallbackKey, alt, cls, extraAttrs) {
+    const resolved = src ? resolveAsset(src) : svgFallback(fallbackKey);
+    const fb = svgFallback(fallbackKey || src);
+    return '<img src="' + esc(resolved) + '" alt="' + esc(alt || '') + '"' +
+      (cls ? ' class="' + esc(cls) + '"' : '') +
+      ' loading="lazy" decoding="async"' +
+      (extraAttrs ? ' ' + extraAttrs : '') +
+      ' onerror="this.onerror=null;this.src=\'' + fb + '\'">';
+  }
+
+  /* ==========================================================================
+   * BILINGUAL EN | हिन्दी DICTIONARY & HELP SHEETS
+   * ========================================================================== */
+  const I18N_DICT = {
+    en: {
+      app_name: 'Guided Path Noida',
+      app_sub: 'GPN Central Hub • 2026–27',
+      visit_website: 'Visit GPN Website ↗',
+      install_app: 'Install GPN App',
+      continue_as: 'Continue as',
+      back_home: '← Back to Home',
+      back_hub: '← Back to Info Hub',
+      home_headline: 'Welcome to Guided Path Noida',
+      home_tagline: 'Learn • Practice • Grow — Select your portal below',
+      card_student: 'Student',
+      card_student_sub: 'Classes, Attendance, Notes & Online Tests',
+      card_parent: 'Parent',
+      card_parent_sub: 'Progress, GPN Center Fees & Child Cart',
+      card_estore: 'E-Store',
+      card_estore_sub: 'Booklets, Test Packs & Study Materials',
+      card_admin: 'Admin',
+      card_admin_sub: 'Staff & Faculty Command Center',
+      student_login_title: 'Student Portal Login',
+      parent_login_title: 'Parent Portal Login',
+      staff_login_title: 'Staff & Faculty Login',
+      student_id: 'Student ID',
+      parent_id_or_mobile: 'Parent ID or 10-Digit Mobile',
+      staff_id: 'Staff ID or Email',
+      password: 'Password',
+      sign_in: 'Sign In',
+      signing_in: 'Signing in...',
+      new_online_student: 'New Online Student? Register Free',
+      request_reactivation: 'Request Reactivation',
+      continue_google: 'Continue with Google',
+      or_divider: 'OR',
+      nav_home: 'Home',
+      nav_coaching: 'Coaching',
+      nav_fees_cart: 'Fees & Cart',
+      nav_toppers: 'Toppers',
+      nav_estore: 'E-Store',
+      nav_menu: 'Menu',
+      nav_overview: 'Overview',
+      nav_students: 'Students',
+      nav_offline: 'Offline',
+      nav_online: 'Online',
+      nav_more: 'More',
+      nav_store: 'Store',
+      nav_cart: 'Cart',
+      nav_purchases: 'Purchases',
+      nav_info_hub: 'Info Hub',
+      nav_profile: 'Profile',
+      menu_hubs: 'GPN Hubs & Channels',
+      menu_vault: 'Receipts & Report Vault',
+      menu_digital: 'Rules & Info Hub',
+      menu_profile: 'My Profile & Password',
+      menu_help: 'Quick Help Guide',
+      menu_report: 'Having trouble? Report an issue',
+      logout: 'Logout',
+      profile_title: 'My Profile & Security',
+      tab_contact: 'Contact & Profile',
+      tab_password: 'Change Password',
+      save_changes: 'Save Changes',
+      update_password: 'Update Password',
+      report_issue_title: 'Report an Issue',
+      submit_report: 'Submit Report',
+      announcements: 'Latest Announcements',
+      highlights: 'Guided Path Noida at a Glance',
+      connect_us: 'Connect with Guided Path Noida',
+      info_links: 'Rules, Policies & Guides',
+      estore_title: 'GPN Study E-Store',
+      estore_sub: 'Booklets • Test Packs • Study Materials',
+      leaderboard_title: 'GPN Hall of Excellence',
+      leaderboard_sub: 'Verified Merit Leaderboards • Guided Path Noida',
+      digital_title: 'GPN Info & Policy Hub',
+      digital_sub: 'Rules • Fee Guide • Contact • Official Channels'
+    },
+    hi: {
+      app_name: 'गाइडेड पाथ नोएडा',
+      app_sub: 'GPN सेंट्रल हब • 2026–27',
+      visit_website: 'GPN वेबसाइट देखें ↗',
+      install_app: 'GPN ऐप इंस्टॉल करें',
+      continue_as: 'जारी रखें:',
+      back_home: '← होम पर वापस जाएं',
+      back_hub: '← जानकारी हब पर वापस',
+      home_headline: 'गाइडेड पाथ नोएडा में आपका स्वागत है',
+      home_tagline: 'सीखें • अभ्यास करें • आगे बढ़ें — अपना पोर्टल चुनें',
+      card_student: 'छात्र (Student)',
+      card_student_sub: 'क्लास, उपस्थिति, नोट्स व ऑनलाइन टेस्ट',
+      card_parent: 'अभिभावक (Parent)',
+      card_parent_sub: 'प्रगति रिपोर्ट, GPN Center Fees व कार्ट',
+      card_estore: 'ई-स्टोर (E-Store)',
+      card_estore_sub: 'बुकलेट, टेस्ट पैक व स्टडी मटेरियल',
+      card_admin: 'एडमिन (Admin)',
+      card_admin_sub: 'स्टाफ और शिक्षक कमांड सेंटर',
+      student_login_title: 'Student पोर्टल Login',
+      parent_login_title: 'Parent पोर्टल Login',
+      staff_login_title: 'स्टाफ व शिक्षक Login',
+      student_id: 'Student ID',
+      parent_id_or_mobile: 'Parent ID या 10 अंकों का मोबाइल नंबर',
+      staff_id: 'Staff ID या ईमेल',
+      password: 'पासवर्ड (Password)',
+      sign_in: 'Login करें',
+      signing_in: 'Login हो रहा है...',
+      new_online_student: 'नए ऑनलाइन छात्र हैं? निःशुल्क रजिस्टर करें',
+      request_reactivation: 'खाता पुनः सक्रिय करने का अनुरोध करें',
+      continue_google: 'Google के साथ जारी रखें',
+      or_divider: 'या',
+      nav_home: 'होम',
+      nav_coaching: 'कोचिंग',
+      nav_fees_cart: 'फीस व कार्ट',
+      nav_toppers: 'टॉपर्स',
+      nav_estore: 'ई-स्टोर',
+      nav_menu: 'मेनू',
+      nav_overview: 'ओवरव्यू',
+      nav_students: 'छात्र',
+      nav_offline: 'ऑफ़लाइन',
+      nav_online: 'ऑनलाइन',
+      nav_more: 'अधिक',
+      nav_store: 'स्टोर',
+      nav_cart: 'कार्ट',
+      nav_purchases: 'खरीदारी',
+      nav_info_hub: 'जानकारी हब',
+      nav_profile: 'प्रोफ़ाइल',
+      menu_hubs: 'GPN हब और चैनल',
+      menu_vault: 'रसीद और रिपोर्ट वॉल्ट',
+      menu_digital: 'नियम व जानकारी हब',
+      menu_profile: 'मेरी प्रोफ़ाइल व पासवर्ड',
+      menu_help: 'त्वरित सहायता गाइड',
+      menu_report: 'कोई समस्या है? रिपोर्ट करें',
+      logout: 'लॉगआउट',
+      profile_title: 'मेरी प्रोफ़ाइल और सुरक्षा',
+      tab_contact: 'संपर्क और प्रोफ़ाइल',
+      tab_password: 'पासवर्ड बदलें',
+      save_changes: 'परिवर्तन सहेजें',
+      update_password: 'पासवर्ड अपडेट करें',
+      report_issue_title: 'समस्या की रिपोर्ट करें',
+      submit_report: 'रिपोर्ट भेजें',
+      announcements: 'नवीनतम घोषणाएँ',
+      highlights: 'गाइडेड पाथ नोएडा एक नज़र में',
+      connect_us: 'गाइडेड पाथ नोएडा से जुड़ें',
+      info_links: 'नियम, नीतियाँ और गाइड',
+      estore_title: 'GPN स्टडी ई-स्टोर',
+      estore_sub: 'बुकलेट • टेस्ट पैक • स्टडी मटेरियल',
+      leaderboard_title: 'GPN मेरिट लीडरबोर्ड',
+      leaderboard_sub: 'सत्यापित टॉपर्स सूची • गाइडेड पाथ नोएडा',
+      digital_title: 'GPN नियम व जानकारी हब',
+      digital_sub: 'नियम • फीस गाइड • संपर्क • आधिकारिक चैनल'
+    }
+  };
+
+  const HELP_TOPICS = {
+    home: {
+      titleEn: 'Using GPN Central App',
+      titleHi: 'GPN सेंट्रल ऐप का उपयोग',
+      en: [
+        'Choose Student or Parent to open your personal portal with your ID and password.',
+        'Browse Study Booklets and Online Test Packs freely in the GPN E-Store.',
+        'Tap "Install GPN App" to save Guided Path Noida to your phone home screen.',
+        'Switch between English and हिन्दी anytime using the top toggle.'
+      ],
+      hi: [
+        'अपनी ID और पासवर्ड से लॉगिन करने के लिए Student या Parent चुनें।',
+        'GPN E-Store में स्टडी बुकलेट और ऑनलाइन टेस्ट पैक बिना लॉगिन के देखें।',
+        'ऐप की तरह चलाने के लिए "GPN ऐप इंस्टॉल करें" पर टैप करें।',
+        'ऊपर दिए गए बटन से कभी भी English और हिन्दी भाषा बदलें।'
+      ]
+    },
+    'student-login': {
+      titleEn: 'Student Login Guide',
+      titleHi: 'छात्र लॉगिन सहायता',
+      en: [
+        'Enter your official Student ID (printed on your Welcome Kit) and password.',
+        'First-time users will be asked to set a personal 8+ character password immediately.',
+        'New online-only students can register free via WhatsApp OTP verification.',
+        'Forgot password? Contact Guided Path Noida administration for a quick reset.'
+      ],
+      hi: [
+        'अपनी आधिकारिक Student ID (वेलकम किट पर दी गई) और पासवर्ड दर्ज करें।',
+        'पहली बार लॉगिन करने पर आपको कम से कम 8 अक्षरों का नया पासवर्ड बनाना होगा।',
+        'नए ऑनलाइन छात्र WhatsApp OTP से निःशुल्क रजिस्टर कर सकते हैं।',
+        'पासवर्ड भूल जाने पर गाइडेड पाथ नोएडा एडमिन से संपर्क करें।'
+      ]
+    },
+    'parent-login': {
+      titleEn: 'Parent Login Guide',
+      titleHi: 'अभिभावक लॉगिन सहायता',
+      en: [
+        'Sign in with your Parent ID or your registered 10-digit mobile number.',
+        'View all linked children from one account, track attendance, marks, and pay GPN Center Fees.',
+        'You can also approve and pay for E-Store items saved by your child.',
+        'Need help resetting your password? Reach out to Guided Path Noida office.'
+      ],
+      hi: [
+        'अपनी Parent ID या पंजीकृत 10 अंकों के मोबाइल नंबर से लॉगिन करें।',
+        'एक ही खाते से अपने सभी बच्चों की उपस्थिति, अंक और GPN Center Fees देखें।',
+        'अपने बच्चे द्वारा सेव किए गए ई-स्टोर कार्ट का भुगतान सीधे यहाँ से करें।',
+        'पासवर्ड रीसेट के लिए गाइडेड पाथ नोएडा कार्यालय से संपर्क करें।'
+      ]
+    },
+    'staff-login': {
+      titleEn: 'Staff & Faculty Sign-In',
+      titleHi: 'स्टाफ व शिक्षक लॉगिन',
+      en: [
+        'Use your Staff ID / official email + password, or tap Continue with Google.',
+        'Google Sign-In on this screen strictly allows active faculty accounts only.',
+        'Teachers automatically see only their authorized academic and discussion modules.'
+      ],
+      hi: [
+        'अपनी Staff ID / ईमेल और पासवर्ड से लॉगिन करें या Google साइन-इन चुनें।',
+        'इस पेज पर Google साइन-इन केवल अधिकृत सक्रिय शिक्षकों के लिए है।',
+        'शिक्षकों को केवल उनके अधिकृत शैक्षणिक मॉड्यूल ही दिखाई देते हैं।'
+      ]
+    },
+    estore: {
+      titleEn: 'GPN E-Store & Secure Downloads',
+      titleHi: 'GPN ई-स्टोर और सुरक्षित डाउनलोड',
+      en: [
+        'Browse freely! No login or card is needed to explore booklets and test packs.',
+        'Digital PDFs unlock instant expiring secure download links in My Purchases.',
+        'Test Packs & Course Packs automatically unlock Online Exams in your portal.',
+        'Students can tap "Save for Parent to Pay" so parents can pay from their portal.'
+      ],
+      hi: [
+        'सभी बुकलेट और टेस्ट पैक बिना लॉगिन के आराम से देखें।',
+        'डिजिटल PDF खरीदने के तुरंत बाद My Purchases में सुरक्षित डाउनलोड लिंक मिलता है।',
+        'टेस्ट पैक व कोर्स पैक खरीदने पर ऑनलाइन परीक्षा अपने आप अनलॉक हो जाती है।',
+        'छात्र "अभिभावक के भुगतान हेतु सेव करें" विकल्प का उपयोग कर सकते हैं।'
+      ]
+    },
+    'estore-stars': {
+      titleEn: 'GPN Faculty Star Rating',
+      titleHi: 'GPN शिक्षक स्टार रेटिंग',
+      en: [
+        'Curated rating by Guided Path Noida faculty based on syllabus alignment and exam value.',
+        'Zero fake public reviews — every Teacher Pick note is written directly by GPN faculty.'
+      ],
+      hi: [
+        'यह रेटिंग गाइडेड पाथ नोएडा के शिक्षकों द्वारा सिलेबस और परीक्षा उपयोगिता के आधार पर दी गई है।',
+        'यहाँ कोई नकली रिव्यू नहीं है — हर सुझाव सीधे GPN शिक्षकों द्वारा लिखा गया है।'
+      ]
+    },
+    leaderboard: {
+      titleEn: 'Two Independent Merit Leaderboards',
+      titleHi: 'दो स्वतंत्र मेरिट लीडरबोर्ड',
+      en: [
+        'Offline Center Board ranks students purely on Monthly 5-Test percentages.',
+        'Online Exams Board ranks students with at least the minimum completed online tests.',
+        'Dense ranking applies on ties (1, 1, 2) and zero phone numbers or private data are shown.'
+      ],
+      hi: [
+        'ऑफ़लाइन सेंटर बोर्ड में रैंकिंग केवल मासिक 5-टेस्ट के प्रतिशत पर आधारित होती है।',
+        'ऑनलाइन परीक्षा बोर्ड में न्यूनतम टेस्ट पूरे करने वाले छात्रों की शुद्ध मेरिट दिखती है।',
+        'समान अंकों पर समान रैंक (1, 1, 2) मिलती है और कोई निजी जानकारी प्रदर्शित नहीं होती।'
+      ]
+    },
+    'digital-hub': {
+      titleEn: 'GPN Digital Info Hub',
+      titleHi: 'GPN जानकारी और नीति हब',
+      en: [
+        'Switch channels using the top strip (mobile) or left rail (tablet/desktop).',
+        'Read Fee Payment Guide, Refund Policy, Online Exam Rules, and Contact details inside the app.',
+        'Use "Visit GPN Website ↗" anytime to open free study notes and blog posts.'
+      ],
+      hi: [
+        'मोबाइल पर ऊपर की पट्टी या डेस्कटॉप पर बाएँ मेनू से चैनल बदलें।',
+        'फीस गाइड, रिफंड नीति, ऑनलाइन परीक्षा नियम और संपर्क विवरण सीधे ऐप में पढ़ें।',
+        'निःशुल्क स्टडी नोट्स के लिए कभी भी "GPN वेबसाइट देखें ↗" पर जाएं।'
+      ]
+    },
+    profile: {
+      titleEn: 'Profile & Password Security',
+      titleHi: 'प्रोफ़ाइल और पासवर्ड सुरक्षा',
+      en: [
+        'Students can update their own email and password; Parent Mobile stays protected.',
+        'Parents and E-Store Customers can update their email, 10-digit mobile, and password.',
+        'Use at least 8 characters for a strong personal password.'
+      ],
+      hi: [
+        'छात्र अपना ईमेल और पासवर्ड बदल सकते हैं; अभिभावक का मोबाइल सुरक्षित रहता है।',
+        'अभिभावक और ई-स्टोर ग्राहक अपना ईमेल, 10 अंकों का मोबाइल और पासवर्ड अपडेट कर सकते हैं।',
+        'सुरक्षित पासवर्ड के लिए कम से कम 8 अक्षरों का उपयोग करें।'
+      ]
+    },
+    fees: {
+      titleEn: 'GPN Center Fees Policy',
+      titleHi: 'GPN Center Fees नियम',
+      en: [
+        'Monthly fee cycles are anchored to the student Date of Joining (DOJ).',
+        'Full cycle payment is required — partial fee installments are not accepted.',
+        'Online payments settle instantly with a printable Pure-White official receipt.'
+      ],
+      hi: [
+        'मासिक फीस चक्र छात्र के Date of Joining (DOJ) से जुड़ा होता है।',
+        'पूरे माह की पूर्ण फीस जमा करना आवश्यक है (आंशिक भुगतान स्वीकार्य नहीं है)।',
+        'ऑनलाइन भुगतान के तुरंत बाद आधिकारिक प्रिंट-योग्य रसीद उपलब्ध होती है।'
+      ]
+    },
+    wallet: {
+      titleEn: 'Online Exam Wallet',
+      titleHi: 'ऑनलाइन परीक्षा वॉलेट',
+      en: [
+        'Top up your Exam Wallet securely via Razorpay UPI / Cards / NetBanking.',
+        'Prepaid Bundle programmes automatically deduct ₹0 per scheduled test.',
+        'Expired or missed dual-window exam tokens are non-refundable.'
+      ],
+      hi: [
+        'Razorpay (UPI / कार्ड / नेटबैंकिंग) से अपना परीक्षा वॉलेट सुरक्षित रूप से रिचार्ज करें।',
+        'Prepaid Bundle प्रोग्राम में शामिल टेस्ट के लिए ₹0 कटते हैं।',
+        'समय सीमा समाप्त या छूटे हुए परीक्षा टोकन पर कोई ऑटो-रिफंड नहीं मिलता।'
+      ]
+    }
+  };
+
+  let currentLang = 'en';
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'hi' || saved === 'en') currentLang = saved;
+  } catch (e) {}
+
+  function t(key, fallback) {
+    const pack = I18N_DICT[currentLang] || I18N_DICT.en;
+    if (pack[key] !== undefined) return pack[key];
+    if (I18N_DICT.en[key] !== undefined) return I18N_DICT.en[key];
+    return fallback !== undefined ? fallback : key;
+  }
+
+  function applyI18nToDom(root) {
+    const scope = root || document;
+    document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
+    scope.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k, el.textContent);
+    });
+    scope.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (k) el.setAttribute('placeholder', t(k, el.getAttribute('placeholder') || ''));
+    });
+    document.querySelectorAll('.gpn-lang-switch').forEach((sw) => {
+      sw.querySelectorAll('.gpn-lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    });
+  }
+
+  function setLang(lang) {
+    currentLang = (lang === 'hi') ? 'hi' : 'en';
+    try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+    applyI18nToDom(document);
+    window.dispatchEvent(new CustomEvent('gpn:langchange', { detail: { lang: currentLang } }));
+  }
+
+  function renderLangSwitchHtml() {
+    return (
+      '<div class="gpn-lang-switch" role="group" aria-label="Language">' +
+        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'en' ? 'active' : '') + '" data-lang="en">EN</button>' +
+        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'hi' ? 'active' : '') + '" data-lang="hi">हिन्दी</button>' +
+      '</div>'
+    );
+  }
+
+  async function loadLangPack(code) {
+    const c = String(code || '').toLowerCase().trim();
+    if (!c || I18N_DICT[c]) return I18N_DICT[c] || I18N_DICT.en;
+    try {
+      const r = await fetch(resolveAsset('assets/lang/' + c + '.json'));
+      if (r.ok) {
+        I18N_DICT[c] = await r.json();
+        return I18N_DICT[c];
+      }
+    } catch (e) {}
+    return I18N_DICT.en;
+  }
+
+  /* ==========================================================================
+   * XSS-SAFE UTILITIES, FORMATTERS & SANITIZER
+   * ========================================================================== */
   function esc(val) {
     return String(val == null ? '' : val)
       .replace(/&/g, '&amp;')
@@ -67,81 +559,138 @@
     return '₹' + (isNaN(n) ? '0' : n.toLocaleString('en-IN'));
   }
 
-  function cleanPhone10(val) {
-    let d = String(val || '').replace(/\D/g, '');
-    if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
-    return d.slice(-10);
+  function isValidPhone10(val) {
+    const digits = String(val || '').replace(/\D/g, '');
+    const clean = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2)
+      : (digits.length === 11 && digits.startsWith('0')) ? digits.slice(1)
+      : digits;
+    return /^[6-9]\d{9}$/.test(clean);
   }
 
-  function isValidIndianPhone10(val) {
-    return /^[6-9]\d{9}$/.test(cleanPhone10(val));
+  function cleanPhone10(val) {
+    const digits = String(val || '').replace(/\D/g, '');
+    const clean = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2)
+      : (digits.length === 11 && digits.startsWith('0')) ? digits.slice(1)
+      : digits;
+    return /^[6-9]\d{9}$/.test(clean) ? clean : '';
   }
+
+  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function formatDateIST(val) {
     if (!val) return '';
-    const s = String(val).trim();
-    if (/^\d{2}-[A-Za-z]{3}-\d{4}/.test(s)) return s.slice(0, 11);
-    const d = new Date(s);
-    if (isNaN(d.getTime())) return s;
-    const ist = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    if (typeof val === 'string' && /^\d{2}-[A-Za-z]{3}-\d{4}/.test(val.trim())) {
+      return val.trim().slice(0, 11);
+    }
+    const d = (val instanceof Date) ? val : new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    const ist = new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000);
     const dd = String(ist.getDate()).padStart(2, '0');
     const mmm = MONTHS_SHORT[ist.getMonth()];
-    return dd + '-' + mmm + '-' + ist.getFullYear();
+    const yyyy = ist.getFullYear();
+    return dd + '-' + mmm + '-' + yyyy;
   }
 
-  function todayIST() {
-    return formatDateIST(new Date());
-  }
-
-  function classOptions(selectedVal, opts) {
+  function classOptionsHtml(selected, opts) {
     opts = opts || {};
-    const sel = String(selectedVal || '').trim();
     let html = '';
     if (opts.includeAll) {
-      const allVal = opts.allValue !== undefined ? opts.allValue : 'ALL';
-      const allLbl = opts.allLabel || 'All Classes';
-      html += '<option value="' + esc(allVal) + '"' + (sel === allVal || (!sel && allVal === '') ? ' selected' : '') + '>' + esc(allLbl) + '</option>';
+      html += '<option value="ALL"' + (selected === 'ALL' || !selected ? ' selected' : '') + '>' + esc(opts.allLabel || 'All Classes') + '</option>';
     } else if (opts.placeholder) {
-      html += '<option value=""' + (!sel ? ' selected' : '') + '>' + esc(opts.placeholder) + '</option>';
+      html += '<option value="">' + esc(opts.placeholder) + '</option>';
     }
-    html += CLASSES.map((c) =>
-      '<option value="' + esc(c) + '"' + (sel === c ? ' selected' : '') + '>' + esc(c) + '</option>'
-    ).join('');
+    CLASSES.forEach((c) => {
+      html += '<option value="' + esc(c) + '"' + (selected === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+    });
     return html;
   }
 
   function statusBadge(status) {
     const s = String(status || '').toUpperCase();
     let cls = 'gpn-badge-info';
-    if (['PAID', 'ACTIVE', 'PRESENT', 'PUBLISHED', 'OPEN', 'EVALUATED', 'SENT', 'COMPLETED', 'APPROVED', 'AUTO', 'AUTO_RAZORPAY', 'VALID'].includes(s)) {
-      cls = 'gpn-badge-ok';
-    } else if (['UNPAID', 'PENDING', 'LATE', 'DRAFT', 'IN_PROGRESS', 'PENDING_EVAL', 'MANUAL', 'MANUAL_ADMIN', 'ALUMNI', 'CUSTOMER'].includes(s)) {
-      cls = 'gpn-badge-warn';
-    } else if (['OVERDUE', 'ABSENT', 'INACTIVE', 'FAILED', 'EXPIRED', 'REVERSED', 'CLOSED', 'HELD', 'REJECTED', 'SPAM', 'DELETED', 'ARCHIVED'].includes(s)) {
-      cls = 'gpn-badge-err';
-    }
+    if (['PAID', 'ACTIVE', 'PRESENT', 'PUBLISHED', 'OPEN', 'EVALUATED', 'SENT', 'COMPLETED', 'DELIVERED', 'APPROVED', 'FULFILLED'].includes(s)) cls = 'gpn-badge-ok';
+    else if (['UNPAID', 'PENDING', 'PENDING_APPROVAL', 'LATE', 'DRAFT', 'IN_PROGRESS', 'PENDING_EVAL', 'DISPATCHED', 'HOLD', 'FROZEN'].includes(s)) cls = 'gpn-badge-warn';
+    else if (['OVERDUE', 'ABSENT', 'INACTIVE', 'FAILED', 'EXPIRED', 'REVERSED', 'CLOSED', 'REJECTED', 'SPAM', 'CANCELLED', 'AUTO_INACTIVE_90D_NO_TEST'].includes(s)) cls = 'gpn-badge-err';
     return '<span class="gpn-badge ' + cls + '">' + esc(s || '-') + '</span>';
   }
 
-  function isStaffRole(role) {
-    return ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(String(role || '').toUpperCase());
+  /* Defense-in-depth Rich Safe HTML Sanitizer for Admin Announcements */
+  function sanitizeRichHtml(rawHtml) {
+    const str = String(rawHtml || '').trim();
+    if (!str) return '';
+    if (!/<[a-z][\s\S]*>/i.test(str)) return esc(str).replace(/\n/g, '<br>');
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString('<div>' + str + '</div>', 'text/html');
+      const allowedTags = new Set(['DIV', 'SPAN', 'P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'A', 'IMG']);
+      const allowedCss = new Set(['color', 'background', 'background-color', 'font-weight', 'font-size', 'padding', 'margin', 'border', 'border-radius', 'text-align', 'max-width']);
+
+      function cleanNode(node) {
+        const children = Array.from(node.childNodes);
+        children.forEach((child) => {
+          if (child.nodeType === 3) return; // Text node safe
+          if (child.nodeType !== 1) { child.remove(); return; }
+          const tag = child.tagName.toUpperCase();
+          if (!allowedTags.has(tag)) {
+            if (tag === 'SCRIPT' || tag === 'IFRAME' || tag === 'SVG' || tag === 'STYLE' || tag === 'OBJECT' || tag === 'EMBED') {
+              child.remove();
+            } else {
+              while (child.firstChild) node.insertBefore(child.firstChild, child);
+              child.remove();
+            }
+            return;
+          }
+          // Strip unsafe attributes
+          Array.from(child.attributes).forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            const val = String(attr.value || '').trim();
+            if (name.startsWith('on')) { child.removeAttribute(attr.name); return; }
+            if (name === 'href' && tag === 'A') {
+              if (!/^https:\/\//i.test(val)) child.removeAttribute('href');
+              else {
+                child.setAttribute('target', '_blank');
+                child.setAttribute('rel', 'noopener noreferrer');
+              }
+              return;
+            }
+            if (name === 'src' && tag === 'IMG') {
+              if (!/^https:\/\//i.test(val)) child.removeAttribute('src');
+              else {
+                child.setAttribute('loading', 'lazy');
+                child.setAttribute('decoding', 'async');
+              }
+              return;
+            }
+            if (name === 'alt' && tag === 'IMG') return;
+            if (name === 'style') {
+              const safeParts = val.split(';').map((decl) => {
+                const idx = decl.indexOf(':');
+                if (idx < 0) return '';
+                const prop = decl.slice(0, idx).trim().toLowerCase();
+                const pval = decl.slice(idx + 1).trim();
+                if (!allowedCss.has(prop) || /url\s*\(|expression\s*\(|javascript:/i.test(pval)) return '';
+                return prop + ':' + pval;
+              }).filter(Boolean);
+              if (safeParts.length) child.setAttribute('style', safeParts.join(';'));
+              else child.removeAttribute('style');
+              return;
+            }
+            child.removeAttribute(attr.name);
+          });
+          cleanNode(child);
+        });
+      }
+      const root = doc.body.firstChild;
+      cleanNode(root);
+      return root.innerHTML;
+    } catch (e) {
+      return esc(str);
+    }
   }
 
-  function roleAllowedClient(userRole, allowedRoles) {
-    if (!allowedRoles || !allowedRoles.length) return true;
-    const r = String(userRole || '').toUpperCase();
-    if (allowedRoles.includes(r)) return true;
-    if (r === 'SUPER_ADMIN' && (allowedRoles.includes('ADMIN') || allowedRoles.includes('TEACHER'))) return true;
-    if (r === 'ADMIN' && allowedRoles.includes('TEACHER')) return true;
-    return false;
-  }
-
-  function getRoleHomeUrl(role) {
-    return isStaffRole(role) ? './admin.html' : './portal.html';
-  }
-
-  /* ---- Toast System (COR-17: Clean Dismissible Toasts) ---- */
+  /* ==========================================================================
+   * TOAST, MODAL, CONFIRM & HELP SHEET SYSTEMS (Mounted on document.body)
+   * ========================================================================== */
   function getToastWrap() {
     let wrap = document.getElementById('gpnToastWrap');
     if (!wrap) {
@@ -157,56 +706,48 @@
     const wrap = getToastWrap();
     const el = document.createElement('div');
     el.className = 'gpn-toast ' + (type || '');
-    const span = document.createElement('span');
-    span.textContent = String(message || '');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'gpn-toast-dismiss';
-    btn.setAttribute('aria-label', 'Dismiss');
-    btn.textContent = '✕';
-    btn.addEventListener('click', () => el.remove());
-    el.appendChild(span);
-    el.appendChild(btn);
+    el.textContent = String(message || '');
     wrap.appendChild(el);
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
+    setTimeout(() => { el.remove(); }, 4200);
   }
 
-  /* ---- Modal System (COR-02: Body Scroll Lock, Escape Close, Sticky Foot) ---- */
+  function syncBodyScrollLock() {
+    const hasModal = Boolean(document.getElementById('gpnModalBackdrop') || document.getElementById('gpnConfirmBackdrop'));
+    const hasDrawer = Boolean(document.querySelector('.gpn-drawer.open'));
+    document.body.classList.toggle('gpn-modal-open', hasModal || hasDrawer);
+  }
+
   function closeModal(force) {
     const bd = document.getElementById('gpnModalBackdrop');
     if (!bd) return;
     if (bd.dataset.locked === 'true' && !force) return;
     bd.remove();
-    document.body.classList.remove('gpn-modal-open');
+    syncBodyScrollLock();
   }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const bd = document.getElementById('gpnModalBackdrop');
-      if (bd && bd.dataset.locked !== 'true') closeModal();
-    }
-  });
 
   function openModal(title, bodyHtml, opts) {
     opts = opts || {};
     closeModal(true);
     const bd = document.createElement('div');
     bd.id = 'gpnModalBackdrop';
-    bd.className = 'gpn-modal-backdrop' + (opts.confirmLayer ? ' confirm-layer' : '');
+    bd.className = 'gpn-modal-backdrop';
     bd.dataset.locked = opts.locked ? 'true' : 'false';
 
+    const sizeCls = opts.size === 'lg' ? ' gpn-modal-lg' : opts.size === 'sm' ? ' gpn-modal-sm' : '';
+    const footHtml = opts.footerHtml ? '<div class="gpn-modal-foot">' + opts.footerHtml + '</div>' : '';
+
     bd.innerHTML =
-      '<div class="gpn-modal' + (opts.wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
+      '<div class="gpn-modal' + sizeCls + '" role="dialog" aria-modal="true">' +
         '<div class="gpn-modal-head">' +
           '<h3 class="gpn-card-title">' + esc(title) + '</h3>' +
           (opts.locked ? '' : '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnModalCloseBtn" aria-label="Close">✕</button>') +
         '</div>' +
         '<div class="gpn-modal-body" id="gpnModalBody">' + bodyHtml + '</div>' +
-        (opts.footerHtml ? '<div class="gpn-modal-foot" id="gpnModalFoot">' + opts.footerHtml + '</div>' : '') +
+        footHtml +
       '</div>';
 
     document.body.appendChild(bd);
-    document.body.classList.add('gpn-modal-open');
+    syncBodyScrollLock();
 
     if (!opts.locked) {
       bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(); });
@@ -216,51 +757,85 @@
     return bd;
   }
 
-  /* ---- Responsive Slide-Over Drawer Controller (COR-01) ---- */
-  function bindDrawer(toggleBtnId, sidebarId) {
-    const toggleBtn = document.getElementById(toggleBtnId);
-    const sidebar = document.getElementById(sidebarId);
-    if (!toggleBtn || !sidebar) return { close: () => {} };
+  function confirmDialog(title, message, opts) {
+    opts = opts || {};
+    return new Promise((resolve) => {
+      const old = document.getElementById('gpnConfirmBackdrop');
+      if (old) old.remove();
 
-    let backdrop = document.getElementById('gpnDrawerBackdrop');
-    if (!backdrop) {
-      backdrop = document.createElement('div');
-      backdrop.id = 'gpnDrawerBackdrop';
-      backdrop.className = 'gpn-drawer-backdrop gpn-no-print';
-      document.body.appendChild(backdrop);
-    }
+      const bd = document.createElement('div');
+      bd.id = 'gpnConfirmBackdrop';
+      bd.className = 'gpn-modal-backdrop gpn-confirm-backdrop';
 
-    function open() {
-      sidebar.classList.add('open');
-      backdrop.classList.add('open');
-      document.body.classList.add('gpn-drawer-open');
-      toggleBtn.setAttribute('aria-expanded', 'true');
-    }
+      const needType = opts.requireText ? String(opts.requireText) : '';
+      const dangerCls = opts.danger ? 'gpn-btn-danger' : 'gpn-btn-gold';
 
-    function close() {
-      sidebar.classList.remove('open');
-      backdrop.classList.remove('open');
-      document.body.classList.remove('gpn-drawer-open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    }
+      bd.innerHTML =
+        '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true">' +
+          '<div class="gpn-modal-head">' +
+            '<h3 class="gpn-card-title">' + esc(title || 'Confirm Action') + '</h3>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfClose">✕</button>' +
+          '</div>' +
+          '<div class="gpn-modal-body">' +
+            '<p style="margin:0 0 10px">' + esc(message || 'Are you sure?') + '</p>' +
+            (needType
+              ? '<div class="gpn-field gpn-mt"><label>Type <strong>' + esc(needType) + '</strong> to confirm:</label>' +
+                '<input class="gpn-input" id="gpnConfInput" autocomplete="off" placeholder="' + esc(needType) + '"></div>'
+              : '') +
+          '</div>' +
+          '<div class="gpn-modal-foot">' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfCancel">' + esc(opts.cancelText || 'Cancel') + '</button>' +
+            '<button type="button" class="gpn-btn ' + dangerCls + ' gpn-btn-sm" id="gpnConfOk"' + (needType ? ' disabled' : '') + '>' + esc(opts.okText || 'Confirm') + '</button>' +
+          '</div>' +
+        '</div>';
 
-    toggleBtn.addEventListener('click', () => {
-      if (sidebar.classList.contains('open')) close();
-      else open();
+      document.body.appendChild(bd);
+      syncBodyScrollLock();
+
+      const okBtn = document.getElementById('gpnConfOk');
+      const inp = document.getElementById('gpnConfInput');
+      if (inp && needType) {
+        inp.addEventListener('input', () => {
+          okBtn.disabled = inp.value.trim() !== needType;
+        });
+        setTimeout(() => inp.focus(), 40);
+      }
+
+      function done(val) {
+        bd.remove();
+        syncBodyScrollLock();
+        resolve(val);
+      }
+      document.getElementById('gpnConfClose').addEventListener('click', () => done(false));
+      document.getElementById('gpnConfCancel').addEventListener('click', () => done(false));
+      okBtn.addEventListener('click', () => done(true));
+      bd.addEventListener('click', (e) => { if (e.target === bd) done(false); });
     });
-    backdrop.addEventListener('click', close);
-
-    const closeBtn = sidebar.querySelector('[data-drawer-close]');
-    if (closeBtn) closeBtn.addEventListener('click', close);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sidebar.classList.contains('open')) close();
-    });
-
-    return { open, close };
   }
 
-  /* ---- Session Storage Auth (Never localStorage) ---- */
+  function helpIcon(topicKey) {
+    return '<button type="button" class="gpn-help-btn gpn-no-print" data-gpn-help="' + esc(topicKey) + '" aria-label="Quick Help" title="Quick Help">!</button>';
+  }
+
+  function openHelp(topicKey) {
+    const topic = HELP_TOPICS[topicKey] || HELP_TOPICS.home;
+    const isHi = currentLang === 'hi';
+    const title = isHi ? (topic.titleHi || topic.titleEn) : topic.titleEn;
+    const items = isHi ? (topic.hi || topic.en) : topic.en;
+    const html =
+      '<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">' +
+      items.map((line) => '<li>' + esc(line) + '</li>').join('') +
+      '</ul>' +
+      '<div class="gpn-policy-inline gpn-mt">' +
+        '<a href="' + esc(resolvePage('digital/#about')) + '">About GPN</a> • ' +
+        '<a href="' + esc(resolvePage('digital/#contact')) + '">Contact & Locate Us</a>' +
+      '</div>';
+    openModal('💡 ' + title, html, { size: 'sm' });
+  }
+
+  /* ==========================================================================
+   * SESSION STORAGE & AUTH ENGINE (Strict SessionStorage + Scoped Wipe)
+   * ========================================================================== */
   const auth = {
     getToken() { return sessionStorage.getItem(SES_TOKEN_KEY) || ''; },
     getUser() {
@@ -268,36 +843,55 @@
       catch (e) { return null; }
     },
     setSession(token, user) {
+      const prev = auth.getUser();
+      if (prev && user && prev.userId && user.userId && prev.userId !== user.userId) {
+        wipeAllScopedData();
+      }
       sessionStorage.setItem(SES_TOKEN_KEY, token || '');
       sessionStorage.setItem(SES_USER_KEY, JSON.stringify(user || null));
     },
     clearSession() {
       sessionStorage.removeItem(SES_TOKEN_KEY);
       sessionStorage.removeItem(SES_USER_KEY);
+      wipeAllScopedData();
     },
-    async logout() {
+    getActiveChildId() {
+      return sessionStorage.getItem(SES_CHILD_KEY) || '';
+    },
+    setActiveChildId(sid) {
+      if (sid) sessionStorage.setItem(SES_CHILD_KEY, String(sid));
+      else sessionStorage.removeItem(SES_CHILD_KEY);
+    },
+    async logout(redirectTo) {
       try { await api('auth.logout', {}, { silentAuthRedirect: true }); } catch (e) {}
       auth.clearSession();
-      window.location.href = './index.html';
+      window.location.href = resolvePage(redirectTo || 'index.html');
     },
-    async requireAuth(allowedRoles) {
+    async requireAuth(allowedRoles, opts) {
+      opts = opts || {};
       const token = auth.getToken();
       if (!token) {
-        window.location.href = './index.html';
+        window.location.href = resolvePage(opts.loginUrl || 'index.html');
         return null;
       }
       const res = await api('auth.me', {}, { silentAuthRedirect: true });
       if (!res.ok) {
         auth.clearSession();
-        window.location.href = './index.html';
+        window.location.href = resolvePage(opts.loginUrl || 'index.html');
         return null;
       }
       const user = res.data;
       auth.setSession(token, user);
 
-      if (allowedRoles && allowedRoles.length && !roleAllowedClient(user.role, allowedRoles)) {
-        toast('Access denied for your account role.', 'err');
-        window.location.href = getRoleHomeUrl(user.role);
+      if (allowedRoles && allowedRoles.length && !allowedRoles.includes(user.role)) {
+        toast('Access restricted for your account role.', 'err');
+        if (user.role === 'CUSTOMER') {
+          window.location.replace(resolvePage('estore.html#purchases'));
+        } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(user.role)) {
+          window.location.replace(resolvePage('admin.html'));
+        } else {
+          window.location.replace(resolvePage('portal.html'));
+        }
         return null;
       }
       if (user.mustChangePassword) {
@@ -307,7 +901,83 @@
     }
   };
 
-  /* ---- CORS-Safe Apps Script API Client ---- */
+  /* ---- Session-Scoped E-Store Cart Helper (gpn_cart_<userId>) ---- */
+  const cart = {
+    _key() {
+      const u = auth.getUser();
+      return 'gpn_cart_' + (u && u.userId ? u.userId : 'guest');
+    },
+    get() {
+      try {
+        const arr = JSON.parse(sessionStorage.getItem(cart._key()) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    },
+    set(items) {
+      sessionStorage.setItem(cart._key(), JSON.stringify(Array.isArray(items) ? items : []));
+      window.dispatchEvent(new CustomEvent('gpn:cartchange', { detail: { count: cart.count() } }));
+    },
+    add(product, qty) {
+      const list = cart.get();
+      const pid = String(product.Product_ID || product.productId || '');
+      if (!pid) return list;
+      const pType = String(product.Product_Type || 'DIGITAL').toUpperCase();
+      if (pType === 'AFFILIATE') {
+        toast('Partner items open directly on the partner website.', 'warn');
+        return list;
+      }
+      const lockQty1 = pType !== 'PHYSICAL';
+      const existing = list.find((x) => x.productId === pid);
+      if (existing) {
+        existing.qty = lockQty1 ? 1 : Math.min(20, (Number(existing.qty) || 1) + (Number(qty) || 1));
+      } else {
+        list.push({
+          productId: pid,
+          name: product.Name || product.name || pid,
+          category: product.Category || '',
+          productType: pType,
+          price: Number(product.Final_Price ?? product.Price ?? 0),
+          mrp: Number(product.Price ?? product.Final_Price ?? 0),
+          imageUrl: product.Image_URL || '',
+          qty: lockQty1 ? 1 : Math.max(1, Number(qty) || 1)
+        });
+      }
+      cart.set(list);
+      return list;
+    },
+    remove(productId) {
+      const list = cart.get().filter((x) => x.productId !== String(productId));
+      cart.set(list);
+      return list;
+    },
+    updateQty(productId, qty) {
+      const list = cart.get();
+      const item = list.find((x) => x.productId === String(productId));
+      if (!item) return list;
+      if (item.productType !== 'PHYSICAL') { item.qty = 1; }
+      else {
+        const q = parseInt(qty, 10) || 0;
+        if (q <= 0) return cart.remove(productId);
+        item.qty = Math.min(20, q);
+      }
+      cart.set(list);
+      return list;
+    },
+    clear() {
+      sessionStorage.removeItem(cart._key());
+      window.dispatchEvent(new CustomEvent('gpn:cartchange', { detail: { count: 0 } }));
+    },
+    count() {
+      return cart.get().reduce((sum, x) => sum + (Number(x.qty) || 1), 0);
+    },
+    subtotal() {
+      return cart.get().reduce((sum, x) => sum + ((Number(x.price) || 0) * (Number(x.qty) || 1)), 0);
+    }
+  };
+
+  /* ==========================================================================
+   * CORS-SAFE APPS SCRIPT API CLIENT & PUBLIC BOOTSTRAP
+   * ========================================================================== */
   async function api(action, payload, opts) {
     opts = opts || {};
     const body = {
@@ -328,191 +998,266 @@
         if (json.code === 'UNAUTHORIZED' && !opts.silentAuthRedirect) {
           auth.clearSession();
           toast('Session expired. Please sign in again.', 'warn');
-          setTimeout(() => { window.location.href = './index.html'; }, 900);
+          setTimeout(() => { window.location.href = resolvePage('index.html'); }, 900);
         } else if (json.code === 'MUST_CHANGE_PASSWORD') {
           openChangePasswordModal(true);
         }
       }
       return json;
     } catch (err) {
-      return { ok: false, code: 'NETWORK_ERROR', error: 'Network error. Please check your connection and retry.' };
+      return {
+        ok: false,
+        code: 'NETWORK_ERROR',
+        error: 'Network error. Please check your internet connection and retry.'
+      };
     }
   }
 
-  /* ---- Public PII-Free Bootstrap Loader ---- */
-  function getBootstrap() {
-    if (!_bootstrapPromise) {
+  let _bootstrapPromise = null;
+  function getBootstrap(force) {
+    if (!_bootstrapPromise || force) {
       _bootstrapPromise = api('config.public.bootstrap', {}, { silentAuthRedirect: true })
-        .then((res) => (res && res.ok ? res.data : {}))
+        .then((res) => (res && res.ok && res.data ? res.data : {}))
         .catch(() => ({}));
     }
     return _bootstrapPromise;
   }
 
-  /* ---- Zero-Cost Google Sign-In (GIS OAuth 2.0 #36) ---- */
+  /* ==========================================================================
+   * GOOGLE IDENTITY SERVICES (GIS) — STRICT INTENT GATE (STAFF / ESTORE ONLY)
+   * ========================================================================== */
+  let _gisLoadPromise = null;
   function loadGisScript() {
-    if (_gisScriptPromise) return _gisScriptPromise;
-    _gisScriptPromise = new Promise((resolve, reject) => {
-      if (global.google && global.google.accounts && global.google.accounts.id) {
-        resolve();
-        return;
-      }
-      const s = document.createElement('script');
-      s.src = 'https://accounts.google.com/gsi/client';
-      s.async = true;
-      s.defer = true;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Google Sign-In library failed to load.'));
-      document.head.appendChild(s);
-    });
-    return _gisScriptPromise;
-  }
-
-  const googleAuth = {
-    async initButton(containerId, opts) {
-      opts = opts || {};
-      const container = document.getElementById(containerId);
-      if (!container) return;
-
-      const boot = await getBootstrap();
-      const clientId = String(boot.googleClientId || '').trim();
-      if (!clientId) {
-        container.innerHTML =
-          '<div class="gpn-muted" style="text-align:center;font-size:0.8rem">' +
-          'Google Sign-In ready once Admin adds Google OAuth Client ID in Settings.' +
-          '</div>';
-        return;
-      }
-
-      try {
-        await loadGisScript();
-        global.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: async (response) => {
-            if (!response || !response.credential) {
-              toast('Google Sign-In cancelled.', 'warn');
-              return;
-            }
-            const intent = typeof opts.getIntent === 'function' ? opts.getIntent() : (opts.intent || 'PORTAL');
-            toast('Verifying Google account...', 'info');
-            const res = await api('auth.google.login', {
-              idToken: response.credential,
-              intent: intent
-            }, { silentAuthRedirect: true });
-
-            if (!res.ok) {
-              if (typeof opts.onError === 'function') opts.onError(res.error || 'Google Sign-In failed.');
-              else toast(res.error || 'Google Sign-In failed.', 'err');
-              return;
-            }
-
-            auth.setSession(res.data.token, res.data.user);
-            if (typeof opts.onSuccess === 'function') {
-              opts.onSuccess(res.data);
-              return;
-            }
-            window.location.href = getRoleHomeUrl(res.data.user.role);
-          }
-        });
-
-        container.innerHTML = '';
-        global.google.accounts.id.renderButton(container, {
-          theme: 'filled_blue',
-          size: 'large',
-          type: 'standard',
-          shape: 'pill',
-          text: opts.buttonText || 'continue_with',
-          width: Math.min(320, Math.max(240, container.clientWidth || 300))
-        });
-      } catch (err) {
-        container.innerHTML = '<div class="gpn-muted" style="font-size:0.8rem">Unable to load Google Sign-In right now. Use ID &amp; Password below.</div>';
-      }
+    if (global.google && global.google.accounts && global.google.accounts.id) {
+      return Promise.resolve(true);
     }
-  };
-
-  /* ---- Razorpay Checkout Loader & Launcher (#7, #34) ---- */
-  function loadRazorpayScript() {
-    if (_rzpScriptPromise) return _rzpScriptPromise;
-    _rzpScriptPromise = new Promise((resolve, reject) => {
-      if (global.Razorpay) { resolve(); return; }
-      const s = document.createElement('script');
-      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      s.async = true;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Razorpay Checkout script failed to load.'));
-      document.head.appendChild(s);
-    });
-    return _rzpScriptPromise;
+    if (!_gisLoadPromise) {
+      _gisLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => reject(new Error('Could not load Google Sign-In script.'));
+        document.head.appendChild(s);
+      });
+    }
+    return _gisLoadPromise;
   }
 
-  const razorpay = {
-    async openCheckout(opts) {
-      opts = opts || {};
-      const boot = await getBootstrap();
-      const key = String(opts.key || boot.razorpayKeyId || '').trim();
-      if (!key) {
-        toast('Online Razorpay Checkout is not configured yet. Please contact GPN Office.', 'warn');
-        return false;
-      }
-      try {
-        await loadRazorpayScript();
-      } catch (err) {
-        toast(err.message, 'err');
-        return false;
-      }
+  async function renderGoogleButton(container, opts) {
+    opts = opts || {};
+    const intent = String(opts.intent || '').toUpperCase();
+    if (intent !== 'STAFF' && intent !== 'ESTORE') {
+      throw new Error('Google Sign-In intent must be STAFF or ESTORE.');
+    }
+    const el = (typeof container === 'string') ? document.getElementById(container) : container;
+    if (!el) return { ok: false };
 
-      const rzp = new global.Razorpay({
-        key: key,
-        amount: Math.round(Number(opts.amountPaise || (Number(opts.amountInr || 0) * 100))),
-        currency: 'INR',
-        name: 'Guided Path Noida',
-        description: opts.description || 'GPN Central Payment',
-        image: URLS.LOGO,
-        notes: opts.notes || {},
-        prefill: opts.prefill || {},
-        theme: { color: '#0A192F' },
-        handler: function (response) {
-          toast('Payment received! Confirming with GPN server...', 'ok');
-          if (typeof opts.onSuccess === 'function') opts.onSuccess(response);
-        },
-        modal: {
-          ondismiss: function () {
-            if (typeof opts.onDismiss === 'function') opts.onDismiss();
+    const boot = await getBootstrap();
+    const clientId = String(boot.googleClientId || '').trim();
+    if (!clientId) {
+      el.innerHTML =
+        '<div class="gpn-alert gpn-alert-warn" style="margin:0;font-size:0.82rem">' +
+        'Google Sign-In is not configured yet (missing GOOGLE_OAUTH_CLIENT_ID in backend).</div>';
+      return { ok: false, reason: 'MISSING_CLIENT_ID' };
+    }
+
+    try {
+      await loadGisScript();
+      el.innerHTML = '';
+      global.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (response) => {
+          if (!response || !response.credential) {
+            if (opts.onError) opts.onError('Google sign-in was cancelled.');
+            return;
           }
+          if (opts.onStart) opts.onStart();
+          const res = await api('auth.google.login', {
+            idToken: response.credential,
+            intent: intent,
+            phone: opts.phone || ''
+          }, { silentAuthRedirect: true });
+
+          if (!res.ok) {
+            if (opts.onError) opts.onError(res.error || 'Google Sign-In failed.', res);
+            else toast(res.error || 'Google Sign-In failed.', 'err');
+            return;
+          }
+          auth.setSession(res.data.token, res.data.user);
+          if (opts.onSuccess) opts.onSuccess(res.data);
         }
       });
-      rzp.open();
-      return true;
+      global.google.accounts.id.renderButton(el, {
+        theme: opts.theme || 'filled_blue',
+        size: opts.size || 'large',
+        shape: 'pill',
+        text: opts.text || 'continue_with',
+        width: Math.min(340, Math.max(240, el.clientWidth || 300))
+      });
+      return { ok: true };
+    } catch (err) {
+      el.innerHTML = '<div class="gpn-alert gpn-alert-err" style="margin:0;font-size:0.82rem">' + esc(err.message) + '</div>';
+      return { ok: false };
     }
-  };
+  }
 
-  /* ---- Forced & Voluntary Change Password Modal ---- */
-  function openChangePasswordModal(forced) {
+  /* ==========================================================================
+   * UNIFIED 7-LAYER RAZORPAY CHECKOUT ENGINE (FEE / WALLET / ESTORE)
+   * 1-Step Server-Computed Order + Instant Cryptographic Verify & Fulfill
+   * ========================================================================== */
+  let _rzpLoadPromise = null;
+  function loadRazorpayScript() {
+    if (typeof global.Razorpay === 'function') return Promise.resolve(true);
+    if (!_rzpLoadPromise) {
+      _rzpLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => reject(new Error('Could not load Razorpay Checkout. Please check your connection.'));
+        document.head.appendChild(s);
+      });
+    }
+    return _rzpLoadPromise;
+  }
+
+  async function startRazorpayCheckout(orderPayload, callbacks) {
+    callbacks = callbacks || {};
+    const user = auth.getUser();
+    if (!auth.getToken() || !user) {
+      toast('Please sign in before making a payment.', 'warn');
+      return { ok: false, code: 'UNAUTHORIZED' };
+    }
+
+    if (callbacks.onStatus) callbacks.onStatus('Creating secure server order...');
+    const createRes = await api('payments.razorpay.createOrder', orderPayload);
+    if (!createRes.ok) {
+      toast(createRes.error || 'Could not initialize payment order.', 'err');
+      if (callbacks.onError) callbacks.onError(createRes);
+      return createRes;
+    }
+
+    const od = createRes.data || {};
+    const keyId = od.razorpayKeyId || od.keyId || (await getBootstrap()).razorpayKeyId;
+    if (!keyId || !od.razorpayOrderId) {
+      const errObj = { ok: false, error: 'Payment gateway order details incomplete.' };
+      toast(errObj.error, 'err');
+      if (callbacks.onError) callbacks.onError(errObj);
+      return errObj;
+    }
+
+    try {
+      await loadRazorpayScript();
+    } catch (e) {
+      toast(e.message, 'err');
+      if (callbacks.onError) callbacks.onError({ ok: false, error: e.message });
+      return { ok: false, error: e.message };
+    }
+
+    return new Promise((resolve) => {
+      const rzp = new global.Razorpay({
+        key: keyId,
+        amount: Number(od.amountPaise || Math.round(Number(od.amountInr || 0) * 100)),
+        currency: 'INR',
+        name: 'Guided Path Noida',
+        description: od.description || ('GPN ' + String(orderPayload.flow || 'Payment')),
+        image: URLS.LOGO,
+        order_id: od.razorpayOrderId,
+        prefill: {
+          name: user.displayName || '',
+          email: user.email || '',
+          contact: user.phone || ''
+        },
+        theme: { color: '#0A192F' },
+        modal: {
+          ondismiss: () => {
+            if (callbacks.onDismiss) callbacks.onDismiss(od);
+            resolve({ ok: false, cancelled: true });
+          }
+        },
+        handler: async (rzpResp) => {
+          if (callbacks.onStatus) callbacks.onStatus('Verifying payment cryptographically...');
+          const verRes = await api('payments.razorpay.verifyAndFulfill', {
+            razorpay_order_id: rzpResp.razorpay_order_id,
+            razorpay_payment_id: rzpResp.razorpay_payment_id,
+            razorpay_signature: rzpResp.razorpay_signature,
+            flow: orderPayload.flow,
+            referenceId: od.referenceId || od.orderId || orderPayload.cycleId || ''
+          });
+          if (verRes.ok) {
+            toast('Payment verified & confirmed!', 'ok');
+            if (callbacks.onSuccess) callbacks.onSuccess(verRes.data, od);
+          } else {
+            toast(verRes.error || 'Payment verification pending. Please check receipts shortly.', 'warn');
+            if (callbacks.onError) callbacks.onError(verRes);
+          }
+          resolve(verRes);
+        }
+      });
+      rzp.on('payment.failed', (failEvt) => {
+        const msg = (failEvt && failEvt.error && failEvt.error.description) || 'Payment failed.';
+        toast(msg, 'err');
+        if (callbacks.onError) callbacks.onError({ ok: false, error: msg });
+        resolve({ ok: false, error: msg });
+      });
+      rzp.open();
+    });
+  }
+
+  /* ==========================================================================
+   * PASSWORD INPUT HELPER & FORCED / VOLUNTARY PASSWORD MODAL
+   * ========================================================================== */
+  function pwFieldHtml(id, label, placeholder, opts) {
+    opts = opts || {};
+    return (
+      '<div class="gpn-field' + (opts.mt ? ' gpn-mt' : '') + '">' +
+        '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
+        '<div class="gpn-pw-wrap">' +
+          '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+            (opts.required !== false ? ' required' : '') +
+            (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
+            (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
+          '>' +
+          '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">👁</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openChangePasswordModal(forced, opts) {
+    opts = opts || {};
+    const skipCurrent = Boolean(opts.skipCurrent);
     const note = forced
-      ? '<div class="gpn-alert gpn-alert-warn"><strong>First-Login Security Check:</strong> Set a new private password (minimum 8 characters) before accessing your dashboard.</div>'
-      : '<p class="gpn-muted" style="margin-top:0">Choose a strong password of at least 8 characters.</p>';
+      ? '<div class="gpn-alert gpn-alert-warn"><strong>First-Login Security Check:</strong> Please set your personal password (minimum 8 characters) to continue. Your temporary code will be permanently erased once updated.</div>'
+      : (skipCurrent
+          ? '<p class="gpn-muted">Set a direct password (minimum 8 characters) so you can also sign in with your Student ID anytime.</p>'
+          : '<p class="gpn-muted">Choose a strong personal password of at least 8 characters.</p>');
 
     const html =
       note +
       '<form id="gpnChangePwForm">' +
-        '<div class="gpn-field"><label for="gpnCurPw">Current Password</label><input class="gpn-input" type="password" id="gpnCurPw" required autocomplete="current-password"></div>' +
-        '<div class="gpn-field gpn-mt"><label for="gpnNewPw">New Password (min 8 chars)</label><input class="gpn-input" type="password" id="gpnNewPw" required minlength="8" autocomplete="new-password"></div>' +
-        '<div class="gpn-field gpn-mt"><label for="gpnConfPw">Confirm New Password</label><input class="gpn-input" type="password" id="gpnConfPw" required minlength="8" autocomplete="new-password"></div>' +
-        '<div id="gpnPwErr" class="gpn-muted gpn-mt" style="color:var(--gpn-err)"></div>' +
+        (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
         '<div class="gpn-flex gpn-mt">' +
-          '<button type="submit" class="gpn-btn gpn-btn-gold" id="gpnPwSubmitBtn">Update Password</button>' +
-          (forced ? '<button type="button" class="gpn-btn gpn-btn-outline" id="gpnPwLogoutBtn">Logout</button>' : '') +
+          '<button type="submit" class="gpn-btn gpn-btn-gold" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+          (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
         '</div>' +
       '</form>';
 
-    openModal(forced ? 'Set New Password Required' : 'Change Password', html, { locked: Boolean(forced) });
+    openModal(forced ? 'Set New Password Required' : 'Change Password', html, { locked: Boolean(forced), size: 'sm' });
 
     const logoutBtn = document.getElementById('gpnPwLogoutBtn');
     if (logoutBtn) logoutBtn.addEventListener('click', () => auth.logout());
 
     document.getElementById('gpnChangePwForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cur = document.getElementById('gpnCurPw').value;
+      const curEl = document.getElementById('gpnCurPw');
+      const cur = curEl ? curEl.value : '';
       const nw = document.getElementById('gpnNewPw').value;
       const cf = document.getElementById('gpnConfPw').value;
       const errEl = document.getElementById('gpnPwErr');
@@ -525,9 +1270,10 @@
       btn.disabled = true;
       btn.textContent = 'Updating...';
 
-      const res = await api('auth.changePassword', { currentPassword: cur, newPassword: nw });
+      // Strictly calls auth.password.change (whitelisted for Must_Change_Password=TRUE)
+      const res = await api('auth.password.change', { currentPassword: cur, newPassword: nw });
       btn.disabled = false;
-      btn.textContent = 'Update Password';
+      btn.textContent = t('update_password', 'Update Password');
 
       if (!res.ok) {
         errEl.textContent = res.error || 'Could not update password.';
@@ -535,42 +1281,200 @@
       }
 
       const u = auth.getUser();
-      if (u) { u.mustChangePassword = false; auth.setSession(auth.getToken(), u); }
+      if (u) {
+        u.mustChangePassword = false;
+        u.hasDirectPassword = true;
+        auth.setSession(auth.getToken(), u);
+      }
       closeModal(true);
       toast('Password updated successfully!', 'ok');
       if (forced) window.location.reload();
     });
   }
 
-  /* ---- Global Report Error Modal (Blocked on Admin Dashboard per #40) ---- */
-  function openReportErrorModal(pageName, tabName) {
+  /* ==========================================================================
+   * SELF-SERVICE 👤 PROFILE MODAL (Two Tabs: Contact & Profile + Change Password)
+   * ========================================================================== */
+  function openProfileModal(opts) {
+    opts = opts || {};
     const user = auth.getUser();
-    if (user && isStaffRole(user.role) && window.location.pathname.indexOf('admin.html') >= 0) {
-      toast('Admins manage incoming user reports inside Overview → Error Reports.', 'info');
-      return;
-    }
+    if (!user) { toast('Please sign in first.', 'warn'); return; }
 
-    const html =
-      '<p class="gpn-muted" style="margin-top:0">Found a bug or wrong data? Send a quick report directly to Guided Path Noida support.</p>' +
-      '<form id="gpnErrRepForm">' +
-        '<div class="gpn-field"><label for="gpnErrPage">Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc(pageName || document.title) + ' — ' + esc(tabName || 'General') + '" readonly></div>' +
-        '<div class="gpn-field gpn-mt"><label for="gpnErrDesc">Describe the issue</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="What happened and what did you tap?"></textarea></div>' +
-        '<div id="gpnErrMsg" class="gpn-muted gpn-mt" style="color:var(--gpn-err)"></div>' +
-        '<div class="gpn-flex gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary" id="gpnErrSendBtn">Submit Error Report</button><button type="button" class="gpn-btn gpn-btn-outline" id="gpnErrCancelBtn">Cancel</button></div>' +
+    const role = String(user.role || '').toUpperCase();
+    const isGoogle = String(user.authMethod || '').toUpperCase() === 'GOOGLE' || String(user.authMethod || '').toUpperCase() === 'GOOGLE_LINKED_SWITCH';
+    const isStudent = role === 'STUDENT';
+    const isParent = role === 'PARENT';
+    const isCustomer = role === 'CUSTOMER';
+    const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(role);
+    const activeTab = opts.tab === 'password' ? 'password' : 'contact';
+
+    const contactFields =
+      '<div class="gpn-alert" style="margin-bottom:12px">' +
+        '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') • ' + statusBadge(role) +
+        (user.className ? ' • <span class="gpn-badge gpn-badge-gold">' + esc(user.className) + '</span>' : '') +
+      '</div>' +
+      (isStudent
+        ? '<p class="gpn-muted" style="margin-top:0">You can update your own Student Email. Parent Mobile stays protected and can be changed only via the Parent Portal or GPN Admin.</p>'
+        : '') +
+      '<form id="gpnProfContactForm">' +
+        (isCustomer || isStaff
+          ? '<div class="gpn-field"><label>Display Name</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
+          : '') +
+        '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
+          '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
+        ((isParent || isCustomer || isStaff)
+          ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
+            '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent || isCustomer ? ' required' : '') + '></div>'
+          : '') +
+        ((isParent || isCustomer) && !isGoogle
+          ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
+          : '') +
+        '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
+        '</div>' +
       '</form>';
 
-    openModal('Report an Error', html);
+    const pwNoCurrent = isGoogle || user.hasDirectPassword === false;
+    const pwPanel =
+      '<form id="gpnProfPwForm">' +
+        (pwNoCurrent
+          ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
+          : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-gold" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+        '</div>' +
+      '</form>';
 
-    const cancelBtn = document.getElementById('gpnErrCancelBtn');
-    if (cancelBtn) cancelBtn.addEventListener('click', () => closeModal());
+    const body =
+      '<div class="gpn-tabs">' +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">👤 ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">🔑 ' + esc(t('tab_password', 'Change Password')) + '</button>' +
+        helpIcon('profile') +
+      '</div>' +
+      '<div id="gpnProfTabContact" class="' + (activeTab === 'contact' ? '' : 'gpn-hidden') + '">' + contactFields + '</div>' +
+      '<div id="gpnProfTabPassword" class="' + (activeTab === 'password' ? '' : 'gpn-hidden') + '">' + pwPanel + '</div>';
+
+    openModal('👤 ' + t('profile_title', 'My Profile & Security'), body, { size: 'sm' });
+
+    document.querySelectorAll('[data-proftab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.proftab;
+        document.querySelectorAll('[data-proftab]').forEach((b) => b.classList.toggle('active', b.dataset.proftab === target));
+        document.getElementById('gpnProfTabContact').classList.toggle('gpn-hidden', target !== 'contact');
+        document.getElementById('gpnProfTabPassword').classList.toggle('gpn-hidden', target !== 'password');
+      });
+    });
+
+    const cForm = document.getElementById('gpnProfContactForm');
+    if (cForm) {
+      cForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('gpnProfErr');
+        errEl.textContent = '';
+
+        const payload = {};
+        const nameEl = document.getElementById('gpnProfName');
+        const emailEl = document.getElementById('gpnProfEmail');
+        const phoneEl = document.getElementById('gpnProfPhone');
+        const curPwEl = document.getElementById('gpnProfCurPw');
+
+        if (nameEl) {
+          if (isCustomer) payload.fullName = nameEl.value.trim();
+          else payload.displayName = nameEl.value.trim();
+        }
+        if (emailEl) payload.email = emailEl.value.trim();
+        if (phoneEl) {
+          const ph = phoneEl.value.trim();
+          if (ph && !isValidPhone10(ph)) {
+            errEl.textContent = 'Please enter a valid 10-digit Indian mobile number (starts with 6-9).';
+            return;
+          }
+          payload.phone = ph ? cleanPhone10(ph) : '';
+        }
+        if (curPwEl) payload.currentPassword = curPwEl.value;
+
+        const btn = document.getElementById('gpnProfSaveBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        const res = await api('auth.profile.update', payload);
+        btn.disabled = false;
+        btn.textContent = t('save_changes', 'Save Changes');
+
+        if (!res.ok) {
+          errEl.textContent = res.error || 'Could not update profile.';
+          return;
+        }
+        const u = auth.getUser();
+        if (u) {
+          if (res.data.email !== undefined) u.email = res.data.email;
+          if (res.data.phone !== undefined) u.phone = res.data.phone;
+          if (res.data.displayName) u.displayName = res.data.displayName;
+          auth.setSession(auth.getToken(), u);
+        }
+        toast('Profile updated successfully!', 'ok');
+        closeModal(true);
+        if (opts.onUpdated) opts.onUpdated(res.data);
+      });
+    }
+
+    const pForm = document.getElementById('gpnProfPwForm');
+    if (pForm) {
+      pForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('gpnProfPwErr');
+        errEl.textContent = '';
+        const oldEl = document.getElementById('gpnProfOldPw');
+        const cur = oldEl ? oldEl.value : '';
+        const nw = document.getElementById('gpnProfNewPw').value;
+        const cf = document.getElementById('gpnProfConfPw').value;
+
+        if (nw.length < 8) { errEl.textContent = 'New password must be at least 8 characters.'; return; }
+        if (nw !== cf) { errEl.textContent = 'Passwords do not match.'; return; }
+
+        const btn = document.getElementById('gpnProfPwBtn');
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+        const res = await api('auth.password.change', { currentPassword: cur, newPassword: nw });
+        btn.disabled = false;
+        btn.textContent = t('update_password', 'Update Password');
+
+        if (!res.ok) {
+          errEl.textContent = res.error || 'Could not update password.';
+          return;
+        }
+        const u = auth.getUser();
+        if (u) {
+          u.mustChangePassword = false;
+          u.hasDirectPassword = true;
+          auth.setSession(auth.getToken(), u);
+        }
+        toast('Password updated successfully!', 'ok');
+        closeModal(true);
+      });
+    }
+  }
+
+  /* ==========================================================================
+   * GLOBAL REPORT ISSUE MODAL
+   * ========================================================================== */
+  function openReportErrorModal(pageName, tabName) {
+    const html =
+      '<p class="gpn-muted" style="margin-top:0">Facing a display issue, wrong data, or broken button? Send a quick note directly to Guided Path Noida support.</p>' +
+      '<form id="gpnErrRepForm">' +
+        '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
+        '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
+      '</form>';
+
+    openModal('⚠ ' + t('report_issue_title', 'Report an Issue'), html, { size: 'sm' });
 
     document.getElementById('gpnErrRepForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const desc = document.getElementById('gpnErrDesc').value.trim();
-      const errMsg = document.getElementById('gpnErrMsg');
-      errMsg.textContent = '';
-      if (desc.length < 5) { errMsg.textContent = 'Please enter at least 5 characters.'; return; }
-
       const btn = document.getElementById('gpnErrSendBtn');
       btn.disabled = true;
       btn.textContent = 'Sending...';
@@ -583,17 +1487,248 @@
       }, { silentAuthRedirect: true });
 
       btn.disabled = false;
-      btn.textContent = 'Submit Error Report';
+      btn.textContent = t('submit_report', 'Submit Report');
       if (res.ok) {
         closeModal(true);
-        toast('Report ' + (res.data.reportId || '') + ' sent to GPN Support.', 'ok');
+        toast('Report ' + (res.data.reportId || '') + ' logged for GPN Support.', 'ok');
       } else {
-        errMsg.textContent = res.error || 'Failed to send report.';
+        toast(res.error || 'Could not send report. Please retry.', 'err');
       }
     });
   }
 
-  /* ---- Post-Login ONLY WhatsApp Support Widget (Student / Parent / Customer) ---- */
+  /* ==========================================================================
+   * UNIFIED NATIVE PWA APP SHELL (Bottom Nav <1024px + Left Rail + Slide Drawer)
+   * ========================================================================== */
+  function renderAppShell(cfg) {
+    cfg = cfg || {};
+    const user = cfg.user || auth.getUser() || {};
+    const items = Array.isArray(cfg.items) ? cfg.items : [];
+    const drawerExtras = Array.isArray(cfg.drawerItems) ? cfg.drawerItems : [];
+    const onSelect = typeof cfg.onSelect === 'function' ? cfg.onSelect : () => {};
+
+    document.body.classList.add('gpn-has-bottom-nav');
+
+    // Clean any previous injected shell navs
+    ['gpnBottomNav', 'gpnDrawerBackdrop', 'gpnMenuDrawer'].forEach((id) => {
+      const old = document.getElementById(id);
+      if (old) old.remove();
+    });
+
+    // 1. Desktop Left Rail (if railId provided)
+    const railEl = cfg.railId ? document.getElementById(cfg.railId) : null;
+    if (railEl) {
+      let railHtml = '<div class="gpn-rail-section">' + esc(cfg.railTitle || 'Navigation') + '</div>';
+      items.forEach((it) => {
+        if (it.href) {
+          railHtml +=
+            '<a class="gpn-nav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+              '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
+            '</a>';
+        } else {
+          railHtml +=
+            '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(it.id) + '">' +
+              '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
+              (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+            '</button>';
+        }
+      });
+      if (drawerExtras.length) {
+        railHtml += '<div class="gpn-rail-section">Quick Links</div>';
+        drawerExtras.forEach((ex) => {
+          if (ex.href) {
+            railHtml +=
+              '<a class="gpn-nav-btn" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+                '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+              '</a>';
+          } else if (ex.id) {
+            railHtml +=
+              '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(ex.id) + '">' +
+                '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+              '</button>';
+          }
+        });
+      }
+      railEl.innerHTML = railHtml;
+    }
+
+    // 2. Mobile / Tablet Fixed 3D Bottom Nav (5 slots: first 4 + Menu)
+    const bottomItems = Array.isArray(cfg.bottomItems) && cfg.bottomItems.length
+      ? cfg.bottomItems.slice(0, 4)
+      : items.slice(0, 4);
+
+    const bnav = document.createElement('nav');
+    bnav.id = 'gpnBottomNav';
+    bnav.className = 'gpn-bottom-nav gpn-no-print';
+    bnav.setAttribute('aria-label', 'App Navigation');
+
+    let bHtml = bottomItems.map((it) => {
+      if (it.href) {
+        return (
+          '<a class="gpn-bnav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+            '<span class="gpn-bnav-ico">' + esc(it.icon || '•') + '</span>' +
+            '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+          '</a>'
+        );
+      }
+      return (
+        '<button type="button" class="gpn-bnav-btn" data-shell-id="' + esc(it.id) + '">' +
+          '<span class="gpn-bnav-ico">' + esc(it.icon || '•') + '</span>' +
+          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+          (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    const fifthLabel = cfg.moreLabel || t('nav_menu', 'Menu');
+    bHtml +=
+      '<button type="button" class="gpn-bnav-btn" id="gpnOpenMenuBtn">' +
+        '<span class="gpn-bnav-ico">☰</span>' +
+        '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
+      '</button>';
+    bnav.innerHTML = bHtml;
+    document.body.appendChild(bnav);
+
+    // 3. Slide-Out ☰ Menu Drawer
+    const backdrop = document.createElement('div');
+    backdrop.id = 'gpnDrawerBackdrop';
+    backdrop.className = 'gpn-drawer-backdrop gpn-no-print';
+
+    const drawer = document.createElement('aside');
+    drawer.id = 'gpnMenuDrawer';
+    drawer.className = 'gpn-drawer gpn-no-print';
+    drawer.setAttribute('aria-label', 'Menu Drawer');
+
+    const overflowItems = items.slice(4);
+    const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(String(user.role || '').toUpperCase());
+
+    let dItemsHtml = '';
+    if (overflowItems.length) {
+      dItemsHtml += overflowItems.map((it) =>
+        '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(it.id) + '">' +
+          '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
+        '</button>'
+      ).join('');
+      dItemsHtml += '<hr class="gpn-divider">';
+    }
+
+    drawerExtras.forEach((ex) => {
+      if (ex.href) {
+        dItemsHtml +=
+          '<a class="gpn-drawer-item" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+            '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+          '</a>';
+      } else if (ex.id) {
+        dItemsHtml +=
+          '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(ex.id) + '">' +
+            '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+          '</button>';
+      }
+    });
+
+    dItemsHtml +=
+      '<a class="gpn-drawer-item" href="' + esc(resolvePage('digital/index.html')) + '">🏛️ ' + esc(t('menu_digital', 'Rules & Info Hub')) + '</a>' +
+      '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">🌐 ' + esc(t('visit_website', 'Visit GPN Website ↗')) + '</a>' +
+      (user && user.userId
+        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">👤 ' + esc(t('menu_profile', 'My Profile & Password')) + '</button>'
+        : '') +
+      '<div class="gpn-between" style="padding:6px 2px">' +
+        '<span class="gpn-muted" style="font-weight:700">Language / भाषा</span>' +
+        renderLangSwitchHtml() +
+      '</div>' +
+      '<button type="button" class="gpn-drawer-item" id="gpnDrawerHelpBtn">💡 ' + esc(t('menu_help', 'Quick Help Guide')) + '</button>' +
+      (!isStaff
+        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerReportBtn">⚠ ' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</button>'
+        : '') +
+      (user && user.userId
+        ? '<button type="button" class="gpn-drawer-item danger" id="gpnDrawerLogoutBtn">🚪 ' + esc(t('logout', 'Logout')) + '</button>'
+        : '<a class="gpn-drawer-item" href="' + esc(resolvePage('index.html')) + '">🏠 App Home</a>');
+
+    drawer.innerHTML =
+      '<div class="gpn-drawer-head">' +
+        '<div class="gpn-brand">' +
+          '<img src="' + esc(URLS.LOGO) + '" alt="GPN" onerror="this.src=\'' + svgFallback('logo') + '\'">' +
+          '<div class="gpn-brand-text"><div class="gpn-brand-title">Guided Path Noida</div><div class="gpn-brand-sub">v' + esc(VERSION) + '</div></div>' +
+        '</div>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnDrawerCloseBtn" aria-label="Close menu">✕</button>' +
+      '</div>' +
+      '<div class="gpn-drawer-body">' +
+        (user && user.userId
+          ? '<div class="gpn-drawer-profile">' +
+              '<div style="font-weight:800;color:var(--gpn-gold);font-size:1rem">' + esc(user.displayName || user.userId) + '</div>' +
+              '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' • ' + esc(user.role) + (user.className ? ' • ' + esc(user.className) : '') + '</div>' +
+            '</div>'
+          : '') +
+        dItemsHtml +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    function openDrawer() {
+      backdrop.classList.add('open');
+      drawer.classList.add('open');
+      syncBodyScrollLock();
+    }
+    function closeDrawer() {
+      backdrop.classList.remove('open');
+      drawer.classList.remove('open');
+      syncBodyScrollLock();
+    }
+
+    document.getElementById('gpnOpenMenuBtn').addEventListener('click', openDrawer);
+    document.getElementById('gpnDrawerCloseBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    const profBtn = document.getElementById('gpnDrawerProfileBtn');
+    if (profBtn) profBtn.addEventListener('click', () => { closeDrawer(); openProfileModal(); });
+
+    const helpBtn = document.getElementById('gpnDrawerHelpBtn');
+    if (helpBtn) helpBtn.addEventListener('click', () => { closeDrawer(); openHelp(cfg.helpTopic || 'home'); });
+
+    const repBtn = document.getElementById('gpnDrawerReportBtn');
+    if (repBtn) repBtn.addEventListener('click', () => { closeDrawer(); openReportErrorModal(cfg.pageName || document.title, 'Menu'); });
+
+    const outBtn = document.getElementById('gpnDrawerLogoutBtn');
+    if (outBtn) outBtn.addEventListener('click', () => { closeDrawer(); auth.logout(); });
+
+    function setActive(id) {
+      document.querySelectorAll('[data-shell-id]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.shellId === id);
+      });
+    }
+
+    function wireClicks(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('[data-shell-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.shellId;
+          closeDrawer();
+          setActive(id);
+          onSelect(id);
+        });
+      });
+    }
+    wireClicks(railEl);
+    wireClicks(bnav);
+    wireClicks(drawer);
+
+    return {
+      openDrawer,
+      closeDrawer,
+      setActive,
+      updateBadge(id, count) {
+        document.querySelectorAll('[data-badge-for="' + id + '"]').forEach((b) => {
+          b.textContent = count > 0 ? String(count) : '';
+          b.style.display = count > 0 ? 'inline-flex' : 'none';
+        });
+      }
+    };
+  }
+
+  /* ==========================================================================
+   * POST-LOGIN WHATSAPP SUPPORT WIDGET (Student / Parent Only)
+   * ========================================================================== */
   async function initSupportWidget() {
     if (!auth.getToken()) return;
     const res = await api('auth.supportContacts', {}, { silentAuthRedirect: true });
@@ -606,44 +1741,53 @@
     btn.id = 'gpnWaFab';
     btn.className = 'gpn-wa-fab gpn-no-print';
     btn.type = 'button';
-    btn.textContent = '💬 WhatsApp Support';
+    btn.innerHTML = '💬 <span>WhatsApp Support</span>';
     btn.addEventListener('click', () => {
       const items = res.data.contacts.map((c) =>
         '<div class="gpn-card" style="margin-bottom:10px">' +
-          '<div><strong>' + esc(c.displayName) + '</strong> (' + esc(c.adminId) + ')</div>' +
-          '<div class="gpn-muted" style="margin:4px 0">' + esc(c.email || '') + '</div>' +
-          '<div class="gpn-flex gpn-mt">' +
-            '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener" href="' + esc(c.whatsappUrl) + '">Chat on WhatsApp</a>' +
-            '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" target="_blank" rel="noopener" href="' + esc(c.aboutUrl || URLS.ABOUT) + '">About Profile</a>' +
+          '<div style="font-weight:800;color:var(--gpn-gold)">' + esc(c.fullName || c.displayName) + '</div>' +
+          '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' • ' + esc(c.email || '') + '</div>' +
+          '<div class="gpn-flex gpn-mt-sm">' +
+            '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener noreferrer" href="' + esc(c.whatsappUrl) + '">💬 Chat on WhatsApp</a>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(resolvePage('digital/#about')) + '">About Faculty</a>' +
           '</div>' +
         '</div>'
       ).join('');
-      openModal('GPN Support Contacts', items);
+      openModal('💬 Guided Path Noida Support', items, { size: 'sm' });
     });
     document.body.appendChild(btn);
   }
 
-  /* ---- Dynamic Social Icon Renderer & Footer Loader (#39, COR-18) ---- */
-  function renderSocialChip(s) {
-    const iconType = String(s.Icon_Type || s.Platform || '').trim().toLowerCase();
-    const label = s.Label || s.Platform || 'Link';
-    const url = s.URL || '#';
-    let inner = '';
-    if (s.Icon_URL && String(s.Icon_URL).trim()) {
-      inner = '<img src="' + esc(s.Icon_URL) + '" alt="' + esc(label) + '" loading="lazy" decoding="async">';
-    } else if (SOCIAL_SVGS[iconType]) {
-      inner = SOCIAL_SVGS[iconType];
-    } else if (iconType.indexOf('twitter') >= 0) {
-      inner = SOCIAL_SVGS.x;
-    } else if (iconType.indexOf('mail') >= 0) {
-      inner = SOCIAL_SVGS.email;
-    } else {
-      inner = SOCIAL_SVGS.website;
-    }
-    return '<a class="gpn-social-chip" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</a>';
+  /* ==========================================================================
+   * CONTEXTUAL PLAIN POLICY LINKS & DYNAMIC FOOTER (Strictly digital/#...)
+   * ========================================================================== */
+  const POLICY_MAP = {
+    fees: { label: 'Fee Payment Guide', labelHi: 'फीस भुगतान गाइड', hash: 'digital/#fees' },
+    refunds: { label: 'Refund Policy', labelHi: 'रिफंड नीति', hash: 'digital/#refunds' },
+    'exam-rules': { label: 'Online Exam Rules', labelHi: 'ऑनलाइन परीक्षा नियम', hash: 'digital/#exam-rules' },
+    privacy: { label: 'Privacy Policy', labelHi: 'गोपनीयता नीति', hash: 'digital/#privacy' },
+    disclaimer: { label: 'Disclaimer', labelHi: 'अस्वीकरण', hash: 'digital/#disclaimer' },
+    about: { label: 'About GPN', labelHi: 'हमारे बारे में', hash: 'digital/#about' },
+    contact: { label: 'Contact & Locate Us', labelHi: 'संपर्क और पता', hash: 'digital/#contact' },
+    'online-presence': { label: 'Online Presence', labelHi: 'आधिकारिक चैनल', hash: 'digital/#online-presence' }
+  };
+
+  function contextualPolicyLinks(keys) {
+    const list = Array.isArray(keys) ? keys : ['privacy', 'refunds'];
+    const isHi = currentLang === 'hi';
+    return (
+      '<div class="gpn-policy-inline">' +
+      list.map((k) => {
+        const p = POLICY_MAP[k];
+        if (!p) return '';
+        return '<a href="' + esc(resolvePage(p.hash)) + '">' + esc(isHi ? p.labelHi : p.label) + '</a>';
+      }).filter(Boolean).join('<span>•</span>') +
+      '</div>'
+    );
   }
 
-  async function initFooter(targetId) {
+  async function initFooter(targetId, opts) {
+    opts = opts || {};
     const el = document.getElementById(targetId || 'gpnFooter');
     if (!el) return;
 
@@ -651,11 +1795,12 @@
     let tagline = 'Learn • Practice • Grow | Sector 62, Noida';
     let copyright = '© 2026 Guided Path Noida. All rights reserved.';
     let links = [
-      { label: 'Home', url: URLS.WEBSITE },
       { label: 'About Us', url: URLS.ABOUT },
-      { label: 'Fees', url: URLS.FEES },
+      { label: 'Fee Payment Guide', url: URLS.FEES },
       { label: 'Refund Policy', url: URLS.REFUNDS },
-      { label: 'Contact', url: URLS.CONTACT }
+      { label: 'Privacy Policy', url: URLS.PRIVACY },
+      { label: 'Contact & Locate', url: URLS.CONTACT },
+      { label: '🌐 Visit GPN Website ↗', url: URLS.WEBSITE, external: true }
     ];
     let socials = [];
 
@@ -671,139 +1816,320 @@
       }
     } catch (e) {}
 
+    // Ensure Website Bridge exists
+    if (!links.some((l) => String(l.url || '').indexOf('www.guidedpathnoida.in') >= 0)) {
+      links.push({ label: '🌐 Visit GPN Website ↗', url: URLS.WEBSITE, external: true });
+    }
+
+    const showReport = opts.hideReport !== true;
     el.innerHTML =
-      '<div style="font-weight:700;color:var(--gpn-gold)">' + esc(brand) + '</div>' +
-      '<div class="gpn-muted">' + esc(tagline) + '</div>' +
+      '<div style="font-weight:800;color:var(--gpn-gold);font-size:1rem">' + esc(brand) + '</div>' +
+      '<div class="gpn-muted" style="margin-top:2px">' + esc(tagline) + '</div>' +
       '<div class="gpn-footer-links">' +
-        links.map((l) => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>').join('') +
+        links.map((l) => {
+          const isExt = l.external || /^https:\/\/www\.guidedpathnoida\.in/i.test(String(l.url || ''));
+          return '<a href="' + esc(l.url) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(l.label) + '</a>';
+        }).join('') +
       '</div>' +
       (socials.length
-        ? '<div class="gpn-footer-socials">' + socials.map(renderSocialChip).join('') + '</div>'
+        ? '<div class="gpn-footer-socials">' +
+          socials.map((s) => {
+            const pKey = String(s.Platform || 'web').toLowerCase().replace(/\s+/g, '-');
+            return (
+              '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
+                imgWithFallback(s.Icon_URL || ('assets/social/' + pKey + '.jpg'), pKey, s.Platform || 'Social') +
+                '<span>' + esc(s.Label || s.Platform) + '</span>' +
+              '</a>'
+            );
+          }).join('') +
+          '</div>'
         : '') +
-      '<div style="font-size:0.78rem;margin-top:8px">' + esc(copyright) + '</div>';
+      (showReport
+        ? '<div class="gpn-report-strip">' +
+            '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">⚠ ' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</button>' +
+          '</div>'
+        : '') +
+      '<div class="gpn-muted" style="font-size:0.76rem;margin-top:8px">' + esc(copyright) + '</div>';
   }
 
-  /* ---- Printable / Save-as-PDF Helper & Welcome Kit PDF (#13) ---- */
-  function printHtml(title, bodyHtml) {
+  /* ==========================================================================
+   * OFFICIAL PURE-WHITE PDF STANDARD (A4 — ZERO Dark #0A192F Header Fills)
+   * ========================================================================== */
+  function printPureWhitePdf(title, bodyHtml, opts) {
+    opts = opts || {};
     const win = window.open('', '_blank', 'width=860,height=920');
-    if (!win) { toast('Please allow popups to print or save as PDF.', 'warn'); return; }
+    if (!win) {
+      toast('Please allow popups in your browser to print or save as PDF.', 'warn');
+      return;
+    }
+    const css =
+      "@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap');" +
+      '@page{size:A4;margin:14mm}' +
+      '*{box-sizing:border-box}' +
+      'html,body{margin:0;padding:0;background:#FFFFFF !important;color:#111827;font-family:"Segoe UI",Roboto,"Noto Sans Devanagari",Arial,sans-serif;font-size:13px;line-height:1.48}' +
+      '.wrap{max-width:790px;margin:0 auto;padding:18px 20px;background:#FFFFFF}' +
+      'h1,h2,h3,h4{color:#0A192F;margin:0 0 8px;font-weight:800}' +
+      'a{color:#0A192F;text-decoration:underline}' +
+      '.hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0A192F;padding-bottom:10px;margin-bottom:14px}' +
+      '.hdr-left{display:flex;align-items:center;gap:12px}' +
+      '.hdr img{width:54px;height:54px;border-radius:50%;border:2px solid #0A192F;object-fit:cover}' +
+      '.box{border:1px solid #CBD5E1;border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#FFFFFF;break-inside:avoid}' +
+      '.meta{font-size:11.5px;color:#334155}' +
+      'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;background:#FFFFFF}' +
+      'th,td{border:1px solid #CBD5E1;padding:7px 9px;text-align:left;background:#FFFFFF;color:#111827;vertical-align:top}' +
+      'thead th{background:#FFFFFF !important;color:#0A192F !important;font-weight:800;border-bottom:2px solid #0A192F !important}' +
+      '.no-print{display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}' +
+      '.pbtn{padding:8px 16px;border-radius:8px;border:1px solid #0A192F;background:#FFFFFF;color:#0A192F;font-weight:700;cursor:pointer}' +
+      '.pbtn-main{background:#0A192F;color:#FFFFFF}' +
+      '@media print{.no-print{display:none !important}.wrap{padding:0}}';
+
+    win.document.open();
     win.document.write(
-      '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-      '<style>@page{size:A4;margin:14mm}body{font-family:Segoe UI,Arial,sans-serif;color:#0f172a;padding:20px;max-width:790px;margin:auto;line-height:1.45}h1,h2,h3{color:#0A192F;margin:0 0 8px}table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#0A192F;color:#FFD54F;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #0A192F;padding-bottom:10px;margin-bottom:14px}.hdr-left{display:flex;align-items:center;gap:12px}.hdr img{width:56px;height:56px;border-radius:50%;border:2px solid #FFD54F}.meta{font-size:12px;color:#475569}.box{border:1px solid #cbd5e1;border-left:4px solid #0A192F;border-radius:6px;padding:10px 12px;margin:10px 0;background:#f8fafc}.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#0A192F;color:#FFD54F;font-weight:700;font-size:12px}@media print{.no-print{display:none}body{padding:0}}</style>' +
-      '</head><body>' +
-      '<div class="no-print" style="text-align:right;margin-bottom:12px"><button onclick="window.print()" style="padding:9px 18px;background:#0A192F;color:#FFD54F;border:none;border-radius:6px;cursor:pointer;font-weight:700">🖨 Print / Save as PDF</button></div>' +
-      bodyHtml +
+      '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + esc(title || 'Guided Path Noida Document') + '</title>' +
+      '<style>' + css + (opts.extraCss || '') + '</style></head><body>' +
+      '<div class="no-print">' +
+        '<button class="pbtn pbtn-main" onclick="window.print()">🖨️ Print / Save as PDF</button>' +
+        '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
+      '</div>' +
+      '<div class="wrap">' + bodyHtml + '</div>' +
       '</body></html>'
     );
     win.document.close();
   }
 
-  function printWelcomeKit(data) {
-    if (!data || !data.student) { toast('Welcome Kit data unavailable.', 'err'); return; }
-    const b = data.brand || {};
-    const s = data.student || {};
-    const p = data.parent || null;
-    const lg = data.loginGuide || {};
-    const pol = data.policies || {};
-    const batches = Array.isArray(data.batches) ? data.batches : [];
-    const contacts = Array.isArray(data.supportContacts) ? data.supportContacts : [];
+  /* ==========================================================================
+   * PURE-SVG MINOR vs MAJOR PERFORMANCE TREND CHART (Zero External Libraries)
+   * Reused inside Student Portal, Parent Portal, and Pure-White Report Cards.
+   * ========================================================================== */
+  function renderSvgTrendChart(points, opts) {
+    opts = opts || {};
+    const data = Array.isArray(points) ? points : [];
+    if (!data.length) {
+      return '<div class="gpn-center gpn-muted">No test scores available yet for trend graph.</div>';
+    }
+    const printMode = Boolean(opts.printMode);
+    const W = 560, H = 200, padL = 38, padR = 16, padT = 18, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const axisClr = printMode ? '#475569' : '#64748B';
+    const gridClr = printMode ? '#E2E8F0' : 'rgba(148,184,230,0.16)';
+    const textClr = printMode ? '#111827' : '#CBD5E1';
+    const minorClr = printMode ? '#0369A1' : '#22D3EE';
+    const majorClr = printMode ? '#B45309' : '#FACC15';
 
-    const batchHtml = batches.length
-      ? '<table><thead><tr><th>Batch ID</th><th>Batch Name</th><th>Subject</th><th>Days</th><th>Timing</th></tr></thead><tbody>' +
-        batches.map((x) => '<tr><td>' + esc(x.Batch_ID) + '</td><td>' + esc(x.Batch_Name) + '</td><td>' + esc(x.Subject) + '</td><td>' + esc(x.Days_Schedule) + '</td><td>' + esc(x.Timing) + '</td></tr>').join('') +
-        '</tbody></table>'
-      : '<p class="meta">Batch assignment will be updated shortly by Guided Path Noida Administration.</p>';
+    const xAt = (i) => padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+    const yAt = (pct) => padT + plotH - (Math.max(0, Math.min(100, Number(pct) || 0)) / 100) * plotH;
 
-    const html =
-      '<div class="hdr">' +
-        '<div class="hdr-left">' +
-          '<img src="' + esc(b.logo || URLS.LOGO) + '" alt="GPN Logo">' +
-          '<div><h2>' + esc(b.name || 'Guided Path Noida') + '</h2><div class="meta">Official Student &amp; Parent Welcome Kit • Session ' + esc(b.session || '2026-27') + '</div></div>' +
+    let grid = '';
+    [0, 25, 50, 75, 100].forEach((v) => {
+      const y = yAt(v).toFixed(1);
+      grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + gridClr + '" stroke-width="1"/>';
+      grid += '<text x="' + (padL - 6) + '" y="' + (Number(y) + 4) + '" text-anchor="end" font-size="10" fill="' + axisClr + '">' + v + '%</text>';
+    });
+
+    const minorPts = [];
+    const majorPts = [];
+    let dots = '';
+    let xLabels = '';
+    const step = Math.max(1, Math.ceil(data.length / 7));
+
+    data.forEach((pt, idx) => {
+      const x = xAt(idx);
+      const y = yAt(pt.pct);
+      const isMajor = String(pt.type || '').toUpperCase() === 'MAJOR';
+      if (isMajor) majorPts.push(x.toFixed(1) + ',' + y.toFixed(1));
+      else minorPts.push(x.toFixed(1) + ',' + y.toFixed(1));
+
+      const fill = isMajor ? majorClr : minorClr;
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isMajor ? '5.5' : '4') + '" fill="' + fill + '" stroke="' + (printMode ? '#FFF' : '#0A192F') + '" stroke-width="1.5">' +
+        '<title>' + esc((pt.label || '') + ': ' + Math.round(Number(pt.pct) || 0) + '% (' + (isMajor ? 'Major' : 'Minor') + ')') + '</title></circle>';
+
+      if (idx % step === 0 || idx === data.length - 1) {
+        const lbl = String(pt.label || '').slice(0, 10);
+        xLabels += '<text x="' + x.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="' + textClr + '">' + esc(lbl) + '</text>';
+      }
+    });
+
+    const allLine = data.map((pt, i) => xAt(i).toFixed(1) + ',' + yAt(pt.pct).toFixed(1)).join(' ');
+
+    return (
+      '<div style="width:100%;overflow:hidden">' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
+          grid +
+          '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
+          (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
+          dots + xLabels +
+        '</svg>' +
+        '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
         '</div>' +
-        '<div class="meta" style="text-align:right"><strong>Issued:</strong> ' + esc(b.issuedDate || todayIST()) + '<br>' + esc(b.address || 'Sector 62, Noida') + '</div>' +
-      '</div>' +
-
-      '<h3>1. Student Profile</h3>' +
-      '<table><tbody>' +
-        '<tr><th style="width:24%">Student ID</th><td><span class="pill">' + esc(s.Student_ID) + '</span></td><th style="width:24%">Full Name</th><td><strong>' + esc(s.Student_Name) + '</strong></td></tr>' +
-        '<tr><th>Class &amp; Board</th><td>' + esc(s.Class) + ' (' + esc(s.Board || 'CBSE') + ')</td><th>Date of Joining</th><td><strong>' + esc(s.DOJ) + '</strong></td></tr>' +
-        '<tr><th>Mode</th><td>' + esc(s.Mode) + '</td><th>Monthly Fee</th><td>' + formatINR(s.Monthly_Fee) + '</td></tr>' +
-        '<tr><th>School</th><td>' + esc(s.School_Name || '-') + '</td><th>Student Email</th><td>' + esc(s.Student_Email || '-') + '</td></tr>' +
-      '</tbody></table>' +
-
-      '<h3>2. Linked Parent / Guardian Account</h3>' +
-      '<table><tbody>' +
-        '<tr><th style="width:24%">Parent ID</th><td><span class="pill">' + esc(p ? p.Parent_ID : 'Pending') + '</span></td><th style="width:24%">Parent Name</th><td><strong>' + esc((p && p.Parent_Name) || s.Father_Name || '-') + '</strong></td></tr>' +
-        '<tr><th>Verified Mobile</th><td><strong>' + esc(s.Parent_Phone) + '</strong></td><th>Parent Email</th><td>' + esc((p && p.Parent_Email) || s.Parent_Email || '-') + '</td></tr>' +
-      '</tbody></table>' +
-
-      '<h3>3. Assigned Batch Schedule</h3>' +
-      batchHtml +
-
-      '<h3>4. Portal Login Guide</h3>' +
-      '<div class="box">' +
-        '<div><strong>Portal URL:</strong> ' + esc(lg.portalUrl || URLS.PORTAL) + '</div>' +
-        '<div><strong>Option 1 — Mobile / ID Login:</strong> Enter Student ID (<strong>' + esc(lg.studentId) + '</strong>), Parent ID (<strong>' + esc(lg.parentId || '-') + '</strong>), or 10-digit mobile (<strong>' + esc(lg.verifiedMobile) + '</strong>).</div>' +
-        '<div style="margin-top:4px">' + esc(lg.initialPasswordNote || '') + '</div>' +
-        '<div style="margin-top:4px"><strong>Option 2 — Google Sign-In:</strong> ' + esc(lg.googleSignInNote || '') + '</div>' +
-      '</div>' +
-
-      '<h3>5. Core Institutional Policies</h3>' +
-      '<div class="box">' +
-        '<div><strong>Monthly Fees:</strong> ' + esc(pol.feePolicy || '') + '</div>' +
-        '<div style="margin-top:6px"><strong>Online Exams:</strong> ' + esc(pol.examPolicy || '') + '</div>' +
-      '</div>' +
-
-      '<h3>6. Official Support Contacts</h3>' +
-      '<table><thead><tr><th>ID</th><th>Role</th><th>Name</th><th>Email</th></tr></thead><tbody>' +
-        contacts.map((c) => '<tr><td>' + esc(c.adminId) + '</td><td>' + esc(c.displayName) + '</td><td>' + esc(c.fullName || '') + '</td><td>' + esc(c.email) + '</td></tr>').join('') +
-      '</tbody></table>' +
-      '<div class="meta" style="margin-top:12px;text-align:center">Website: ' + esc(b.website || URLS.WEBSITE) + ' • Generated ' + esc(data.generatedAt || todayIST()) + ' IST</div>';
-
-    printHtml('GPN Welcome Kit — ' + s.Student_ID + ' ' + s.Student_Name, html);
+      '</div>'
+    );
   }
 
-  /* ---- PWA Registration ---- */
+  /* ==========================================================================
+   * PWA INSTALL PROMPT & ROOT-SCOPE SERVICE WORKER REGISTRATION (/sw.js)
+   * ========================================================================== */
+  let _deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    window.dispatchEvent(new CustomEvent('gpn:installready'));
+  });
+
+  const pwa = {
+    isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    },
+    canInstall() {
+      return Boolean(_deferredInstallPrompt) && !pwa.isStandalone();
+    },
+    async promptInstall() {
+      if (!_deferredInstallPrompt) {
+        toast('Use your browser menu → "Add to Home Screen" to install the GPN App.', 'info');
+        return false;
+      }
+      _deferredInstallPrompt.prompt();
+      const choice = await _deferredInstallPrompt.userChoice;
+      _deferredInstallPrompt = null;
+      return Boolean(choice && choice.outcome === 'accepted');
+    }
+  };
+
   function registerSW() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
   }
 
+  /* ==========================================================================
+   * GLOBAL DELEGATED EVENT LISTENERS (Lang, Help (!), Password 👁, Esc, Report)
+   * ========================================================================== */
+  document.addEventListener('click', (e) => {
+    const langBtn = e.target.closest('.gpn-lang-btn');
+    if (langBtn && langBtn.dataset.lang) {
+      setLang(langBtn.dataset.lang);
+      return;
+    }
+
+    const helpBtn = e.target.closest('[data-gpn-help]');
+    if (helpBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openHelp(helpBtn.getAttribute('data-gpn-help'));
+      return;
+    }
+
+    const pwBtn = e.target.closest('[data-pw-toggle]');
+    if (pwBtn) {
+      const targetId = pwBtn.getAttribute('data-pw-toggle');
+      const inp = document.getElementById(targetId);
+      if (inp) {
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        pwBtn.textContent = isPw ? '🙈' : '👁';
+      }
+      return;
+    }
+
+    const repBtn = e.target.closest('[data-gpn-report-trigger]');
+    if (repBtn) {
+      e.preventDefault();
+      openReportErrorModal(document.title, repBtn.getAttribute('data-gpn-report-trigger') || 'General');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const conf = document.getElementById('gpnConfirmBackdrop');
+      if (conf) {
+        const cancel = document.getElementById('gpnConfCancel');
+        if (cancel) cancel.click();
+        return;
+      }
+      const modal = document.getElementById('gpnModalBackdrop');
+      if (modal && modal.dataset.locked !== 'true') {
+        closeModal();
+        return;
+      }
+      const drawer = document.querySelector('.gpn-drawer.open');
+      if (drawer) {
+        drawer.classList.remove('open');
+        const bd = document.getElementById('gpnDrawerBackdrop');
+        if (bd) bd.classList.remove('open');
+        syncBodyScrollLock();
+      }
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyI18nToDom(document);
+  });
+
+  /* ==========================================================================
+   * EXPORT GLOBAL GPN NAMESPACE
+   * ========================================================================== */
   global.GPN = {
+    VERSION,
     API_URL,
     URLS,
     CLASSES,
-    SOCIAL_SVGS,
     api,
-    auth,
     getBootstrap,
-    googleAuth,
-    razorpay,
-    utils: {
-      cleanPhone10,
-      isValidIndianPhone10,
-      formatDateIST,
-      todayIST,
-      isStaffRole,
-      roleAllowedClient,
-      getRoleHomeUrl
+    auth,
+    cart,
+    google: { renderButton: renderGoogleButton },
+    payments: { startCheckout: startRazorpayCheckout },
+    i18n: {
+      getLang: () => currentLang,
+      setLang,
+      t,
+      apply: applyI18nToDom,
+      switchHtml: renderLangSwitchHtml,
+      loadPack: loadLangPack
     },
+    t,
+    pwa,
+    resolveAsset,
+    resolvePage,
     ui: {
       esc,
       formatINR,
+      formatDateIST,
+      isValidPhone10,
+      cleanPhone10,
+      classOptionsHtml,
       statusBadge,
-      classOptions,
+      sanitizeRichHtml,
       toast,
       openModal,
       closeModal,
-      bindDrawer,
-      renderSocialChip,
-      printHtml,
-      printWelcomeKit,
+      confirm: confirmDialog,
+      helpIcon,
+      openHelp,
+      pwFieldHtml,
+      imgWithFallback,
+      svgFallback,
+      contextualPolicyLinks,
+      renderAppShell,
+      renderSvgTrendChart,
+      printPureWhitePdf,
+      printHtml: printPureWhitePdf,
+      skeletonCards: (n) =>
+        '<div class="gpn-grid gpn-grid-3">' +
+        Array.from({ length: n || 3 }).map(() => '<div class="gpn-skeleton gpn-skeleton-card"></div>').join('') +
+        '</div>',
+      skeletonRows: (n) =>
+        '<div>' +
+        Array.from({ length: n || 4 }).map(() => '<div class="gpn-skeleton gpn-skeleton-line"></div>').join('') +
+        '</div>',
       empty: (msg) => '<div class="gpn-center gpn-muted">' + esc(msg || 'No records found.') + '</div>',
       loading: (msg) => '<div class="gpn-center gpn-muted">' + esc(msg || 'Loading...') + '</div>'
     },
+    openProfileModal,
     openChangePasswordModal,
     openReportErrorModal,
     initSupportWidget,
