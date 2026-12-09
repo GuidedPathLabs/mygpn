@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portal Login — Guided Path Noida</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/app.css">
+  <style>
+    .auth-wrap {
+      max-width: 470px;
+      margin: 22px auto 34px;
+      padding: 0 14px;
+    }
+    .auth-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gpn-gold);
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 10px;
+      background: #0A192F;
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .role-pill {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 184, 230, 0.24);
+      background: linear-gradient(180deg, #1B3458 0%, #132746 100%);
+      color: var(--gpn-text);
+      font-family: var(--gpn-font);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #081224;
+      transition: transform 0.14s var(--gpn-ease);
+    }
+    .role-pill.active {
+      background: linear-gradient(180deg, #EAB308 0%, #CA8A04 100%);
+      color: #061325;
+      border-color: rgba(254, 240, 138, 0.65);
+      box-shadow: 0 3px 0 #854D0E, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .role-pill:active { transform: translateY(2px) scale(0.97); }
+    .otp-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+  </style>
+</head>
+<body>
+  <header class="gpn-topbar">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="topLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="app_name">Guided Path Noida</div>
+        <div class="gpn-brand-sub" data-i18n="app_sub">GPN Central Hub • 2026–27</div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <div id="loginLangSlot"></div>
+      <button type="button" class="gpn-help-btn" id="loginHelpBtn" data-gpn-help="student-login" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" id="backHomeBtn" href="./index.html" data-i18n="back_home">← Back to Home</a>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <!-- Standard Student / Parent Login Card (Zero Google Sign-In) -->
+    <section class="gpn-card gpn-card-gold" id="loginCard">
+      <img class="auth-logo" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="cardLogo">
+      <h1 class="gpn-card-title" id="loginHeading" style="justify-content:center;width:100%;font-size:1.2rem;margin-bottom:4px" data-i18n="student_login_title">Student Portal Login</h1>
+      <p class="gpn-muted" id="loginSubtext" style="text-align:center;margin:0 0 16px">Enter your official portal credentials</p>
+
+      <div class="role-switch" role="tablist" aria-label="Select Portal">
+        <button type="button" class="role-pill active" id="tabStudent" data-role="STUDENT">🎓 Student</button>
+        <button type="button" class="role-pill" id="tabParent" data-role="PARENT">👨‍👩‍👧 Parent</button>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="gpn-field">
+          <label id="idLabel" for="loginId" data-i18n="student_id">Student ID</label>
+          <input class="gpn-input" id="loginId" placeholder="Enter your Student ID" required autocomplete="username">
+        </div>
+
+        <div class="gpn-field gpn-mt">
+          <label for="loginPw" data-i18n="password">Password</label>
+          <div class="gpn-pw-wrap">
+            <input class="gpn-input" id="loginPw" type="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="gpn-pw-toggle" data-pw-toggle="loginPw" aria-label="Show or hide password" title="Show/Hide Password">👁</button>
+          </div>
+        </div>
+
+        <div id="loginStatusBox" class="gpn-mt gpn-hidden"></div>
+
+        <button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-lg gpn-btn-block gpn-mt" id="loginSubmitBtn">
+          <span data-i18n="sign_in">Sign In</span>
+        </button>
+      </form>
+
+      <!-- Online Self-Registration Entry (Student tab only; gated by ONLINE_SELF_REG_ENABLED) -->
+      <div id="selfRegLinkWrap" class="gpn-center gpn-mt gpn-hidden" style="padding:10px 0 2px">
+        <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" id="btnOpenSelfReg">
+          ✨ <span data-i18n="new_online_student">New Online Student? Register Free</span>
+        </button>
+      </div>
+
+      <hr class="gpn-divider">
+      <div id="loginPolicyLinks" style="display:flex;justify-content:center"></div>
+      <div class="gpn-report-strip">
+        <button type="button" class="gpn-report-link" data-gpn-report-trigger="Portal Login">
+          ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Online-Only Student Free Self-Registration (?register=online) -->
+    <section class="gpn-card gpn-card-gold gpn-hidden" id="registerCard">
+      <div class="gpn-between gpn-mb">
+        <h2 class="gpn-card-title">✨ Online Student Registration</h2>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnBackToLogin">← Back to Login</button>
+      </div>
+      <p class="gpn-muted" style="margin-top:0">
+        Register free for Online Exams &amp; Digital Study Packs. Verify your 10-digit WhatsApp mobile number first.
+      </p>
+
+      <div id="regDisabledBox" class="gpn-alert gpn-alert-warn gpn-hidden">
+        Online self-registration is currently paused by Guided Path Noida Admin. Please contact the office for admission.
+      </div>
+
+      <div id="regFormWrap">
+        <div class="otp-row">
+          <div class="gpn-field">
+            <label for="regPhone">10-Digit Mobile / WhatsApp Number</label>
+            <input class="gpn-input" id="regPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile">
+          </div>
+          <button type="button" class="gpn-btn gpn-btn-primary" id="btnSendOtp">Send OTP</button>
+        </div>
+
+        <div id="otpStatusBox" class="gpn-mt-sm gpn-hidden"></div>
+
+        <form id="selfRegForm" class="gpn-mt gpn-hidden">
+          <div class="gpn-field">
+            <label for="regOtp">6-Digit WhatsApp OTP</label>
+            <input class="gpn-input" id="regOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required>
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regName">Student Full Name</label>
+            <input class="gpn-input" id="regName" placeholder="Full Name" required>
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regFather">Father's / Guardian Name</label>
+            <input class="gpn-input" id="regFather" placeholder="Father's / Guardian Name">
+          </div>
+          <div class="gpn-grid gpn-grid-2 gpn-mt-sm" style="gap:10px">
+            <div class="gpn-field">
+              <label for="regClass">Class</label>
+              <select class="gpn-select" id="regClass" required></select>
+            </div>
+            <div class="gpn-field">
+              <label for="regBoard">Board</label>
+              <select class="gpn-select" id="regBoard">
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE">ICSE</option>
+                <option value="UP Board">UP Board</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regSchool">School Name (Optional)</label>
+            <input class="gpn-input" id="regSchool" placeholder="Your school name">
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regEmail">Email Address</label>
+            <input class="gpn-input" id="regEmail" type="email" placeholder="student@example.com" required>
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regPw">Create Password (min 8 chars)</label>
+            <div class="gpn-pw-wrap">
+              <input class="gpn-input" id="regPw" type="password" minlength="8" placeholder="At least 8 characters" required autocomplete="new-password">
+              <button type="button" class="gpn-pw-toggle" data-pw-toggle="regPw" aria-label="Show or hide password">👁</button>
+            </div>
+          </div>
+          <div class="gpn-field gpn-mt-sm">
+            <label for="regPw2">Confirm Password</label>
+            <div class="gpn-pw-wrap">
+              <input class="gpn-input" id="regPw2" type="password" minlength="8" placeholder="Re-enter password" required autocomplete="new-password">
+              <button type="button" class="gpn-pw-toggle" data-pw-toggle="regPw2" aria-label="Show or hide password">👁</button>
+            </div>
+          </div>
+
+          <div id="regErrBox" class="gpn-mt-sm gpn-hidden"></div>
+
+          <button type="submit" class="gpn-btn gpn-btn-ok gpn-btn-lg gpn-btn-block gpn-mt" id="btnRegSubmit">
+            Complete Registration
+          </button>
+        </form>
+
+        <div id="regSuccessBox" class="gpn-hidden gpn-mt"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+      const initialRole = String(params.get('role') || 'student').toUpperCase() === 'PARENT' ? 'PARENT' : 'STUDENT';
+      const startInReg = params.get('register') === 'online';
+
+      GPN.registerSW();
+      document.getElementById('loginLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
+
+      // Logo fallbacks
+      ['topLogo', 'cardLogo'].forEach((id) => {
+        const img = document.getElementById(id);
+        if (img) img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+      });
+
+      if (isEmbed) {
+        document.getElementById('backHomeBtn').href = './index.html?embed=1';
+      }
+
+      document.getElementById('loginPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['privacy', 'exam-rules', 'contact']);
+      document.getElementById('regClass').innerHTML = GPN.ui.classOptionsHtml('', { placeholder: 'Select Class' });
+
+      // Redirect immediately if already logged in (non-embed)
+      const existing = GPN.auth.getUser();
+      if (!isEmbed && GPN.auth.getToken() && existing && existing.role) {
+        if (['STUDENT', 'PARENT'].includes(existing.role)) {
+          window.location.replace('./portal.html');
+          return;
+        }
+      }
+
+      let currentRole = initialRole;
+      let selfRegEnabled = true;
+
+      const loginCard = document.getElementById('loginCard');
+      const registerCard = document.getElementById('registerCard');
+      const idLabel = document.getElementById('idLabel');
+      const loginId = document.getElementById('loginId');
+      const loginPw = document.getElementById('loginPw');
+      const loginHeading = document.getElementById('loginHeading');
+      const loginHelpBtn = document.getElementById('loginHelpBtn');
+      const statusBox = document.getElementById('loginStatusBox');
+      const selfRegWrap = document.getElementById('selfRegLinkWrap');
+
+      function applyRoleUI() {
+        document.getElementById('tabStudent').classList.toggle('active', currentRole === 'STUDENT');
+        document.getElementById('tabParent').classList.toggle('active', currentRole === 'PARENT');
+        statusBox.classList.add('gpn-hidden');
+        statusBox.innerHTML = '';
+
+        if (currentRole === 'STUDENT') {
+          loginHeading.textContent = GPN.t('student_login_title', 'Student Portal Login');
+          idLabel.textContent = GPN.t('student_id', 'Student ID');
+          loginId.placeholder = 'Enter your Student ID';
+          loginId.type = 'text';
+          loginId.inputMode = 'text';
+          loginHelpBtn.setAttribute('data-gpn-help', 'student-login');
+          selfRegWrap.classList.toggle('gpn-hidden', !selfRegEnabled);
+        } else {
+          loginHeading.textContent = GPN.t('parent_login_title', 'Parent Portal Login');
+          idLabel.textContent = GPN.t('parent_id_or_mobile', 'Parent ID or 10-Digit Mobile');
+          loginId.placeholder = 'Enter Parent ID or 10-digit mobile';
+          loginId.type = 'text';
+          loginId.inputMode = 'text';
+          loginHelpBtn.setAttribute('data-gpn-help', 'parent-login');
+          selfRegWrap.classList.add('gpn-hidden');
+        }
+      }
+
+      document.getElementById('tabStudent').addEventListener('click', () => { currentRole = 'STUDENT'; applyRoleUI(); });
+      document.getElementById('tabParent').addEventListener('click', () => { currentRole = 'PARENT'; applyRoleUI(); });
+      window.addEventListener('gpn:langchange', () => {
+        applyRoleUI();
+        document.getElementById('loginPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['privacy', 'exam-rules', 'contact']);
+      });
+
+      function showLoginMode() {
+        registerCard.classList.add('gpn-hidden');
+        loginCard.classList.remove('gpn-hidden');
+      }
+      function showRegisterMode() {
+        loginCard.classList.add('gpn-hidden');
+        registerCard.classList.remove('gpn-hidden');
+        document.getElementById('regDisabledBox').classList.toggle('gpn-hidden', selfRegEnabled);
+        document.getElementById('regFormWrap').classList.toggle('gpn-hidden', !selfRegEnabled);
+      }
+
+      document.getElementById('btnOpenSelfReg').addEventListener('click', showRegisterMode);
+      document.getElementById('btnBackToLogin').addEventListener('click', showLoginMode);
+
+      // Load Public Bootstrap (checks ONLINE_SELF_REG_ENABLED)
+      GPN.getBootstrap().then((boot) => {
+        selfRegEnabled = boot.onlineSelfRegEnabled !== false;
+        applyRoleUI();
+        if (startInReg) showRegisterMode();
+      });
+      applyRoleUI();
+      if (startInReg) showRegisterMode();
+
+      function showStatus(html, type) {
+        statusBox.className = 'gpn-mt gpn-alert ' + (type ? ('gpn-alert-' + type) : '');
+        statusBox.innerHTML = html;
+      }
+
+      // Sign-In Submit (Student: ID + Password strictly | Parent: ID/Mobile + Password)
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusBox.classList.add('gpn-hidden');
+        const identifier = loginId.value.trim();
+        const password = loginPw.value;
+        if (!identifier || !password) return;
+
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = GPN.t('signing_in', 'Signing in...');
+
+        const res = await GPN.api('auth.login', {
+          portal: currentRole,
+          identifier: identifier,
+          password: password
+        }, { silentAuthRedirect: true });
+
+        btn.disabled = false;
+        btn.innerHTML = '<span>' + GPN.ui.esc(GPN.t('sign_in', 'Sign In')) + '</span>';
+
+        if (!res.ok) {
+          if (res.code === 'PENDING_APPROVAL') {
+            showStatus(
+              '<strong>⏳ Verification Pending:</strong> ' + GPN.ui.esc(res.error || 'Your online registration is awaiting Admin approval (typically within 24 hours).'),
+              'warn'
+            );
+            return;
+          }
+          if (res.code === 'INACTIVE_90D') {
+            const sid = (res.extra && res.extra.studentId) || identifier.toUpperCase();
+            const already = Boolean(res.extra && res.extra.reactivationRequestedAt);
+            showStatus(
+              '<div><strong>⏸ Account Paused (90-Day Inactivity):</strong> ' + GPN.ui.esc(res.error) + '</div>' +
+              (already
+                ? '<div class="gpn-mt-sm">✅ Reactivation request already logged on ' + GPN.ui.esc(res.extra.reactivationRequestedAt) + '.</div>'
+                : '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnReqReactivate">🔄 ' + GPN.ui.esc(GPN.t('request_reactivation', 'Request Reactivation')) + '</button></div>'),
+              'warn'
+            );
+            const rBtn = document.getElementById('btnReqReactivate');
+            if (rBtn) {
+              rBtn.addEventListener('click', async () => {
+                rBtn.disabled = true;
+                rBtn.textContent = 'Sending request...';
+                const rr = await GPN.api('auth.requestReactivation', { studentId: sid }, { silentAuthRedirect: true });
+                if (rr.ok) {
+                  showStatus('✅ ' + GPN.ui.esc(rr.data.message || 'Reactivation request sent to Guided Path Noida Admin.'), 'ok');
+                } else {
+                  rBtn.disabled = false;
+                  rBtn.textContent = GPN.t('request_reactivation', 'Request Reactivation');
+                  GPN.ui.toast(rr.error || 'Could not send request.', 'err');
+                }
+              });
+            }
+            return;
+          }
+          showStatus(GPN.ui.esc(res.error || 'Invalid credentials. Please check and try again.'), 'err');
+          return;
+        }
+
+        const token = res.data.token;
+        const user = res.data.user;
+
+        // Cross-origin Blogger ?embed=1 breakout handoff (#gpn_token=...)
+        if (isEmbed) {
+          const breakoutUrl = 'https://my.guidedpathnoida.in/portal.html#gpn_token=' + encodeURIComponent(token);
+          try {
+            window.top.location.href = breakoutUrl;
+          } catch (err) {
+            window.open(breakoutUrl, '_top') || (window.location.href = breakoutUrl);
+          }
+          return;
+        }
+
+        GPN.auth.setSession(token, user);
+        window.location.replace('./portal.html');
+      });
+
+      // ---- Online Student Free Self-Registration (WhatsApp OTP) ----
+      let otpCooldownTimer = null;
+      const sendOtpBtn = document.getElementById('btnSendOtp');
+      const otpStatusBox = document.getElementById('otpStatusBox');
+      const regForm = document.getElementById('selfRegForm');
+      const regErrBox = document.getElementById('regErrBox');
+      const regSuccessBox = document.getElementById('regSuccessBox');
+
+      function startOtpCooldown(sec) {
+        let rem = sec;
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = 'Resend (' + rem + 's)';
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = setInterval(() => {
+          rem--;
+          if (rem <= 0) {
+            clearInterval(otpCooldownTimer);
+            sendOtpBtn.disabled = false;
+            sendOtpBtn.textContent = 'Resend OTP';
+          } else {
+            sendOtpBtn.textContent = 'Resend (' + rem + 's)';
+          }
+        }, 1000);
+      }
+
+      sendOtpBtn.addEventListener('click', async () => {
+        const rawPhone = document.getElementById('regPhone').value.trim();
+        const phone = GPN.ui.cleanPhone10(rawPhone);
+        if (!phone) {
+          otpStatusBox.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
+          otpStatusBox.textContent = 'Please enter a valid 10-digit Indian mobile number (starts with 6–9).';
+          return;
+        }
+
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = 'Sending...';
+        const res = await GPN.api('online.selfRegister.sendOtp', { phone: phone }, { silentAuthRedirect: true });
+
+        if (!res.ok) {
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = 'Send OTP';
+          otpStatusBox.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
+          otpStatusBox.textContent = res.error || 'Could not send OTP.';
+          return;
+        }
+
+        otpStatusBox.className = 'gpn-mt-sm gpn-alert gpn-alert-ok';
+        otpStatusBox.textContent = res.data.dryRunNotice
+          ? res.data.dryRunNotice
+          : 'OTP sent to WhatsApp +91-' + phone + '. Valid for 10 minutes.';
+        regForm.classList.remove('gpn-hidden');
+        startOtpCooldown(45);
+      });
+
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        regErrBox.classList.add('gpn-hidden');
+
+        const phone = GPN.ui.cleanPhone10(document.getElementById('regPhone').value);
+        const otp = document.getElementById('regOtp').value.trim();
+        const name = document.getElementById('regName').value.trim();
+        const father = document.getElementById('regFather').value.trim();
+        const cls = document.getElementById('regClass').value;
+        const board = document.getElementById('regBoard').value;
+        const school = document.getElementById('regSchool').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const pw = document.getElementById('regPw').value;
+        const pw2 = document.getElementById('regPw2').value;
+
+        function showRegErr(msg) {
+          regErrBox.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
+          regErrBox.textContent = msg;
+        }
+
+        if (!phone) return showRegErr('Valid 10-digit mobile number is required.');
+        if (!/^\d{6}$/.test(otp)) return showRegErr('Please enter the 6-digit OTP.');
+        if (!cls) return showRegErr('Please select your Class.');
+        if (pw.length < 8) return showRegErr('Password must be at least 8 characters.');
+        if (pw !== pw2) return showRegErr('Passwords do not match.');
+
+        const btn = document.getElementById('btnRegSubmit');
+        btn.disabled = true;
+        btn.textContent = 'Submitting Registration...';
+
+        const res = await GPN.api('online.selfRegister.submit', {
+          studentName: name,
+          fatherName: father,
+          phone: phone,
+          otp: otp,
+          email: email,
+          password: pw,
+          className: cls,
+          board: board,
+          schoolName: school
+        }, { silentAuthRedirect: true });
+
+        btn.disabled = false;
+        btn.textContent = 'Complete Registration';
+
+        if (!res.ok) {
+          showRegErr(res.error || 'Registration failed. Please check your OTP and try again.');
+          return;
+        }
+
+        regForm.classList.add('gpn-hidden');
+        otpStatusBox.classList.add('gpn-hidden');
+        regSuccessBox.className = 'gpn-mt gpn-alert gpn-alert-ok';
+        regSuccessBox.innerHTML =
+          '<div style="font-size:1.05rem;font-weight:800;margin-bottom:6px">✅ Registration Submitted!</div>' +
+          '<p style="margin:0 0 8px">' + GPN.ui.esc(res.data.message || '') + '</p>' +
+          '<div style="font-weight:800;color:var(--gpn-gold);margin-bottom:10px">Assigned Student ID: ' + GPN.ui.esc(res.data.Student_ID) + '</div>' +
+          '<p class="gpn-muted" style="margin:0 0 12px">Please note down your Student ID. Once Guided Path Noida approves your account, you can sign in with this ID and the password you just created.</p>' +
+          '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnGoLoginAfterReg">Go to Student Login →</button>';
+
+        document.getElementById('btnGoLoginAfterReg').addEventListener('click', () => {
+          currentRole = 'STUDENT';
+          loginId.value = res.data.Student_ID || '';
+          applyRoleUI();
+          showLoginMode();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

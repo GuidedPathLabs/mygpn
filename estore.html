@@ -2,511 +2,1307 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0A192F">
-  <title>Guided Path Noida — Official E-Store</title>
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index, follow">
+  <title>GPN Study E-Store — Guided Path Noida Booklets, Test Packs &amp; Courses</title>
+  <meta name="description" content="Official Guided Path Noida Study E-Store: NCERT &amp; CBSE Booklets, Online Test Packs, Course Bundles &amp; Study Materials with instant secure downloads.">
+  <link rel="canonical" href="https://my.guidedpathnoida.in/estore.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guided Path Noida E-Store">
+  <meta property="og:title" content="Guided Path Noida — Official Study E-Store">
+  <meta property="og:description" content="CBSE Booklets, Online Test Packs, and Study Materials curated by Guided Path Noida faculty.">
+  <meta property="og:url" content="https://my.guidedpathnoida.in/estore.html">
+  <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/app.css">
   <style>
-    .store-card {
-      background: var(--gpn-surface);
-      border: 1px solid var(--gpn-border-soft);
-      border-radius: var(--gpn-radius);
-      overflow: hidden;
+    .store-desktop-only { display: inline-flex; }
+    @media (max-width: 767px) {
+      .store-desktop-only { display: none !important; }
+    }
+    .store-cat-pills {
       display: flex;
-      flex-direction: column;
-      box-shadow: var(--gpn-shadow-sm);
-      transition: transform 0.14s, border-color 0.14s;
-    }
-    .store-card:hover {
-      border-color: var(--gpn-border);
-      transform: translateY(-2px);
-    }
-    .store-img {
-      width: 100%;
-      height: 175px;
-      object-fit: cover;
-      background: var(--gpn-surface-2);
-    }
-    .store-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .store-price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .store-final { font-size: 1.28rem; font-weight: 800; color: var(--gpn-gold); }
-    .store-mrp { font-size: 0.86rem; color: var(--gpn-muted); text-decoration: line-through; }
-    .store-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .cat-pills {
-      display: flex;
-      flex-wrap: wrap;
       gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
       margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
     }
-    .cart-badge-count {
+    .store-cat-pill {
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 184, 230, 0.25);
+      background: linear-gradient(180deg, #1A3358 0%, #122544 100%);
+      color: var(--gpn-text);
+      font-family: var(--gpn-font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #081224;
+    }
+    .store-cat-pill.active {
+      background: linear-gradient(180deg, #EAB308 0%, #CA8A04 100%);
+      color: #061325;
+      border-color: rgba(254, 240, 138, 0.65);
+      box-shadow: 0 2px 0 #854D0E;
+    }
+    .store-pick-note {
+      font-size: 0.78rem;
+      color: #BAE6FD;
+      background: rgba(8, 145, 178, 0.16);
+      border-left: 3px solid var(--gpn-cyan);
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(10, 24, 46, 0.75);
+      border: 1px solid var(--gpn-border-soft);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .lockin-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(165deg, #173056 0%, #0E1F3B 100%);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      margin-top: 12px;
+    }
+    .dl-timer-box {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--gpn-cyan);
-      color: #061325;
-      font-size: 0.75rem;
-      font-weight: 800;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      font-size: 0.8rem;
+      margin-top: 6px;
     }
+    .purchase-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #142B4F 0%, #0E1F3A 100%);
+      border: 1px solid var(--gpn-border-soft);
+      margin-bottom: 12px;
+    }
+    .purchase-item-row {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(7, 19, 36, 0.6);
+      border: 1px solid var(--gpn-border-soft);
+      margin-top: 8px;
+    }
+    body.is-embed .embed-hide { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="gpn-topbar" id="storeTopbar">
-    <div class="gpn-topbar-left">
-      <div class="gpn-brand">
-        <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
-        <div class="gpn-brand-text">
-          <div class="gpn-brand-title">GPN Study E-Store</div>
-          <div class="gpn-brand-sub" id="storeUserSub">Booklets • Test Packs • Study Materials</div>
-        </div>
+  <header class="gpn-topbar embed-hide" id="storeTopbar">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="storeLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="estore_title">GPN Study E-Store</div>
+        <div class="gpn-brand-sub" id="storeSubline" data-i18n="estore_sub">Booklets • Test Packs • Study Materials</div>
       </div>
     </div>
     <div class="gpn-topbar-actions">
-      <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnOpenCart">
-        🛒 Cart <span class="cart-badge-count" id="cartCountBadge">0</span>
-      </button>
-      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnStoreAccount" href="./index.html?portal=CUSTOMER">Sign In</a>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnStoreReport">⚠ <span class="gpn-btn-label-hide-sm">Report</span></button>
+      <div id="storeLangSlot"></div>
+      <button type="button" class="gpn-help-btn" data-gpn-help="estore" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm store-desktop-only" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">🌐 Website ↗</a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm store-desktop-only gpn-hidden" id="btnBackPortal" href="./portal.html">🏠 Portal</a>
+      <button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnTopSignIn">Sign In</button>
     </div>
   </header>
 
-  <main class="gpn-main">
-    <div id="storeNotice"></div>
+  <div class="gpn-app-shell">
+    <aside class="gpn-rail gpn-no-print embed-hide" id="storeRail" aria-label="E-Store Navigation"></aside>
 
-    <div class="gpn-card">
-      <div class="cat-pills" id="storeCatPills"></div>
+    <main class="gpn-app-main">
+      <!-- Top Store Notice & Customer Linked Student Banner -->
+      <div id="storeNoticeWrap"></div>
+      <div id="customerStudentSwitchBanner" class="gpn-hidden"></div>
 
-      <div class="gpn-toolbar">
-        <input class="gpn-input" id="storeSearch" placeholder="Search booklets, test packs, subject..." style="max-width:300px">
-        <select class="gpn-select" id="storeClass" style="max-width:190px"></select>
-        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-hidden" id="btnEmbedCart">
-          🛒 View Cart (<span id="embedCartCount">0</span>)
+      <!-- Mobile/Guest Quick Section Tabs (Hidden when Bottom Nav Shell active) -->
+      <div id="storeInlineTabs" class="gpn-tabs gpn-hidden">
+        <button type="button" class="gpn-tab-btn active" data-view="store">🛒 Store Catalog</button>
+        <button type="button" class="gpn-tab-btn" data-view="cart">🛍️ Cart (<span class="cartCountLbl">0</span>)</button>
+        <button type="button" class="gpn-tab-btn" data-view="purchases">📦 My Purchases</button>
+      </div>
+
+      <!-- VIEW 1: AMAZON-STYLE CATALOG -->
+      <section id="viewStore">
+        <!-- Smart Discovery Shelves -->
+        <div id="shelfRecommended" class="gpn-card gpn-card-gold gpn-hidden">
+          <div class="gpn-card-header">
+            <h2 class="gpn-card-title" id="shelfRecTitle">🎯 Recommended for Your Class</h2>
+          </div>
+          <div id="shelfRecRow" class="gpn-store-shelf"></div>
+        </div>
+
+        <div id="shelfBestSellers" class="gpn-card gpn-hidden">
+          <div class="gpn-card-header">
+            <h2 class="gpn-card-title">🔥 Best Sellers</h2>
+          </div>
+          <div id="shelfBestRow" class="gpn-store-shelf"></div>
+        </div>
+
+        <div id="shelfNewLaunch" class="gpn-card gpn-hidden">
+          <div class="gpn-card-header">
+            <h2 class="gpn-card-title">🆕 New Launch</h2>
+          </div>
+          <div id="shelfNewRow" class="gpn-store-shelf"></div>
+        </div>
+
+        <!-- Full Searchable & Filterable Catalog -->
+        <div class="gpn-card">
+          <div class="gpn-card-header">
+            <h1 class="gpn-card-title" style="font-size:1.12rem">
+              🛒 Study Catalog
+              <button type="button" class="gpn-help-btn" data-gpn-help="estore-stars" aria-label="About GPN Star Ratings" title="About GPN Star Ratings">!</button>
+            </h1>
+            <span class="gpn-muted" id="catalogCount"></span>
+          </div>
+
+          <div class="store-cat-pills" id="storeCatPills" role="tablist" aria-label="Product Categories"></div>
+
+          <div class="gpn-filter-bar">
+            <input class="gpn-input gpn-filter-full" id="storeSearch" placeholder="Search booklets, test packs, subject, or class..." style="flex:1 1 240px">
+            <select class="gpn-select" id="storeClassFilter" style="max-width:185px"></select>
+            <select class="gpn-select" id="storeTypeFilter" style="max-width:180px">
+              <option value="ALL">All Types</option>
+              <option value="DIGITAL">Digital PDF</option>
+              <option value="TEST_PACK">Test Pack</option>
+              <option value="COURSE_PACK">Course Pack</option>
+              <option value="BUNDLE">Combo Bundle</option>
+              <option value="PHYSICAL">Physical Booklet</option>
+              <option value="AFFILIATE">Partner Pick</option>
+            </select>
+          </div>
+
+          <div id="storeGrid" class="gpn-store-grid">
+            <div class="gpn-skeleton gpn-skeleton-card"></div>
+            <div class="gpn-skeleton gpn-skeleton-card"></div>
+            <div class="gpn-skeleton gpn-skeleton-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SHOPPING CART & 7-LAYER CHECKOUT -->
+      <section id="viewCart" class="gpn-hidden">
+        <div class="gpn-card">
+          <div class="gpn-card-header">
+            <h2 class="gpn-card-title">🛍️ Shopping Cart</h2>
+            <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnContinueShopping">← Continue Browsing</button>
+          </div>
+
+          <!-- Parent Pay-on-Behalf Selector & Child Saved Cart Sync -->
+          <div id="parentBeneficiaryBox" class="gpn-alert gpn-hidden"></div>
+
+          <div id="cartItemsWrap"></div>
+
+          <div id="cartCheckoutControls" class="gpn-hidden">
+            <div class="gpn-flex gpn-mt" style="align-items:stretch">
+              <input class="gpn-input" id="couponInput" placeholder="Have a coupon code?" style="flex:1 1 180px;text-transform:uppercase">
+              <button type="button" class="gpn-btn gpn-btn-primary" id="btnApplyCoupon">Apply Coupon</button>
+            </div>
+            <div id="couponStatusMsg" class="gpn-mt-sm"></div>
+
+            <!-- Layer 2: Non-Editable Pre-Payment Lock-In Summary -->
+            <div class="lockin-box" id="prePayLockIn"></div>
+
+            <!-- Contextual Plain Policy Links on Checkout -->
+            <div id="checkoutPolicyLinks" class="gpn-mt-sm"></div>
+
+            <!-- Checkout Action Buttons -->
+            <div class="gpn-flex gpn-mt" id="checkoutActionsRow">
+              <button type="button" class="gpn-btn gpn-btn-gold gpn-btn-lg" id="btnPayRazorpay" style="flex:1 1 220px">💳 Pay Securely Online</button>
+              <button type="button" class="gpn-btn gpn-btn-ok gpn-btn-lg gpn-hidden" id="btnClaimFree" style="flex:1 1 220px">🎁 Claim Free Order (₹0)</button>
+              <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-lg gpn-hidden" id="btnPayWallet" style="flex:1 1 200px">👛 Pay via Exam Wallet</button>
+              <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-lg gpn-hidden" id="btnSaveForParent" style="flex:1 1 200px">👨‍👩‍👧 Save for Parent to Pay</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MY PURCHASES & PRIVATE R2 EXPIRING DOWNLOADS -->
+      <section id="viewPurchases" class="gpn-hidden">
+        <div class="gpn-card">
+          <div class="gpn-card-header">
+            <h2 class="gpn-card-title">📦 My Purchases &amp; Secure Downloads</h2>
+            <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefreshPurchases">↻ Refresh</button>
+          </div>
+          <div id="purchasesWrap"></div>
+        </div>
+      </section>
+
+      <div class="gpn-report-strip embed-hide">
+        <button type="button" class="gpn-report-link" data-gpn-report-trigger="GPN E-Store">
+          ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
         </button>
       </div>
+    </main>
+  </div>
 
-      <div id="storeGrid" class="gpn-grid gpn-grid-3">
-        <div class="gpn-center gpn-muted">Loading GPN E-Store catalog...</div>
-      </div>
-    </div>
-  </main>
-
-  <footer id="gpnFooter" class="gpn-footer"></footer>
+  <footer id="gpnFooter" class="gpn-footer embed-hide"></footer>
 
   <script src="./assets/core.js"></script>
   <script>
     (function () {
-      const { esc, formatINR, statusBadge, classOptions, toast, openModal, closeModal, empty } = GPN.ui;
-      const CART_STORAGE_KEY = 'gpn_estore_cart_v2';
-      const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      'use strict';
 
-      if (isEmbed) {
-        document.getElementById('storeTopbar').classList.add('gpn-hidden');
-        document.getElementById('gpnFooter').classList.add('gpn-hidden');
-        document.getElementById('btnEmbedCart').classList.remove('gpn-hidden');
-      } else {
-        GPN.registerSW();
-        GPN.initFooter('gpnFooter');
-      }
+      const { esc, formatINR, statusBadge, toast, openModal, closeModal } = GPN.ui;
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+      const deepItemId = String(params.get('item') || '').trim().toUpperCase();
 
-      document.getElementById('btnStoreReport').addEventListener('click', () => {
-        GPN.openReportErrorModal('GPN E-Store', 'Public Catalog');
-      });
-
+      let currentUser = null;
+      let storeOpen = true;
       let allProducts = [];
       let allCategories = [];
-      let activeCategory = 'ALL';
-      let appliedCoupon = null;
-      let storeMeta = {};
+      let estorePerkAnnouncements = [];
+      let selectedCategory = 'ALL';
+      let appliedCoupon = null; // { code, discount, subtotal, finalTotal }
+      let selectedBeneficiaryId = '';
+      let activeView = 'store';
+      let shellCtrl = null;
+      const activeDownloadTimers = {};
 
-      const searchEl = document.getElementById('storeSearch');
-      const clsEl = document.getElementById('storeClass');
-      const gridEl = document.getElementById('storeGrid');
-      const pillsEl = document.getElementById('storeCatPills');
+      const logo = document.getElementById('storeLogo');
+      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
 
-      // Populate optional Class filter (All Classes + All / General + Nursery..Class 12)
-      clsEl.innerHTML =
-        '<option value="ALL">All Classes</option>' +
-        '<option value="All / General">All / General</option>' +
-        GPN.CLASSES.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+      document.getElementById('storeLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
+      document.getElementById('storeClassFilter').innerHTML = GPN.ui.classOptionsHtml('ALL', { includeAll: true, allLabel: 'All Classes' });
+      document.getElementById('checkoutPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['privacy', 'refunds', 'disclaimer']);
 
-      function refreshUserHeader() {
-        const u = GPN.auth.getUser();
-        const tok = GPN.auth.getToken();
-        const acctBtn = document.getElementById('btnStoreAccount');
-        const subEl = document.getElementById('storeUserSub');
-        if (tok && u && u.userId) {
-          subEl.textContent = 'Signed in: ' + u.displayName + ' (' + u.userId + ')';
-          if (GPN.utils.isStaffRole(u.role)) {
-            acctBtn.textContent = 'Admin Panel';
-            acctBtn.href = './admin.html';
+      if (isEmbed) {
+        document.body.classList.add('is-embed');
+        document.getElementById('storeInlineTabs').classList.remove('gpn-hidden');
+      } else {
+        GPN.registerSW();
+        GPN.initFooter('gpnFooter', { hideReport: true });
+      }
+
+      /* ---- View Switcher ---- */
+      function setView(viewName) {
+        activeView = viewName || 'store';
+        document.getElementById('viewStore').classList.toggle('gpn-hidden', activeView !== 'store');
+        document.getElementById('viewCart').classList.toggle('gpn-hidden', activeView !== 'cart');
+        document.getElementById('viewPurchases').classList.toggle('gpn-hidden', activeView !== 'purchases');
+
+        if (shellCtrl) shellCtrl.setActive(activeView);
+        document.querySelectorAll('#storeInlineTabs [data-view]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.view === activeView);
+        });
+
+        if (activeView === 'cart') renderCartView();
+        if (activeView === 'purchases') loadMyPurchases();
+      }
+
+      document.querySelectorAll('#storeInlineTabs [data-view]').forEach((b) => {
+        b.addEventListener('click', () => setView(b.dataset.view));
+      });
+      document.getElementById('btnContinueShopping').addEventListener('click', () => setView('store'));
+      document.getElementById('btnRefreshPurchases').addEventListener('click', () => loadMyPurchases());
+
+      function updateCartBadges() {
+        const cnt = GPN.cart.count();
+        document.querySelectorAll('.cartCountLbl').forEach((el) => { el.textContent = String(cnt); });
+        if (shellCtrl) shellCtrl.updateBadge('cart', cnt);
+      }
+      window.addEventListener('gpn:cartchange', updateCartBadges);
+
+      /* ---- Unified App Shell for E-Store (Dedicated Uxxxx Nav + Visitor/Portal Support) ---- */
+      function mountShell() {
+        if (isEmbed) return;
+
+        const isCust = currentUser && currentUser.role === 'CUSTOMER';
+        const items = [
+          { id: 'store', icon: '🛒', label: GPN.t('nav_store', 'Store'), shortLabel: GPN.t('nav_store', 'Store') },
+          { id: 'cart', icon: '🛍️', label: GPN.t('nav_cart', 'Cart'), shortLabel: GPN.t('nav_cart', 'Cart'), badge: GPN.cart.count() || '' },
+          { id: 'purchases', icon: '📦', label: GPN.t('nav_purchases', 'Purchases'), shortLabel: GPN.t('nav_purchases', 'Purchases') },
+          { id: 'info', icon: '🏛️', label: GPN.t('nav_info_hub', 'Info Hub'), shortLabel: GPN.t('nav_info_hub', 'Info Hub'), href: './digital/index.html' }
+        ];
+
+        const drawerExtras = [];
+        if (currentUser) {
+          if (['STUDENT', 'PARENT'].includes(currentUser.role)) {
+            drawerExtras.push({ icon: '🏠', label: 'Back to My Portal', href: './portal.html' });
+          } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
+            drawerExtras.push({ icon: '🛡️', label: 'Back to Command Center', href: './admin.html' });
+          }
+        } else {
+          drawerExtras.push({ icon: '🏠', label: 'GPN App Home', href: './index.html' });
+          drawerExtras.push({ icon: '🎓', label: 'Student / Parent Login', href: './login.html' });
+        }
+
+        shellCtrl = GPN.ui.renderAppShell({
+          railId: 'storeRail',
+          railTitle: isCust ? 'GPN Customer Hub' : 'GPN E-Store',
+          moreLabel: isCust ? GPN.t('nav_profile', 'Profile') : GPN.t('nav_menu', 'Menu'),
+          user: currentUser,
+          items: items,
+          bottomItems: items,
+          drawerItems: drawerExtras,
+          pageName: 'GPN E-Store',
+          helpTopic: 'estore',
+          onSelect(id) {
+            if (id === 'store' || id === 'cart' || id === 'purchases') setView(id);
+          }
+        });
+        shellCtrl.setActive(activeView);
+        updateCartBadges();
+      }
+
+      /* ---- Sync Topbar User Controls ---- */
+      function syncUserHeader() {
+        const signInBtn = document.getElementById('btnTopSignIn');
+        const backPortalBtn = document.getElementById('btnBackPortal');
+        const subEl = document.getElementById('storeSubline');
+
+        if (currentUser && currentUser.userId) {
+          subEl.textContent = currentUser.displayName + ' (' + currentUser.userId + ') • ' + currentUser.role;
+          signInBtn.textContent = '👤 Profile';
+          signInBtn.className = 'gpn-btn gpn-btn-outline gpn-btn-sm';
+          signInBtn.onclick = () => GPN.openProfileModal();
+
+          if (['STUDENT', 'PARENT'].includes(currentUser.role)) {
+            backPortalBtn.href = './portal.html';
+            backPortalBtn.textContent = '🏠 Portal';
+            backPortalBtn.classList.remove('gpn-hidden');
+          } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
+            backPortalBtn.href = './admin.html';
+            backPortalBtn.textContent = '🛡️ Admin';
+            backPortalBtn.classList.remove('gpn-hidden');
           } else {
-            acctBtn.textContent = '📦 My Purchases';
-            acctBtn.href = './portal.html#portal-purchases';
+            backPortalBtn.classList.add('gpn-hidden');
+          }
+
+          // Parent default active beneficiary child
+          if (currentUser.role === 'PARENT') {
+            const kids = Array.isArray(currentUser.linkedStudentIds) ? currentUser.linkedStudentIds : [];
+            const savedChild = GPN.auth.getActiveChildId();
+            selectedBeneficiaryId = (savedChild && kids.includes(savedChild)) ? savedChild : (kids[0] || '');
+          } else if (currentUser.role === 'STUDENT') {
+            selectedBeneficiaryId = currentUser.userId;
+          } else {
+            selectedBeneficiaryId = '';
           }
         } else {
-          subEl.textContent = 'Booklets • Test Packs • Study Materials';
-          acctBtn.textContent = 'Sign In';
-          acctBtn.href = './index.html?portal=CUSTOMER';
+          subEl.textContent = GPN.t('estore_sub', 'Booklets • Test Packs • Study Materials');
+          signInBtn.textContent = 'Sign In';
+          signInBtn.className = 'gpn-btn gpn-btn-gold gpn-btn-sm';
+          signInBtn.onclick = () => openVisitorOnboardingModal();
+          backPortalBtn.classList.add('gpn-hidden');
         }
-      }
-      refreshUserHeader();
-
-      /* ---- Persistent Cart Helpers (#33) ---- */
-      function getCart() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
-          return Array.isArray(raw) ? raw : [];
-        } catch (e) { return []; }
+        mountShell();
+        renderCustomerLinkedStudentBanner();
       }
 
-      function saveCart(items) {
-        try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items || [])); } catch (e) {}
-        const count = (items || []).reduce((s, x) => s + (Number(x.qty) || 1), 0);
-        document.getElementById('cartCountBadge').textContent = String(count);
-        document.getElementById('embedCartCount').textContent = String(count);
+      /* ---- Uxxxx Linked Online Student 1-Tap Switch Banner ---- */
+      function renderCustomerLinkedStudentBanner() {
+        const banner = document.getElementById('customerStudentSwitchBanner');
+        if (!currentUser || currentUser.role !== 'CUSTOMER' || !currentUser.linkedStudentId) {
+          banner.classList.add('gpn-hidden');
+          banner.innerHTML = '';
+          return;
+        }
+        banner.className = 'gpn-alert gpn-alert-ok';
+        banner.innerHTML =
+          '<div class="gpn-between">' +
+            '<div><strong>🎓 Online Tests Unlocked!</strong> Your linked Online Student ID is <strong>' + esc(currentUser.linkedStudentId) + '</strong>.</div>' +
+            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnSwitchToOnlineTests">Open My Online Tests →</button>' +
+          '</div>';
+        document.getElementById('btnSwitchToOnlineTests').addEventListener('click', handleSwitchToLinkedStudent);
       }
 
-      function addToCart(product, silent) {
-        const cart = getCart();
-        const isDigital = String(product.Product_Type || 'DIGITAL').toUpperCase() === 'DIGITAL';
-        const existing = cart.find((x) => x.productId === product.Product_ID);
-        if (existing) {
-          if (isDigital) {
-            if (!silent) toast('"' + product.Name + '" is already in your cart (digital items need qty 1).', 'info');
-            return cart;
+      async function handleSwitchToLinkedStudent() {
+        toast('Opening your Online Exam Portal...', 'info');
+        const res = await GPN.api('auth.switchToLinkedStudent', {});
+        if (!res.ok) {
+          toast(res.error || 'Could not switch to linked student account.', 'err');
+          return;
+        }
+        GPN.auth.setSession(res.data.token, res.data.user);
+        window.location.href = './portal.html';
+      }
+
+      /* ---- Fear-Free Visitor Onboarding Modal (intent: 'ESTORE') ---- */
+      function openVisitorOnboardingModal(onAuthed) {
+        const perkHtml = estorePerkAnnouncements.length
+          ? estorePerkAnnouncements.slice(0, 2).map((a) =>
+              '<div class="gpn-alert" style="margin-bottom:10px"><strong>🎁 ' + esc(a.Title) + ':</strong> ' +
+              GPN.ui.sanitizeRichHtml(a.Message) + '</div>'
+            ).join('')
+          : '';
+
+        const html =
+          '<div class="gpn-alert gpn-alert-ok" style="margin-top:0">' +
+            '<strong>100% Free Account</strong> • No Credit/Debit Card Needed to Sign Up • Keep 1 Mobile Number &amp; Email Ready for Instant Receipts.' +
+          '</div>' +
+          perkHtml +
+          '<p class="gpn-muted" style="margin-top:0">Sign in quickly with Google to save your order receipts and unlock secure digital downloads right here.</p>' +
+          '<div id="estoreGoogleBtnSlot" style="display:flex;justify-content:center;min-height:46px;margin:14px 0">' +
+            '<span class="gpn-muted">Loading Google Sign-In...</span>' +
+          '</div>' +
+          '<div id="estoreAuthErr" class="gpn-muted" style="color:#FCA5A5;text-align:center;font-weight:700"></div>' +
+          '<hr class="gpn-divider">' +
+          '<div style="text-align:center">' +
+            '<div class="gpn-muted" style="font-size:0.82rem;margin-bottom:8px">Already an enrolled Guided Path Noida Student or Parent?</div>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./login.html?role=student">🎓 Student / Parent ID Login →</a>' +
+          '</div>';
+
+        openModal('🛒 Quick Free Sign-In — GPN E-Store', html, { size: 'sm' });
+
+        GPN.google.renderButton('estoreGoogleBtnSlot', {
+          intent: 'ESTORE',
+          theme: 'filled_blue',
+          text: 'continue_with',
+          onStart() {
+            const err = document.getElementById('estoreAuthErr');
+            if (err) { err.style.color = '#67E8F9'; err.textContent = 'Signing you in...'; }
+          },
+          onSuccess(data) {
+            currentUser = data.user;
+            closeModal(true);
+            toast('Welcome, ' + (currentUser.displayName || currentUser.userId) + '!', 'ok');
+            syncUserHeader();
+            renderShelves();
+            if (data.needsPhone) {
+              openOneTimePhoneCaptureModal(onAuthed);
+            } else if (typeof onAuthed === 'function') {
+              onAuthed();
+            }
+          },
+          onError(msg) {
+            const err = document.getElementById('estoreAuthErr');
+            if (err) { err.style.color = '#FCA5A5'; err.textContent = msg || 'Sign-in failed.'; }
           }
-          existing.qty = (Number(existing.qty) || 1) + 1;
-        } else {
-          cart.push({
-            productId: product.Product_ID,
-            name: product.Name,
-            category: product.Category,
-            productType: product.Product_Type || 'DIGITAL',
-            unitPrice: Number(product.Final_Price || 0),
-            qty: 1
-          });
-        }
-        saveCart(cart);
-        if (!silent) toast('Added "' + product.Name + '" to cart!', 'ok');
-        return cart;
+        });
       }
 
-      function renderCategoryPills() {
-        const pills = [{ Name: 'ALL', label: 'All Items' }].concat(
-          allCategories.map((c) => ({ Name: c.Name, label: c.Name }))
+      /* ---- 1-Time 10-Digit Mobile Capture for New Uxxxx Buyers ---- */
+      function openOneTimePhoneCaptureModal(onDone) {
+        const html =
+          '<p class="gpn-muted" style="margin-top:0">Add your 10-digit Indian mobile number once so we can send instant order receipts and WhatsApp confirmation.</p>' +
+          '<form id="frmCustPhone">' +
+            '<div class="gpn-field"><label for="custPhoneInp">10-Digit Mobile Number *</label>' +
+              '<input class="gpn-input" id="custPhoneInp" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile" required></div>' +
+            '<div id="custPhoneErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
+            '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveCustPhone">Save &amp; Continue</button>' +
+          '</form>';
+        openModal('📱 One-Time Receipt Mobile', html, { size: 'sm' });
+
+        document.getElementById('frmCustPhone').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const ph = GPN.ui.cleanPhone10(document.getElementById('custPhoneInp').value);
+          const errEl = document.getElementById('custPhoneErr');
+          if (!ph) {
+            errEl.textContent = 'Please enter a valid 10-digit Indian mobile number (starts with 6–9).';
+            return;
+          }
+          const btn = document.getElementById('btnSaveCustPhone');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          const res = await GPN.api('auth.profile.update', { phone: ph });
+          btn.disabled = false;
+          btn.textContent = 'Save & Continue';
+          if (!res.ok) {
+            errEl.textContent = res.error || 'Could not save mobile number.';
+            return;
+          }
+          if (currentUser) {
+            currentUser.phone = ph;
+            GPN.auth.setSession(GPN.auth.getToken(), currentUser);
+          }
+          closeModal(true);
+          toast('Mobile number saved!', 'ok');
+          if (typeof onDone === 'function') onDone();
+        });
+      }
+
+      /* ---- Product Card Renderer ---- */
+      function productTypeBadge(pType) {
+        const t = String(pType || 'DIGITAL').toUpperCase();
+        if (t === 'DIGITAL') return '<span class="gpn-badge gpn-badge-info">📄 PDF</span>';
+        if (t === 'TEST_PACK') return '<span class="gpn-badge gpn-badge-gold">💻 Test Pack</span>';
+        if (t === 'COURSE_PACK') return '<span class="gpn-badge gpn-badge-gold">🎓 Course Pack</span>';
+        if (t === 'BUNDLE') return '<span class="gpn-badge gpn-badge-ok">🎁 Combo Bundle</span>';
+        if (t === 'PHYSICAL') return '<span class="gpn-badge gpn-badge-warn">📦 Physical</span>';
+        if (t === 'AFFILIATE') return '<span class="gpn-badge gpn-badge-info">🔗 Partner Pick</span>';
+        return '<span class="gpn-badge gpn-badge-info">' + esc(t) + '</span>';
+      }
+
+      function renderProductCardHtml(p) {
+        const pType = String(p.Product_Type || 'DIGITAL').toUpperCase();
+        const isAffiliate = pType === 'AFFILIATE';
+        const imgSrc = p.Image_URL || GPN.URLS.YT_BANNER;
+        const hasDisc = Number(p.Discount_Pct) > 0 && Number(p.Price) > Number(p.Final_Price);
+        const stars = Number(p.GPN_Star_Rating || 0);
+        const starHtml = stars > 0
+          ? '<span class="gpn-star-pill">★ ' + esc(stars.toFixed(1)) + ' GPN Pick</span>'
+          : '';
+        const pickNote = p.Teacher_Pick_Note
+          ? '<div class="store-pick-note">👩‍🏫 ' + esc(p.Teacher_Pick_Note) + '</div>'
+          : '';
+
+        const actionsHtml = isAffiliate
+          ? '<a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="' + esc(p.Affiliate_URL || '#') + '" target="_blank" rel="noopener noreferrer sponsored">View on Partner Store ↗</a>'
+          : (!storeOpen
+              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" disabled>Store Temporarily Paused</button>'
+              : '<div class="gpn-flex" style="gap:6px">' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnAddCart" data-pid="' + esc(p.Product_ID) + '" style="flex:1">+ Cart</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnBuyNow" data-pid="' + esc(p.Product_ID) + '" style="flex:1">' +
+                    (Number(p.Final_Price) === 0 ? 'Get Free' : 'Buy Now') +
+                  '</button>' +
+                '</div>');
+
+        return (
+          '<article class="gpn-store-card" data-card-pid="' + esc(p.Product_ID) + '">' +
+            '<img class="gpn-store-img btnOpenDetail" data-pid="' + esc(p.Product_ID) + '" src="' + esc(imgSrc) + '" alt="' + esc(p.Name) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + GPN.ui.svgFallback('product') + '\'">' +
+            '<div class="gpn-store-body">' +
+              '<div class="gpn-flex" style="gap:5px">' +
+                productTypeBadge(pType) +
+                (p.Class && p.Class !== 'All / General' ? '<span class="gpn-badge gpn-badge-gold">' + esc(p.Class) + '</span>' : '') +
+                (p.Is_Best_Seller ? '<span class="gpn-badge gpn-badge-ok">Best Seller</span>' : '') +
+                (p.Is_New_Launch ? '<span class="gpn-badge gpn-badge-info">New</span>' : '') +
+              '</div>' +
+              '<h3 class="btnOpenDetail" data-pid="' + esc(p.Product_ID) + '" style="margin:2px 0 0;font-size:0.98rem;color:#FFF;cursor:pointer;line-height:1.3">' + esc(p.Name) + '</h3>' +
+              (starHtml ? '<div class="gpn-flex" style="gap:4px">' + starHtml + GPN.ui.helpIcon('estore-stars') + '</div>' : '') +
+              pickNote +
+              '<p class="gpn-muted" style="margin:0;font-size:0.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(p.Description || '') + '</p>' +
+              '<div class="gpn-price-row">' +
+                (isAffiliate
+                  ? '<span class="gpn-price-final" style="font-size:0.98rem;color:var(--gpn-cyan)">Partner Store</span>'
+                  : (Number(p.Final_Price) === 0
+                      ? '<span class="gpn-price-final" style="color:#6EE7B7">FREE</span>'
+                      : '<span class="gpn-price-final">' + formatINR(p.Final_Price) + '</span>') +
+                    (hasDisc ? '<span class="gpn-price-mrp">' + formatINR(p.Price) + '</span><span class="gpn-badge gpn-badge-ok">' + esc(p.Discount_Pct) + '% OFF</span>' : '')) +
+              '</div>' +
+              '<div class="gpn-mt-sm">' + actionsHtml + '</div>' +
+            '</div>' +
+          '</article>'
         );
-        pillsEl.innerHTML = pills.map((p) =>
-          '<button type="button" class="gpn-subtab' + (activeCategory === p.Name ? ' active' : '') + '" data-cat="' + esc(p.Name) + '">' + esc(p.label) + '</button>'
-        ).join('');
-        pillsEl.querySelectorAll('button').forEach((b) => {
-          b.addEventListener('click', () => {
-            activeCategory = b.dataset.cat;
-            renderCategoryPills();
-            renderProducts();
+      }
+
+      function wireProductButtons(scopeEl) {
+        scopeEl.querySelectorAll('.btnOpenDetail').forEach((el) => {
+          el.addEventListener('click', () => {
+            const p = allProducts.find((x) => x.Product_ID === el.dataset.pid);
+            if (p) openProductDetailModal(p);
+          });
+        });
+        scopeEl.querySelectorAll('.btnAddCart').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = allProducts.find((x) => x.Product_ID === btn.dataset.pid);
+            if (!p) return;
+            GPN.cart.add(p, 1);
+            appliedCoupon = null;
+            toast('Added "' + p.Name + '" to Cart!', 'ok');
+          });
+        });
+        scopeEl.querySelectorAll('.btnBuyNow').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = allProducts.find((x) => x.Product_ID === btn.dataset.pid);
+            if (!p) return;
+            const proceed = () => {
+              GPN.cart.add(p, 1);
+              appliedCoupon = null;
+              setView('cart');
+            };
+            if (!currentUser) openVisitorOnboardingModal(proceed);
+            else proceed();
           });
         });
       }
 
-      function renderProducts() {
-        const q = searchEl.value.trim().toLowerCase();
-        const cls = clsEl.value;
+      /* ---- Shareable Product Detail Sheet (?item=K0001) ---- */
+      function openProductDetailModal(p) {
+        const pType = String(p.Product_Type || 'DIGITAL').toUpperCase();
+        const isAffiliate = pType === 'AFFILIATE';
+        const shareUrl = 'https://my.guidedpathnoida.in/estore.html?item=' + encodeURIComponent(p.Product_ID);
+        let bundleHtml = '';
+        if (pType === 'BUNDLE' && p.Bundle_Items_JSON) {
+          try {
+            const arr = JSON.parse(p.Bundle_Items_JSON);
+            if (Array.isArray(arr) && arr.length) {
+              const names = arr.map((it) => {
+                const pid = typeof it === 'string' ? it : (it.productId || it.Product_ID || '');
+                const found = allProducts.find((x) => x.Product_ID === pid);
+                return found ? found.Name : pid;
+              });
+              bundleHtml = '<div class="gpn-alert gpn-mt-sm"><strong>🎁 Includes:</strong> ' + esc(names.join(' + ')) + '</div>';
+            }
+          } catch (e) {}
+        }
+
+        const body =
+          '<img src="' + esc(p.Image_URL || GPN.URLS.YT_BANNER) + '" alt="' + esc(p.Name) + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px" onerror="this.onerror=null;this.src=\'' + GPN.ui.svgFallback('product') + '\'">' +
+          '<div class="gpn-flex gpn-mb">' +
+            productTypeBadge(pType) +
+            '<span class="gpn-badge gpn-badge-gold">' + esc(p.Class || 'All Classes') + '</span>' +
+            '<span class="gpn-badge gpn-badge-info">' + esc(p.Category || 'Item') + '</span>' +
+            (Number(p.GPN_Star_Rating) > 0 ? '<span class="gpn-star-pill">★ ' + esc(Number(p.GPN_Star_Rating).toFixed(1)) + ' GPN Pick</span>' : '') +
+          '</div>' +
+          (p.Teacher_Pick_Note ? '<div class="store-pick-note gpn-mb">👩‍🏫 <strong>Faculty Note:</strong> ' + esc(p.Teacher_Pick_Note) + '</div>' : '') +
+          '<p style="margin:0 0 10px">' + esc(p.Description || 'Curated study resource by Guided Path Noida.') + '</p>' +
+          bundleHtml +
+          '<div class="gpn-price-row gpn-mb">' +
+            (isAffiliate
+              ? '<span class="gpn-price-final" style="color:var(--gpn-cyan)">External Partner Book / Tool</span>'
+              : '<span class="gpn-price-final">' + (Number(p.Final_Price) === 0 ? 'FREE' : formatINR(p.Final_Price)) + '</span>' +
+                (Number(p.Discount_Pct) > 0 ? '<span class="gpn-price-mrp">' + formatINR(p.Price) + '</span><span class="gpn-badge gpn-badge-ok">' + esc(p.Discount_Pct) + '% OFF</span>' : '')) +
+          '</div>' +
+          '<div class="gpn-flex">' +
+            (isAffiliate
+              ? '<a class="gpn-btn gpn-btn-primary" href="' + esc(p.Affiliate_URL || '#') + '" target="_blank" rel="noopener noreferrer sponsored">View on Partner Store ↗</a>'
+              : '<button type="button" class="gpn-btn gpn-btn-outline" id="mdlAddCart">+ Add to Cart</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-gold" id="mdlBuyNow">' + (Number(p.Final_Price) === 0 ? 'Get Free' : 'Buy Now') + '</button>') +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="mdlShareLink">🔗 Copy Link</button>' +
+          '</div>' +
+          GPN.ui.contextualPolicyLinks(['privacy', 'refunds', 'disclaimer']);
+
+        openModal(p.Name, body);
+
+        document.getElementById('mdlShareLink').addEventListener('click', () => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl).then(() => toast('Product link copied for WhatsApp sharing!', 'ok')).catch(() => toast(shareUrl, 'info'));
+          } else {
+            toast(shareUrl, 'info');
+          }
+        });
+
+        const addBtn = document.getElementById('mdlAddCart');
+        if (addBtn) addBtn.addEventListener('click', () => { GPN.cart.add(p, 1); appliedCoupon = null; toast('Added to Cart!', 'ok'); });
+        const buyBtn = document.getElementById('mdlBuyNow');
+        if (buyBtn) buyBtn.addEventListener('click', () => {
+          closeModal(true);
+          const proceed = () => { GPN.cart.add(p, 1); appliedCoupon = null; setView('cart'); };
+          if (!currentUser) openVisitorOnboardingModal(proceed);
+          else proceed();
+        });
+      }
+
+      /* ---- Render Smart Shelves & Filtered Grid ---- */
+      function renderShelves() {
+        const recWrap = document.getElementById('shelfRecommended');
+        const userClass = (currentUser && currentUser.className) ? String(currentUser.className) : '';
+        if (userClass) {
+          const recItems = allProducts.filter((p) => String(p.Class) === userClass);
+          if (recItems.length) {
+            document.getElementById('shelfRecTitle').textContent = '🎯 Recommended for ' + userClass;
+            const row = document.getElementById('shelfRecRow');
+            row.innerHTML = recItems.slice(0, 8).map(renderProductCardHtml).join('');
+            wireProductButtons(row);
+            recWrap.classList.remove('gpn-hidden');
+          } else recWrap.classList.add('gpn-hidden');
+        } else recWrap.classList.add('gpn-hidden');
+
+        const bestItems = allProducts.filter((p) => p.Is_Best_Seller);
+        const bestWrap = document.getElementById('shelfBestSellers');
+        if (bestItems.length) {
+          const row = document.getElementById('shelfBestRow');
+          row.innerHTML = bestItems.slice(0, 8).map(renderProductCardHtml).join('');
+          wireProductButtons(row);
+          bestWrap.classList.remove('gpn-hidden');
+        } else bestWrap.classList.add('gpn-hidden');
+
+        const newItems = allProducts.filter((p) => p.Is_New_Launch);
+        const newWrap = document.getElementById('shelfNewLaunch');
+        if (newItems.length) {
+          const row = document.getElementById('shelfNewRow');
+          row.innerHTML = newItems.slice(0, 8).map(renderProductCardHtml).join('');
+          wireProductButtons(row);
+          newWrap.classList.remove('gpn-hidden');
+        } else newWrap.classList.add('gpn-hidden');
+      }
+
+      function renderCategoryPills() {
+        const wrap = document.getElementById('storeCatPills');
+        const names = [{ key: 'ALL', label: 'All Categories' }];
+        const seen = new Set(['ALL']);
+        allCategories.forEach((c) => {
+          const nm = String(c.Name || '').trim();
+          if (nm && !seen.has(nm.toUpperCase())) {
+            seen.add(nm.toUpperCase());
+            names.push({ key: nm.toUpperCase(), label: nm });
+          }
+        });
+        allProducts.forEach((p) => {
+          const nm = String(p.Category || '').trim();
+          if (nm && !seen.has(nm.toUpperCase())) {
+            seen.add(nm.toUpperCase());
+            names.push({ key: nm.toUpperCase(), label: nm });
+          }
+        });
+        wrap.innerHTML = names.map((c) =>
+          '<button type="button" class="store-cat-pill' + (selectedCategory === c.key ? ' active' : '') + '" data-cat="' + esc(c.key) + '">' + esc(c.label) + '</button>'
+        ).join('');
+        wrap.querySelectorAll('.store-cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCategory = btn.dataset.cat;
+            renderCategoryPills();
+            renderCatalogGrid();
+          });
+        });
+      }
+
+      function renderCatalogGrid() {
+        const q = document.getElementById('storeSearch').value.trim().toLowerCase();
+        const cls = document.getElementById('storeClassFilter').value;
+        const ptype = document.getElementById('storeTypeFilter').value;
 
         const filtered = allProducts.filter((p) => {
-          if (activeCategory !== 'ALL' && String(p.Category || '').toLowerCase() !== activeCategory.toLowerCase()) return false;
-          if (cls !== 'ALL' && String(p.Class || 'All / General') !== cls) return false;
+          if (selectedCategory !== 'ALL' && String(p.Category || '').trim().toUpperCase() !== selectedCategory) return false;
+          if (cls !== 'ALL' && String(p.Class || '') !== cls) return false;
+          if (ptype !== 'ALL' && String(p.Product_Type || 'DIGITAL').toUpperCase() !== ptype) return false;
           if (q) {
-            const hay = (p.Name + ' ' + p.Description + ' ' + p.Class + ' ' + p.Category + ' ' + p.Tag).toLowerCase();
+            const hay = (p.Name + ' ' + p.Description + ' ' + p.Class + ' ' + p.Category + ' ' + p.Tag + ' ' + p.Teacher_Pick_Note).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         });
 
+        document.getElementById('catalogCount').textContent = filtered.length + ' item(s)';
+        const grid = document.getElementById('storeGrid');
         if (!filtered.length) {
-          gridEl.innerHTML = empty('No products match your filter right now.');
+          grid.innerHTML = '<div style="grid-column:1/-1">' + GPN.ui.empty('No products match your filter right now.') + '</div>';
           return;
         }
-
-        gridEl.innerHTML = filtered.map((p) => {
-          const img = p.Image_URL || 'https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg';
-          const hasDisc = Number(p.Discount_Pct) > 0 && Number(p.Price) > Number(p.Final_Price);
-          return (
-            '<article class="store-card">' +
-              '<img class="store-img" src="' + esc(img) + '" alt="' + esc(p.Name) + '" loading="lazy" decoding="async">' +
-              '<div class="store-body">' +
-                '<div class="gpn-flex">' +
-                  '<span class="gpn-badge gpn-badge-info">' + esc(p.Category || 'Item') + '</span>' +
-                  '<span class="gpn-badge gpn-badge-gold">' + esc(p.Class || 'All / General') + '</span>' +
-                  (p.Has_Digital_Download ? '<span class="gpn-badge gpn-badge-ok">Instant PDF</span>' : '') +
-                  (p.Tag ? '<span class="gpn-badge gpn-badge-warn">' + esc(p.Tag) + '</span>' : '') +
-                '</div>' +
-                '<h3 style="margin:2px 0;font-size:1rem;color:var(--gpn-text)">' + esc(p.Name) + '</h3>' +
-                '<p class="gpn-muted" style="margin:0">' + esc(p.Description || '') + '</p>' +
-                '<div class="store-price-row">' +
-                  '<span class="store-final">' + formatINR(p.Final_Price) + '</span>' +
-                  (hasDisc ? '<span class="store-mrp">' + formatINR(p.Price) + '</span><span class="gpn-badge gpn-badge-ok">' + esc(p.Discount_Pct) + '% OFF</span>' : '') +
-                '</div>' +
-                '<div class="store-actions">' +
-                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnAddCart" data-id="' + esc(p.Product_ID) + '">+ Add to Cart</button>' +
-                  '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnBuyNow" data-id="' + esc(p.Product_ID) + '">⚡ Buy Now</button>' +
-                '</div>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
-
-        gridEl.querySelectorAll('.btnAddCart').forEach((b) => {
-          b.addEventListener('click', () => {
-            const p = allProducts.find((x) => x.Product_ID === b.dataset.id);
-            if (p) addToCart(p, false);
-          });
-        });
-
-        gridEl.querySelectorAll('.btnBuyNow').forEach((b) => {
-          b.addEventListener('click', () => {
-            const p = allProducts.find((x) => x.Product_ID === b.dataset.id);
-            if (!p) return;
-            openCheckoutModal([{
-              productId: p.Product_ID,
-              name: p.Name,
-              category: p.Category,
-              productType: p.Product_Type || 'DIGITAL',
-              unitPrice: Number(p.Final_Price || 0),
-              qty: 1
-            }], true);
-          });
-        });
+        grid.innerHTML = filtered.map(renderProductCardHtml).join('');
+        wireProductButtons(grid);
       }
 
-      /* ---- Cart & Checkout Modal (Google Sign-In + Razorpay + Student Wallet #33/#34/#36) ---- */
-      function openCheckoutModal(customItems, isBuyNow) {
-        const items = Array.isArray(customItems) ? customItems : getCart();
-        if (!items.length) {
-          openModal('Your Shopping Cart', empty('Your cart is empty. Add study materials or test packs to continue!'));
-          return;
-        }
+      document.getElementById('storeSearch').addEventListener('input', renderCatalogGrid);
+      document.getElementById('storeClassFilter').addEventListener('change', renderCatalogGrid);
+      document.getElementById('storeTypeFilter').addEventListener('change', renderCatalogGrid);
 
-        const user = GPN.auth.getUser();
-        const isSignedIn = Boolean(GPN.auth.getToken() && user && user.userId);
-        const isStudent = isSignedIn && user.role === 'STUDENT';
+      /* ---- VIEW 2: CART & 7-LAYER CHECKOUT ---- */
+      function renderCartView() {
+        const items = GPN.cart.get();
+        const wrap = document.getElementById('cartItemsWrap');
+        const ctrl = document.getElementById('cartCheckoutControls');
+        const parBox = document.getElementById('parentBeneficiaryBox');
 
-        const subtotal = items.reduce((s, it) => s + (Number(it.unitPrice) * (Number(it.qty) || 1)), 0);
-        const disc = appliedCoupon ? Math.min(subtotal, Number(appliedCoupon.discount || 0)) : 0;
-        const finalTotal = Math.max(0, Math.round((subtotal - disc) * 100) / 100);
-
-        const rowsHtml = items.map((it, idx) => {
-          const isDig = String(it.productType || 'DIGITAL').toUpperCase() === 'DIGITAL';
-          return (
-            '<tr>' +
-              '<td><strong>' + esc(it.name) + '</strong><div class="gpn-muted">' + esc(it.category || '') + '</div></td>' +
-              '<td style="white-space:nowrap">' +
-                (!isBuyNow && !isDig
-                  ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnCartQty" data-idx="' + idx + '" data-delta="-1">−</button> ' +
-                    '<strong>' + esc(it.qty) + '</strong> ' +
-                    '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnCartQty" data-idx="' + idx + '" data-delta="1">+</button>'
-                  : ('×' + esc(it.qty || 1))) +
-              '</td>' +
-              '<td><strong>' + formatINR(Number(it.unitPrice) * (Number(it.qty) || 1)) + '</strong></td>' +
-              (!isBuyNow ? '<td><button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnCartRem" data-idx="' + idx + '">✕</button></td>' : '') +
-            '</tr>'
-          );
-        }).join('');
-
-        const authSectionHtml = isSignedIn
-          ? '<div class="gpn-alert gpn-alert-ok">Signed in as <strong>' + esc(user.displayName) + ' (' + esc(user.userId) + ')</strong> • Paid downloads unlock immediately in <strong>My Purchases</strong>.</div>'
-          : '<div class="gpn-card" style="margin:12px 0;background:var(--gpn-surface-2)">' +
-              '<div style="font-weight:700;color:var(--gpn-gold);margin-bottom:6px">Step 1: Sign in to Link Your Downloads (#36)</div>' +
-              '<p class="gpn-muted" style="margin:0 0 10px">Sign in with Google (creates an instant E-Store Customer account <code>U0001+</code> for external buyers, or links your existing Student/Parent account).</p>' +
-              '<div class="gpn-google-wrap" id="storeGoogleBox"></div>' +
-              '<div class="gpn-center" style="padding:8px 0 0"><a href="./index.html?portal=CUSTOMER" class="gpn-muted">Or sign in with GPN Student/Parent ID &amp; Password →</a></div>' +
+        // Parent Beneficiary Selector + Load Child Saved Cart
+        if (currentUser && currentUser.role === 'PARENT' && Array.isArray(currentUser.linkedStudentIds) && currentUser.linkedStudentIds.length) {
+          const kids = currentUser.linkedStudentIds;
+          if (!selectedBeneficiaryId || !kids.includes(selectedBeneficiaryId)) selectedBeneficiaryId = kids[0];
+          parBox.classList.remove('gpn-hidden');
+          parBox.innerHTML =
+            '<div class="gpn-between">' +
+              '<div class="gpn-flex">' +
+                '<strong>👨‍👩‍👧 Buying on behalf of Child:</strong>' +
+                '<select class="gpn-select" id="selParentBeneficiary" style="width:auto;min-height:36px;padding:4px 10px">' +
+                  kids.map((sid) => '<option value="' + esc(sid) + '"' + (sid === selectedBeneficiaryId ? ' selected' : '') + '>' + esc(sid) + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLoadChildCart">📥 Load Child\'s Saved Cart</button>' +
             '</div>';
 
-        const html =
-          '<div class="gpn-table-wrap">' +
-            '<table class="gpn-table"><thead><tr><th>Item</th><th>Qty</th><th>Price</th>' + (!isBuyNow ? '<th></th>' : '') + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-          '</div>' +
+          document.getElementById('selParentBeneficiary').addEventListener('change', (e) => {
+            selectedBeneficiaryId = e.target.value;
+            GPN.auth.setActiveChildId(selectedBeneficiaryId);
+            appliedCoupon = null;
+            renderCartView();
+          });
+          document.getElementById('btnLoadChildCart').addEventListener('click', async () => {
+            const res = await GPN.api('estore.savedCart.get', { studentId: selectedBeneficiaryId });
+            if (!res.ok) { toast(res.error || 'Could not load child cart.', 'err'); return; }
+            const savedItems = (res.data && Array.isArray(res.data.items)) ? res.data.items : [];
+            if (!savedItems.length) { toast('No saved cart found for ' + selectedBeneficiaryId + '.', 'info'); return; }
+            const mapped = savedItems.map((it) => ({
+              productId: it.productId,
+              name: it.name,
+              category: it.category || '',
+              productType: it.productType || 'DIGITAL',
+              price: Number(it.unitPrice || it.price || 0),
+              qty: Number(it.qty || 1)
+            }));
+            GPN.cart.set(mapped);
+            if (res.data.couponCode) document.getElementById('couponInput').value = res.data.couponCode;
+            toast('Loaded ' + savedItems.length + ' item(s) saved by ' + selectedBeneficiaryId + '!', 'ok');
+            renderCartView();
+          });
+        } else {
+          parBox.classList.add('gpn-hidden');
+        }
 
-          '<div class="gpn-toolbar gpn-mt">' +
-            '<input class="gpn-input" id="cartCouponInp" value="' + esc(appliedCoupon ? appliedCoupon.code : '') + '" placeholder="Have a coupon code? (e.g. GPN10)" style="max-width:230px">' +
-            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnApplyCoupon">Apply Coupon</button>' +
-            (appliedCoupon ? '<span class="gpn-badge gpn-badge-ok">Saved ' + formatINR(disc) + ' (' + esc(appliedCoupon.code) + ')</span>' : '') +
-          '</div>' +
+        if (!items.length) {
+          wrap.innerHTML = GPN.ui.empty('Your shopping cart is empty. Browse study booklets and test packs to add items.');
+          ctrl.classList.add('gpn-hidden');
+          return;
+        }
 
-          '<div class="gpn-between" style="padding:10px 12px;background:#081529;border-radius:10px;border:1px solid var(--gpn-border)">' +
-            '<div><span class="gpn-muted">Subtotal: ' + formatINR(subtotal) + (disc > 0 ? (' − Discount: ' + formatINR(disc)) : '') + '</span></div>' +
-            '<div style="font-size:1.25rem;font-weight:900;color:var(--gpn-gold)">Total: ' + formatINR(finalTotal) + '</div>' +
-          '</div>' +
+        wrap.innerHTML = items.map((it) => {
+          const isPhys = String(it.productType || '').toUpperCase() === 'PHYSICAL';
+          const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 1);
+          return (
+            '<div class="cart-row">' +
+              '<div style="flex:1 1 200px">' +
+                '<div style="font-weight:800;color:#FFF">' + esc(it.name) + '</div>' +
+                '<div class="gpn-muted" style="font-size:0.8rem">' + esc(it.productId) + ' • ' + esc(it.productType) + ' • ' + formatINR(it.price) + ' each</div>' +
+              '</div>' +
+              '<div class="gpn-flex">' +
+                (isPhys
+                  ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnQtyDec" data-pid="' + esc(it.productId) + '">−</button>' +
+                    '<strong style="min-width:22px;text-align:center">' + esc(it.qty) + '</strong>' +
+                    '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnQtyInc" data-pid="' + esc(it.productId) + '">+</button>'
+                  : '<span class="gpn-badge gpn-badge-info">Qty: 1</span>') +
+                '<strong style="color:var(--gpn-gold);min-width:68px;text-align:right">' + formatINR(lineTotal) + '</strong>' +
+                '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnRemItem" data-pid="' + esc(it.productId) + '" aria-label="Remove item">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
 
-          authSectionHtml +
+        wrap.querySelectorAll('.btnQtyDec').forEach((b) => b.addEventListener('click', () => {
+          const it = GPN.cart.get().find((x) => x.productId === b.dataset.pid);
+          if (it) { GPN.cart.updateQty(it.productId, it.qty - 1); appliedCoupon = null; renderCartView(); }
+        }));
+        wrap.querySelectorAll('.btnQtyInc').forEach((b) => b.addEventListener('click', () => {
+          const it = GPN.cart.get().find((x) => x.productId === b.dataset.pid);
+          if (it) { GPN.cart.updateQty(it.productId, it.qty + 1); appliedCoupon = null; renderCartView(); }
+        }));
+        wrap.querySelectorAll('.btnRemItem').forEach((b) => b.addEventListener('click', () => {
+          GPN.cart.remove(b.dataset.pid);
+          appliedCoupon = null;
+          renderCartView();
+        }));
 
-          (isSignedIn
-            ? '<div class="gpn-field gpn-mt"><label for="chkPhone">10-Digit Mobile for WhatsApp Receipt (optional)</label><input class="gpn-input" id="chkPhone" inputmode="numeric" placeholder="98XXXXXXXX"></div>' +
-              '<div class="gpn-flex gpn-mt">' +
-                '<button type="button" class="gpn-btn gpn-btn-gold" id="btnPayRzpStore" style="flex:1">💳 ' + (finalTotal === 0 ? 'Claim Free Item' : ('Pay ' + formatINR(finalTotal) + ' with Razorpay')) + '</button>' +
-                (isStudent && finalTotal > 0 ? '<button type="button" class="gpn-btn gpn-btn-primary" id="btnPayWalletStore">💼 Pay via Student Wallet</button>' : '') +
-              '</div>'
-            : '');
+        ctrl.classList.remove('gpn-hidden');
 
-        openModal(isBuyNow ? 'Instant Buy Now Checkout' : 'Shopping Cart (' + items.length + ')', html, { wide: true });
+        // Compute Lock-In Summary
+        const subtotal = GPN.cart.subtotal();
+        const discount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
+        const finalTotal = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+        const payerText = currentUser ? (currentUser.displayName + ' (' + currentUser.userId + ')') : 'Sign in required at checkout';
+        const benefText = selectedBeneficiaryId ? ('Beneficiary Student: <strong>' + esc(selectedBeneficiaryId) + '</strong>') : '';
 
-        if (!isSignedIn) {
-          GPN.googleAuth.initButton('storeGoogleBox', {
-            intent: 'ESTORE',
-            buttonText: 'continue_with',
-            onSuccess: () => {
-              refreshUserHeader();
-              toast('Signed in! Ready to complete checkout.', 'ok');
-              openCheckoutModal(customItems, isBuyNow);
+        document.getElementById('prePayLockIn').innerHTML =
+          '<div style="font-weight:800;color:var(--gpn-gold);margin-bottom:6px">🔒 Pre-Payment Order Lock-In Summary</div>' +
+          '<div class="gpn-muted" style="font-size:0.84rem">Payer: <strong>' + esc(payerText) + '</strong>' + (benefText ? ' • ' + benefText : '') + '</div>' +
+          '<div class="gpn-between gpn-mt-sm"><span>Subtotal (' + items.length + ' item' + (items.length > 1 ? 's' : '') + ')</span><strong>' + formatINR(subtotal) + '</strong></div>' +
+          (discount > 0
+            ? '<div class="gpn-between gpn-mt-sm" style="color:#6EE7B7"><span>Coupon (' + esc(appliedCoupon.code) + ')</span><strong>− ' + formatINR(discount) + '</strong></div>'
+            : '') +
+          '<hr class="gpn-divider" style="margin:8px 0">' +
+          '<div class="gpn-between" style="font-size:1.12rem"><strong>Total Payable</strong><strong style="color:var(--gpn-gold)">' + (finalTotal === 0 ? 'FREE (₹0)' : formatINR(finalTotal)) + '</strong></div>';
+
+        // Role-based Payment Button Visibility (File 11 §3.1)
+        const isFree = finalTotal === 0;
+        const isStudent = currentUser && currentUser.role === 'STUDENT';
+        const isParent = currentUser && currentUser.role === 'PARENT';
+        const studentHasOnline = isStudent && Array.isArray(currentUser.modes) && currentUser.modes.includes('ONLINE');
+        const canUseWallet = !isFree && (studentHasOnline || (isParent && Boolean(selectedBeneficiaryId)));
+
+        document.getElementById('btnPayRazorpay').classList.toggle('gpn-hidden', isFree);
+        document.getElementById('btnClaimFree').classList.toggle('gpn-hidden', !isFree);
+        document.getElementById('btnPayWallet').classList.toggle('gpn-hidden', !canUseWallet);
+        document.getElementById('btnSaveForParent').classList.toggle('gpn-hidden', !isStudent);
+
+        if (isParent && selectedBeneficiaryId && !isFree) {
+          document.getElementById('btnPayRazorpay').textContent = '💳 Pay ' + formatINR(finalTotal) + ' for ' + selectedBeneficiaryId;
+        } else {
+          document.getElementById('btnPayRazorpay').textContent = '💳 Pay ' + formatINR(finalTotal) + ' Securely Online';
+        }
+      }
+
+      function buildApiCartItems() {
+        return GPN.cart.get().map((x) => ({ productId: x.productId, quantity: x.qty || 1 }));
+      }
+
+      // Coupon Validate
+      document.getElementById('btnApplyCoupon').addEventListener('click', async () => {
+        const code = document.getElementById('couponInput').value.trim().toUpperCase();
+        const msgEl = document.getElementById('couponStatusMsg');
+        if (!code) {
+          appliedCoupon = null;
+          msgEl.innerHTML = '';
+          renderCartView();
+          return;
+        }
+        const btn = document.getElementById('btnApplyCoupon');
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        const res = await GPN.api('estore.coupons.validate', {
+          code: code,
+          items: buildApiCartItems(),
+          beneficiaryStudentId: selectedBeneficiaryId
+        }, { silentAuthRedirect: true });
+        btn.disabled = false;
+        btn.textContent = 'Apply Coupon';
+
+        if (!res.ok) {
+          appliedCoupon = null;
+          msgEl.innerHTML = '<div class="gpn-alert gpn-alert-err" style="margin:0">' + esc(res.error || 'Invalid coupon.') + '</div>';
+        } else {
+          appliedCoupon = res.data;
+          msgEl.innerHTML = '<div class="gpn-alert gpn-alert-ok" style="margin:0">✅ Coupon <strong>' + esc(res.data.code) + '</strong> applied — Saved ' + formatINR(res.data.discount) + '!</div>';
+        }
+        renderCartView();
+      });
+
+      // 1-Step Atomic Razorpay E-Store Checkout (payments.razorpay.createOrder -> verifyAndFulfill)
+      async function runRazorpayEstoreCheckout() {
+        if (!currentUser) {
+          openVisitorOnboardingModal(runRazorpayEstoreCheckout);
+          return;
+        }
+        if (currentUser.role === 'CUSTOMER' && !currentUser.phone) {
+          openOneTimePhoneCaptureModal(runRazorpayEstoreCheckout);
+          return;
+        }
+        const btn = document.getElementById('btnPayRazorpay');
+        btn.disabled = true;
+        const origText = btn.textContent;
+
+        const payload = {
+          gpnFlow: 'ESTORE',
+          flow: 'ESTORE',
+          items: buildApiCartItems(),
+          couponCode: appliedCoupon ? appliedCoupon.code : '',
+          beneficiaryStudentId: selectedBeneficiaryId
+        };
+
+        await GPN.payments.startCheckout(payload, {
+          onStatus(s) { btn.textContent = s; },
+          async onSuccess() {
+            GPN.cart.clear();
+            appliedCoupon = null;
+            // Refresh auth.me in case Uxxxx was auto-provisioned a linked Sxxxx
+            const me = await GPN.api('auth.me', {}, { silentAuthRedirect: true });
+            if (me.ok && me.data) {
+              currentUser = me.data;
+              GPN.auth.setSession(GPN.auth.getToken(), currentUser);
+              syncUserHeader();
             }
-          });
+            setView('purchases');
+          },
+          onDismiss() {
+            btn.disabled = false;
+            btn.textContent = origText;
+          },
+          onError() {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+
+      document.getElementById('btnPayRazorpay').addEventListener('click', runRazorpayEstoreCheckout);
+
+      // Direct Free / Wallet Checkout (estore.cart.checkout)
+      async function runDirectCheckout(method) {
+        if (!currentUser) {
+          openVisitorOnboardingModal(() => runDirectCheckout(method));
+          return;
+        }
+        if (method === 'WALLET') {
+          const ok = await GPN.ui.confirm('Confirm Exam Wallet Spend', 'Deduct the order total from ' + (selectedBeneficiaryId ? (selectedBeneficiaryId + '\'s') : 'your') + ' Exam Wallet?', { okText: 'Pay via Wallet' });
+          if (!ok) return;
         }
 
-        if (!isBuyNow) {
-          document.querySelectorAll('.btnCartQty').forEach((b) => {
-            b.addEventListener('click', () => {
-              const c = getCart();
-              const idx = Number(b.dataset.idx);
-              if (!c[idx]) return;
-              c[idx].qty = Math.max(1, (Number(c[idx].qty) || 1) + Number(b.dataset.delta));
-              saveCart(c);
-              openCheckoutModal(null, false);
-            });
-          });
-          document.querySelectorAll('.btnCartRem').forEach((b) => {
-            b.addEventListener('click', () => {
-              const c = getCart();
-              c.splice(Number(b.dataset.idx), 1);
-              saveCart(c);
-              openCheckoutModal(null, false);
-            });
-          });
-        }
+        const btnId = method === 'FREE' ? 'btnClaimFree' : 'btnPayWallet';
+        const btn = document.getElementById(btnId);
+        btn.disabled = true;
+        const orig = btn.textContent;
+        btn.textContent = 'Processing...';
 
-        document.getElementById('btnApplyCoupon').addEventListener('click', async () => {
-          const code = document.getElementById('cartCouponInp').value.trim().toUpperCase();
-          if (!code) { appliedCoupon = null; openCheckoutModal(customItems, isBuyNow); return; }
-          const r = await GPN.api('estore.coupons.validate', { code, subtotal }, { silentAuthRedirect: true });
-          if (!r.ok) { toast(r.error || 'Invalid coupon.', 'err'); return; }
-          appliedCoupon = r.data;
-          toast('Coupon ' + r.data.code + ' applied (-' + formatINR(r.data.discount) + ')!', 'ok');
-          openCheckoutModal(customItems, isBuyNow);
+        const res = await GPN.api('estore.cart.checkout', {
+          items: buildApiCartItems(),
+          couponCode: appliedCoupon ? appliedCoupon.code : '',
+          paymentMethod: method,
+          beneficiaryStudentId: selectedBeneficiaryId
         });
 
-        async function runCheckout(method) {
-          const btn = document.getElementById(method === 'WALLET' ? 'btnPayWalletStore' : 'btnPayRzpStore');
-          if (btn) { btn.disabled = true; btn.textContent = 'Creating Order...'; }
+        btn.disabled = false;
+        btn.textContent = orig;
 
-          const res = await GPN.api('estore.cart.checkout', {
-            items: items.map((x) => ({ productId: x.productId, quantity: x.qty || 1 })),
-            paymentMethod: method,
-            couponCode: appliedCoupon ? appliedCoupon.code : '',
-            phone: document.getElementById('chkPhone') ? document.getElementById('chkPhone').value.trim() : ''
-          });
-
-          if (!res.ok) {
-            if (btn) { btn.disabled = false; btn.textContent = 'Retry'; }
-            toast(res.error || 'Checkout failed.', 'err');
-            return;
-          }
-
-          const od = res.data;
-          if (od.Payment_Status === 'PAID') {
-            if (!isBuyNow) saveCart([]);
-            appliedCoupon = null;
-            closeModal(true);
-            toast('Order ' + od.Order_ID + ' confirmed! Redirecting to My Purchases...', 'ok');
-            setTimeout(() => { window.location.href = './portal.html#portal-purchases'; }, 1000);
-            return;
-          }
-
-          const opened = await GPN.razorpay.openCheckout({
-            key: od.Razorpay_Key_ID || storeMeta.razorpayKeyId,
-            amountPaise: od.Amount_Paise,
-            description: 'GPN E-Store Order ' + od.Order_ID + ' — ' + od.Item_Summary,
-            prefill: {
-              name: od.Razorpay_Notes.buyer_name || '',
-              email: od.Razorpay_Notes.buyer_email || '',
-              contact: od.Razorpay_Notes.buyer_phone || ''
-            },
-            notes: od.Razorpay_Notes,
-            onSuccess: () => {
-              if (!isBuyNow) saveCart([]);
-              appliedCoupon = null;
-              closeModal(true);
-              toast('Payment successful! Unlocking your Private R2 downloads in My Purchases...', 'ok');
-              setTimeout(() => { window.location.href = './portal.html#portal-purchases'; }, 2000);
-            },
-            onDismiss: () => {
-              if (btn) { btn.disabled = false; btn.textContent = 'Pay ' + formatINR(finalTotal) + ' with Razorpay'; }
-            }
-          });
-          if (!opened && btn) {
-            btn.disabled = false;
-            btn.textContent = 'Pay ' + formatINR(finalTotal) + ' with Razorpay';
-          }
-        }
-
-        const rzpBtn = document.getElementById('btnPayRzpStore');
-        if (rzpBtn) rzpBtn.addEventListener('click', () => runCheckout('RAZORPAY'));
-        const walBtn = document.getElementById('btnPayWalletStore');
-        if (walBtn) walBtn.addEventListener('click', () => runCheckout('WALLET'));
-      }
-
-      document.getElementById('btnOpenCart').addEventListener('click', () => openCheckoutModal(null, false));
-      document.getElementById('btnEmbedCart').addEventListener('click', () => openCheckoutModal(null, false));
-
-      async function loadStore() {
-        saveCart(getCart());
-        const res = await GPN.api('estore.public.list', {}, { silentAuthRedirect: true });
         if (!res.ok) {
-          gridEl.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(res.error || 'Unable to load store catalog.') + '</div>';
+          toast(res.error || 'Checkout failed.', 'err');
           return;
         }
 
-        const data = res.data || {};
-        storeMeta = data;
-        if (!data.storeOpen) {
-          document.getElementById('storeNotice').innerHTML =
-            '<div class="gpn-alert gpn-alert-warn">The GPN E-Store is currently paused for updates. Please check back shortly.</div>';
-          gridEl.innerHTML = '';
-          return;
+        GPN.cart.clear();
+        appliedCoupon = null;
+        toast('Order ' + esc(res.data.Order_ID || '') + ' confirmed!', 'ok');
+        const me = await GPN.api('auth.me', {}, { silentAuthRedirect: true });
+        if (me.ok && me.data) {
+          currentUser = me.data;
+          GPN.auth.setSession(GPN.auth.getToken(), currentUser);
+          syncUserHeader();
         }
-
-        if (data.notice) {
-          document.getElementById('storeNotice').innerHTML =
-            '<div class="gpn-alert">📢 ' + esc(data.notice) + '</div>';
-        }
-
-        allProducts = Array.isArray(data.products) ? data.products : [];
-        allCategories = Array.isArray(data.categories) ? data.categories : [];
-        renderCategoryPills();
-        renderProducts();
+        setView('purchases');
       }
 
-      searchEl.addEventListener('input', renderProducts);
-      clsEl.addEventListener('change', renderProducts);
+      document.getElementById('btnClaimFree').addEventListener('click', () => runDirectCheckout('FREE'));
+      document.getElementById('btnPayWallet').addEventListener('click', () => runDirectCheckout('WALLET'));
 
-      loadStore();
+      // Student -> Save Cart for Parent to Pay
+      document.getElementById('btnSaveForParent').addEventListener('click', async () => {
+        const btn = document.getElementById('btnSaveForParent');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        const res = await GPN.api('estore.savedCart.save', {
+          studentId: currentUser.userId,
+          items: buildApiCartItems(),
+          couponCode: appliedCoupon ? appliedCoupon.code : ''
+        });
+        btn.disabled = false;
+        btn.textContent = '👨‍👩‍👧 Save for Parent to Pay';
+        if (res.ok) {
+          toast('Cart saved! Your Parent can now view and pay from their Parent Portal or E-Store.', 'ok');
+        } else {
+          toast(res.error || 'Could not save cart for parent.', 'err');
+        }
+      });
+
+      /* ---- VIEW 3: MY PURCHASES, EXPIRING R2 DOWNLOADS & PURE-WHITE INVOICE ---- */
+      function clearDownloadTimers() {
+        Object.keys(activeDownloadTimers).forEach((k) => {
+          clearInterval(activeDownloadTimers[k]);
+          delete activeDownloadTimers[k];
+        });
+      }
+
+      async function loadMyPurchases() {
+        clearDownloadTimers();
+        const wrap = document.getElementById('purchasesWrap');
+        if (!currentUser) {
+          wrap.innerHTML =
+            '<div class="gpn-center">' +
+              '<p class="gpn-muted">Sign in to view your purchased booklets, invoices, and instant secure download links.</p>' +
+              '<button type="button" class="gpn-btn gpn-btn-gold" id="btnSignInForPurchases">Sign In to View Purchases</button>' +
+            '</div>';
+          document.getElementById('btnSignInForPurchases').addEventListener('click', () => openVisitorOnboardingModal(loadMyPurchases));
+          return;
+        }
+
+        wrap.innerHTML = GPN.ui.skeletonCards(2);
+        const res = await GPN.api('estore.myPurchases', {});
+        if (!res.ok) {
+          wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(res.error || 'Could not load purchases.') + '</div>';
+          return;
+        }
+
+        if (res.data.linkedStudentId && currentUser.role === 'CUSTOMER') {
+          currentUser.linkedStudentId = res.data.linkedStudentId;
+          GPN.auth.setSession(GPN.auth.getToken(), currentUser);
+          renderCustomerLinkedStudentBanner();
+        }
+
+        const list = Array.isArray(res.data.purchases) ? res.data.purchases : [];
+        if (!list.length) {
+          wrap.innerHTML = GPN.ui.empty('You have not completed any E-Store purchases yet.');
+          return;
+        }
+
+        wrap.innerHTML = list.map((ord) => {
+          const items = Array.isArray(ord.Items) ? ord.Items : [];
+          const hasPhys = ord.Dispatch_Status && ord.Dispatch_Status !== 'NA';
+          return (
+            '<div class="purchase-card">' +
+              '<div class="gpn-between">' +
+                '<div>' +
+                  '<strong style="color:var(--gpn-gold)">Order ' + esc(ord.Order_ID) + '</strong> • ' +
+                  '<span class="gpn-muted">' + esc(GPN.ui.formatDateIST(ord.Order_Date)) + '</span>' +
+                  (ord.Beneficiary_Student_ID ? ' • <span class="gpn-badge gpn-badge-info">For ' + esc(ord.Beneficiary_Student_ID) + '</span>' : '') +
+                '</div>' +
+                '<div class="gpn-flex">' +
+                  statusBadge(ord.Payment_Status || 'PAID') +
+                  (hasPhys ? statusBadge(ord.Dispatch_Status) : '') +
+                  '<strong style="color:#FFF">' + formatINR(ord.Amount_Paid) + '</strong>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnPrintInvoice" data-oid="' + esc(ord.Order_ID) + '">🖨️ Invoice</button>' +
+                '</div>' +
+              '</div>' +
+              items.map((it) => {
+                const slotId = 'dl_' + ord.Order_ID + '_' + it.productId;
+                return (
+                  '<div class="purchase-item-row">' +
+                    '<div class="gpn-between">' +
+                      '<div>' +
+                        '<strong>' + esc(it.name) + '</strong> ' +
+                        (it.fromBundle ? '<span class="gpn-badge gpn-badge-gold">From ' + esc(it.fromBundle) + '</span> ' : '') +
+                        '<span class="gpn-muted" style="font-size:0.8rem">(' + esc(it.productType) + ' × ' + esc(it.qty || 1) + ')</span>' +
+                      '</div>' +
+                      '<div class="gpn-flex">' +
+                        (it.hasDownload
+                          ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm btnSignDl" data-oid="' + esc(ord.Order_ID) + '" data-pid="' + esc(it.productId) + '" data-slot="' + esc(slotId) + '">⬇ Secure Download</button>'
+                          : '') +
+                        (it.linkedProgrammeId && currentUser.role === 'CUSTOMER' && currentUser.linkedStudentId
+                          ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnQuickSwitchTests">Open Online Tests →</button>'
+                          : '') +
+                        (it.linkedProgrammeId && ['STUDENT', 'PARENT'].includes(currentUser.role)
+                          ? '<a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="./portal.html">Open Portal Tests →</a>'
+                          : '') +
+                      '</div>' +
+                    '</div>' +
+                    '<div id="' + esc(slotId) + '"></div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>'
+          );
+        }).join('');
+
+        // Wire Private R2 Signed Download with Live Expiry Countdown & Refresh Link
+        wrap.querySelectorAll('.btnSignDl').forEach((btn) => {
+          btn.addEventListener('click', () => triggerSignedDownload(btn.dataset.oid, btn.dataset.pid, btn.dataset.slot, btn));
+        });
+
+        wrap.querySelectorAll('.btnQuickSwitchTests').forEach((btn) => {
+          btn.addEventListener('click', handleSwitchToLinkedStudent);
+        });
+
+        wrap.querySelectorAll('.btnPrintInvoice').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ord = list.find((x) => x.Order_ID === btn.dataset.oid);
+            if (!ord) return;
+            const rows = (ord.Items || []).map((it) =>
+              '<tr><td>' + esc(it.productId) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.productType) + '</td><td>' + esc(it.qty || 1) + '</td></tr>'
+            ).join('');
+            const body =
+              '<div class="hdr"><div class="hdr-left">' +
+                '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+                '<div><h2>Guided Path Noida</h2><div class="meta">Official E-Store Order Invoice • Sector 62, Noida</div></div>' +
+              '</div><div class="meta"><strong>Order: ' + esc(ord.Order_ID) + '</strong><br>Date: ' + esc(GPN.ui.formatDateIST(ord.Order_Date)) + '</div></div>' +
+              '<div class="box">' +
+                '<strong>Buyer:</strong> ' + esc(currentUser.displayName) + ' (' + esc(currentUser.userId) + ')' +
+                (ord.Beneficiary_Student_ID ? ' • <strong>Beneficiary Student:</strong> ' + esc(ord.Beneficiary_Student_ID) : '') +
+                '<br><strong>Payment Method:</strong> ' + esc(ord.Method) + ' • <strong>Status:</strong> ' + esc(ord.Payment_Status) +
+              '</div>' +
+              '<table><thead><tr><th>Product ID</th><th>Item</th><th>Type</th><th>Qty</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+              '<div class="box" style="text-align:right;font-size:15px"><strong>Total Paid: ' + formatINR(ord.Amount_Paid) + '</strong></div>' +
+              '<div class="meta">Policy &amp; Support: <a href="' + esc(GPN.URLS.REFUNDS) + '">' + esc(GPN.URLS.REFUNDS) + '</a></div>';
+            GPN.ui.printPureWhitePdf('GPN E-Store Invoice — ' + ord.Order_ID, body);
+          });
+        });
+      }
+
+      async function triggerSignedDownload(orderId, productId, slotId, triggerBtn) {
+        const slot = document.getElementById(slotId);
+        if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'Signing link...'; }
+        const res = await GPN.api('estore.download.signUrl', { orderId: orderId, productId: productId });
+        if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = '⬇ Secure Download'; }
+
+        if (!res.ok || !res.data || !res.data.url) {
+          toast(res.error || 'Could not generate secure download link.', 'err');
+          return;
+        }
+
+        const dlUrl = res.data.url;
+        const ttl = Number(res.data.expiresInSeconds || 600);
+        const expMs = Date.now() + ttl * 1000;
+
+        // Open signed download in a new tab immediately
+        window.open(dlUrl, '_blank', 'noopener,noreferrer');
+
+        if (!slot) return;
+        clearInterval(activeDownloadTimers[slotId]);
+
+        function renderTimer() {
+          const rem = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
+          if (rem <= 0) {
+            clearInterval(activeDownloadTimers[slotId]);
+            slot.innerHTML =
+              '<div class="dl-timer-box" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.14)">' +
+                '<span>⏱ Secure link expired.</span>' +
+                '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs" id="ref_' + esc(slotId) + '">↻ Refresh Link</button>' +
+              '</div>';
+            const rbtn = document.getElementById('ref_' + slotId);
+            if (rbtn) rbtn.addEventListener('click', () => triggerSignedDownload(orderId, productId, slotId));
+            return;
+          }
+          const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+          const ss = String(rem % 60).padStart(2, '0');
+          slot.innerHTML =
+            '<div class="dl-timer-box">' +
+              '<a href="' + esc(dlUrl) + '" target="_blank" rel="noopener noreferrer"><strong>📄 Open / Save PDF</strong></a>' +
+              '<span>• Expires in <strong>' + mm + ':' + ss + '</strong></span>' +
+            '</div>';
+        }
+        renderTimer();
+        activeDownloadTimers[slotId] = setInterval(renderTimer, 1000);
+      }
+
+      /* ---- Boot E-Store ---- */
+      async function boot() {
+        // 1. Validate existing session silently if present
+        if (GPN.auth.getToken()) {
+          const me = await GPN.api('auth.me', {}, { silentAuthRedirect: true });
+          if (me.ok && me.data) {
+            currentUser = me.data;
+            GPN.auth.setSession(GPN.auth.getToken(), currentUser);
+          } else {
+            GPN.auth.clearSession();
+            currentUser = null;
+          }
+        }
+        syncUserHeader();
+
+        // 2. Load Catalog + E-Store Perk Announcements in parallel
+        const [catRes, promoRes] = await Promise.all([
+          GPN.api('estore.public.list', {}, { silentAuthRedirect: true }),
+          GPN.api('promos.public.bundle', { surface: 'ESTORE_PERK' }, { silentAuthRedirect: true })
+        ]);
+
+        if (promoRes.ok && promoRes.data && Array.isArray(promoRes.data.announcements)) {
+          estorePerkAnnouncements = promoRes.data.announcements;
+        }
+
+        if (!catRes.ok || !catRes.data) {
+          document.getElementById('storeGrid').innerHTML =
+            '<div style="grid-column:1/-1" class="gpn-alert gpn-alert-err">Could not load E-Store catalog. Please refresh.</div>';
+          return;
+        }
+
+        storeOpen = catRes.data.storeOpen !== false;
+        allProducts = Array.isArray(catRes.data.products) ? catRes.data.products : [];
+        allCategories = Array.isArray(catRes.data.categories) ? catRes.data.categories : [];
+
+        const noticeWrap = document.getElementById('storeNoticeWrap');
+        if (!storeOpen) {
+          noticeWrap.innerHTML = '<div class="gpn-alert gpn-alert-warn"><strong>E-Store Notice:</strong> Checkout is temporarily paused by Guided Path Noida Admin. You can still browse our catalog and access existing purchases.</div>';
+        } else if (catRes.data.notice) {
+          noticeWrap.innerHTML = '<div class="gpn-alert">✨ ' + esc(catRes.data.notice) + '</div>';
+        }
+
+        renderCategoryPills();
+        renderShelves();
+        renderCatalogGrid();
+
+        // Respect hash (#purchases or #cart) or ?item=K0001 deep-link
+        const hash = String(window.location.hash || '').toLowerCase();
+        if (hash === '#purchases') setView('purchases');
+        else if (hash === '#cart') setView('cart');
+        else setView('store');
+
+        if (deepItemId) {
+          const found = allProducts.find((p) => String(p.Product_ID).toUpperCase() === deepItemId);
+          if (found) openProductDetailModal(found);
+        }
+      }
+
+      window.addEventListener('gpn:langchange', () => {
+        document.getElementById('checkoutPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['privacy', 'refunds', 'disclaimer']);
+        syncUserHeader();
+      });
+
+      boot();
     })();
   </script>
 </body>

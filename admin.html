@@ -2,164 +2,219 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0A192F">
-  <title>GPN Admin Command Center</title>
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GPN Admin Command Center — Guided Path Noida</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/app.css">
+  <style>
+    .admin-identity-link {
+      color: var(--gpn-muted);
+      text-decoration: none;
+    }
+    .admin-identity-link:hover { color: var(--gpn-gold); }
+    .admin-desktop-only { display: inline-flex; }
+    @media (max-width: 767px) {
+      .admin-desktop-only { display: none !important; }
+    }
+  </style>
 </head>
 <body>
   <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-topbar-left">
-      <button type="button" class="gpn-menu-toggle" id="btnAdminMenu" aria-label="Toggle Navigation" aria-expanded="false">☰</button>
-      <div class="gpn-brand">
-        <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
-        <div class="gpn-brand-text">
-          <div class="gpn-brand-title">GPN Command Center</div>
-          <div class="gpn-brand-sub" id="adminIdentity">Loading session...</div>
-        </div>
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="adminLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title">GPN Command Center</div>
+        <div class="gpn-brand-sub" id="adminIdentity">Verifying staff session...</div>
       </div>
     </div>
     <div class="gpn-topbar-actions">
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./estore.html" target="_blank" rel="noopener">🛒 <span class="gpn-btn-label-hide-sm">Store</span></a>
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./leaderboard.html" target="_blank" rel="noopener">🏆 <span class="gpn-btn-label-hide-sm">Board</span></a>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnAdminPw">🔑 <span class="gpn-btn-label-hide-sm">Password</span></button>
-      <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnAdminLogout">Logout</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm admin-desktop-only" href="./estore.html" target="_blank" rel="noopener noreferrer">🛒 Store</a>
+      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnAdminProfile">👤 Profile</button>
+      <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm admin-desktop-only" id="btnAdminLogout">Logout</button>
     </div>
   </header>
 
-  <div class="gpn-shell">
-    <nav class="gpn-sidebar gpn-no-print" id="adminNav" aria-label="Admin Modules">
-      <div class="gpn-sidebar-head">
-        <strong style="color:var(--gpn-gold)">GPN Modules</strong>
-        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" data-drawer-close aria-label="Close Menu">✕</button>
+  <div class="gpn-app-shell">
+    <aside class="gpn-rail gpn-no-print" id="adminRail" aria-label="Admin Modules"></aside>
+    <main class="gpn-app-main" id="adminMain">
+      <div class="gpn-card">
+        <div class="gpn-skeleton gpn-skeleton-line" style="width:45%"></div>
+        <div class="gpn-skeleton gpn-skeleton-line" style="width:80%"></div>
+        <div class="gpn-skeleton gpn-skeleton-card"></div>
       </div>
-      <div id="adminNavList" style="display:flex;flex-direction:column;gap:6px"></div>
-    </nav>
-    <main class="gpn-main" id="adminMain">
-      <div class="gpn-center gpn-muted">Verifying staff session...</div>
     </main>
   </div>
-
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="./assets/core.js"></script>
   <script>
     (function () {
+      'use strict';
+
       window.GPN_MODULES = window.GPN_MODULES || {};
       const loadedScripts = {};
       let activeUser = null;
       let activeModule = null;
       let allowedModules = [];
-      let drawerCtrl = null;
+      let shellCtrl = null;
+
+      const logo = document.getElementById('adminLogo');
+      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
 
       function loadScript(src) {
         if (loadedScripts[src]) return loadedScripts[src];
         loadedScripts[src] = new Promise((resolve, reject) => {
           const s = document.createElement('script');
-          s.src = src;
+          s.src = src + '?v=' + encodeURIComponent(GPN.VERSION);
           s.onload = () => resolve();
-          s.onerror = () => reject(new Error('Failed to load ' + src));
+          s.onerror = () => reject(new Error('Failed to load module script: ' + src));
           document.body.appendChild(s);
         });
         return loadedScripts[src];
       }
 
-      async function openModule(mod) {
-        activeModule = mod;
-        if (drawerCtrl) drawerCtrl.close();
+      function roleCanAccess(userRole, modRoles) {
+        if (!Array.isArray(modRoles) || !modRoles.length) return true;
+        if (modRoles.includes(userRole)) return true;
+        if (userRole === 'SUPER_ADMIN' && (modRoles.includes('ADMIN') || modRoles.includes('TEACHER'))) return true;
+        if (userRole === 'ADMIN' && modRoles.includes('TEACHER')) return true;
+        return false;
+      }
 
-        document.querySelectorAll('#adminNavList .gpn-nav-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.modId === mod.id);
-        });
+      const SHORT_LABELS = {
+        'admin-overview': 'Overview',
+        'admin-students': 'Students',
+        'admin-offline': 'Offline',
+        'admin-online': 'Online',
+        'admin-fees': 'Fees',
+        'admin-estore-promos': 'E-Store',
+        'admin-discussions': 'Discuss'
+      };
+
+      async function openModule(mod) {
+        if (!mod) return;
+        activeModule = mod;
+        if (shellCtrl) shellCtrl.setActive(mod.id);
 
         try {
-          if (window.location.hash !== '#' + mod.id) {
-            history.replaceState(null, '', '#' + mod.id);
+          const nextHash = '#mod=' + encodeURIComponent(mod.id);
+          if (window.location.hash !== nextHash) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
           }
         } catch (e) {}
 
         const main = document.getElementById('adminMain');
-        main.innerHTML = GPN.ui.loading('Loading ' + mod.label + '...');
+        main.innerHTML =
+          '<div class="gpn-card">' +
+            '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
+            GPN.ui.skeletonCards(3) +
+          '</div>';
 
         try {
           await loadScript('./modules/' + mod.script);
           const handler = window.GPN_MODULES[mod.id];
           if (!handler || typeof handler.render !== 'function') {
-            main.innerHTML = '<div class="gpn-alert gpn-alert-err">Module <strong>' + GPN.ui.esc(mod.id) + '</strong> did not register a render function.</div>';
+            main.innerHTML =
+              '<div class="gpn-alert gpn-alert-err">Module <strong>' + GPN.ui.esc(mod.id) + '</strong> did not register a render handler.</div>';
             return;
           }
           await handler.render(main, activeUser);
         } catch (err) {
           main.innerHTML =
-            '<div class="gpn-alert gpn-alert-err">' +
-              '<div>' + GPN.ui.esc(err.message || 'Module failed to load.') + '</div>' +
-              '<div class="gpn-mt"><button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRetryMod">Retry</button></div>' +
-            '</div>';
-          const retry = document.getElementById('btnRetryMod');
-          if (retry) retry.addEventListener('click', () => openModule(mod));
+            '<div class="gpn-alert gpn-alert-err">' + GPN.ui.esc(err.message || 'Module failed to load.') + '</div>';
         }
       }
 
-      // Expose clean cross-module navigation helper (e.g., Overview pending discussions KPI -> Discussions tab)
-      window.GPN_ADMIN_NAV = {
-        goTo(modId) {
-          const mod = allowedModules.find((m) => m.id === modId);
-          if (mod) openModule(mod);
-        }
-      };
+      function openModuleById(modId) {
+        const found = allowedModules.find((m) => m.id === modId);
+        if (found) openModule(found);
+      }
+      window.GPN_ADMIN_OPEN_MODULE = openModuleById;
 
       async function boot() {
         GPN.registerSW();
-        GPN.initFooter('gpnFooter');
-        drawerCtrl = GPN.ui.bindDrawer('btnAdminMenu', 'adminNav');
 
-        // Supports SUPER_ADMIN (T0001), ADMIN (T0002), and TEACHER (T0003+) (#42)
-        activeUser = await GPN.auth.requireAuth(['SUPER_ADMIN', 'ADMIN', 'TEACHER']);
+        // Allow SUPER_ADMIN, ADMIN, and TEACHER (T0003+)
+        activeUser = await GPN.auth.requireAuth(['SUPER_ADMIN', 'ADMIN', 'TEACHER'], { loginUrl: 'staff.html' });
         if (!activeUser) return;
 
         document.getElementById('adminIdentity').innerHTML =
-          '<a href="https://www.guidedpathnoida.in/about" target="_blank" rel="noopener">' +
+          '<a class="admin-identity-link" href="./digital/#about">' +
             GPN.ui.esc(activeUser.displayName) + ' (' + GPN.ui.esc(activeUser.userId) + ')' +
           '</a> • ' + GPN.ui.esc(activeUser.role);
 
-        document.getElementById('btnAdminPw').addEventListener('click', () => GPN.openChangePasswordModal(false));
-        document.getElementById('btnAdminLogout').addEventListener('click', () => GPN.auth.logout());
+        document.getElementById('btnAdminProfile').addEventListener('click', () => {
+          GPN.openProfileModal({
+            onUpdated(data) {
+              if (data && data.displayName) {
+                activeUser.displayName = data.displayName;
+                document.getElementById('adminIdentity').innerHTML =
+                  '<a class="admin-identity-link" href="./digital/#about">' +
+                    GPN.ui.esc(activeUser.displayName) + ' (' + GPN.ui.esc(activeUser.userId) + ')' +
+                  '</a> • ' + GPN.ui.esc(activeUser.role);
+              }
+            }
+          });
+        });
+        document.getElementById('btnAdminLogout').addEventListener('click', () => GPN.auth.logout('staff.html'));
 
         if (activeUser.mustChangePassword) return;
 
         let manifest = [];
         try {
-          const r = await fetch('./modules/modules.json', { cache: 'no-cache' });
+          const r = await fetch('./modules/modules.json?v=' + encodeURIComponent(GPN.VERSION));
           manifest = await r.json();
         } catch (e) {
-          document.getElementById('adminMain').innerHTML = '<div class="gpn-alert gpn-alert-err">Could not load ./modules/modules.json.</div>';
+          document.getElementById('adminMain').innerHTML =
+            '<div class="gpn-alert gpn-alert-err">Could not load ./modules/modules.json. Please refresh.</div>';
           return;
         }
 
         allowedModules = manifest.filter((m) => {
           if (m.shell !== 'admin') return false;
-          return GPN.utils.roleAllowedClient(activeUser.role, m.roles);
+          return roleCanAccess(activeUser.role, m.roles);
         });
 
-        const navList = document.getElementById('adminNavList');
-        navList.innerHTML = allowedModules.map((m) =>
-          '<button type="button" class="gpn-nav-btn" data-mod-id="' + GPN.ui.esc(m.id) + '">' +
-            '<span class="gpn-nav-icon">' + GPN.ui.esc(m.icon || '•') + '</span>' +
-            '<span>' + GPN.ui.esc(m.label) + '</span>' +
-          '</button>'
-        ).join('');
+        if (!allowedModules.length) {
+          document.getElementById('adminMain').innerHTML =
+            '<div class="gpn-alert gpn-alert-warn">No modules are currently assigned to your staff role (' + GPN.ui.esc(activeUser.role) + '). Contact Super Admin.</div>';
+          return;
+        }
 
-        navList.querySelectorAll('.gpn-nav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const mod = allowedModules.find((m) => m.id === btn.dataset.modId);
-            if (mod) openModule(mod);
-          });
+        const shellItems = allowedModules.map((m) => ({
+          id: m.id,
+          icon: m.icon || '•',
+          label: m.label,
+          shortLabel: m.shortLabel || SHORT_LABELS[m.id] || m.label.split(' ')[0]
+        }));
+
+        const drawerExtras = [
+          { icon: '🛒', label: 'Open E-Store', href: './estore.html', external: true },
+          { icon: '🏆', label: 'Public Leaderboards', href: './leaderboard.html', external: true }
+        ];
+
+        shellCtrl = GPN.ui.renderAppShell({
+          railId: 'adminRail',
+          railTitle: activeUser.role === 'TEACHER' ? 'Faculty Modules' : 'Command Center',
+          moreLabel: GPN.t('nav_more', 'More'),
+          user: activeUser,
+          items: shellItems,
+          bottomItems: shellItems.slice(0, 4),
+          drawerItems: drawerExtras,
+          pageName: 'GPN Admin Command Center',
+          helpTopic: 'staff-login',
+          onSelect(id) {
+            openModuleById(id);
+          }
         });
 
-        const hashId = String(window.location.hash || '').replace(/^#/, '').trim();
-        const initialMod = allowedModules.find((m) => m.id === hashId) || allowedModules[0];
-        if (initialMod) openModule(initialMod);
+        // Respect deep-link #mod=<id> if permitted
+        const hashMatch = String(window.location.hash || '').match(/mod=([^&]+)/);
+        const requestedId = hashMatch ? decodeURIComponent(hashMatch[1]) : '';
+        const initialMod = allowedModules.find((m) => m.id === requestedId) || allowedModules[0];
+        openModule(initialMod);
       }
 
       boot();

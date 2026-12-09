@@ -2,284 +2,423 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0A192F">
-  <title>Guided Path Noida — GPN Central Hub Login</title>
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index, follow">
+  <title>Guided Path Noida — GPN Central App & Study Portal</title>
+  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Central Hub for Students, Parents, Online Exams, and the GPN Study E-Store.">
+  <link rel="canonical" href="https://my.guidedpathnoida.in/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guided Path Noida">
+  <meta property="og:title" content="Guided Path Noida — GPN Central Hub">
+  <meta property="og:description" content="Student & Parent Portal, Online Assessments, and GPN Study E-Store — Sector 62, Noida.">
+  <meta property="og:url" content="https://my.guidedpathnoida.in/">
+  <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
+  <meta name="twitter:card" content="summary">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/app.css">
   <style>
-    .login-wrap {
-      max-width: 460px;
-      margin: 28px auto;
-      padding: 0 14px;
+    .home-hero {
+      text-align: center;
+      padding: 18px 14px 10px;
     }
-    .login-logo {
+    .home-hero-logo {
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      border: 2px solid var(--gpn-gold);
+      border: 3px solid var(--gpn-gold);
       object-fit: cover;
-      display: block;
-      margin: 0 auto 10px;
-      box-shadow: 0 4px 16px rgba(255, 213, 79, 0.25);
+      background: #0A192F;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.3);
+      margin-bottom: 10px;
     }
-    .portal-tabs {
+    .home-hero h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+      font-weight: 800;
+      color: var(--gpn-gold);
+      line-height: 1.22;
+    }
+    .home-hero p {
+      margin: 6px auto 0;
+      max-width: 560px;
+      color: #C7D8F2;
+      font-size: 0.94rem;
+    }
+    .home-action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .home-counter-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
-    .portal-tab {
-      min-height: 40px;
-      padding: 8px 4px;
-      border-radius: 9px;
+    @media (max-width: 760px) {
+      .home-counter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .home-counter-card {
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #173056 0%, #102341 100%);
       border: 1px solid var(--gpn-border-soft);
-      background: var(--gpn-surface-2);
-      color: var(--gpn-text);
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: background 0.14s, color 0.14s, border-color 0.14s;
+      box-shadow: var(--gpn-shadow-sm);
     }
-    .portal-tab:hover { border-color: var(--gpn-cyan); }
-    .portal-tab.active {
-      background: var(--gpn-gold);
-      color: #061325;
-      border-color: var(--gpn-gold);
+    .home-counter-ico { font-size: 1.45rem; line-height: 1; }
+    .home-counter-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gpn-gold);
+      margin-top: 5px;
+      line-height: 1.1;
     }
-    .login-hint {
+    .home-counter-lbl {
       font-size: 0.78rem;
-      color: var(--gpn-muted);
+      color: #C7D8F2;
+      font-weight: 600;
       margin-top: 4px;
-      line-height: 1.4;
     }
-    @media (max-width: 420px) {
-      .portal-tabs { grid-template-columns: repeat(2, 1fr); }
+    .home-ann-card {
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #162E54 0%, #102240 100%);
+      border: 1px solid var(--gpn-border-soft);
+      margin-bottom: 10px;
     }
+    .home-ann-card.pinned {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: linear-gradient(160deg, #21375E 0%, #112443 100%);
+    }
+    .home-ann-body { font-size: 0.9rem; color: #E2EEFF; margin-top: 6px; }
+    .home-ann-body p { margin: 4px 0; }
+    .home-info-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .home-info-links a { color: #93C5FD; }
+    .home-info-links a:hover { color: var(--gpn-gold); }
+    body.is-embed .embed-hide { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="gpn-topbar">
-    <div class="gpn-topbar-left">
-      <div class="gpn-brand">
-        <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="GPN Logo">
-        <div class="gpn-brand-text">
-          <div class="gpn-brand-title">Guided Path Noida</div>
-          <div class="gpn-brand-sub" id="loginSessionSub">GPN Central Hub • 2026–27</div>
-        </div>
+  <header class="gpn-topbar" id="homeTopbar">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="topLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="app_name">Guided Path Noida</div>
+        <div class="gpn-brand-sub" data-i18n="app_sub">GPN Central Hub • 2026–27</div>
       </div>
     </div>
     <div class="gpn-topbar-actions">
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./estore.html">🛒 <span class="gpn-btn-label-hide-sm">E-Store</span></a>
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./leaderboard.html">🏆 <span class="gpn-btn-label-hide-sm">Toppers</span></a>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnLoginReportErr">⚠ <span class="gpn-btn-label-hide-sm">Report Error</span></button>
+      <div id="homeLangSlot"></div>
+      <button type="button" class="gpn-help-btn" data-gpn-help="home" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm embed-hide" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
+        <span>🌐</span><span data-i18n="visit_website">Visit GPN Website ↗</span>
+      </a>
     </div>
   </header>
 
-  <main class="login-wrap">
-    <div class="gpn-card">
-      <img class="login-logo" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida">
-      <h2 class="gpn-card-title" style="text-align:center;margin-bottom:4px">Sign in to GPN Hub</h2>
-      <p class="gpn-muted" style="text-align:center;margin:0 0 16px">Select your portal or continue with Google</p>
+  <main class="gpn-main" style="max-width:1040px">
+    <div id="homeMarquee" class="gpn-marquee-bar gpn-hidden"></div>
 
-      <div class="portal-tabs" role="tablist">
-        <button type="button" class="portal-tab active" data-portal="STUDENT">Student</button>
-        <button type="button" class="portal-tab" data-portal="PARENT">Parent</button>
-        <button type="button" class="portal-tab" data-portal="CUSTOMER">E-Store</button>
-        <button type="button" class="portal-tab" data-portal="ADMIN">Admin</button>
-      </div>
+    <section class="home-hero">
+      <img class="home-hero-logo" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="heroLogo">
+      <h1 data-i18n="home_headline">Welcome to Guided Path Noida</h1>
+      <p data-i18n="home_tagline">Learn • Practice • Grow — Select your portal below</p>
 
-      <!-- Zero-Cost Google Sign-In (#36) -->
-      <div class="gpn-google-wrap" id="googleSignInBox">
-        <div class="gpn-muted" style="font-size:0.8rem">Loading Google Sign-In...</div>
-      </div>
-      <div class="login-hint" id="googleHint" style="text-align:center">
-        Use your registered Gmail for 1-tap login (T0001 / S0001 / P0001 / E-Store U0001).
-      </div>
-
-      <div class="gpn-divider">or sign in with ID / Mobile</div>
-
-      <form id="loginForm">
-        <div class="gpn-field" id="idFieldWrap">
-          <label id="idLabel" for="loginId">Student ID or 10-Digit Mobile</label>
-          <input class="gpn-input" id="loginId" placeholder="e.g. S0001 or 98XXXXXXXX" required autocomplete="username">
-          <div class="login-hint" id="idHint">First-time students: your default password is your registered 10-digit mobile number.</div>
-        </div>
-
-        <div class="gpn-field gpn-hidden" id="adminSelectWrap">
-          <label for="adminSelect">Staff / Admin Account</label>
-          <select class="gpn-select" id="adminSelect">
-            <option value="T0001">Super Admin (T0001)</option>
-            <option value="T0002">Academic Head (T0002)</option>
-            <option value="CUSTOM">Other Staff ID / Email (T0003+)</option>
-          </select>
-        </div>
-
-        <div class="gpn-field gpn-mt gpn-hidden" id="customStaffWrap">
-          <label for="customStaffId">Staff ID or Email</label>
-          <input class="gpn-input" id="customStaffId" placeholder="e.g. T0003 or teacher@guidedpathnoida.in" autocomplete="username">
-        </div>
-
-        <div class="gpn-field gpn-mt">
-          <label for="loginPw">Password</label>
-          <input class="gpn-input" id="loginPw" type="password" placeholder="Enter your password" required autocomplete="current-password">
-        </div>
-
-        <div id="loginErr" class="gpn-alert gpn-alert-err gpn-mt gpn-hidden"></div>
-
-        <button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="loginSubmitBtn" style="width:100%;min-height:44px">
-          Sign In
+      <div class="home-action-strip">
+        <a id="btnResumeSession" class="gpn-btn gpn-btn-ok gpn-hidden" href="./portal.html"></a>
+        <button type="button" id="btnInstallApp" class="gpn-btn gpn-btn-gold embed-hide gpn-hidden">
+          📲 <span data-i18n="install_app">Install GPN App</span>
         </button>
-      </form>
-
-      <div class="gpn-between gpn-mt" style="font-size:0.82rem;padding-top:8px;border-top:1px solid var(--gpn-border-soft)">
-        <a href="https://www.guidedpathnoida.in/about" target="_blank" rel="noopener">About GPN</a>
-        <a href="https://www.guidedpathnoida.in/fees" target="_blank" rel="noopener">Fee Policy</a>
-        <a href="./estore.html">Study Store</a>
-        <a href="./leaderboard.html">Leaderboard</a>
       </div>
-    </div>
+    </section>
+
+    <!-- 4-Card Vibrant 3D App Home Launcher (3 Cards in ?embed=1 Blogger Mode) -->
+    <section aria-label="Portal Launcher">
+      <div class="gpn-launcher-grid" id="launcherGrid">
+        <a class="gpn-launcher-card accent-teal" id="cardStudent" href="./login.html?role=student">
+          <img class="gpn-launcher-icon" id="icoStudent" src="./assets/home/student.jpg" alt="Student Portal">
+          <div class="gpn-launcher-title" data-i18n="card_student">Student</div>
+          <div class="gpn-launcher-sub" data-i18n="card_student_sub">Classes, Attendance, Notes &amp; Online Tests</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-emerald" id="cardParent" href="./login.html?role=parent">
+          <img class="gpn-launcher-icon" id="icoParent" src="./assets/home/parent.jpg" alt="Parent Portal">
+          <div class="gpn-launcher-title" data-i18n="card_parent">Parent</div>
+          <div class="gpn-launcher-sub" data-i18n="card_parent_sub">Progress, GPN Center Fees &amp; Child Cart</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-gold" id="cardEstore" href="./estore.html">
+          <img class="gpn-launcher-icon" id="icoEstore" src="./assets/home/estore.jpg" alt="GPN E-Store">
+          <div class="gpn-launcher-title" data-i18n="card_estore">E-Store</div>
+          <div class="gpn-launcher-sub" data-i18n="card_estore_sub">Booklets, Test Packs &amp; Study Materials</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-slate embed-hide" id="cardAdmin" href="./staff.html">
+          <img class="gpn-launcher-icon" id="icoAdmin" src="./assets/home/admin.jpg" alt="Admin &amp; Staff">
+          <div class="gpn-launcher-title" data-i18n="card_admin">Admin</div>
+          <div class="gpn-launcher-sub" data-i18n="card_admin_sub">Staff &amp; Faculty Command Center</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Admin Rich-HTML Announcements (App Home Surface) -->
+    <section id="homeAnnWrap" class="gpn-card gpn-hidden">
+      <div class="gpn-card-header">
+        <h2 class="gpn-card-title">📢 <span data-i18n="announcements">Latest Announcements</span></h2>
+      </div>
+      <div id="homeAnnList"></div>
+    </section>
+
+    <!-- Admin-Controlled Showcase Stat Counters -->
+    <section id="homeCountersWrap" class="gpn-card gpn-hidden">
+      <div class="gpn-card-header">
+        <h2 class="gpn-card-title">✨ <span data-i18n="highlights">Guided Path Noida at a Glance</span></h2>
+        <a class="gpn-btn gpn-btn-primary gpn-btn-sm" id="linkLeaderboard" href="./leaderboard.html">🏆 Toppers Board</a>
+      </div>
+      <div id="homeCountersGrid" class="home-counter-grid"></div>
+    </section>
+
+    <!-- Social 3D Strip & Quick Info Links -->
+    <section class="gpn-card">
+      <div class="gpn-card-header" style="justify-content:center;margin-bottom:8px">
+        <h2 class="gpn-card-title">🏛️ <span data-i18n="info_links">Rules, Policies &amp; Guides</span></h2>
+      </div>
+      <div class="home-info-links" id="homeDigitalLinks">
+        <a href="./digital/#about">About GPN</a>
+        <a href="./digital/#fees">Fee Payment Guide</a>
+        <a href="./digital/#exam-rules">Online Exam Rules</a>
+        <a href="./digital/#refunds">Refund Policy</a>
+        <a href="./digital/#privacy">Privacy Policy</a>
+        <a href="./digital/#disclaimer">Disclaimer</a>
+        <a href="./digital/#contact">Contact &amp; Locate</a>
+        <a href="./digital/#online-presence">Online Presence</a>
+        <a href="./leaderboard.html">🏆 Leaderboards</a>
+      </div>
+      <div id="homeSocialStrip" class="gpn-social-strip gpn-mt"></div>
+      <div class="gpn-report-strip">
+        <button type="button" class="gpn-report-link" data-gpn-report-trigger="App Home">
+          ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
+        </button>
+      </div>
+    </section>
   </main>
 
-  <footer id="gpnFooter" class="gpn-footer"></footer>
+  <footer id="gpnFooter" class="gpn-footer embed-hide"></footer>
 
   <script src="./assets/core.js"></script>
   <script>
     (function () {
-      GPN.registerSW();
-      GPN.initFooter('gpnFooter');
-
-      // Auto-redirect if already logged in during this browser session
-      const existingUser = GPN.auth.getUser();
-      if (GPN.auth.getToken() && existingUser && existingUser.role) {
-        window.location.replace(GPN.utils.getRoleHomeUrl(existingUser.role));
-        return;
-      }
-
-      // Sync academic session label from PII-free bootstrap
-      GPN.getBootstrap().then((b) => {
-        if (b && b.session) {
-          document.getElementById('loginSessionSub').textContent = 'GPN Central Hub • ' + b.session;
-        }
-      });
+      'use strict';
 
       const params = new URLSearchParams(window.location.search);
-      const initialTab = String(params.get('portal') || 'STUDENT').toUpperCase();
-      let currentPortal = ['STUDENT', 'PARENT', 'CUSTOMER', 'ADMIN'].includes(initialTab) ? initialTab : 'STUDENT';
+      const isEmbed = params.get('embed') === '1';
 
-      const tabs = document.querySelectorAll('.portal-tab');
-      const idFieldWrap = document.getElementById('idFieldWrap');
-      const adminSelectWrap = document.getElementById('adminSelectWrap');
-      const customStaffWrap = document.getElementById('customStaffWrap');
-      const idLabel = document.getElementById('idLabel');
-      const idHint = document.getElementById('idHint');
-      const googleHint = document.getElementById('googleHint');
-      const loginId = document.getElementById('loginId');
-      const adminSelect = document.getElementById('adminSelect');
-      const customStaffId = document.getElementById('customStaffId');
-      const loginPw = document.getElementById('loginPw');
-      const loginErr = document.getElementById('loginErr');
-      const submitBtn = document.getElementById('loginSubmitBtn');
+      GPN.registerSW();
+      document.getElementById('homeLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
 
-      function showErr(msg) {
-        if (!msg) {
-          loginErr.textContent = '';
-          loginErr.classList.add('gpn-hidden');
+      // Attach clean inline SVG fallbacks for logos and 4 launcher icons
+      function bindFallback(id, key) {
+        const img = document.getElementById(id);
+        if (!img) return;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = GPN.ui.svgFallback(key);
+        };
+      }
+      bindFallback('topLogo', 'logo');
+      bindFallback('heroLogo', 'logo');
+      bindFallback('icoStudent', 'student');
+      bindFallback('icoParent', 'parent');
+      bindFallback('icoEstore', 'estore');
+      bindFallback('icoAdmin', 'admin');
+
+      // Blogger /gpn-hub Iframe Mode (?embed=1)
+      if (isEmbed) {
+        document.body.classList.add('is-embed');
+        document.getElementById('launcherGrid').classList.add('cols-3');
+        document.getElementById('cardStudent').href = './login.html?role=student&embed=1';
+        document.getElementById('cardParent').href = './login.html?role=parent&embed=1';
+
+        const estoreCard = document.getElementById('cardEstore');
+        estoreCard.target = '_blank';
+        estoreCard.rel = 'noopener noreferrer';
+
+        document.querySelectorAll('#homeDigitalLinks a, #linkLeaderboard').forEach((a) => {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+      } else {
+        GPN.initFooter('gpnFooter', { hideReport: true });
+      }
+
+      // Active Session Resume Pill ("Continue as [Name] →")
+      function renderSessionPill() {
+        const token = GPN.auth.getToken();
+        const user = GPN.auth.getUser();
+        const btn = document.getElementById('btnResumeSession');
+        if (!token || !user || !user.role) {
+          btn.classList.add('gpn-hidden');
           return;
         }
-        loginErr.textContent = msg;
-        loginErr.classList.remove('gpn-hidden');
+        let target = './portal.html';
+        if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(user.role)) target = './admin.html';
+        else if (user.role === 'CUSTOMER') target = './estore.html#purchases';
+
+        btn.href = target;
+        if (isEmbed) {
+          btn.target = '_top';
+        }
+        btn.textContent = GPN.t('continue_as', 'Continue as') + ' ' + (user.displayName || user.userId) + ' →';
+        btn.classList.remove('gpn-hidden');
+      }
+      renderSessionPill();
+
+      // 1-Tap PWA Install Button (Auto-hidden when installed or in ?embed=1)
+      const installBtn = document.getElementById('btnInstallApp');
+      function syncInstallBtn() {
+        if (isEmbed || GPN.pwa.isStandalone()) {
+          installBtn.classList.add('gpn-hidden');
+          return;
+        }
+        if (GPN.pwa.canInstall()) {
+          installBtn.classList.remove('gpn-hidden');
+        }
+      }
+      window.addEventListener('gpn:installready', syncInstallBtn);
+      installBtn.addEventListener('click', async () => {
+        const accepted = await GPN.pwa.promptInstall();
+        if (accepted) installBtn.classList.add('gpn-hidden');
+      });
+      syncInstallBtn();
+
+      // Render Dynamic Bundle (Announcements, Counters, Social 3D Strip)
+      let cachedBundle = null;
+
+      function parseJsonArr(raw) {
+        if (Array.isArray(raw)) return raw;
+        try {
+          const p = JSON.parse(String(raw || '[]'));
+          return Array.isArray(p) ? p : [];
+        } catch (e) { return []; }
       }
 
-      function syncStaffCustomInput() {
-        const isCustom = currentPortal === 'ADMIN' && adminSelect.value === 'CUSTOM';
-        customStaffWrap.classList.toggle('gpn-hidden', !isCustom);
-        customStaffId.required = isCustom;
-      }
+      function renderBundle() {
+        if (!cachedBundle) return;
+        const isHi = GPN.i18n.getLang() === 'hi';
 
-      function setPortal(p) {
-        currentPortal = p;
-        showErr('');
-        tabs.forEach((t) => t.classList.toggle('active', t.dataset.portal === p));
-
-        if (p === 'ADMIN') {
-          idFieldWrap.classList.add('gpn-hidden');
-          adminSelectWrap.classList.remove('gpn-hidden');
-          loginId.required = false;
-          googleHint.textContent = 'Admins & Teachers (T0001 / T0002+) can sign in with their registered GPN Gmail.';
+        // 1. Marquee + App Home Rich-HTML Announcements
+        const allAnns = Array.isArray(cachedBundle.announcements) ? cachedBundle.announcements : [];
+        const marqueeItems = allAnns.filter((a) => {
+          const mode = String(a.Display_Mode || '').toUpperCase();
+          const surfs = parseJsonArr(a.Target_Surfaces_JSON).map((x) => String(x).toUpperCase());
+          return mode === 'MARQUEE' || surfs.includes('TOP_MARQUEE');
+        });
+        const marqEl = document.getElementById('homeMarquee');
+        if (marqueeItems.length) {
+          marqEl.innerHTML = '📣 ' + marqueeItems.map((m) =>
+            '<strong>' + GPN.ui.esc(m.Title) + ':</strong> ' + GPN.ui.sanitizeRichHtml(m.Message)
+          ).join(' &nbsp;•&nbsp; ');
+          marqEl.classList.remove('gpn-hidden');
         } else {
-          idFieldWrap.classList.remove('gpn-hidden');
-          adminSelectWrap.classList.add('gpn-hidden');
-          loginId.required = true;
-
-          if (p === 'STUDENT') {
-            idLabel.textContent = 'Student ID or 10-Digit Mobile';
-            loginId.placeholder = 'e.g. S0001 or 98XXXXXXXX';
-            idHint.textContent = 'First-time students: your default password is your registered 10-digit mobile number.';
-            googleHint.textContent = 'Use your registered Student Gmail for 1-tap login.';
-          } else if (p === 'PARENT') {
-            idLabel.textContent = 'Parent ID or 10-Digit Mobile';
-            loginId.placeholder = 'e.g. P0001 or 98XXXXXXXX';
-            idHint.textContent = 'First-time parents: your default password is your registered 10-digit mobile number.';
-            googleHint.textContent = 'Use your registered Parent Gmail for 1-tap login.';
-          } else {
-            idLabel.textContent = 'E-Store Customer ID, Email or Mobile';
-            loginId.placeholder = 'e.g. U0001 or yourname@gmail.com';
-            idHint.textContent = 'New E-Store buyer? Click "Continue with Google" above to auto-create your U0001+ account.';
-            googleHint.textContent = 'New to GPN E-Store? Continue with Google creates your secure My Purchases account (U0001+) instantly.';
-          }
+          marqEl.classList.add('gpn-hidden');
         }
-        syncStaffCustomInput();
+
+        const homeCards = allAnns.filter((a) => {
+          const mode = String(a.Display_Mode || 'CARD').toUpperCase();
+          if (mode === 'MARQUEE') return false;
+          const surfs = parseJsonArr(a.Target_Surfaces_JSON).map((x) => String(x).toUpperCase());
+          if (surfs.length && !surfs.includes('APP_HOME')) return false;
+          const auds = parseJsonArr(a.Target_Audiences_JSON).map((x) => String(x).toUpperCase());
+          const singleAud = String(a.Audience || 'ALL').toUpperCase();
+          if (auds.length) return auds.includes('ALL') || auds.includes('PUBLIC_WEBSITE');
+          return singleAud === 'ALL' || singleAud === 'PUBLIC_WEBSITE';
+        });
+
+        const annWrap = document.getElementById('homeAnnWrap');
+        const annList = document.getElementById('homeAnnList');
+        if (homeCards.length) {
+          annList.innerHTML = homeCards.slice(0, 4).map((a) => {
+            const isPinned = a.Is_Pinned === true || String(a.Is_Pinned).toUpperCase() === 'TRUE';
+            const safeBody = GPN.ui.sanitizeRichHtml(a.Message);
+            const cta = a.CTA_URL
+              ? '<div class="gpn-mt-sm"><a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + GPN.ui.esc(a.CTA_URL) + '" target="_blank" rel="noopener noreferrer">' + GPN.ui.esc(a.CTA_Label || 'Open') + ' →</a></div>'
+              : '';
+            return (
+              '<article class="home-ann-card' + (isPinned ? ' pinned' : '') + '">' +
+                '<div class="gpn-between">' +
+                  '<strong style="color:var(--gpn-gold);font-size:0.98rem">' + (isPinned ? '📌 ' : '📢 ') + GPN.ui.esc(a.Title) + '</strong>' +
+                  (isPinned ? '<span class="gpn-badge gpn-badge-gold">Pinned</span>' : '') +
+                '</div>' +
+                '<div class="home-ann-body">' + safeBody + '</div>' +
+                cta +
+              '</article>'
+            );
+          }).join('');
+          annWrap.classList.remove('gpn-hidden');
+        } else {
+          annWrap.classList.add('gpn-hidden');
+        }
+
+        // 2. Showcase Stat Counters (3-Mode Admin Controlled)
+        const counters = Array.isArray(cachedBundle.counters) ? cachedBundle.counters : [];
+        const cWrap = document.getElementById('homeCountersWrap');
+        const cGrid = document.getElementById('homeCountersGrid');
+        if (counters.length) {
+          cGrid.innerHTML = counters.slice(0, 4).map((c) =>
+            '<div class="home-counter-card">' +
+              '<div class="home-counter-ico">' + GPN.ui.esc(c.Icon || '✨') + '</div>' +
+              '<div class="home-counter-val">' + GPN.ui.esc(c.Value || '0') + '</div>' +
+              '<div class="home-counter-lbl">' + GPN.ui.esc(isHi ? (c.Label_HI || c.Label_EN) : c.Label_EN) + '</div>' +
+            '</div>'
+          ).join('');
+          cWrap.classList.remove('gpn-hidden');
+        } else {
+          cWrap.classList.add('gpn-hidden');
+        }
+
+        // 3. Social 3D Strip
+        const socials = (cachedBundle.footer && Array.isArray(cachedBundle.footer.socials)) ? cachedBundle.footer.socials : [];
+        const sStrip = document.getElementById('homeSocialStrip');
+        if (socials.length) {
+          sStrip.innerHTML = socials.map((s) => {
+            const pKey = String(s.Icon_Type || s.Platform || 'web').toLowerCase().replace(/\s+/g, '-');
+            return (
+              '<a class="gpn-social-pill" href="' + GPN.ui.esc(s.URL) + '" target="_blank" rel="noopener noreferrer">' +
+                GPN.ui.imgWithFallback(s.Icon_URL || ('assets/social/' + pKey + '.jpg'), pKey, s.Platform || 'Social') +
+                '<span>' + GPN.ui.esc(s.Label || s.Platform) + '</span>' +
+              '</a>'
+            );
+          }).join('');
+        }
       }
 
-      tabs.forEach((t) => t.addEventListener('click', () => setPortal(t.dataset.portal)));
-      adminSelect.addEventListener('change', syncStaffCustomInput);
-      setPortal(currentPortal);
-
-      // Initialize Google Sign-In button (#36)
-      GPN.googleAuth.initButton('googleSignInBox', {
-        getIntent: () => (currentPortal === 'CUSTOMER' ? 'ESTORE' : 'PORTAL'),
-        onError: (msg) => showErr(msg)
+      window.addEventListener('gpn:langchange', () => {
+        renderSessionPill();
+        renderBundle();
       });
 
-      document.getElementById('btnLoginReportErr').addEventListener('click', () => {
-        GPN.openReportErrorModal('Login Portal', currentPortal);
-      });
-
-      document.getElementById('loginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        showErr('');
-
-        let identifier = loginId.value.trim();
-        if (currentPortal === 'ADMIN') {
-          identifier = adminSelect.value === 'CUSTOM' ? customStaffId.value.trim() : adminSelect.value;
+      (async function loadHomeFeed() {
+        const res = await GPN.api('promos.public.bundle', {}, { silentAuthRedirect: true });
+        if (res.ok && res.data) {
+          cachedBundle = res.data;
+          renderBundle();
         }
-        const password = loginPw.value;
-        if (!identifier || !password) {
-          showErr('Please enter your ID/Mobile and password.');
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in...';
-
-        const res = await GPN.api('auth.login', {
-          portal: currentPortal,
-          identifier: identifier,
-          password: password
-        }, { silentAuthRedirect: true });
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Sign In';
-
-        if (!res.ok) {
-          showErr(res.error || 'Invalid credentials.');
-          return;
-        }
-
-        GPN.auth.setSession(res.data.token, res.data.user);
-        window.location.href = GPN.utils.getRoleHomeUrl(res.data.user.role);
-      });
+      })();
     })();
   </script>
 </body>

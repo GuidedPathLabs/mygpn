@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff &amp; Faculty Login — Guided Path Noida</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/app.css">
+  <style>
+    .staff-wrap {
+      max-width: 450px;
+      margin: 26px auto 36px;
+      padding: 0 14px;
+    }
+    .staff-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gpn-gold);
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 10px;
+      background: #0A192F;
+    }
+    .or-sep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      color: var(--gpn-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .or-sep::before,
+    .or-sep::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--gpn-border-soft);
+    }
+    .google-slot {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <header class="gpn-topbar">
+    <div class="gpn-brand">
+      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="topLogo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="app_name">Guided Path Noida</div>
+        <div class="gpn-brand-sub">Staff &amp; Faculty Access</div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <div id="staffLangSlot"></div>
+      <button type="button" class="gpn-help-btn" data-gpn-help="staff-login" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html" data-i18n="back_home">← Back to Home</a>
+    </div>
+  </header>
+
+  <main class="staff-wrap">
+    <section class="gpn-card gpn-card-gold">
+      <img class="staff-logo" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="cardLogo">
+      <h1 class="gpn-card-title" style="justify-content:center;width:100%;font-size:1.2rem;margin-bottom:4px">
+        🛡️ <span data-i18n="staff_login_title">Staff &amp; Faculty Login</span>
+      </h1>
+      <p class="gpn-muted" style="text-align:center;margin:0 0 18px">
+        Authorized Guided Path Noida administrators and teachers only
+      </p>
+
+      <form id="staffLoginForm" autocomplete="on">
+        <div class="gpn-field">
+          <label for="staffId" data-i18n="staff_id">Staff ID or Email</label>
+          <input class="gpn-input" id="staffId" placeholder="Enter your Staff ID or official email" required autocomplete="username">
+        </div>
+
+        <div class="gpn-field gpn-mt">
+          <label for="staffPw" data-i18n="password">Password</label>
+          <div class="gpn-pw-wrap">
+            <input class="gpn-input" id="staffPw" type="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="gpn-pw-toggle" data-pw-toggle="staffPw" aria-label="Show or hide password" title="Show/Hide Password">👁</button>
+          </div>
+        </div>
+
+        <div id="staffErrBox" class="gpn-mt gpn-hidden"></div>
+
+        <button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-lg gpn-btn-block gpn-mt" id="btnStaffSubmit">
+          <span data-i18n="sign_in">Sign In</span>
+        </button>
+      </form>
+
+      <div class="or-sep"><span data-i18n="or_divider">OR</span></div>
+
+      <div class="google-slot" id="staffGoogleBtn">
+        <span class="gpn-muted" style="font-size:0.84rem">Loading Google Sign-In...</span>
+      </div>
+      <p class="gpn-muted" style="text-align:center;font-size:0.78rem;margin:10px 0 0">
+        Sign in with your authorized GPN staff Google account
+      </p>
+    </section>
+  </main>
+
+  <script src="./assets/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      GPN.registerSW();
+      document.getElementById('staffLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
+
+      ['topLogo', 'cardLogo'].forEach((id) => {
+        const img = document.getElementById(id);
+        if (img) img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+      });
+
+      // Auto-redirect if an active staff session already exists
+      const existing = GPN.auth.getUser();
+      if (GPN.auth.getToken() && existing && ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(existing.role)) {
+        window.location.replace('./admin.html');
+        return;
+      }
+
+      const errBox = document.getElementById('staffErrBox');
+      function showErr(msg, type) {
+        errBox.className = 'gpn-mt gpn-alert ' + (type === 'info' ? '' : 'gpn-alert-err');
+        errBox.textContent = msg;
+      }
+
+      // 1. Staff ID / Email + Password Login
+      document.getElementById('staffLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errBox.classList.add('gpn-hidden');
+
+        const identifier = document.getElementById('staffId').value.trim();
+        const password = document.getElementById('staffPw').value;
+        if (!identifier || !password) return;
+
+        const btn = document.getElementById('btnStaffSubmit');
+        btn.disabled = true;
+        btn.textContent = GPN.t('signing_in', 'Signing in...');
+
+        const res = await GPN.api('auth.login', {
+          portal: 'STAFF',
+          identifier: identifier,
+          password: password
+        }, { silentAuthRedirect: true });
+
+        btn.disabled = false;
+        btn.innerHTML = '<span>' + GPN.ui.esc(GPN.t('sign_in', 'Sign In')) + '</span>';
+
+        if (!res.ok) {
+          showErr(res.error || 'Invalid staff credentials.');
+          return;
+        }
+
+        GPN.auth.setSession(res.data.token, res.data.user);
+        window.location.replace('./admin.html');
+      });
+
+      // 2. Intent-Gated Google Sign-In (Strictly STAFF — active MASTER > Admins only)
+      GPN.google.renderButton('staffGoogleBtn', {
+        intent: 'STAFF',
+        theme: 'filled_blue',
+        text: 'continue_with',
+        onStart() {
+          showErr('Verifying authorized staff Google account...', 'info');
+        },
+        onSuccess() {
+          window.location.replace('./admin.html');
+        },
+        onError(msg) {
+          showErr(msg || 'Google Sign-In is restricted to authorized staff accounts.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
