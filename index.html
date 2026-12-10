@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index, follow">
+  <title>Guided Path Noida — GPN Central App &amp; Study Portal</title>
+  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Central Hub for Students, Parents, Online Exams, and the GPN Study E-Store.">
+  <link rel="canonical" href="https://my.guidedpathnoida.in/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guided Path Noida">
+  <meta property="og:title" content="Guided Path Noida — GPN Central Hub">
+  <meta property="og:description" content="Student &amp; Parent Portal, Online Assessments, and GPN Study E-Store — Sector 62, Noida.">
+  <meta property="og:url" content="https://my.guidedpathnoida.in/">
+  <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
+  <meta name="twitter:card" content="summary">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/app.css">
+  <style>
+    .gpn-only-xs { display: none; }
+    @media (max-width: 520px) {
+      .gpn-only-xs { display: inline; }
+    }
+    .home-hero {
+      text-align: center;
+      padding: 18px 14px 10px;
+    }
+    .home-hero-logo {
+      width: 72px;
+      height: 72px;
+      min-width: 72px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 3px solid var(--gpn-gold);
+      object-fit: cover;
+      background: #0A192F;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.3);
+      margin-bottom: 10px;
+    }
+    .home-hero h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+      font-weight: 800;
+      color: var(--gpn-gold);
+      line-height: 1.22;
+    }
+    .home-hero p {
+      margin: 6px auto 0;
+      max-width: 560px;
+      color: #C7D8F2;
+      font-size: 0.94rem;
+    }
+    .home-action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .home-counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .home-counter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .home-counter-card {
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #173056 0%, #102341 100%);
+      border: 1px solid var(--gpn-border-soft);
+      box-shadow: var(--gpn-shadow-sm);
+    }
+    .home-counter-ico { font-size: 1.45rem; line-height: 1; }
+    .home-counter-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gpn-gold);
+      margin-top: 5px;
+      line-height: 1.1;
+    }
+    .home-counter-lbl {
+      font-size: 0.78rem;
+      color: #C7D8F2;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .home-ann-card {
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #162E54 0%, #102240 100%);
+      border: 1px solid var(--gpn-border-soft);
+      margin-bottom: 10px;
+    }
+    .home-ann-card.pinned {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: linear-gradient(160deg, #21375E 0%, #112443 100%);
+    }
+    .home-ann-body { font-size: 0.9rem; color: #E2EEFF; margin-top: 6px; }
+    .home-ann-body p { margin: 4px 0; }
+    .home-info-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .home-info-links a { color: #93C5FD; }
+    .home-info-links a:hover { color: var(--gpn-gold); }
+    body.is-embed .embed-hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="gpn-topbar" id="homeTopbar">
+    <div class="gpn-brand">
+      <img class="gpn-logo-circle" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="topLogo" data-fallback-key="logo">
+      <div class="gpn-brand-text">
+        <div class="gpn-brand-title" data-i18n="app_name">Guided Path Noida</div>
+        <div class="gpn-brand-sub" data-i18n="app_sub">GPN Central Hub • 2026–27</div>
+      </div>
+    </div>
+    <div class="gpn-topbar-actions">
+      <div id="homeLangSlot"></div>
+      <button type="button" class="gpn-help-btn" data-gpn-help="home" aria-label="Quick Help" title="Quick Help">!</button>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm embed-hide" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
+        <span>🌐</span>
+        <span class="gpn-hide-xs" data-i18n="visit_website">Visit GPN Website ↗</span>
+        <span class="gpn-only-xs" data-i18n="website_short">Website ↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="gpn-main" style="max-width:1040px">
+    <section class="home-hero">
+      <img class="home-hero-logo" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="heroLogo" data-fallback-key="logo">
+      <h1 data-i18n="home_headline">Welcome to Guided Path Noida</h1>
+      <p data-i18n="home_tagline">Learn • Practice • Grow — Select your portal below</p>
+
+      <div class="home-action-strip">
+        <a id="btnResumeSession" class="gpn-btn gpn-btn-ok gpn-hidden" href="./portal.html"></a>
+        <button type="button" id="btnInstallApp" class="gpn-btn gpn-btn-gold embed-hide gpn-hidden">
+          📲 <span data-i18n="install_app">Install GPN App</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4-Card Vibrant 3D App Home Launcher (Cloudflare R2 Icons; 3 Cards in ?embed=1 Mode) -->
+    <section aria-label="Portal Launcher">
+      <div class="gpn-launcher-grid" id="launcherGrid">
+        <a class="gpn-launcher-card accent-teal" id="cardStudent" href="./login.html?role=student">
+          <img class="gpn-launcher-icon" id="icoStudent" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png" alt="Student Portal" data-fallback-key="student-portal">
+          <div class="gpn-launcher-title" data-i18n="card_student">Student</div>
+          <div class="gpn-launcher-sub" data-i18n="card_student_sub">Classes, Attendance, Notes &amp; Online Tests</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-emerald" id="cardParent" href="./login.html?role=parent">
+          <img class="gpn-launcher-icon" id="icoParent" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png" alt="Parent Portal" data-fallback-key="parent-portal">
+          <div class="gpn-launcher-title" data-i18n="card_parent">Parent</div>
+          <div class="gpn-launcher-sub" data-i18n="card_parent_sub">Progress, GPN Center Fees &amp; Child Cart</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-gold" id="cardEstore" href="./estore.html">
+          <img class="gpn-launcher-icon" id="icoEstore" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png" alt="GPN E-Store" data-fallback-key="estore-shop">
+          <div class="gpn-launcher-title" data-i18n="card_estore">E-Store</div>
+          <div class="gpn-launcher-sub" data-i18n="card_estore_sub">Booklets, Test Packs &amp; Study Materials</div>
+        </a>
+
+        <a class="gpn-launcher-card accent-slate embed-hide" id="cardAdmin" href="./staff.html">
+          <img class="gpn-launcher-icon" id="icoAdmin" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png" alt="Admin &amp; Staff" data-fallback-key="admin-staff">
+          <div class="gpn-launcher-title" data-i18n="card_admin">Admin</div>
+          <div class="gpn-launcher-sub" data-i18n="card_admin_sub">Staff &amp; Faculty Command Center</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Admin Rich-HTML Announcements (App Home Surface — 0ms Cached Paint) -->
+    <section id="homeAnnWrap" class="gpn-card gpn-hidden">
+      <div class="gpn-card-header">
+        <h2 class="gpn-card-title">📢 <span data-i18n="announcements">Latest Announcements</span></h2>
+      </div>
+      <div id="homeAnnList"></div>
+    </section>
+
+    <!-- Unlimited Admin-Controlled Showcase Stat Counters (4 Modes incl. IST DAILY_RANGE) -->
+    <section id="homeCountersWrap" class="gpn-card gpn-hidden">
+      <div class="gpn-card-header">
+        <h2 class="gpn-card-title">✨ <span data-i18n="highlights">Guided Path Noida at a Glance</span></h2>
+        <a class="gpn-btn gpn-btn-primary gpn-btn-sm" id="linkLeaderboard" href="./leaderboard.html">🏆 Toppers Board</a>
+      </div>
+      <div id="homeCountersGrid" class="home-counter-grid"></div>
+    </section>
+
+    <!-- Compact Info Card: Strictly Hidden on Standard App (Shown ONLY in ?embed=1 Blogger Iframe Mode) -->
+    <section id="embedInfoCard" class="gpn-card gpn-hidden">
+      <div class="gpn-card-header" style="justify-content:center;margin-bottom:8px">
+        <h2 class="gpn-card-title">🏛️ <span data-i18n="info_links">Rules, Policies &amp; Guides</span></h2>
+      </div>
+      <div class="home-info-links" id="homeDigitalLinks">
+        <a href="./digital/#about">About GPN</a>
+        <a href="./digital/#fees">Fee Payment Guide</a>
+        <a href="./digital/#exam-rules">Online Exam Rules</a>
+        <a href="./digital/#refunds">Refund Policy</a>
+        <a href="./digital/#privacy">Privacy Policy</a>
+        <a href="./digital/#disclaimer">Disclaimer</a>
+        <a href="./digital/#contact">Contact &amp; Locate</a>
+        <a href="./digital/#online-presence">Online Presence</a>
+        <a href="./leaderboard.html">🏆 Leaderboards</a>
+      </div>
+      <div class="gpn-mt" data-gpn-dynamic-socials="pills"></div>
+      <div class="gpn-report-strip">
+        <button type="button" class="gpn-report-link" data-gpn-report-trigger="App Home">
+          ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Single Unified Admin-Controlled Footer (Hidden only in ?embed=1 Blogger Mode) -->
+  <footer id="gpnFooter" class="gpn-footer embed-hide"></footer>
+
+  <script src="./assets/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+
+      GPN.registerSW();
+      document.getElementById('homeLangSlot').innerHTML = GPN.i18n.switchHtml();
+      GPN.i18n.apply(document);
+
+      // Global Admin-Controlled Scrolling Header Marquee (0ms cache + silent refresh)
+      GPN.initMarquee();
+
+      // Blogger /gpn-hub Iframe Mode (?embed=1) vs Standard PWA App Home
+      const embedInfoCard = document.getElementById('embedInfoCard');
+      if (isEmbed) {
+        document.body.classList.add('is-embed');
+        document.getElementById('launcherGrid').classList.add('cols-3');
+        document.getElementById('cardStudent').href = './login.html?role=student&embed=1';
+        document.getElementById('cardParent').href = './login.html?role=parent&embed=1';
+
+        const estoreCard = document.getElementById('cardEstore');
+        estoreCard.target = '_blank';
+        estoreCard.rel = 'noopener noreferrer';
+
+        embedInfoCard.classList.remove('gpn-hidden');
+        document.querySelectorAll('#homeDigitalLinks a, #linkLeaderboard').forEach((a) => {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+        GPN.hydrateDynamicSocials(embedInfoCard);
+      } else {
+        embedInfoCard.classList.add('gpn-hidden');
+        // Single unified Admin-controlled footer (includes subtle Report an Issue trigger)
+        GPN.initFooter('gpnFooter');
+      }
+
+      // Active Session Resume Pill ("Continue as [Name] →")
+      function renderSessionPill() {
+        const token = GPN.auth.getToken();
+        const user = GPN.auth.getUser();
+        const btn = document.getElementById('btnResumeSession');
+        if (!token || !user || !user.role) {
+          btn.classList.add('gpn-hidden');
+          return;
+        }
+        let target = './portal.html';
+        if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(user.role)) target = './admin.html';
+        else if (user.role === 'CUSTOMER') target = './estore.html#purchases';
+
+        btn.href = target;
+        if (isEmbed) btn.target = '_top';
+        btn.textContent = GPN.t('continue_as', 'Continue as') + ' ' + (user.displayName || user.userId) + ' →';
+        btn.classList.remove('gpn-hidden');
+      }
+      renderSessionPill();
+
+      // 1-Tap PWA Install Button (Auto-hidden when installed or in ?embed=1)
+      const installBtn = document.getElementById('btnInstallApp');
+      function syncInstallBtn() {
+        if (isEmbed || GPN.pwa.isStandalone()) {
+          installBtn.classList.add('gpn-hidden');
+          return;
+        }
+        if (GPN.pwa.canInstall()) {
+          installBtn.classList.remove('gpn-hidden');
+        }
+      }
+      window.addEventListener('gpn:installready', syncInstallBtn);
+      installBtn.addEventListener('click', async () => {
+        const accepted = await GPN.pwa.promptInstall();
+        if (accepted) installBtn.classList.add('gpn-hidden');
+      });
+      syncInstallBtn();
+
+      // 0ms Instant Paint + Silent Background Refresh for Announcements & Unlimited Counters
+      let activeBundle = GPN.getCachedPublicBundle();
+
+      function parseJsonArr(raw) {
+        if (Array.isArray(raw)) return raw;
+        try {
+          const p = JSON.parse(String(raw || '[]'));
+          return Array.isArray(p) ? p : [];
+        } catch (e) { return []; }
+      }
+
+      function renderHomeBundle(bundle) {
+        if (!bundle) return;
+        activeBundle = bundle;
+        const isHi = GPN.i18n.getLang() === 'hi';
+
+        // 1. App Home Rich-HTML Announcements (non-marquee cards)
+        const allAnns = Array.isArray(bundle.announcements) ? bundle.announcements : [];
+        const homeCards = allAnns.filter((a) => {
+          const mode = String(a.Display_Mode || 'CARD').trim().toUpperCase();
+          if (mode === 'MARQUEE') return false;
+          const surfs = parseJsonArr(a.Target_Surfaces_JSON).map((x) => String(x).trim().toUpperCase());
+          if (surfs.length && !surfs.includes('APP_HOME')) return false;
+          const auds = parseJsonArr(a.Target_Audiences_JSON).map((x) => String(x).trim().toUpperCase());
+          const singleAud = String(a.Audience || 'ALL').trim().toUpperCase();
+          if (auds.length) return auds.includes('ALL') || auds.includes('PUBLIC_WEBSITE');
+          return singleAud === 'ALL' || singleAud === 'PUBLIC_WEBSITE';
+        });
+
+        const annWrap = document.getElementById('homeAnnWrap');
+        const annList = document.getElementById('homeAnnList');
+        if (homeCards.length) {
+          annList.innerHTML = homeCards.slice(0, 6).map((a) => {
+            const isPinned = a.Is_Pinned === true || String(a.Is_Pinned).toUpperCase() === 'TRUE';
+            const safeBody = GPN.ui.sanitizeRichHtml(a.Message);
+            const ctaUrl = String(a.CTA_URL || '').trim();
+            const cta = (ctaUrl && /^https:\/\//i.test(ctaUrl))
+              ? '<div class="gpn-mt-sm"><a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + GPN.ui.esc(ctaUrl) + '" target="_blank" rel="noopener noreferrer">' + GPN.ui.esc(a.CTA_Label || 'Open') + ' →</a></div>'
+              : '';
+            return (
+              '<article class="home-ann-card' + (isPinned ? ' pinned' : '') + '">' +
+              '<div class="gpn-between">' +
+              '<strong style="color:var(--gpn-gold);font-size:0.98rem">' + (isPinned ? '📌 ' : '📢 ') + GPN.ui.esc(a.Title) + '</strong>' +
+              (isPinned ? '<span class="gpn-badge gpn-badge-gold">Pinned</span>' : '') +
+              '</div>' +
+              '<div class="home-ann-body">' + safeBody + '</div>' +
+              cta +
+              '</article>'
+            );
+          }).join('');
+          annWrap.classList.remove('gpn-hidden');
+        } else {
+          annWrap.classList.add('gpn-hidden');
+        }
+
+        // 2. Unlimited Showcase Stat Counters (4 Modes incl. local 0ms IST DAILY_RANGE)
+        const counters = Array.isArray(bundle.counters) ? bundle.counters : [];
+        const cWrap = document.getElementById('homeCountersWrap');
+        const cGrid = document.getElementById('homeCountersGrid');
+        if (counters.length) {
+          cGrid.innerHTML = counters.map((c) => {
+            const val = GPN.ui.resolveCounterValue(c);
+            return (
+              '<div class="home-counter-card">' +
+              '<div class="home-counter-ico">' + GPN.ui.esc(c.Icon || '✨') + '</div>' +
+              '<div class="home-counter-val">' + GPN.ui.esc(val) + '</div>' +
+              '<div class="home-counter-lbl">' + GPN.ui.esc(isHi ? (c.Label_HI || c.Label_EN) : c.Label_EN) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+          cWrap.classList.remove('gpn-hidden');
+        } else {
+          cWrap.classList.add('gpn-hidden');
+        }
+      }
+
+      // Instant 0ms render from localStorage cache
+      renderHomeBundle(activeBundle);
+
+      // Single deduplicated background refresh (shared with initMarquee & initFooter)
+      GPN.getPublicBundle({
+        onFresh: (fresh, changed) => {
+          if (changed || !activeBundle || !activeBundle.counters || !activeBundle.counters.length) {
+            renderHomeBundle(fresh);
+          }
+        }
+      });
+
+      window.addEventListener('gpn:langchange', () => {
+        renderSessionPill();
+        renderHomeBundle(activeBundle);
+      });
+    })();
+  </script>
+</body>
+</html>
