@@ -119,6 +119,24 @@ a:hover { text-decoration: underline; color: #FDE047; }
   flex: 1 1 auto;
 }
 
+.gpn-brand.gpn-brand-home {
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 2px 6px 2px 2px;
+  margin-left: -2px;
+  transition: background 0.16s var(--gpn-ease), transform 0.14s var(--gpn-ease);
+}
+
+@media (hover: hover) {
+  .gpn-brand.gpn-brand-home:hover {
+    background: rgba(250, 204, 21, 0.12);
+  }
+}
+
+.gpn-brand.gpn-brand-home:active {
+  transform: scale(0.98);
+}
+
 .gpn-brand img,
 .gpn-logo-circle {
   width: 38px;

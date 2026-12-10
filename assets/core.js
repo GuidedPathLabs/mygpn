@@ -121,6 +121,76 @@
     return (isInSubfolder() ? '../' : './') + clean;
   }
 
+  function isHomePage() {
+    if (isInSubfolder()) return false;
+    const p = String(window.location.pathname || '').replace(/\/+$/, '');
+    return p === '' || p === '/index.html' || /\/mygpn(\/index\.html)?$/i.test(p);
+  }
+
+  function homeHref() {
+    try {
+      const isEmb = new URLSearchParams(window.location.search).get('embed') === '1';
+      return resolvePage(isEmb ? 'index.html?embed=1' : 'index.html');
+    } catch (e) {
+      return resolvePage('index.html');
+    }
+  }
+
+  /* Universal Home Navigation (Zero Dead-Ends in Standalone PWA / iPad / Mobile) */
+  function wireGlobalHomeNavigation() {
+    if (isHomePage()) return;
+    const targetHome = homeHref();
+    const isEmb = (() => {
+      try { return new URLSearchParams(window.location.search).get('embed') === '1'; }
+      catch (e) { return false; }
+    })();
+
+    // 1. Make top-left .gpn-brand logo + title clickable to App Home on every sub-page
+    document.querySelectorAll('.gpn-topbar .gpn-brand').forEach((brand) => {
+      if (brand.dataset.gpnHomeWired === '1') return;
+      brand.dataset.gpnHomeWired = '1';
+      brand.classList.add('gpn-brand-home');
+      brand.setAttribute('role', 'link');
+      brand.setAttribute('tabindex', '0');
+      brand.setAttribute('title', 'Go to GPN App Home');
+      const goHome = (ev) => {
+        if (ev && ev.target && ev.target.closest('a, button')) return;
+        if (document.body.classList.contains('exam-room-active')) return;
+        window.location.href = targetHome;
+      };
+      brand.addEventListener('click', goHome);
+      brand.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          goHome(ev);
+        }
+      });
+    });
+
+    // 2. Guarantee a visible 🏠 Home button in .gpn-topbar-actions on every sub-page that lacks one
+    if (!isEmb) {
+      const actions = document.querySelector('.gpn-topbar .gpn-topbar-actions');
+      if (actions && !actions.querySelector('a[href*="index.html"]')) {
+        const homeBtn = document.createElement('a');
+        homeBtn.className = 'gpn-btn gpn-btn-outline gpn-btn-sm';
+        homeBtn.href = targetHome;
+        homeBtn.title = 'Back to GPN App Home';
+        homeBtn.innerHTML = '🏠 <span class="gpn-hide-xs">Home</span>';
+        actions.insertBefore(homeBtn, actions.firstChild);
+      }
+
+      // 3. Also place a crisp 🏠 Home button at the start of Digital Info Hub quick bar
+      const dhBar = document.querySelector('.dh-quick-bar .gpn-flex');
+      if (dhBar && !dhBar.querySelector('a[href*="index.html"]')) {
+        const dhHome = document.createElement('a');
+        dhHome.className = 'gpn-btn gpn-btn-gold gpn-btn-sm';
+        dhHome.href = targetHome;
+        dhHome.textContent = '🏠 Home';
+        dhBar.insertBefore(dhHome, dhBar.firstChild);
+      }
+    }
+  }
+
   /* ==========================================================================
    * RACE-PROOF VECTOR SVG FALLBACKS (Zero Broken Thumbnails Anywhere)
    * ========================================================================== */
@@ -1836,7 +1906,11 @@
       }
     });
 
+    const hasHomeExtra = drawerExtras.some((ex) => ex && ex.href && String(ex.href).indexOf('index.html') >= 0 && String(ex.href).indexOf('digital') < 0);
     dItemsHtml +=
+      (!hasHomeExtra
+        ? '<a class="gpn-drawer-item" href="' + esc(homeHref()) + '">🏠 ' + esc(t('nav_home', 'App Home')) + '</a>'
+        : '') +
       '<a class="gpn-drawer-item" href="' + esc(resolvePage('digital/index.html')) + '">🏛️ ' + esc(t('menu_digital', 'Rules & Info Hub')) + '</a>' +
       '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">🌐 ' + esc(t('visit_website', 'Visit GPN Website ↗')) + '</a>' +
       (user && user.userId
@@ -1852,14 +1926,14 @@
         : '') +
       (user && user.userId
         ? '<button type="button" class="gpn-drawer-item danger" id="gpnDrawerLogoutBtn">🚪 ' + esc(t('logout', 'Logout')) + '</button>'
-        : '<a class="gpn-drawer-item" href="' + esc(resolvePage('index.html')) + '">🏠 App Home</a>');
+        : '');
 
     drawer.innerHTML =
       '<div class="gpn-drawer-head">' +
-      '<div class="gpn-brand">' +
+      '<a class="gpn-brand gpn-brand-home" href="' + esc(homeHref()) + '" style="text-decoration:none">' +
       '<img src="' + esc(URLS.LOGO) + '" alt="GPN" data-fallback-key="logo">' +
       '<div class="gpn-brand-text"><div class="gpn-brand-title">Guided Path Noida</div><div class="gpn-brand-sub">v' + esc(VERSION) + '</div></div>' +
-      '</div>' +
+      '</a>' +
       '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnDrawerCloseBtn" aria-label="Close menu">✕</button>' +
       '</div>' +
       '<div class="gpn-drawer-body">' +
@@ -2497,6 +2571,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     applyI18nToDom(document);
     sweepBrokenImages(document);
+    wireGlobalHomeNavigation();
   });
 
   window.addEventListener('load', () => {
