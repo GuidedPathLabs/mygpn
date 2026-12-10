@@ -129,10 +129,11 @@
       </div>
     </div>
     <div class="gpn-topbar-actions">
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html" title="Back to GPN App Home">🏠 <span class="gpn-hide-xs" data-i18n="nav_home">Home</span></a>
       <div id="storeLangSlot"></div>
       <button type="button" class="gpn-help-btn" data-gpn-help="estore" aria-label="Quick Help" title="Quick Help">!</button>
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm store-desktop-only" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">🌐 Website ↗</a>
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm store-desktop-only gpn-hidden" id="btnBackPortal" href="./portal.html">🏠 Portal</a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm store-desktop-only gpn-hidden" id="btnBackPortal" href="./portal.html">🎓 Portal</a>
       <button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnTopSignIn">Sign In</button>
     </div>
   </header>
@@ -369,21 +370,20 @@
 
         const isCust = currentUser && currentUser.role === 'CUSTOMER';
         const items = [
+          { id: 'home', icon: '🏠', label: GPN.t('nav_home', 'Home'), shortLabel: GPN.t('nav_home', 'Home'), href: './index.html' },
           { id: 'store', icon: '🛒', label: GPN.t('nav_store', 'Store'), shortLabel: GPN.t('nav_store', 'Store') },
           { id: 'cart', icon: '🛍️', label: GPN.t('nav_cart', 'Cart'), shortLabel: GPN.t('nav_cart', 'Cart'), badge: GPN.cart.count() || '' },
-          { id: 'purchases', icon: '📦', label: GPN.t('nav_purchases', 'Purchases'), shortLabel: GPN.t('nav_purchases', 'Purchases') },
-          { id: 'info', icon: '🏛️', label: GPN.t('nav_info_hub', 'Info Hub'), shortLabel: GPN.t('nav_info_hub', 'Info Hub'), href: './digital/index.html' }
+          { id: 'purchases', icon: '📦', label: GPN.t('nav_purchases', 'Purchases'), shortLabel: GPN.t('nav_purchases', 'Purchases') }
         ];
 
         const drawerExtras = [];
         if (currentUser) {
           if (['STUDENT', 'PARENT'].includes(currentUser.role)) {
-            drawerExtras.push({ icon: '🏠', label: 'Back to My Portal', href: './portal.html' });
+            drawerExtras.push({ icon: '🎓', label: 'Back to My Portal', href: './portal.html' });
           } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
             drawerExtras.push({ icon: '🛡️', label: 'Back to Command Center', href: './admin.html' });
           }
         } else {
-          drawerExtras.push({ icon: '🏠', label: 'GPN App Home', href: './index.html' });
           drawerExtras.push({ icon: '🎓', label: 'Student / Parent Login', href: './login.html' });
         }
 

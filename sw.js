@@ -4,7 +4,7 @@
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.0.3';
+const CACHE_NAME = 'gpn-hub-v3.0.4';
 
 const CORE_ASSETS = [
   '/',
