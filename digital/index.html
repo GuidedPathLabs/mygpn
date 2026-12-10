@@ -35,6 +35,8 @@
     .dh-stage-icon {
       width: 42px;
       height: 42px;
+      min-width: 42px;
+      aspect-ratio: 1 / 1;
       border-radius: 12px;
       object-fit: cover;
       border: 1.5px solid var(--gpn-border);
@@ -76,7 +78,7 @@
 <body>
   <header class="gpn-topbar gpn-no-print">
     <div class="gpn-brand">
-      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="hubLogo">
+      <img class="gpn-logo-circle" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="hubLogo" data-fallback-key="logo">
       <div class="gpn-brand-text">
         <div class="gpn-brand-title" data-i18n="digital_title">GPN Info &amp; Policy Hub</div>
         <div class="gpn-brand-sub" data-i18n="digital_sub">Rules • Fee Guide • Contact • Official Channels</div>
@@ -88,7 +90,10 @@
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm dh-desktop-only" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
         🌐 <span data-i18n="visit_website">Visit GPN Website ↗</span>
       </a>
-      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html" data-i18n="back_home">← Back to Home</a>
+      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html">
+        <span class="gpn-hide-xs" data-i18n="back_home">← Back to Home</span>
+        <span style="display:none" id="dhBackShort">← Home</span>
+      </a>
     </div>
   </header>
 
@@ -115,12 +120,6 @@
         <div class="gpn-skeleton gpn-skeleton-card"></div>
       </section>
     </div>
-
-    <div class="gpn-report-strip gpn-no-print">
-      <button type="button" class="gpn-report-link" data-gpn-report-trigger="Digital Info Hub">
-        ⚠ <span data-i18n="menu_report">Having trouble? Report an issue</span>
-      </button>
-    </div>
   </main>
 
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
@@ -135,12 +134,19 @@
       let activeId = 'about';
       const htmlCache = {};
 
-      // Root-scope Service Worker (/sw.js, scope: '/') — never ./sw.js inside /digital/
-      GPN.registerSW();
-      GPN.initFooter('gpnFooter', { hideReport: true });
+      // Compact mobile Back button label without breaking desktop i18n
+      const shortBack = document.getElementById('dhBackShort');
+      function syncShortBack() {
+        if (!shortBack) return;
+        shortBack.style.display = window.innerWidth <= 520 ? 'inline' : 'none';
+      }
+      window.addEventListener('resize', syncShortBack);
+      syncShortBack();
 
-      const logo = document.getElementById('hubLogo');
-      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+      // Root-scope Service Worker (/sw.js, scope: '/') + Global Marquee + 0ms Unified Footer
+      GPN.registerSW();
+      GPN.initMarquee();
+      GPN.initFooter('gpnFooter');
 
       document.getElementById('hubLangSlot').innerHTML = GPN.i18n.switchHtml();
       GPN.i18n.apply(document);
@@ -148,6 +154,11 @@
       function getRequestedHashId() {
         const raw = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
         return raw || 'about';
+      }
+
+      function resolveChannelIcon(page) {
+        if (page && page.icon) return GPN.resolveAsset(page.icon);
+        return GPN.ui.svgFallback(page ? page.id : 'about');
       }
 
       function renderChannelRail() {
@@ -162,16 +173,17 @@
             html += '<div class="dh-group-lbl">' + esc(p.group) + '</div>';
           }
           const title = isHi ? (p.titleHi || p.title) : p.title;
-          const iconSrc = GPN.resolveAsset(p.icon || ('assets/digital/' + p.id + '.jpg'));
-          const fb = GPN.ui.svgFallback(p.id);
+          const iconSrc = resolveChannelIcon(p);
           html +=
             '<button type="button" class="gpn-channel-btn' + (p.id === activeId ? ' active' : '') + '" data-ch-id="' + esc(p.id) + '">' +
-              '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
-              '<span>' + esc(title) + '</span>' +
+            '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" data-fallback-key="' + esc(p.id) + '" loading="lazy" decoding="async">' +
+            '<span>' + esc(title) + '</span>' +
             '</button>';
         });
 
         rail.innerHTML = html;
+        GPN.ui.sweepBrokenImages(rail);
+
         rail.querySelectorAll('[data-ch-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextId = btn.dataset.chId;
@@ -215,33 +227,29 @@
             if (!mainNode) {
               throw new Error('Channel file "' + page.file + '" is missing required #gpnDigitalContent wrapper.');
             }
-            // Strip any stray script tags defensively
             mainNode.querySelectorAll('script').forEach((s) => s.remove());
             extractedHtml = mainNode.innerHTML;
             htmlCache[page.file] = extractedHtml;
           }
 
-          const iconSrc = GPN.resolveAsset(page.icon || ('assets/digital/' + page.id + '.jpg'));
-          const fb = GPN.ui.svgFallback(page.id);
+          const iconSrc = resolveChannelIcon(page);
 
           stage.innerHTML =
             '<div class="dh-stage-head">' +
-              '<div class="dh-stage-title-wrap">' +
-                '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
-                '<div>' +
-                  '<h1 class="gpn-card-title" style="font-size:1.18rem">' + esc(displayTitle) + '</h1>' +
-                  '<div class="gpn-muted" style="font-size:0.78rem">' + esc(page.group || 'Information') + ' • Guided Path Noida</div>' +
-                '</div>' +
-              '</div>' +
-              '<a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-no-print" href="./' + esc(page.file) + '" target="_blank" rel="noopener noreferrer">Standalone Page ↗</a>' +
+            '<div class="dh-stage-title-wrap">' +
+            '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" data-fallback-key="' + esc(page.id) + '">' +
+            '<div>' +
+            '<h1 class="gpn-card-title" style="font-size:1.18rem">' + esc(displayTitle) + '</h1>' +
+            '<div class="gpn-muted" style="font-size:0.78rem">' + esc(page.group || 'Information') + ' • Guided Path Noida</div>' +
+            '</div>' +
+            '</div>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-no-print" href="./' + esc(page.file) + '" target="_blank" rel="noopener noreferrer">Standalone Page ↗</a>' +
             '</div>' +
             '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>';
 
-          // Hydrate any fallback images inside injected content
-          stage.querySelectorAll('img[data-gpn-fb]').forEach((img) => {
-            const k = img.getAttribute('data-gpn-fb');
-            img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback(k); };
-          });
+          // Phase 3.5: Hydrate Admin-managed dynamic socials & sweep any broken images inside injected HTML
+          GPN.hydrateDynamicSocials(stage);
+          GPN.ui.sweepBrokenImages(stage);
 
           // Toggle bilingual blocks inside channel article if present
           applyArticleLang();
@@ -266,8 +274,8 @@
         const title = page ? page.title : 'Guided Path Noida Information';
         const body =
           '<div class="hdr"><div class="hdr-left">' +
-            '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
-            '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
+          '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+          '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
           '</div><div class="meta">Official App Declaration</div></div>' +
           article.innerHTML;
         GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);

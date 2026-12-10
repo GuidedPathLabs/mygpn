@@ -5,7 +5,7 @@
     "titleHi": "गाइडेड पाथ नोएडा के बारे में",
     "group": "Institution",
     "file": "about.html",
-    "icon": "assets/digital/about.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png",
     "showIn": [
       "hub",
       "footer",
@@ -18,7 +18,7 @@
     "titleHi": "फीस भुगतान गाइड",
     "group": "Guides",
     "file": "fees.html",
-    "icon": "assets/digital/fees.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png",
     "showIn": [
       "hub",
       "footer",
@@ -31,7 +31,7 @@
     "titleHi": "ऑनलाइन परीक्षा नियम",
     "group": "Guides",
     "file": "exam-rules.html",
-    "icon": "assets/digital/exam-rules.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png",
     "showIn": [
       "hub",
       "footer",
@@ -44,7 +44,7 @@
     "titleHi": "रिफंड और रद्दीकरण नीति",
     "group": "Policies",
     "file": "refunds.html",
-    "icon": "assets/digital/refunds.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png",
     "showIn": [
       "hub",
       "footer",
@@ -59,7 +59,7 @@
     "titleHi": "गोपनीयता नीति",
     "group": "Policies",
     "file": "privacy.html",
-    "icon": "assets/digital/privacy.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png",
     "showIn": [
       "hub",
       "footer",
@@ -72,7 +72,7 @@
     "titleHi": "अस्वीकरण",
     "group": "Policies",
     "file": "disclaimer.html",
-    "icon": "assets/digital/disclaimer.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-disclaimer.png",
     "showIn": [
       "hub",
       "footer",
@@ -85,7 +85,7 @@
     "titleHi": "संपर्क और पता",
     "group": "Connect",
     "file": "contact.html",
-    "icon": "assets/digital/contact.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-contact.png",
     "showIn": [
       "hub",
       "footer",
@@ -98,7 +98,7 @@
     "titleHi": "ऑनलाइन चैनल और उपस्थिति",
     "group": "Connect",
     "file": "online-presence.html",
-    "icon": "assets/digital/online-presence.jpg",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png",
     "showIn": [
       "hub",
       "footer",
