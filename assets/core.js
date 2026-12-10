@@ -2353,28 +2353,78 @@
    * PWA INSTALL PROMPT & ROOT-SCOPE SERVICE WORKER REGISTRATION (/sw.js)
    * ========================================================================== */
   let _deferredInstallPrompt = null;
+
+  function isAppleTouchDevice() {
+    try {
+      const ua = String(navigator.userAgent || '');
+      if (/iPad|iPhone|iPod/i.test(ua) && !window.MSStream) return true;
+      // Modern iPadOS 13+ reports Macintosh in UA with multi-touch points
+      if (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function openIosInstallGuideModal() {
+    const isHi = currentLang === 'hi';
+    const title = isHi ? '📲 Guided Path Noida ऐप इंस्टॉल करें' : '📲 Install Guided Path Noida App';
+    const html = isHi
+      ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। एक बार Share मेनू से जोड़ने पर यह बिना एड्रेस बार के फुल-स्क्रीन ऐप की तरह खुलेगा:</p>' +
+        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px">' +
+        '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
+        '<li>नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें और फिर <strong>"Add"</strong> पर टैप करें।</li>' +
+        '</ol>'
+      : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Adding it once from your browser Share menu installs it as a full-screen standalone app:</p>' +
+        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px">' +
+        '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
+        '<li>Scroll down, tap <strong>"Add to Home Screen"</strong>, and then tap <strong>"Add"</strong>.</li>' +
+        '</ol>';
+    const foot = '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
+    openModal(title, html, { size: 'sm', footerHtml: foot });
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     _deferredInstallPrompt = e;
     window.dispatchEvent(new CustomEvent('gpn:installready'));
   });
 
+  window.addEventListener('appinstalled', () => {
+    _deferredInstallPrompt = null;
+    const btn = document.getElementById('btnInstallApp');
+    if (btn) btn.classList.add('gpn-hidden');
+    window.dispatchEvent(new CustomEvent('gpn:appinstalled'));
+  });
+
   const pwa = {
     isStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     },
+    isIOS() {
+      return isAppleTouchDevice();
+    },
+    hasNativePrompt() {
+      return Boolean(_deferredInstallPrompt);
+    },
     canInstall() {
-      return Boolean(_deferredInstallPrompt) && !pwa.isStandalone();
+      if (pwa.isStandalone()) return false;
+      // Native browser install prompt (Android/Desktop Chrome/Edge) always takes priority
+      if (_deferredInstallPrompt) return true;
+      // Guided 2-step install modal ONLY for iPhone/iPad where Apple blocks beforeinstallprompt
+      return isAppleTouchDevice();
     },
     async promptInstall() {
-      if (!_deferredInstallPrompt) {
-        toast('Use your browser menu → "Add to Home Screen" to install the GPN App.', 'info');
+      if (_deferredInstallPrompt) {
+        _deferredInstallPrompt.prompt();
+        const choice = await _deferredInstallPrompt.userChoice;
+        _deferredInstallPrompt = null;
+        return Boolean(choice && choice.outcome === 'accepted');
+      }
+      if (isAppleTouchDevice() && !pwa.isStandalone()) {
+        openIosInstallGuideModal();
         return false;
       }
-      _deferredInstallPrompt.prompt();
-      const choice = await _deferredInstallPrompt.userChoice;
-      _deferredInstallPrompt = null;
-      return Boolean(choice && choice.outcome === 'accepted');
+      toast('Use your browser menu → "Add to Home Screen" to install the GPN App.', 'info');
+      return false;
     }
   };
 
