@@ -1,10 +1,10 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.3.2 — Phase 3.5 Lock-In)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.3.2 — Phase 4 Complete)
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.0.4';
+const CACHE_NAME = 'gpn-hub-v3.1.0';
 
 const CORE_ASSETS = [
   '/',
