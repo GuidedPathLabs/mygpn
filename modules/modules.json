@@ -2,7 +2,8 @@
   {
     "id": "admin-overview",
     "shell": "admin",
-    "label": "Overview & Reports",
+    "label": "Overview & Settings",
+    "shortLabel": "Overview",
     "icon": "📊",
     "roles": [
       "SUPER_ADMIN",
@@ -14,7 +15,8 @@
     "id": "admin-students",
     "shell": "admin",
     "label": "Students & Contacts",
-    "icon": "🎓",
+    "shortLabel": "Students",
+    "icon": "👥",
     "roles": [
       "SUPER_ADMIN",
       "ADMIN"
@@ -24,7 +26,8 @@
   {
     "id": "admin-offline",
     "shell": "admin",
-    "label": "Batches & Offline",
+    "label": "Offline Coaching",
+    "shortLabel": "Offline",
     "icon": "🏫",
     "roles": [
       "SUPER_ADMIN",
@@ -37,6 +40,7 @@
     "id": "admin-online",
     "shell": "admin",
     "label": "Online & Exams",
+    "shortLabel": "Online",
     "icon": "💻",
     "roles": [
       "SUPER_ADMIN",
@@ -49,6 +53,7 @@
     "id": "admin-fees",
     "shell": "admin",
     "label": "Fees & Automation",
+    "shortLabel": "Fees",
     "icon": "💰",
     "roles": [
       "SUPER_ADMIN",
@@ -60,6 +65,7 @@
     "id": "admin-estore-promos",
     "shell": "admin",
     "label": "E-Store & Promos",
+    "shortLabel": "E-Store",
     "icon": "🛒",
     "roles": [
       "SUPER_ADMIN",
@@ -71,6 +77,7 @@
     "id": "admin-discussions",
     "shell": "admin",
     "label": "Student Discussions",
+    "shortLabel": "Discuss",
     "icon": "💬",
     "roles": [
       "SUPER_ADMIN",
@@ -80,59 +87,36 @@
     "script": "mod-admin-discussions.js"
   },
   {
-    "id": "portal-home",
+    "id": "portal-student",
     "shell": "portal",
-    "label": "Home & Fees",
-    "icon": "🏠",
+    "label": "Student Portal",
+    "shortLabel": "Student",
+    "icon": "🎓",
     "roles": [
-      "STUDENT",
-      "PARENT"
+      "STUDENT"
     ],
-    "script": "mod-portal.js"
+    "script": "mod-portal-student.js"
   },
   {
-    "id": "portal-offline",
+    "id": "portal-parent",
     "shell": "portal",
-    "label": "Batches & Files",
-    "icon": "📚",
+    "label": "Parent Portal",
+    "shortLabel": "Parent",
+    "icon": "👪",
     "roles": [
-      "STUDENT",
       "PARENT"
     ],
-    "script": "mod-portal.js"
+    "script": "mod-portal-parent.js"
   },
   {
-    "id": "portal-online",
-    "shell": "portal",
-    "label": "Online & Exams",
+    "id": "portal-exam",
+    "shell": "portal-exam",
+    "label": "Online Exam Room",
+    "shortLabel": "Exam Room",
     "icon": "📝",
     "roles": [
-      "STUDENT",
-      "PARENT"
+      "STUDENT"
     ],
-    "script": "mod-portal.js"
-  },
-  {
-    "id": "portal-purchases",
-    "shell": "portal",
-    "label": "My Purchases",
-    "icon": "📦",
-    "roles": [
-      "STUDENT",
-      "PARENT",
-      "CUSTOMER"
-    ],
-    "script": "mod-portal.js"
-  },
-  {
-    "id": "portal-leaderboard",
-    "shell": "portal",
-    "label": "Leaderboard",
-    "icon": "🏆",
-    "roles": [
-      "STUDENT",
-      "PARENT"
-    ],
-    "script": "mod-portal.js"
+    "script": "mod-portal-exam.js"
   }
 ]
