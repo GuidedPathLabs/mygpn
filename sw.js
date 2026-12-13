@@ -1,10 +1,11 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.3.3 — Single-ID Elevation)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.4.0 — Locked UI Release)
+ * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.1.1';
+const CACHE_NAME = 'gpn-hub-v3.2.0';
 
 const CORE_ASSETS = [
   '/',
@@ -28,15 +29,15 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#050E1D">
   <title>Offline — Guided Path Noida</title>
   <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071324;color:#EDF4FF;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:20px;text-align:center}
-    .card{max-width:400px;background:linear-gradient(180deg,#0E203C,#081428);border:1px solid rgba(56,189,248,0.55);border-radius:14px;padding:26px 22px;box-shadow:0 16px 36px rgba(0,0,0,0.55),0 0 18px rgba(56,189,248,0.16)}
-    .badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#0A192F;border:1px solid rgba(56,189,248,0.7);color:#FACC15;font-weight:800;font-size:1.3rem;margin-bottom:12px}
-    h1{margin:0 0 8px;font-size:1.25rem;color:#FACC15}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 18% 0%,#0E2242 0%,#071324 52%,#040B16 100%);color:#EDF4FF;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:20px;text-align:center}
+    .card{max-width:400px;background:linear-gradient(180deg,#0E203C,#081428);border:1px solid rgba(56,189,248,0.58);border-radius:16px;padding:26px 22px;box-shadow:0 16px 38px rgba(0,0,0,0.6),0 0 20px rgba(56,189,248,0.18)}
+    .badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#061325;border:1.5px solid #38BDF8;color:#FDE047;font-weight:800;font-size:1.28rem;margin-bottom:12px;box-shadow:0 0 14px rgba(56,189,248,0.35)}
+    h1{margin:0 0 8px;font-size:1.22rem;color:#FDE047}
     p{margin:0 0 18px;color:#B8CBE3;font-size:0.92rem;line-height:1.5}
-    button{padding:11px 22px;border-radius:10px;border:1px solid rgba(56,189,248,0.7);background:linear-gradient(180deg,#12294B,#0B1A33);color:#EDF4FF;font-weight:800;font-size:0.94rem;cursor:pointer;box-shadow:0 0 12px rgba(56,189,248,0.22)}
+    button{padding:11px 22px;border-radius:11px;border:1px solid rgba(250,204,21,0.72);background:linear-gradient(180deg,#162947,#0B1930);color:#FDE047;font-weight:800;font-size:0.94rem;cursor:pointer;box-shadow:0 0 14px rgba(250,204,21,0.22)}
   </style>
 </head>
 <body>
