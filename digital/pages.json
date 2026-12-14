@@ -4,12 +4,28 @@
     "title": "About Guided Path Noida",
     "titleHi": "गाइडेड पाथ नोएडा के बारे में",
     "group": "Institution",
+    "groupHi": "संस्थान",
     "file": "about.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/about",
     "showIn": [
       "hub",
-      "footer",
       "menu"
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Courses & Fee Structure",
+    "titleHi": "कोर्स और फीस विवरण",
+    "group": "Institution",
+    "groupHi": "संस्थान",
+    "file": "courses.html",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/courses",
+    "showIn": [
+      "hub",
+      "menu",
+      "fees"
     ]
   },
   {
@@ -17,11 +33,12 @@
     "title": "Fee Payment Guide",
     "titleHi": "फीस भुगतान गाइड",
     "group": "Guides",
+    "groupHi": "मार्गदर्शिका",
     "file": "fees.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/courses",
     "showIn": [
       "hub",
-      "footer",
       "fees"
     ]
   },
@@ -30,11 +47,12 @@
     "title": "Online Exam Rules",
     "titleHi": "ऑनलाइन परीक्षा नियम",
     "group": "Guides",
+    "groupHi": "मार्गदर्शिका",
     "file": "exam-rules.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/resources",
     "showIn": [
       "hub",
-      "footer",
       "exams"
     ]
   },
@@ -43,11 +61,12 @@
     "title": "Refund & Cancellation Policy",
     "titleHi": "रिफंड और रद्दीकरण नीति",
     "group": "Policies",
+    "groupHi": "नीतियाँ",
     "file": "refunds.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/refunds",
     "showIn": [
       "hub",
-      "footer",
       "fees",
       "exams",
       "checkout"
@@ -58,11 +77,12 @@
     "title": "Privacy Policy",
     "titleHi": "गोपनीयता नीति",
     "group": "Policies",
+    "groupHi": "नीतियाँ",
     "file": "privacy.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/privacy",
     "showIn": [
       "hub",
-      "footer",
       "checkout"
     ]
   },
@@ -71,37 +91,54 @@
     "title": "Disclaimer",
     "titleHi": "अस्वीकरण",
     "group": "Policies",
+    "groupHi": "नीतियाँ",
     "file": "disclaimer.html",
     "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-disclaimer.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/disclaimer",
     "showIn": [
       "hub",
-      "footer",
       "checkout"
     ]
   },
   {
     "id": "contact",
-    "title": "Contact & Locate Us",
-    "titleHi": "संपर्क और पता",
+    "title": "Contact Us",
+    "titleHi": "संपर्क करें",
     "group": "Connect",
+    "groupHi": "जुड़ें",
     "file": "contact.html",
-    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-contact.png",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2",
+    "websiteUrl": "https://www.guidedpathnoida.in/contact",
     "showIn": [
       "hub",
-      "footer",
       "menu"
     ]
   },
   {
-    "id": "online-presence",
-    "title": "Online Presence & Channels",
-    "titleHi": "ऑनलाइन चैनल और उपस्थिति",
+    "id": "locate",
+    "title": "Locate Us",
+    "titleHi": "लोकेशन और पता",
     "group": "Connect",
-    "file": "online-presence.html",
-    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png",
+    "groupHi": "जुड़ें",
+    "file": "locate.html",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2",
+    "websiteUrl": "https://www.guidedpathnoida.in/locate",
     "showIn": [
       "hub",
-      "footer",
+      "menu"
+    ]
+  },
+  {
+    "id": "online-channels",
+    "title": "Online Channels",
+    "titleHi": "ऑनलाइन चैनल",
+    "group": "Connect",
+    "groupHi": "जुड़ें",
+    "file": "online-presence.html",
+    "icon": "https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png",
+    "websiteUrl": "https://www.guidedpathnoida.in/social",
+    "showIn": [
+      "hub",
       "menu"
     ]
   }

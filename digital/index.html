@@ -3,125 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#050E1D">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
-  <title>GPN Info &amp; Policy Hub — Guided Path Noida</title>
+  <title>GPN Info &amp; Policy Hub — GPN Central HUB | Guided Path Noida</title>
+
+  <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) -->
   <link rel="stylesheet" href="../assets/app.css">
+
   <style>
-    .dh-desktop-only { display: inline-flex; }
-    @media (max-width: 720px) {
-      .dh-desktop-only { display: none !important; }
-    }
-    .dh-stage {
-      min-height: 420px;
-    }
-    .dh-stage-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--gpn-border-soft);
-    }
-    .dh-stage-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .dh-stage-icon {
-      width: 42px;
-      height: 42px;
-      min-width: 42px;
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid var(--gpn-border);
-      background: #0A192F;
-      flex-shrink: 0;
-    }
+    /* Page-Scoped Helpers Only — Option 1 Digital Info Hub (All 4px Brick & 5px Ledges in assets/app.css) */
     .dh-group-lbl {
+      font-family: var(--gpn-font-display);
       font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gpn-muted);
-      padding: 6px 8px 2px;
+      letter-spacing: 0.08em;
+      color: var(--gpn-cyan-bright);
+      padding: 8px 6px 2px;
     }
-    @media (max-width: 899px) {
+
+    /* Mobile/Tablet Horizontal Swipe Strip with Subtle Right-Edge Fade Indicator */
+    .dh-rail-wrap {
+      position: relative;
+      min-width: 0;
+    }
+    @media (max-width: 959px) {
       .dh-group-lbl { display: none; }
+      .dh-rail-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 9px;
+        width: 28px;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(5, 14, 29, 0) 0%, rgba(5, 14, 29, 0.92) 100%);
+      }
     }
-    .dh-quick-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .dh-info-box {
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: rgba(8, 20, 39, 0.72);
-      border: 1px solid var(--gpn-border-soft);
-      margin: 10px 0;
-    }
-    .dh-info-box.gold {
-      border-color: rgba(250, 204, 21, 0.45);
-      background: linear-gradient(160deg, #1A3158 0%, #0E1F3B 100%);
+
+    .dh-stage-meta {
+      font-size: 0.78rem;
+      color: var(--gpn-muted);
+      margin-top: 2px;
     }
   </style>
 </head>
-<body>
-  <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-brand">
-      <img class="gpn-logo-circle" src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="hubLogo" data-fallback-key="logo">
-      <div class="gpn-brand-text">
-        <div class="gpn-brand-title" data-i18n="digital_title">GPN Info &amp; Policy Hub</div>
-        <div class="gpn-brand-sub" data-i18n="digital_sub">Rules • Fee Guide • Contact • Official Channels</div>
-      </div>
-    </div>
-    <div class="gpn-topbar-actions">
-      <div id="hubLangSlot"></div>
-      <button type="button" class="gpn-help-btn" data-gpn-help="digital-hub" aria-label="Quick Help" title="Quick Help">!</button>
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm dh-desktop-only" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
-        🌐 <span data-i18n="visit_website">Visit GPN Website ↗</span>
-      </a>
-      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html">
-        <span class="gpn-hide-xs" data-i18n="back_home">← Back to Home</span>
-        <span style="display:none" id="dhBackShort">← Home</span>
-      </a>
-    </div>
-  </header>
+<body id="top">
 
-  <main class="gpn-main" style="max-width:1160px">
-    <div class="dh-quick-bar gpn-no-print">
-      <div class="gpn-flex">
-        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../estore.html">🛒 E-Store</a>
-        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../leaderboard.html">🏆 Toppers</a>
-        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">🌐 Main Website ↗</a>
-      </div>
-      <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrintChannel">🖨️ Print / Save PDF</button>
-    </div>
+  <!-- ========================================================================
+       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
+       ======================================================================== -->
+  <div id="gpnTopbarSlot"></div>
+
+  <!-- ========================================================================
+       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
+       ======================================================================== -->
+  <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
+  <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
+
+  <!-- ========================================================================
+       OPTION 1 DIGITAL INFO HUB STAGE (ZERO Redundant Shortcut Toolbar)
+       ======================================================================== -->
+  <main class="gpn-main" style="max-width:1180px">
 
     <div class="gpn-digital-shell">
-      <!-- TV-Channel Strip (Horizontal on Mobile / Left Rail on Tablet & Desktop) -->
-      <nav class="gpn-channel-rail gpn-no-print" id="channelRail" aria-label="Information Channels">
-        <div class="gpn-skeleton gpn-skeleton-line" style="width:180px"></div>
-        <div class="gpn-skeleton gpn-skeleton-line" style="width:160px"></div>
-      </nav>
+      <!-- Sleek 4px Brick Channel Switcher (Mobile Swipe Strip / Desktop Left Rail) -->
+      <div class="dh-rail-wrap gpn-no-print">
+        <nav class="gpn-channel-rail" id="channelRail" aria-label="Information Channels">
+          <div class="gpn-skeleton gpn-skeleton-line" style="width:180px;height:40px"></div>
+          <div class="gpn-skeleton gpn-skeleton-line" style="width:165px;height:40px"></div>
+          <div class="gpn-skeleton gpn-skeleton-line" style="width:175px;height:40px"></div>
+        </nav>
+      </div>
 
-      <!-- Active Channel Stage -->
+      <!-- Active Channel Article Stage -->
       <section class="gpn-card dh-stage" id="channelStage" aria-live="polite">
         <div class="gpn-skeleton gpn-skeleton-line" style="width:55%"></div>
         <div class="gpn-skeleton gpn-skeleton-card"></div>
       </section>
     </div>
+
+    <!-- ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN) -->
+    <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-no-print gpn-hidden" style="padding:0" role="region" aria-label="Info Hub Highlights"></div>
+
   </main>
 
+  <!-- ========================================================================
+       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
+       ======================================================================== -->
+  <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
+
+  <!-- ========================================================================
+       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
+       ======================================================================== -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="../assets/core.js"></script>
@@ -129,36 +112,70 @@
     (function () {
       'use strict';
 
-      const { esc } = GPN.ui;
+      const { esc, toast, cleanPhone10 } = GPN.ui;
       let pages = [];
       let activeId = 'about';
       const htmlCache = {};
 
-      // Compact mobile Back button label without breaking desktop i18n
-      const shortBack = document.getElementById('dhBackShort');
-      function syncShortBack() {
-        if (!shortBack) return;
-        shortBack.style.display = window.innerWidth <= 520 ? 'inline' : 'none';
-      }
-      window.addEventListener('resize', syncShortBack);
-      syncShortBack();
+      /* Locked Official Website Redirects for "View on Official Website ↗" */
+      const OFFICIAL_WEBSITE_MAP = {
+        about: GPN.URLS.WEBSITE_ABOUT || 'https://www.guidedpathnoida.in/about',
+        courses: GPN.URLS.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
+        fees: GPN.URLS.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
+        'exam-rules': GPN.URLS.WEBSITE_RESOURCES || 'https://www.guidedpathnoida.in/resources',
+        refunds: GPN.URLS.WEBSITE_REFUNDS || 'https://www.guidedpathnoida.in/refunds',
+        privacy: GPN.URLS.WEBSITE_PRIVACY || 'https://www.guidedpathnoida.in/privacy',
+        disclaimer: GPN.URLS.WEBSITE_DISCLAIMER || 'https://www.guidedpathnoida.in/disclaimer',
+        contact: GPN.URLS.WEBSITE_CONTACT || 'https://www.guidedpathnoida.in/contact',
+        locate: GPN.URLS.WEBSITE_LOCATE || 'https://www.guidedpathnoida.in/locate',
+        'online-channels': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social',
+        'online-presence': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social'
+      };
 
-      // Root-scope Service Worker (/sw.js, scope: '/') + Global Marquee + 0ms Unified Footer
-      GPN.registerSW();
-      GPN.initMarquee();
+      /* 1. Mount Unified Framed Sticky Topbar, 3-Zone Widgets, Marquee, Fixed Footer & SW */
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
+      GPN.initWidgets('DIGITAL_HUB');
+      GPN.initMarquee('gpnMarqueeBar');
       GPN.initFooter('gpnFooter');
+      GPN.registerSW();
 
-      document.getElementById('hubLangSlot').innerHTML = GPN.i18n.switchHtml();
-      GPN.i18n.apply(document);
+      function normalizeHashId(rawHash) {
+        const clean = String(rawHash || '').replace(/^#\/?/, '').trim().toLowerCase();
+        if (!clean) return 'about';
+        if (clean === 'online-presence') return 'online-channels';
+        return clean;
+      }
 
       function getRequestedHashId() {
-        const raw = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-        return raw || 'about';
+        return normalizeHashId(window.location.hash);
+      }
+
+      function findPageById(id) {
+        const target = normalizeHashId(id);
+        let found = pages.find((p) => String(p.id || '').toLowerCase() === target);
+        if (!found && target === 'online-channels') {
+          found = pages.find((p) => String(p.id || '').toLowerCase() === 'online-presence');
+        }
+        return found || pages[0] || null;
+      }
+
+      function isOnlineChannelsPage(page) {
+        if (!page) return false;
+        const pid = String(page.id || '').toLowerCase();
+        return pid === 'online-channels' || pid === 'online-presence';
       }
 
       function resolveChannelIcon(page) {
         if (page && page.icon) return GPN.resolveAsset(page.icon);
         return GPN.ui.svgFallback(page ? page.id : 'about');
+      }
+
+      function resolveOfficialWebsiteUrl(page) {
+        if (page && page.websiteUrl && /^https:\/\//i.test(page.websiteUrl)) {
+          return page.websiteUrl;
+        }
+        const pid = String((page && page.id) || '').toLowerCase();
+        return OFFICIAL_WEBSITE_MAP[pid] || GPN.URLS.WEBSITE;
       }
 
       function renderChannelRail() {
@@ -168,14 +185,16 @@
         let html = '';
 
         pages.forEach((p) => {
-          if (p.group && p.group !== lastGroup) {
-            lastGroup = p.group;
-            html += '<div class="dh-group-lbl">' + esc(p.group) + '</div>';
+          const grp = isHi ? (p.groupHi || p.group || '') : (p.group || '');
+          if (grp && grp !== lastGroup) {
+            lastGroup = grp;
+            html += '<div class="dh-group-lbl">' + esc(grp) + '</div>';
           }
           const title = isHi ? (p.titleHi || p.title) : p.title;
           const iconSrc = resolveChannelIcon(p);
+          const isAct = String(p.id || '').toLowerCase() === String(activeId || '').toLowerCase();
           html +=
-            '<button type="button" class="gpn-channel-btn' + (p.id === activeId ? ' active' : '') + '" data-ch-id="' + esc(p.id) + '">' +
+            '<button type="button" class="gpn-channel-btn' + (isAct ? ' active' : '') + '" data-ch-id="' + esc(p.id) + '">' +
             '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" data-fallback-key="' + esc(p.id) + '" loading="lazy" decoding="async">' +
             '<span>' + esc(title) + '</span>' +
             '</button>';
@@ -187,27 +206,160 @@
         rail.querySelectorAll('[data-ch-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextId = btn.dataset.chId;
-            if (window.location.hash !== '#' + nextId) {
+            if (normalizeHashId(window.location.hash) !== normalizeHashId(nextId)) {
               window.location.hash = '#' + nextId;
             } else {
               loadChannel(nextId);
             }
           });
         });
+
+        /* Ensure active pill is smoothly scrolled into view on mobile horizontal strip */
+        const activeBtn = rail.querySelector('.gpn-channel-btn.active');
+        if (activeBtn && window.innerWidth < 960 && typeof activeBtn.scrollIntoView === 'function') {
+          try {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          } catch (e) {}
+        }
+      }
+
+      /* Apply Full-Page Admin Custom HTML/CSS/JS on Online Channels When Set in Admin */
+      function applyOnlineChannelsAdminOverride(articleEl, bundle) {
+        if (!articleEl) return false;
+        const customHtml = String(
+          (bundle && bundle.onlineChannelsCustomHtml) ||
+          (bundle && bundle.footer && bundle.footer.onlineChannelsCustomHtml) ||
+          ''
+        ).trim();
+        if (!customHtml) return false;
+
+        const slot = articleEl.querySelector('#onlineChannelsCustomSlot') || articleEl;
+        const defaultView = articleEl.querySelector('#onlineChannelsDefaultView');
+        if (defaultView && slot !== articleEl) {
+          defaultView.classList.add('gpn-hidden');
+        }
+        slot.classList.remove('gpn-hidden');
+        GPN.injectHtmlWithScripts(slot, customHtml);
+        return true;
+      }
+
+      /* Wire Interactive Elements Inside Injected Channel HTML (e.g., Department Contact Form) */
+      function wireChannelInteractiveElements(stage) {
+        const contactForm = stage.querySelector('#gpnContactForm');
+        if (contactForm && contactForm.dataset.gpnWired !== '1') {
+          contactForm.dataset.gpnWired = '1';
+          contactForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const deptEl = contactForm.querySelector('#cntDept');
+            const nameEl = contactForm.querySelector('#cntName');
+            const phoneEl = contactForm.querySelector('#cntPhone');
+            const emailEl = contactForm.querySelector('#cntEmail');
+            const msgEl = contactForm.querySelector('#cntMessage');
+            const statusEl = contactForm.querySelector('#cntStatus');
+            const submitBtn = contactForm.querySelector('#btnCntSubmit');
+
+            const dept = deptEl ? deptEl.value : 'admin@guidedpathnoida.in';
+            const name = nameEl ? nameEl.value.trim() : '';
+            const phoneRaw = phoneEl ? phoneEl.value.trim() : '';
+            const phone = phoneRaw ? cleanPhone10(phoneRaw) : '';
+            const email = emailEl ? emailEl.value.trim() : '';
+            const message = msgEl ? msgEl.value.trim() : '';
+
+            if (name.length < 2) {
+              statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
+              statusEl.textContent = 'Please enter your full name.';
+              return;
+            }
+            if (phoneRaw && !phone) {
+              statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
+              statusEl.textContent = 'Please enter a valid 10-digit Indian mobile number.';
+              return;
+            }
+            if (!phone && !email) {
+              statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
+              statusEl.textContent = 'Please provide at least a 10-digit mobile number or email address so we can reply.';
+              return;
+            }
+            if (message.length < 8) {
+              statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
+              statusEl.textContent = 'Please enter a short message (at least 8 characters).';
+              return;
+            }
+
+            submitBtn.disabled = true;
+            const origText = submitBtn.textContent;
+            submitBtn.textContent = 'Sending Enquiry...';
+            statusEl.classList.add('gpn-hidden');
+
+            const res = await GPN.api('public.contact.submit', {
+              departmentEmail: dept,
+              departmentLabel: deptEl && deptEl.selectedOptions[0] ? deptEl.selectedOptions[0].textContent : dept,
+              senderName: name,
+              senderPhone: phone,
+              senderEmail: email,
+              message: message
+            }, { silentAuthRedirect: true });
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = origText;
+
+            if (res.ok) {
+              contactForm.reset();
+              statusEl.className = 'gpn-alert gpn-alert-ok gpn-mt-sm';
+              statusEl.innerHTML =
+                '<strong>✅ Enquiry Sent!</strong> ' +
+                esc((res.data && res.data.message) || ('Routed directly to ' + dept + '. We will respond during Office Hours (Mon–Sat 8:00 AM–10:00 PM | Sun 10:00 AM–8:00 PM).'));
+              toast('Enquiry sent to ' + dept + '!', 'ok');
+            } else {
+              /* Graceful fallback mailto link if backend route is not yet deployed */
+              const mailHref = 'mailto:' + encodeURIComponent(dept) +
+                '?subject=' + encodeURIComponent('GPN Enquiry from ' + name) +
+                '&body=' + encodeURIComponent('Name: ' + name + '\nPhone: ' + (phone || '-') + '\nEmail: ' + (email || '-') + '\n\n' + message);
+              statusEl.className = 'gpn-alert gpn-alert-warn gpn-mt-sm';
+              statusEl.innerHTML =
+                esc(res.error || 'Could not send directly right now.') +
+                ' <a href="' + esc(mailHref) + '" style="margin-left:6px">Open in Email App ↗</a>';
+            }
+          });
+        }
+      }
+
+      function applyArticleLang() {
+        const lang = GPN.i18n.getLang();
+        document.querySelectorAll('#activeChannelArticle [data-lang-block]').forEach((el) => {
+          const blk = el.getAttribute('data-lang-block');
+          el.classList.toggle('gpn-hidden', blk !== lang);
+        });
+      }
+
+      function printActiveChannel(page) {
+        const article = document.getElementById('activeChannelArticle');
+        if (!article) return;
+        const isHi = GPN.i18n.getLang() === 'hi';
+        const title = page ? (isHi ? (page.titleHi || page.title) : page.title) : 'Guided Path Noida Information';
+        const body =
+          '<div class="hdr"><div class="hdr-left">' +
+          '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+          '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
+          '</div><div class="meta">Official GPN Central HUB Declaration<br>www.GuidedPathNoida.in</div></div>' +
+          article.innerHTML;
+        GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);
       }
 
       async function loadChannel(id) {
         if (!pages.length) return;
-        const page = pages.find((p) => p.id === id) || pages[0];
+        const page = findPageById(id);
+        if (!page) return;
         activeId = page.id;
 
         document.querySelectorAll('#channelRail [data-ch-id]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.chId === activeId);
+          b.classList.toggle('active', String(b.dataset.chId || '').toLowerCase() === String(activeId).toLowerCase());
         });
 
         const isHi = GPN.i18n.getLang() === 'hi';
         const displayTitle = isHi ? (page.titleHi || page.title) : page.title;
-        document.title = displayTitle + ' — Guided Path Noida';
+        const displayGroup = isHi ? (page.groupHi || page.group || 'Information') : (page.group || 'Information');
+        document.title = displayTitle + ' — GPN Central HUB | Guided Path Noida';
 
         const stage = document.getElementById('channelStage');
         stage.innerHTML =
@@ -221,7 +373,7 @@
             if (!resp.ok) throw new Error('Channel page could not be loaded (HTTP ' + resp.status + ').');
             const rawHtml = await resp.text();
 
-            // MANDATORY Zero Duplicate Chrome Rule: Parse with DOMParser and extract ONLY #gpnDigitalContent
+            /* Zero Duplicate Chrome Rule: Parse with DOMParser and extract ONLY #gpnDigitalContent */
             const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
             const mainNode = doc.querySelector('#gpnDigitalContent');
             if (!mainNode) {
@@ -233,53 +385,59 @@
           }
 
           const iconSrc = resolveChannelIcon(page);
+          const websiteUrl = resolveOfficialWebsiteUrl(page);
 
+          /* Option 1 Article Header: Title + Print / Save PDF + View on Official Website ↗ */
           stage.innerHTML =
             '<div class="dh-stage-head">' +
             '<div class="dh-stage-title-wrap">' +
             '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" data-fallback-key="' + esc(page.id) + '">' +
             '<div>' +
             '<h1 class="gpn-card-title" style="font-size:1.18rem">' + esc(displayTitle) + '</h1>' +
-            '<div class="gpn-muted" style="font-size:0.78rem">' + esc(page.group || 'Information') + ' • Guided Path Noida</div>' +
+            '<div class="dh-stage-meta">' + esc(displayGroup) + ' • Guided Path Noida</div>' +
             '</div>' +
             '</div>' +
-            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-no-print" href="./' + esc(page.file) + '" target="_blank" rel="noopener noreferrer">Standalone Page ↗</a>' +
+            '<div class="dh-stage-actions gpn-no-print">' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnPrintChannel">🖨️ ' + (isHi ? 'प्रिंट / PDF' : 'Print / Save PDF') + '</button>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">🌐 ' + (isHi ? 'वेबसाइट पर देखें ↗' : 'View on Official Website ↗') + '</a>' +
+            '</div>' +
             '</div>' +
             '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>';
 
-          // Phase 3.5: Hydrate Admin-managed dynamic socials & sweep any broken images inside injected HTML
-          GPN.hydrateDynamicSocials(stage);
-          GPN.ui.sweepBrokenImages(stage);
+          const printBtn = document.getElementById('btnPrintChannel');
+          if (printBtn) {
+            printBtn.addEventListener('click', () => printActiveChannel(page));
+          }
 
-          // Toggle bilingual blocks inside channel article if present
+          const articleEl = document.getElementById('activeChannelArticle');
+
+          /* Hydrate Online Channels Full-Page Admin HTML/CSS/JS Override (or Official 16-Channel Fallback) */
+          if (isOnlineChannelsPage(page)) {
+            const cached = GPN.getCachedPublicBundle();
+            const overridden = applyOnlineChannelsAdminOverride(articleEl, cached);
+            if (!overridden) {
+              GPN.hydrateDynamicSocials(stage);
+            }
+            GPN.getPublicBundle({
+              onFresh: (fresh) => {
+                if (isOnlineChannelsPage(findPageById(activeId)) && document.contains(articleEl)) {
+                  const freshOverridden = applyOnlineChannelsAdminOverride(articleEl, fresh);
+                  if (!freshOverridden) GPN.hydrateDynamicSocials(stage);
+                }
+              }
+            });
+          } else {
+            GPN.hydrateDynamicSocials(stage);
+          }
+
+          wireChannelInteractiveElements(stage);
+          GPN.ui.sweepBrokenImages(stage);
           applyArticleLang();
         } catch (err) {
           stage.innerHTML =
             '<div class="gpn-alert gpn-alert-err">' + esc(err.message || 'Unable to load channel content.') + '</div>';
         }
       }
-
-      function applyArticleLang() {
-        const lang = GPN.i18n.getLang();
-        document.querySelectorAll('#activeChannelArticle [data-lang-block]').forEach((el) => {
-          const blk = el.getAttribute('data-lang-block');
-          el.classList.toggle('gpn-hidden', blk !== lang);
-        });
-      }
-
-      document.getElementById('btnPrintChannel').addEventListener('click', () => {
-        const page = pages.find((p) => p.id === activeId);
-        const article = document.getElementById('activeChannelArticle');
-        if (!article) return;
-        const title = page ? page.title : 'Guided Path Noida Information';
-        const body =
-          '<div class="hdr"><div class="hdr-left">' +
-          '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
-          '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
-          '</div><div class="meta">Official App Declaration</div></div>' +
-          article.innerHTML;
-        GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);
-      });
 
       window.addEventListener('hashchange', () => {
         loadChannel(getRequestedHashId());
@@ -299,8 +457,11 @@
             '<div class="gpn-alert gpn-alert-err">Could not load ./pages.json channel registry.</div>';
           return;
         }
+        const initialId = getRequestedHashId();
+        const initialPage = findPageById(initialId);
+        if (initialPage) activeId = initialPage.id;
         renderChannelRail();
-        loadChannel(getRequestedHashId());
+        loadChannel(activeId);
       })();
     })();
   </script>

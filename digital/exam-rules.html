@@ -3,32 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#050E1D">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
-  <title>Online Exam Rules — Guided Path Noida</title>
+  <title>Online Exam Rules — GPN Central HUB | Guided Path Noida</title>
+
+  <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) -->
   <link rel="stylesheet" href="../assets/app.css">
 </head>
-<body>
-  <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-brand">
-      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="pgLogo">
-      <div class="gpn-brand-text">
-        <div class="gpn-brand-title">Online Exam Rules</div>
-        <div class="gpn-brand-sub">Dual-Window Tokens • Uploads • No Auto-Refund</div>
-      </div>
-    </div>
-    <div class="gpn-topbar-actions">
-      <div id="pgLangSlot"></div>
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#exam-rules">← Back to Info Hub</a>
-      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html">← Back to App Home</a>
-    </div>
-  </header>
+<body id="top">
 
-  <div class="gpn-main" style="max-width:920px">
+  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <div id="gpnTopbarSlot"></div>
+
+  <div class="gpn-main" style="max-width:960px">
     <div class="gpn-card">
+      <div class="dh-stage-head gpn-no-print">
+        <div class="dh-stage-title-wrap">
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png" alt="Online Exam Rules" data-fallback-key="info-exam-rules">
+          <div>
+            <h1 class="gpn-card-title" style="font-size:1.18rem">Online Exam Rules</h1>
+            <div class="gpn-muted" style="font-size:0.78rem">Dual-Window Tokens • Answer Uploads • Strict No Auto-Refund • 90-Day Rule</div>
+          </div>
+        </div>
+        <div class="dh-stage-actions">
+          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#exam-rules" data-i18n="back_hub">« Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           #gpnDigitalContent — Extracted Cleanly by digital/index.html
+           ==================================================================== -->
       <main id="gpnDigitalContent" class="gpn-digital-article">
+
+        <!-- ENGLISH CONTENT -->
         <div data-lang-block="en">
           <div class="dh-info-box gold">
             <h2 style="margin-bottom:4px">Online Exam Rules &amp; Dual-Window Protocol</h2>
@@ -36,23 +53,23 @@
           </div>
 
           <h3>1. Eligibility &amp; Programme Access</h3>
-          <ul>
-            <li>Online Exams are exclusively accessible to active <strong>Online</strong> and <strong>Both (Offline + Online)</strong> students enrolled in the respective Online Programme.</li>
+          <ul class="gpn-arrow-list">
+            <li>Online Exams are exclusively accessible to active <strong>Online</strong> and <strong>Both (Offline + Online)</strong> students enrolled in the respective Online Programme via <a href="../login.html?role=student">Student Portal Login</a> or the <a href="../estore.html">GPN E-Store</a>.</li>
             <li>Each assessment is scheduled under a specific Class and Programme; students see only tests belonging to their active enrolments.</li>
           </ul>
 
           <h3>2. Dual-Window Schedule &amp; 6-Character Submission Code</h3>
-          <ul>
+          <ul class="gpn-arrow-list">
             <li><strong>Window 1 (Primary Slot):</strong> Opens at the scheduled IST date and time shown on your Student Portal Exam Schedule.</li>
             <li><strong>Window 2 (Backup Retest Slot):</strong> If a student misses Window 1 due to power cut, school timing, or internet drop, a <strong>Backup Retest Window</strong> automatically opens after the configured gap (typically <strong>3 hours</strong> after Window 1 closes).</li>
-            <li><strong>Unique 6-Character Code:</strong> When you unlock a test, the system generates your personal 6-character <strong>Submission Code</strong> (auto-prefilled on Google Form tests). Never edit or share your Student ID or Submission Code.</li>
-            <li><strong>Strict Timer:</strong> Once unlocked, the token remains valid only for the test's official duration (capped at 6 hours maximum). Late submissions after token expiry are automatically rejected.</li>
+            <li><strong>Unique 6-Character Code:</strong> When you unlock a test, the system generates your personal 6-character <strong>Submission Code</strong>. Never edit or share your Student ID or Submission Code.</li>
+            <li><strong>Strict Timer:</strong> Once unlocked, the token remains valid only for the test's official duration (capped at <strong>6 hours</strong> maximum). Late submissions after token expiry are automatically rejected.</li>
           </ul>
 
           <h3>3. Exam Modes &amp; Subjective Answer-Sheet Upload</h3>
-          <ul>
-            <li><strong>Auto-Prefilled Online Quiz:</strong> Opens your prefilled quiz inside the Guided Path Noida Exam Room; objective questions auto-grade while subjective answers are checked by faculty.</li>
-            <li><strong>Written / Subjective Upload Mode:</strong> Write answers neatly on plain/ruled sheets, write your Name, Student ID, and page numbers on every page, and upload a single clear <strong>PDF, JPG, PNG, or WEBP file (maximum 10 MB)</strong> inside the distraction-free Exam Room.</li>
+          <ul class="gpn-arrow-list">
+            <li><strong>Online Quiz Mode:</strong> Opens your assessment inside the distraction-free GPN Exam Room; objective items auto-grade while subjective answers are checked by faculty.</li>
+            <li><strong>Written / Subjective Upload Mode:</strong> Write answers neatly on plain/ruled sheets, write your Name, Student ID, and page numbers on every page, and upload a single clear <strong>PDF, JPG, PNG, or WEBP file (maximum 10 MB)</strong> inside the Exam Room.</li>
             <li><strong>Mandatory Final Submit:</strong> Uploading a file saves a draft — you <strong>must tap "Final Submit Exam"</strong> before the countdown timer ends for your attempt to be sent for evaluation.</li>
           </ul>
 
@@ -60,40 +77,47 @@
           <div class="gpn-alert gpn-alert-warn">
             <strong>Mandatory Policy Acceptance:</strong> Before unlocking any online test, students must confirm acceptance of GPN's <strong>No Auto-Refund Policy</strong>. If an exam attempt is missed, failed, abandoned, or expired across both windows, the deducted exam fee is <strong>NOT refunded</strong>. Read full terms in <a href="./index.html#refunds">Refund &amp; Cancellation Policy</a>.
           </div>
-          <ul>
+          <ul class="gpn-arrow-list">
             <li><strong>Prepaid Bundle Programmes:</strong> Tests inside an active <em>Prepaid Bundle</em> programme automatically unlock at <strong>₹0</strong> (marked <em>Prepaid Included</em>).</li>
-            <li><strong>Pay-Per-Test Programmes:</strong> The displayed test fee is deducted atomically from your GPN Exam Wallet when the exam token is generated.</li>
+            <li><strong>Pay-Per-Test Programmes:</strong> The displayed test fee is deducted atomically from your GPN Exam Wallet when the exam token is generated (top up your wallet via <strong>Razorpay</strong> inside your portal).</li>
           </ul>
 
           <h3>5. Fair Conduct &amp; 90-Day Online Account Activity Rule</h3>
-          <ul>
+          <ul class="gpn-arrow-list">
             <li>Attempt every assessment honestly without unauthorized assistance. Switching accounts or submitting forged codes may result in disqualification.</li>
-            <li><strong>Online-Only Inactivity Policy:</strong> To keep test rosters clean, <em>Online-Only</em> student accounts with <strong>90 consecutive days of zero exam activity</strong> receive a portal warning from Days 83–90 and are automatically paused on Day 90. Paused students can tap <strong>Request Reactivation</strong> directly on the login screen anytime to alert Admin.</li>
+            <li><strong>90-Day Online Inactivity Policy:</strong> To keep active rosters accurate, <em>Online-Only</em> student accounts with <strong>90 consecutive days of zero exam activity</strong> receive a portal warning from Days 83–90 and are automatically paused on Day 90. Paused students can tap <strong>Request Reactivation</strong> directly on the <a href="../login.html?role=student">Login Screen</a> anytime to alert Admin.</li>
           </ul>
+
+          <div class="gpn-grid gpn-grid-2 gpn-mt">
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=student">🎓 Open Student Portal »</a>
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 Read Refund &amp; Cancellation Policy »</a>
+          </div>
         </div>
 
+        <!-- HINDI CONTENT -->
         <div data-lang-block="hi" class="gpn-hidden">
           <div class="dh-info-box gold">
             <h2 style="margin-bottom:4px">ऑनलाइन परीक्षा नियम और डुअल-विंडो प्रोटोकॉल</h2>
-            <div class="gpn-muted">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम</div>
+            <div class="gpn-muted">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम • निष्पक्ष मूल्यांकन</div>
           </div>
 
           <h3>1. पात्रता और प्रोग्राम</h3>
-          <ul>
-            <li>ऑनलाइन परीक्षा केवल सक्रिय <strong>Online</strong> और <strong>Both</strong> मोड में नामांकित छात्रों के लिए उपलब्ध है।</li>
+          <ul class="gpn-arrow-list">
+            <li>ऑनलाइन परीक्षा केवल सक्रिय <strong>Online</strong> और <strong>Both (Offline + Online)</strong> मोड में नामांकित छात्रों के लिए उपलब्ध है।</li>
             <li>छात्रों को केवल उन्हीं प्रोग्राम के टेस्ट दिखते हैं जिनमें उनका सक्रिय नामांकन (Enrolment) है।</li>
           </ul>
 
-          <h3>2. डुअल-विंडो समय और 6-अक्षरों का Submission Code</h3>
-          <ul>
+          <h3>2. डुअल-विंडो समय, 6-अक्षरों का Submission Code व टाइमर</h3>
+          <ul class="gpn-arrow-list">
             <li><strong>विंडो 1 (मुख्य समय):</strong> पोर्टल में दिखाए गए निर्धारित IST समय पर खुलती है।</li>
             <li><strong>विंडो 2 (बैकअप रीटेस्ट):</strong> यदि किसी कारणवश विंडो 1 छूट जाए, तो सामान्यतः <strong>3 घंटे बाद</strong> बैकअप रीटेस्ट विंडो स्वतः खुलती है।</li>
-            <li><strong>अद्वितीय कोड:</strong> टेस्ट शुरू करते ही 6 अक्षरों का <strong>Submission Code</strong> बनता है। कृपया अपनी Student ID या Submission Code में कोई बदलाव न करें।</li>
+            <li><strong>अद्वितीय कोड:</strong> टेस्ट शुरू करते ही 6 अक्षरों का <strong>Submission Code</strong> बनता है। कृपया अपनी Student ID या Submission Code को साझा न करें या बदलें नहीं।</li>
+            <li><strong>निर्धारित समय सीमा:</strong> अनलॉक होने के बाद टोकन केवल निर्धारित समय तक (अधिकतम <strong>6 घंटे</strong>) वैध रहता है; समय समाप्त होने के बाद सबमिशन स्वीकार नहीं होता।</li>
           </ul>
 
           <h3>3. उत्तर पुस्तिका अपलोड और Final Submit</h3>
-          <ul>
-            <li>लिखित परीक्षा के लिए साफ़ लिखावट में उत्तर लिखकर <strong>PDF, JPG, PNG या WEBP (अधिकतम 10 MB)</strong> फाइल Exam Room में अपलोड करें।</li>
+          <ul class="gpn-arrow-list">
+            <li>लिखित परीक्षा के लिए साफ़ लिखावट में उत्तर लिखकर हर पृष्ठ पर नाम, Student ID व पृष्ठ संख्या लिखें और <strong>PDF, JPG, PNG या WEBP (अधिकतम 10 MB)</strong> फाइल Exam Room में अपलोड करें।</li>
             <li>फाइल अपलोड करने के बाद टाइमर समाप्त होने से पहले <strong>"Final Submit Exam"</strong> बटन दबाना अनिवार्य है।</li>
           </ul>
 
@@ -101,26 +125,38 @@
           <div class="gpn-alert gpn-alert-warn">
             <strong>कठोर नो ऑटो-रिफंड नियम:</strong> यदि दोनों विंडो में परीक्षा छूट जाती है, समय समाप्त हो जाता है या छात्र अधूरा छोड़ देता है, तो कटा हुआ परीक्षा शुल्क <strong>वापस (Refund) नहीं किया जाएगा</strong>। विस्तृत नियम <a href="./index.html#refunds">रिफंड नीति</a> में पढ़ें।
           </div>
-          <ul>
+          <ul class="gpn-arrow-list">
             <li><strong>Prepaid Bundle</strong> प्रोग्राम के अंतर्गत आने वाले टेस्ट <strong>₹0</strong> में अनलॉक होते हैं।</li>
-            <li>केवल-ऑनलाइन छात्रों के 90 दिन तक कोई टेस्ट न देने पर खाता अस्थायी रूप से रुक जाता है, जिसे लॉगिन स्क्रीन पर <strong>Request Reactivation</strong> से पुनः सक्रिय कराया जा सकता है।</li>
+            <li><em>Pay-Per-Test</em> प्रोग्राम में टोकन बनते समय <strong>Exam Wallet</strong> (Razorpay से रिचार्ज योग्य) से शुल्क कटता है।</li>
           </ul>
+
+          <h3>5. निष्पक्ष आचरण व 90-दिन निष्क्रियता नियम</h3>
+          <ul class="gpn-arrow-list">
+            <li>सभी परीक्षाएँ पूर्ण ईमानदारी से दें; अनुचित साधन या गलत कोड का उपयोग अयोग्यता (Disqualification) का कारण बन सकता है।</li>
+            <li><strong>90-दिन नियम:</strong> लगातार <strong>90 दिन</strong> तक कोई ऑनलाइन परीक्षा गतिविधि न होने पर <em>Online-Only</em> खाता अस्थायी रूप से रुक जाता है (83–90 दिन के बीच चेतावनी दिखती है)। रुके हुए खाते को <a href="../login.html?role=student">लॉगिन पेज</a> पर <strong>Request Reactivation</strong> से पुनः सक्रिय कराने का अनुरोध भेजा जा सकता है।</li>
+          </ul>
+
+          <div class="gpn-grid gpn-grid-2 gpn-mt">
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=student">🎓 छात्र पोर्टल खोलें »</a>
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 रिफंड और रद्दीकरण नीति पढ़ें »</a>
+          </div>
         </div>
+
       </main>
     </div>
   </div>
 
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="../assets/core.js"></script>
   <script>
     (function () {
-      GPN.registerSW();
+      'use strict';
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
       GPN.initFooter('gpnFooter');
-      const logo = document.getElementById('pgLogo');
-      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
-      document.getElementById('pgLangSlot').innerHTML = GPN.i18n.switchHtml();
-      GPN.i18n.apply(document);
+      GPN.registerSW();
+
       function syncLang() {
         const lang = GPN.i18n.getLang();
         document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
