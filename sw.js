@@ -1,11 +1,11 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.4.2 — Master Locked UI)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.4.3 — Custom Splash PWA)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.3.0';
+const CACHE_NAME = 'gpn-hub-v3.3.1';
 
 const CORE_ASSETS = [
   '/',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   '/admin.html',
   '/manifest.webmanifest',
   '/assets/app.css',
+  '/assets/gpn-splash.css',
   '/assets/core.js',
   '/digital/index.html',
   '/digital/pages.json',

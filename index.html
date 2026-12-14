@@ -27,8 +27,32 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Preload Already-Cached Circular Logo for 0ms Splash Frame 1 -->
+  <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) + Custom Splash (v2026.4.3) -->
   <link rel="stylesheet" href="./assets/app.css">
+  <link rel="stylesheet" href="./assets/gpn-splash.css">
+
+  <!-- Pre-Paint Zero-Flicker Splash Guard (Runs Synchronously Before First Frame) -->
+  <script>
+    (function () {
+      try {
+        var qs = window.location.search || '';
+        var isEmbed = /(?:^|[?&])embed=1(?:&|$)/.test(qs);
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = window.sessionStorage && window.sessionStorage.getItem('gpn_splash_shown') === '1';
+        if (isEmbed || reduced || seen) {
+          document.documentElement.classList.add('gpn-splash-skip');
+        } else {
+          if (window.sessionStorage) window.sessionStorage.setItem('gpn_splash_shown', '1');
+          document.documentElement.classList.add('gpn-splash-active');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('gpn-splash-skip');
+      }
+    })();
+  </script>
 
   <style>
     /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
@@ -77,6 +101,103 @@
   </style>
 </head>
 <body id="top">
+
+  <!-- ========================================================================
+       CUSTOM ANIMATED PWA SPLASH SCREEN (Once Per Session • ~1.3s • 0KB Extra)
+       Skipped Instantly on Repeat Views, Internal Nav, ?embed=1 & Reduced Motion
+       ======================================================================== -->
+  <div id="gpnSplash" class="gpn-no-print" role="status" aria-live="polite" aria-label="Loading GPN Central HUB">
+    <div class="gpn-splash-spacer" aria-hidden="true"></div>
+
+    <div class="gpn-splash-core">
+      <div class="gpn-splash-crest">
+        <div class="gpn-splash-logo-ring">
+          <img class="gpn-splash-logo"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg"
+               alt="Guided Path Noida"
+               data-fallback-key="logo"
+               decoding="sync"
+               fetchpriority="high"
+               onerror="this.style.visibility='hidden'">
+        </div>
+      </div>
+
+      <div class="gpn-splash-eyebrow">LEARN • PRACTICE • GROW</div>
+      <div class="gpn-splash-title">GPN Central HUB</div>
+
+      <div class="gpn-splash-pill">
+        <span>Portals</span>
+        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span>Tests</span>
+        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span>Resources</span>
+        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span>E-Store</span>
+      </div>
+
+      <div class="gpn-splash-track" aria-hidden="true">
+        <div class="gpn-splash-bar"></div>
+      </div>
+    </div>
+
+    <div class="gpn-splash-foot">
+      <div class="gpn-splash-byline">
+        <span class="gpn-splash-powered">Powered by :</span>
+        <span class="gpn-splash-org">Guided Path Noida</span>
+      </div>
+      <div class="gpn-splash-url">www.GuidedPathNoida.in</div>
+    </div>
+  </div>
+
+  <!-- Independent Splash Dismissal Controller (Hard 2.2s Failsafe — Never Traps User) -->
+  <script>
+    (function () {
+      var el = document.getElementById('gpnSplash');
+      if (!el) return;
+
+      var root = document.documentElement;
+      if (root.classList.contains('gpn-splash-skip')) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        return;
+      }
+
+      var started = Date.now();
+      var dismissed = false;
+      var MIN_HOLD_MS = 1320;
+      var MAX_FAILSAFE_MS = 2200;
+
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        root.classList.remove('gpn-splash-active');
+        el.classList.add('is-exiting');
+        window.setTimeout(function () {
+          el.classList.add('is-gone');
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 380);
+      }
+
+      function scheduleDismiss() {
+        var elapsed = Date.now() - started;
+        var wait = Math.max(0, MIN_HOLD_MS - elapsed);
+        window.setTimeout(dismissSplash, wait);
+      }
+
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        scheduleDismiss();
+      } else {
+        document.addEventListener('DOMContentLoaded', scheduleDismiss, { once: true });
+      }
+
+      /* Tap-to-skip after initial 600ms logo reveal for power users */
+      el.addEventListener('click', function () {
+        if (Date.now() - started > 600) dismissSplash();
+      });
+
+      /* Hard safety failsafe guarantees homepage is always accessible */
+      window.setTimeout(dismissSplash, MAX_FAILSAFE_MS);
+    })();
+  </script>
 
   <!-- ========================================================================
        UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
