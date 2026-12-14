@@ -1,0 +1,476 @@
+/* ============================================================================
+ * GUIDED PATH NOIDA — GPN Central HUB (v2026.4.3 — Custom Animated Splash)
+ * File: gpn-hub/assets/gpn-splash.css
+ *
+ * Modular, zero-regression stylesheet for the fresh-launch PWA splash screen.
+ * - Matches the locked Obsidian-Navy (#050E1D / #0A192F), glowing Cyan
+ *   (#38BDF8 / #67E8F9), and metallic Gold (#F5C451 / #FBBF24) palette.
+ * - Zero external libraries, zero extra image requests (reuses cached logo).
+ * - 100% GPU-composited animations (transform & opacity only).
+ * - Zero-flicker skip hook (html.gpn-splash-skip), prefers-reduced-motion
+ *   support, safe-area inset handling, and @media print suppression.
+ * ============================================================================ */
+
+/* Pre-paint zero-flicker guard: hidden before first frame on repeat views / embeds */
+html.gpn-splash-skip #gpnSplash,
+body.is-embed #gpnSplash,
+#gpnSplash.is-gone {
+  display: none !important;
+}
+
+/* Lock scroll cleanly while splash is visible on fresh launch */
+html.gpn-splash-active,
+html.gpn-splash-active body {
+  overflow: hidden !important;
+}
+
+/* ============================================================================
+ * 01. FULL-VIEWPORT OBSIDIAN-NAVY STAGE + SUBTLE ARCHITECTURAL GRID
+ * ============================================================================ */
+#gpnSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding:
+    max(28px, calc(env(safe-area-inset-top, 0px) + 22px))
+    20px
+    max(30px, calc(env(safe-area-inset-bottom, 0px) + 24px));
+  background:
+    radial-gradient(ellipse 78% 58% at 50% 42%, #0F264A 0%, #0A192F 44%, #050E1D 100%);
+  color: #EDF4FF;
+  font-family: var(--gpn-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Subtle architectural blueprint grid masked gently toward edges */
+#gpnSplash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
+  opacity: 0;
+  animation: gpnSplashGridIn 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Restrained ambient soft-cyan radial halo behind center stage */
+#gpnSplash::after {
+  content: "";
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: min(440px, 92vw);
+  height: min(440px, 92vw);
+  transform: translate(-50%, -50%) scale(0.86);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.22) 0%,
+    rgba(6, 182, 212, 0.08) 38%,
+    rgba(245, 196, 81, 0.03) 58%,
+    transparent 74%
+  );
+  opacity: 0;
+  animation: gpnSplashHaloBreath 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth exit dissolve when app is ready */
+#gpnSplash.is-exiting {
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+}
+
+/* Top spacer keeps hero stage optically centered above bottom brand signature */
+.gpn-splash-spacer {
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * 02. CENTER STAGE — ORBITAL LOGO CREST + GLOSSY TYPOGRAPHY + CYAN LOADER
+ * ============================================================================ */
+.gpn-splash-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Crest container with dual orbital rings */
+.gpn-splash-crest {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: scale(0.84) translateY(8px);
+  animation: gpnSplashCrestIn 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+}
+
+/* Rotating subtle cyan comet arc around the emblem */
+.gpn-splash-crest::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(103, 232, 249, 0.95) 0deg,
+    rgba(56, 189, 248, 0.35) 68deg,
+    transparent 130deg,
+    rgba(245, 196, 81, 0.45) 210deg,
+    transparent 275deg,
+    rgba(103, 232, 249, 0.95) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+  animation: gpnSplashOrbit 2.6s linear infinite;
+}
+
+/* Single gentle outward sonar ring on launch */
+.gpn-splash-crest::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  opacity: 0;
+  transform: scale(0.95);
+  animation: gpnSplashPulseRing 1.05s cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+
+.gpn-splash-logo-ring {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(155deg, rgba(103, 232, 249, 0.65) 0%, rgba(14, 34, 66, 0.95) 48%, rgba(56, 189, 248, 0.48) 100%);
+  box-shadow:
+    0 0 28px rgba(56, 189, 248, 0.34),
+    0 12px 26px rgba(2, 8, 20, 0.72),
+    inset 0 1px 0 rgba(224, 242, 254, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gpn-splash-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #061325;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+
+/* Cyan eyebrow: LEARN • PRACTICE • GROW */
+.gpn-splash-eyebrow {
+  font-family: var(--gpn-font-display, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5CC8FF;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  margin: 0 0 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: gpnSplashRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 170ms forwards;
+}
+
+/* Glossy Hero Title: GPN Central HUB with single liquid metallic sheen sweep */
+.gpn-splash-title {
+  margin: 0 0 14px;
+  font-family: var(--gpn-font-display, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: clamp(1.72rem, 6.2vw, 2.38rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  color: #FFFFFF;
+  background: linear-gradient(
+    112deg,
+    #F8FAFC 0%,
+    #FFFFFF 34%,
+    #FDE68A 48%,
+    #FFFFFF 60%,
+    #E2EEFF 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 16px rgba(245, 196, 81, 0.22)) drop-shadow(0 1px 0 rgba(2, 8, 20, 0.8));
+  opacity: 0;
+  transform: translateY(12px);
+  animation:
+    gpnSplashRise 500ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards,
+    gpnSplashSheen 950ms cubic-bezier(0.25, 0.8, 0.25, 1) 420ms forwards;
+}
+
+/* Pill Capsule: Portals • Tests • Resources • E-Store */
+.gpn-splash-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 16px;
+  margin-bottom: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 36, 68, 0.82) 0%, rgba(8, 20, 39, 0.9) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    0 6px 18px rgba(2, 8, 20, 0.45),
+    inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #DCEBFF;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: gpnSplashRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
+}
+
+.gpn-splash-dot {
+  color: #38BDF8;
+  opacity: 0.85;
+}
+
+/* Pure Cyan Glowing Progress Bar (Matches Approved Preview) */
+.gpn-splash-track {
+  position: relative;
+  width: min(260px, 74vw);
+  height: 7px;
+  padding: 1px;
+  border-radius: 999px;
+  background: rgba(7, 18, 36, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.65),
+    0 0 14px rgba(56, 189, 248, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  transform: scaleX(0.92);
+  animation: gpnSplashTrackIn 380ms cubic-bezier(0.22, 1, 0.36, 1) 430ms forwards;
+}
+
+.gpn-splash-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0.06);
+  background: linear-gradient(90deg, #06B6D4 0%, #22D3EE 52%, #67E8F9 100%);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+  animation: gpnSplashProgress 980ms cubic-bezier(0.32, 0.82, 0.35, 1) 440ms forwards;
+  will-change: transform;
+}
+
+/* ============================================================================
+ * 03. BOTTOM BRAND SIGNATURE (Gold "Powered by :" + Bold Cyan Org + Soft Cyan URL)
+ * ============================================================================ */
+.gpn-splash-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: gpnSplashRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards;
+}
+
+.gpn-splash-byline {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+}
+
+.gpn-splash-powered {
+  color: #EAB338;
+  text-shadow: 0 0 12px rgba(234, 179, 56, 0.24);
+}
+
+.gpn-splash-org {
+  color: #38BDF8;
+  font-weight: 800;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+}
+
+.gpn-splash-url {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(125, 211, 252, 0.84);
+}
+
+/* ============================================================================
+ * 04. GPU-COMPOSITED KEYFRAMES
+ * ============================================================================ */
+@keyframes gpnSplashGridIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes gpnSplashHaloBreath {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.84); }
+  55%  { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes gpnSplashCrestIn {
+  from { opacity: 0; transform: scale(0.84) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes gpnSplashOrbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes gpnSplashPulseRing {
+  0%   { opacity: 0.65; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.44); }
+}
+
+@keyframes gpnSplashRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gpnSplashSheen {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
+@keyframes gpnSplashTrackIn {
+  from { opacity: 0; transform: scaleX(0.92); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes gpnSplashProgress {
+  0%   { transform: scaleX(0.06); }
+  42%  { transform: scaleX(0.56); }
+  78%  { transform: scaleX(0.88); }
+  100% { transform: scaleX(1); }
+}
+
+/* ============================================================================
+ * 05. RESPONSIVE SCALING (TABLET / DESKTOP & COMPACT PHONES)
+ * ============================================================================ */
+@media (min-width: 768px) {
+  .gpn-splash-crest {
+    width: 106px;
+    height: 106px;
+    margin-bottom: 28px;
+  }
+  .gpn-splash-logo-ring {
+    width: 96px;
+    height: 96px;
+  }
+  .gpn-splash-eyebrow {
+    font-size: 0.8rem;
+  }
+  .gpn-splash-pill {
+    font-size: 0.84rem;
+    padding: 8px 20px;
+  }
+  .gpn-splash-track {
+    width: 300px;
+    height: 8px;
+  }
+  .gpn-splash-byline {
+    font-size: 0.94rem;
+  }
+  .gpn-splash-url {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .gpn-splash-pill {
+    font-size: 0.72rem;
+    padding: 6px 12px;
+  }
+  .gpn-splash-byline {
+    font-size: 0.82rem;
+  }
+}
+
+/* ============================================================================
+ * 06. ACCESSIBILITY (REDUCED MOTION) & PRINT PROTECTION
+ * ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  #gpnSplash,
+  #gpnSplash::before,
+  #gpnSplash::after,
+  .gpn-splash-crest,
+  .gpn-splash-crest::before,
+  .gpn-splash-crest::after,
+  .gpn-splash-eyebrow,
+  .gpn-splash-title,
+  .gpn-splash-pill,
+  .gpn-splash-track,
+  .gpn-splash-bar,
+  .gpn-splash-foot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .gpn-splash-crest::after {
+    opacity: 0 !important;
+  }
+  .gpn-splash-bar {
+    transform: scaleX(1) !important;
+  }
+  #gpnSplash {
+    transition: opacity 150ms ease !important;
+  }
+}
+
+@media print {
+  #gpnSplash {
+    display: none !important;
+  }
+}
