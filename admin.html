@@ -3,40 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#050E1D">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
-  <title>GPN Admin Command Center — Guided Path Noida</title>
+  <title>GPN Command Center — Guided Path Noida</title>
+
+  <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) -->
   <link rel="stylesheet" href="./assets/app.css">
+
   <style>
-    .admin-identity-link {
-      color: var(--gpn-muted);
-      text-decoration: none;
+    /* Page-Scoped Helpers Only — Shared 4px Brick & 5px 3D Ledge Rules Live in assets/app.css */
+    .admin-identity-bar {
+      max-width: 1320px;
+      margin: 10px auto 0;
+      padding: 10px 14px;
+      border-radius: var(--gpn-radius, 4px);
+      background: linear-gradient(155deg, #0D203B 0%, #071326 100%);
+      border: 1px solid var(--gpn-rim, rgba(56, 189, 248, 0.42));
+      box-shadow: 0 5px 0 #020812, 0 8px 18px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .admin-identity-link:hover { color: var(--gpn-gold); }
-    .admin-desktop-only { display: inline-flex; }
+    .admin-identity-wrap {
+      padding: 0 12px;
+    }
+    .admin-identity-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+    .admin-identity-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .admin-identity-sub {
+      font-size: 0.78rem;
+      color: var(--gpn-muted, #94A3B8);
+      margin-top: 2px;
+    }
+    .admin-identity-link {
+      color: var(--gpn-cyan-bright, #7DD3FC);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .admin-identity-link:hover {
+      color: var(--gpn-amber-bright, #FBBF24);
+    }
+    .admin-identity-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-desktop-only {
+      display: inline-flex;
+    }
     @media (max-width: 767px) {
-      .admin-desktop-only { display: none !important; }
+      .admin-desktop-only {
+        display: none !important;
+      }
+      .admin-identity-wrap {
+        padding: 0 10px;
+      }
     }
   </style>
 </head>
-<body>
-  <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-brand">
-      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="adminLogo">
-      <div class="gpn-brand-text">
-        <div class="gpn-brand-title">GPN Command Center</div>
-        <div class="gpn-brand-sub" id="adminIdentity">Verifying staff session...</div>
-      </div>
-    </div>
-    <div class="gpn-topbar-actions">
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm admin-desktop-only" href="./estore.html" target="_blank" rel="noopener noreferrer">🛒 Store</a>
-      <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnAdminProfile">👤 Profile</button>
-      <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm admin-desktop-only" id="btnAdminLogout">Logout</button>
-    </div>
-  </header>
+<body id="top">
 
+  <!-- ========================================================================
+       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Identical Across Every App Page)
+       ======================================================================== -->
+  <div id="gpnTopbarSlot"></div>
+
+  <!-- ========================================================================
+       STAFF IDENTITY & QUICK ACTIONS BAR (Cleanly Below Unified Topbar Banner)
+       ======================================================================== -->
+  <div class="admin-identity-wrap gpn-no-print">
+    <section class="admin-identity-bar" aria-label="Staff Session Bar">
+      <div class="admin-identity-left">
+        <span style="font-size:1.3rem" aria-hidden="true">🛡️</span>
+        <div style="min-width:0">
+          <div class="admin-identity-title">GPN Command Center</div>
+          <div class="admin-identity-sub" id="adminIdentity">Verifying staff session...</div>
+        </div>
+      </div>
+      <div class="admin-identity-actions">
+        <a class="gpn-btn gpn-btn-outline gpn-btn-xs admin-desktop-only" href="./resources.html" target="_blank" rel="noopener noreferrer">📚 Resources</a>
+        <a class="gpn-btn gpn-btn-outline gpn-btn-xs admin-desktop-only" href="./estore.html" target="_blank" rel="noopener noreferrer">🛒 E-Store</a>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnAdminProfile">👤 Profile</button>
+        <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs admin-desktop-only" id="btnAdminLogout">🚪 Logout</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       ADMIN APP SHELL (Desktop Left Rail + Mobile Bottom Nav + Active Module)
+       ======================================================================== -->
   <div class="gpn-app-shell">
     <aside class="gpn-rail gpn-no-print" id="adminRail" aria-label="Admin Modules"></aside>
     <main class="gpn-app-main" id="adminMain">
@@ -47,6 +124,9 @@
       </div>
     </main>
   </div>
+
+  <!-- Fixed 2-Line Bottom Anchor -->
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="./assets/core.js"></script>
   <script>
@@ -60,8 +140,10 @@
       let allowedModules = [];
       let shellCtrl = null;
 
-      const logo = document.getElementById('adminLogo');
-      if (logo) logo.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+      /* 1. Mount Identical 4-Sided Framed Sticky Topbar & Fixed Anchor Footer */
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'staff-login' });
+      GPN.initFooter('gpnFooter', { hideReport: true });
+      GPN.registerSW();
 
       function loadScript(src) {
         if (loadedScripts[src]) return loadedScripts[src];
@@ -93,6 +175,18 @@
         'admin-discussions': 'Discuss'
       };
 
+      function renderIdentity(u) {
+        const el = document.getElementById('adminIdentity');
+        if (!el || !u) return;
+        const roleBadge = u.role === 'SUPER_ADMIN'
+          ? '<span class="gpn-badge gpn-badge-gold" style="margin-left:6px">SUPER_ADMIN</span>'
+          : '<span class="gpn-badge gpn-badge-info" style="margin-left:6px">' + GPN.ui.esc(u.role) + '</span>';
+        el.innerHTML =
+          '<a class="admin-identity-link" href="./digital/#about">' +
+          GPN.ui.esc(u.displayName) + ' (' + GPN.ui.esc(u.userId) + ')' +
+          '</a>' + roleBadge;
+      }
+
       async function openModule(mod) {
         if (!mod) return;
         activeModule = mod;
@@ -108,13 +202,13 @@
         const main = document.getElementById('adminMain');
         main.innerHTML =
           '<div class="gpn-card">' +
-            '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
-            GPN.ui.skeletonCards(3) +
+          '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
+          GPN.ui.skeletonCards(3) +
           '</div>';
 
         try {
           await loadScript('./modules/' + mod.script);
-          const handler = window.GPN_MODULES[mod.id];
+          const handler = window.GPN_MODULES[mod.id] || window.GPN_MODULES[mod.id.replace(/^admin-/, '')];
           if (!handler || typeof handler.render !== 'function') {
             main.innerHTML =
               '<div class="gpn-alert gpn-alert-err">Module <strong>' + GPN.ui.esc(mod.id) + '</strong> did not register a render handler.</div>';
@@ -134,30 +228,23 @@
       window.GPN_ADMIN_OPEN_MODULE = openModuleById;
 
       async function boot() {
-        GPN.registerSW();
-
         // Allow SUPER_ADMIN, ADMIN, and TEACHER (T0003+)
         activeUser = await GPN.auth.requireAuth(['SUPER_ADMIN', 'ADMIN', 'TEACHER'], { loginUrl: 'staff.html' });
         if (!activeUser) return;
 
-        document.getElementById('adminIdentity').innerHTML =
-          '<a class="admin-identity-link" href="./digital/#about">' +
-            GPN.ui.esc(activeUser.displayName) + ' (' + GPN.ui.esc(activeUser.userId) + ')' +
-          '</a> • ' + GPN.ui.esc(activeUser.role);
+        renderIdentity(activeUser);
 
         document.getElementById('btnAdminProfile').addEventListener('click', () => {
           GPN.openProfileModal({
             onUpdated(data) {
               if (data && data.displayName) {
                 activeUser.displayName = data.displayName;
-                document.getElementById('adminIdentity').innerHTML =
-                  '<a class="admin-identity-link" href="./digital/#about">' +
-                    GPN.ui.esc(activeUser.displayName) + ' (' + GPN.ui.esc(activeUser.userId) + ')' +
-                  '</a> • ' + GPN.ui.esc(activeUser.role);
+                renderIdentity(activeUser);
               }
             }
           });
         });
+
         document.getElementById('btnAdminLogout').addEventListener('click', () => GPN.auth.logout('staff.html'));
 
         if (activeUser.mustChangePassword) return;
@@ -191,6 +278,7 @@
         }));
 
         const drawerExtras = [
+          { icon: '📚', label: 'Resources Hub', href: './resources.html', external: true },
           { icon: '🛒', label: 'Open E-Store', href: './estore.html', external: true },
           { icon: '🏆', label: 'Public Leaderboards', href: './leaderboard.html', external: true }
         ];

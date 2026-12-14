@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050E1D">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index, follow">
+  <title>Free Study Resources Hub — GPN Central HUB | Guided Path Noida</title>
+  <meta name="description" content="Free CBSE &amp; NCERT Notes, Chapter Solutions, English &amp; Hindi Grammar Hubs, Literature Summaries, and Practice Worksheets curated by Guided Path Noida.">
+  <link rel="canonical" href="https://my.guidedpathnoida.in/resources.html">
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <link rel="stylesheet" href="./assets/app.css">
+
+  <style>
+    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    body.is-embed .embed-hide { display: none !important; }
+
+    .res-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      border-radius: var(--gpn-radius);
+      border: 1px solid var(--gpn-rim);
+      background: linear-gradient(155deg, #132B50 0%, #09172B 100%);
+      box-shadow: 0 5px 0 var(--gpn-ledge), var(--gpn-shadow-sm), var(--gpn-rim-glow), var(--gpn-spec-top);
+      margin-bottom: 16px;
+    }
+    .res-hero-copy { min-width: 0; flex: 1 1 280px; }
+    .res-hero-title {
+      margin: 0;
+      font-family: var(--gpn-font-display);
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--gpn-amber-bright);
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .res-hero-sub {
+      margin: 5px 0 0;
+      font-size: 0.86rem;
+      color: #B8CEE8;
+      line-height: 1.48;
+    }
+    .res-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .res-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .res-search-wrap {
+      flex: 1 1 240px;
+      position: relative;
+    }
+    .res-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      min-height: 44px;
+      border-radius: var(--gpn-radius);
+      border: 1px solid var(--gpn-rim-soft);
+      background: rgba(6, 18, 36, 0.85);
+      color: var(--gpn-cyan-bright);
+      font-family: var(--gpn-font-display);
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .res-card-copy {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .res-card-title {
+      font-family: var(--gpn-font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.24;
+    }
+    .res-card-sub {
+      font-size: 0.81rem;
+      color: #A8C1E2;
+      line-height: 1.4;
+    }
+    .res-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .res-card-ext {
+      color: var(--gpn-cyan-bright);
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.16s var(--gpn-ease), color 0.16s var(--gpn-ease);
+    }
+    @media (hover: hover) {
+      .gpn-resource-card:hover .res-card-ext {
+        transform: translate(2px, -2px);
+        color: var(--gpn-amber-bright);
+      }
+    }
+
+    .res-next-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    @media (max-width: 639px) {
+      .res-next-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- ========================================================================
+       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
+       ======================================================================== -->
+  <div id="gpnTopbarSlot"></div>
+
+  <!-- ========================================================================
+       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
+       ======================================================================== -->
+  <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
+  <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
+
+  <!-- ========================================================================
+       MAIN RESOURCES HUB STAGE (Unlimited Admin-Controlled PROMOTIONS > GPN_Hubs)
+       ======================================================================== -->
+  <main class="gpn-home-wrap">
+
+    <!-- Page Header Banner -->
+    <section class="res-hero gpn-domino gpn-sheen" style="--domino-i:0" aria-label="Resources Hub Overview">
+      <div class="res-hero-copy">
+        <h1 class="res-hero-title">
+          <span aria-hidden="true">📚</span>
+          <span data-i18n="resources_title">GPN Free Resources Hub</span>
+          <button type="button" class="gpn-help-btn gpn-no-print" data-gpn-help="resources" aria-label="Quick Help" title="Quick Help">!</button>
+        </h1>
+        <p class="res-hero-sub" id="resHeroSub">
+          Free CBSE &amp; NCERT Notes, Chapter Solutions, English &amp; Hindi Grammar Hubs, Literature Summaries, and Practice Worksheets curated by Guided Path Noida faculty.
+        </p>
+      </div>
+      <div class="res-hero-actions">
+        <a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer" id="btnAllWebResources">
+          🌐 <span id="lblAllWebResources">Full Library on www.GuidedPathNoida.in ↗</span>
+        </a>
+        <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html" data-i18n="back_home">« Back to Home</a>
+      </div>
+    </section>
+
+    <!-- Search & Live Counter Bar -->
+    <section class="res-search-row" aria-label="Filter Study Hubs">
+      <div class="res-search-wrap">
+        <input type="search"
+               id="resSearchInput"
+               class="gpn-input"
+               placeholder="Search hubs (e.g., Class 10, Maths, English Grammar, Hindi, Worksheets)..."
+               autocomplete="off"
+               aria-label="Search study resource hubs">
+      </div>
+      <div class="res-count-pill" id="resCountPill" aria-live="polite">0 Hubs</div>
+    </section>
+
+    <!-- Dynamic 4px Brick Category Filter Bar (Zero 999px Pills, Zero Solid Yellow Fills) -->
+    <div id="resCatBar" class="gpn-cat-bar" role="tablist" aria-label="Resource Hub Categories"></div>
+
+    <!-- Unlimited Admin-Controlled Study Hub Cards Grid -->
+    <section id="resHubGrid" class="gpn-resource-grid" aria-label="Free Study Resource Hubs">
+      <div class="gpn-skeleton gpn-skeleton-card"></div>
+      <div class="gpn-skeleton gpn-skeleton-card"></div>
+      <div class="gpn-skeleton gpn-skeleton-card"></div>
+    </section>
+
+    <!-- ======================================================================
+         ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
+         ====================================================================== -->
+    <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden" style="padding:0" role="region" aria-label="Featured Study Highlights"></div>
+
+    <!-- Tasteful Business-Smart Cross-Links (Courses & E-Store — Helpful, Not Ad-App) -->
+    <h2 class="gpn-sec-label" id="resNextHeading">Structured Coaching &amp; Exam Practice</h2>
+    <section class="res-next-grid" aria-label="Structured Courses and Study Packs">
+
+      <a class="gpn-portal-card is-spotlight" href="./digital/#courses">
+        <img class="gpn-portal-icon"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png"
+             alt="Courses and Fee Structure"
+             data-fallback-key="courses"
+             loading="lazy" decoding="async">
+        <div class="gpn-portal-copy">
+          <div class="gpn-portal-title">
+            <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
+            <span class="gpn-spotlight-tag">Sector 62</span>
+          </div>
+          <div class="gpn-portal-sub" id="resCoursesSub">Small-group Offline Batches (Nursery–Class 12) with Monthly 5-Test discipline</div>
+        </div>
+        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+      </a>
+
+      <a class="gpn-portal-card is-spotlight" href="./estore.html">
+        <img class="gpn-portal-icon"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png"
+             alt="GPN E-Store"
+             data-fallback-key="estore-shop"
+             loading="lazy" decoding="async">
+        <div class="gpn-portal-copy">
+          <div class="gpn-portal-title">
+            <span data-i18n="card_estore">GPN E-Store</span>
+            <span class="gpn-spotlight-tag" id="resStoreTag">Exam Packs</span>
+          </div>
+          <div class="gpn-portal-sub" id="resStoreSub">Curated revision booklets, sample test series &amp; instant secure PDF packs</div>
+        </div>
+        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+      </a>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
+       ======================================================================== -->
+  <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
+
+  <!-- ========================================================================
+       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
+       ======================================================================== -->
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
+
+  <script src="./assets/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const { esc, imgWithFallback, svgFallback, sweepBrokenImages } = GPN.ui;
+
+      if (GPN.isEmbedMode()) {
+        document.body.classList.add('is-embed');
+      }
+
+      /* 1. Mount Unified Framed Sticky Topbar, 3-Zone Widgets, Marquee & Fixed 2-Line Footer */
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'resources' });
+      GPN.initWidgets('RESOURCES_HUB');
+      GPN.initMarquee('gpnMarqueeBar');
+      GPN.initFooter('gpnFooter');
+      GPN.registerSW();
+
+      /* Verified Live Baseline Study Hubs from www.GuidedPathNoida.in
+         Used automatically ONLY while PROMOTIONS > GPN_Hubs holds empty or legacy 4-row non-study seeds.
+         The moment Admin adds real study hubs in Admin > Promotions > GPN Hubs, Admin rows take full control! */
+      const VERIFIED_BASELINE_HUBS = [
+        {
+          Hub_ID: 'BASE_01',
+          Title: 'Class 10 Maths & Science',
+          Title_HI: 'कक्षा 10 गणित एवं विज्ञान',
+          Subtitle: 'Board-focused NCERT chapter notes, solutions, exemplar questions & revision guides',
+          URL: 'https://www.guidedpathnoida.in/p/class-10-free-notes-and-solutions.html',
+          Platform: 'Classes',
+          Display_Order: 1,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_02',
+          Title: 'Class 10 SST Hub (CBSE)',
+          Title_HI: 'कक्षा 10 सामाजिक विज्ञान (SST)',
+          Subtitle: 'History, Geography, Civics & Economics structured notes and map pointers',
+          URL: 'https://www.guidedpathnoida.in/p/class-10-sst-cbse.html',
+          Platform: 'Classes',
+          Display_Order: 2,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_03',
+          Title: 'Class 9 Maths & Science',
+          Title_HI: 'कक्षा 9 गणित एवं विज्ञान',
+          Subtitle: 'Concept-first NCERT notes, step-by-step solutions & practice sets for Class 9',
+          URL: 'https://www.guidedpathnoida.in/p/class-9-free-notes-and-solutions.html',
+          Platform: 'Classes',
+          Display_Order: 3,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_04',
+          Title: 'Class 8 Maths & Science',
+          Title_HI: 'कक्षा 8 गणित एवं विज्ञान',
+          Subtitle: 'Clear NCERT explanations, textbook solutions & foundation worksheets',
+          URL: 'https://www.guidedpathnoida.in/p/class-8-free-notes-and-solutions.html',
+          Platform: 'Classes',
+          Display_Order: 4,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_05',
+          Title: 'Class 7 Maths & Science',
+          Title_HI: 'कक्षा 7 गणित एवं विज्ञान',
+          Subtitle: 'Middle-school NCERT notes, solved exercises & concept check sheets',
+          URL: 'https://www.guidedpathnoida.in/p/class-7-free-notes-and-solutions.html',
+          Platform: 'Classes',
+          Display_Order: 5,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_06',
+          Title: 'English Grammar Hub',
+          Title_HI: 'अंग्रेज़ी व्याकरण हब (English Grammar)',
+          Subtitle: 'Tenses, voice, narration, determiners, clauses & error-correction exercises',
+          URL: 'https://www.guidedpathnoida.in/p/english-grammar-hub.html',
+          Platform: 'Languages & Grammar',
+          Display_Order: 6,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_07',
+          Title: 'English Literature Hub',
+          Title_HI: 'अंग्रेज़ी साहित्य हब (English Literature)',
+          Subtitle: 'Chapter summaries, character sketches, poetic devices & extract Q&A',
+          URL: 'https://www.guidedpathnoida.in/p/english-literature-summary_11.html',
+          Platform: 'Languages & Grammar',
+          Display_Order: 7,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_08',
+          Title: 'Hindi Grammar Hub (हिन्दी व्याकरण)',
+          Title_HI: 'हिन्दी व्याकरण हब',
+          Subtitle: 'रचना के आधार पर वाक्य, समास, पद परिचय, अलंकार व अभ्यास प्रश्न',
+          URL: 'https://www.guidedpathnoida.in/p/hindi-grammar-hub.html',
+          Platform: 'Languages & Grammar',
+          Display_Order: 8,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_09',
+          Title: 'Hindi Literature Hub (हिन्दी साहित्य)',
+          Title_HI: 'हिन्दी साहित्य हब',
+          Subtitle: 'अध्याय सारांश, प्रमुख प्रश्नोत्तर और बोर्ड परीक्षा लेखन मार्गदर्शन',
+          URL: 'https://www.guidedpathnoida.in/p/hindi-literature-hub.html',
+          Platform: 'Languages & Grammar',
+          Display_Order: 9,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_10',
+          Title: 'Worksheets Master Hub',
+          Title_HI: 'अभ्यास वर्कशीट हब (Worksheets)',
+          Subtitle: 'Chapter-wise printable practice worksheets & self-assessment sheets',
+          URL: 'https://www.guidedpathnoida.in/p/worksheets-master-hub.html',
+          Platform: 'Practice & Knowledge',
+          Display_Order: 10,
+          Status: 'ACTIVE'
+        },
+        {
+          Hub_ID: 'BASE_11',
+          Title: 'Knowledge Articles Hub',
+          Title_HI: 'ज्ञान एवं अध्ययन लेख हब',
+          Subtitle: 'Study strategies, exam preparation tips & concept-clarity articles by GPN',
+          URL: 'https://www.guidedpathnoida.in/p/gpn-knowledge-hub.html',
+          Platform: 'Practice & Knowledge',
+          Display_Order: 11,
+          Status: 'ACTIVE'
+        }
+      ];
+
+      let allHubs = [];
+      let activeCategory = 'ALL';
+      let searchQuery = '';
+
+      const catBarEl = document.getElementById('resCatBar');
+      const gridEl = document.getElementById('resHubGrid');
+      const searchInput = document.getElementById('resSearchInput');
+      const countPillEl = document.getElementById('resCountPill');
+
+      function normalizeCategory(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return 'Study Hubs';
+        const lower = s.toLowerCase();
+        if (['website', 'hub', 'general', 'all', 'other'].includes(lower)) return 'Study Hubs';
+        return s;
+      }
+
+      function resolveHubList(bundle) {
+        const raw = (bundle && Array.isArray(bundle.hubs)) ? bundle.hubs : [];
+        const active = raw.filter((h) => h && String(h.Status || 'ACTIVE').trim().toUpperCase() === 'ACTIVE' && String(h.URL || '').trim());
+
+        /* Detect the old v2026.3.0 4-row non-study seed (HB0001-HB0004: YouTube/WhatsApp/Digital/Root) */
+        const looksLikeLegacySeed = active.length <= 4 && active.every((h) =>
+          /^HB000[1-4]$/i.test(String(h.Hub_ID || '')) &&
+          ['youtube', 'whatsapp', 'hub', 'website'].includes(String(h.Platform || '').toLowerCase())
+        );
+
+        const chosen = (!active.length || looksLikeLegacySeed) ? VERIFIED_BASELINE_HUBS : active;
+        return chosen.slice().sort((a, b) => (Number(a.Display_Order ?? 50) - Number(b.Display_Order ?? 50)));
+      }
+
+      function buildHubSvg(title, category) {
+        const t = String(title || 'HUB').toUpperCase();
+        let label = 'HUB';
+        let bg = '#0369A1';
+        let fg = '#67E8F9';
+
+        if (/CLASS\s*10/.test(t)) { label = 'C10'; bg = '#0E7490'; fg = '#FDE047'; }
+        else if (/CLASS\s*9/.test(t)) { label = 'C09'; bg = '#0E7490'; fg = '#67E8F9'; }
+        else if (/CLASS\s*8/.test(t)) { label = 'C08'; bg = '#0369A1'; fg = '#67E8F9'; }
+        else if (/CLASS\s*7/.test(t)) { label = 'C07'; bg = '#0369A1'; fg = '#BAE6FD'; }
+        else if (/CLASS\s*6/.test(t)) { label = 'C06'; bg = '#0369A1'; fg = '#BAE6FD'; }
+        else if (/CLASS\s*11/.test(t)) { label = 'C11'; bg = '#1D4ED8'; fg = '#FDE047'; }
+        else if (/CLASS\s*12/.test(t)) { label = 'C12'; bg = '#1D4ED8'; fg = '#FBBF24'; }
+        else if (/ENGLISH/.test(t)) { label = 'ENG'; bg = '#0F766E'; fg = '#FDE047'; }
+        else if (/HINDI|हिन्दी/.test(t)) { label = 'HIN'; bg = '#B45309'; fg = '#FEF08A'; }
+        else if (/WORKSHEET/.test(t)) { label = 'WKS'; bg = '#059669'; fg = '#FFFFFF'; }
+        else if (/KNOWLEDGE|ARTICLE/.test(t)) { label = 'ART'; bg = '#1E3A5F'; fg = '#67E8F9'; }
+        else {
+          const words = t.replace(/[^A-Z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean);
+          label = words.length >= 2 ? (words[0][0] + words[1][0] + (words[2] ? words[2][0] : '')).slice(0, 3) : (words[0] || 'HUB').slice(0, 3);
+        }
+
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + bg + '"/><stop offset="100%" stop-color="#071324"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="96" height="96" rx="8" fill="url(#g)"/>' +
+          '<rect x="3" y="3" width="90" height="90" rx="6" fill="none" stroke="#38BDF8" stroke-opacity="0.78" stroke-width="2.5"/>' +
+          '<text x="48" y="57" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="25" fill="' + fg + '">' + esc(label) + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      function renderCategoryBar() {
+        const isHi = GPN.i18n.getLang() === 'hi';
+        const cats = [];
+        allHubs.forEach((h) => {
+          const c = normalizeCategory(h.Platform);
+          if (!cats.includes(c)) cats.push(c);
+        });
+
+        if (activeCategory !== 'ALL' && !cats.includes(activeCategory)) {
+          activeCategory = 'ALL';
+        }
+
+        let html =
+          '<button type="button" class="gpn-cat-btn ' + (activeCategory === 'ALL' ? 'active' : '') + '" data-cat="ALL" role="tab" aria-selected="' + (activeCategory === 'ALL' ? 'true' : 'false') + '">' +
+          (isHi ? 'सभी हब (' + allHubs.length + ')' : 'All Hubs (' + allHubs.length + ')') +
+          '</button>';
+
+        cats.forEach((c) => {
+          const isAct = activeCategory === c;
+          html +=
+            '<button type="button" class="gpn-cat-btn ' + (isAct ? 'active' : '') + '" data-cat="' + esc(c) + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' +
+            esc(c) +
+            '</button>';
+        });
+
+        catBarEl.innerHTML = html;
+        catBarEl.querySelectorAll('.gpn-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.cat || 'ALL';
+            renderCategoryBar();
+            renderHubGrid();
+          });
+        });
+      }
+
+      function renderHubGrid() {
+        const isHi = GPN.i18n.getLang() === 'hi';
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = allHubs.filter((h) => {
+          const cat = normalizeCategory(h.Platform);
+          if (activeCategory !== 'ALL' && cat !== activeCategory) return false;
+          if (!q) return true;
+          const hay = (
+            String(h.Title || '') + ' ' +
+            String(h.Title_HI || '') + ' ' +
+            String(h.Subtitle || '') + ' ' +
+            String(cat)
+          ).toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+
+        countPillEl.textContent = filtered.length + (isHi ? ' हब उपलब्ध' : (filtered.length === 1 ? ' Hub' : ' Hubs'));
+
+        if (!filtered.length) {
+          gridEl.innerHTML =
+            '<div class="gpn-card gpn-center" style="grid-column:1 / -1">' +
+            '<div style="font-size:1.5rem;margin-bottom:6px">🔎</div>' +
+            '<div style="font-weight:800;color:#FFFFFF">' + (isHi ? 'कोई मिलान हब नहीं मिला' : 'No matching study hubs found') + '</div>' +
+            '<p class="gpn-muted" style="margin:6px 0 12px">' + (isHi ? 'कृपया खोज शब्द बदलें या सभी हब देखें।' : 'Try clearing your search or switching back to All Hubs.') + '</p>' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnResetResFilter">' + (isHi ? 'फ़िल्टर रीसेट करें' : 'Show All Study Hubs') + '</button>' +
+            '</div>';
+          const rBtn = document.getElementById('btnResetResFilter');
+          if (rBtn) {
+            rBtn.addEventListener('click', () => {
+              searchQuery = '';
+              searchInput.value = '';
+              activeCategory = 'ALL';
+              renderCategoryBar();
+              renderHubGrid();
+            });
+          }
+          return;
+        }
+
+        gridEl.innerHTML = filtered.map((h) => {
+          const title = (isHi && h.Title_HI) ? h.Title_HI : (h.Title || 'Study Hub');
+          const sub = String(h.Subtitle || '').trim() || (isHi ? 'गाइडेड पाथ नोएडा निःशुल्क अध्ययन सामग्री' : 'Free CBSE/NCERT study material by Guided Path Noida');
+          const cat = normalizeCategory(h.Platform);
+          const url = String(h.URL || GPN.URLS.WEBSITE_RESOURCES).trim();
+          const rawIcon = String(h.Icon_URL || '').trim();
+          const hasValidIcon = /^https:\/\//i.test(rawIcon) && rawIcon.indexOf('/assets/social/') < 0 && rawIcon.indexOf('/assets/digital/') < 0;
+          const fallbackDataUri = buildHubSvg(h.Title, cat);
+          const iconHtml = hasValidIcon
+            ? '<img class="gpn-resource-icon" src="' + esc(rawIcon) + '" alt="' + esc(title) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.dataset.gpnFbApplied=\'1\';this.src=\'' + fallbackDataUri + '\'">'
+            : '<img class="gpn-resource-icon" src="' + fallbackDataUri + '" alt="' + esc(title) + '" loading="lazy" decoding="async">';
+
+          return (
+            '<a class="gpn-resource-card" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+            iconHtml +
+            '<div class="res-card-copy">' +
+            '<div class="res-card-title">' + esc(title) + '</div>' +
+            '<div class="res-card-sub">' + esc(sub) + '</div>' +
+            '<div class="res-card-meta">' +
+            '<span class="gpn-badge gpn-badge-info">' + esc(cat) + '</span>' +
+            '<span class="gpn-badge gpn-badge-ok">' + (isHi ? 'निःशुल्क' : 'FREE') + '</span>' +
+            '</div>' +
+            '</div>' +
+            '<span class="res-card-ext" aria-hidden="true">↗</span>' +
+            '</a>'
+          );
+        }).join('');
+
+        sweepBrokenImages(gridEl);
+      }
+
+      function syncLanguageCopy() {
+        const isHi = GPN.i18n.getLang() === 'hi';
+        document.getElementById('resHeroSub').textContent = isHi
+          ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा तैयार निःशुल्क CBSE व NCERT नोट्स, अध्याय समाधान, अंग्रेज़ी व हिन्दी व्याकरण हब, साहित्य सारांश और अभ्यास वर्कशीट।'
+          : 'Free CBSE & NCERT Notes, Chapter Solutions, English & Hindi Grammar Hubs, Literature Summaries, and Practice Worksheets curated by Guided Path Noida faculty.';
+        document.getElementById('lblAllWebResources').textContent = isHi
+          ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर ↗'
+          : 'Full Library on www.GuidedPathNoida.in ↗';
+        searchInput.placeholder = isHi
+          ? 'हब खोजें (जैसे: Class 10, गणित, English Grammar, हिन्दी, Worksheets)...'
+          : 'Search hubs (e.g., Class 10, Maths, English Grammar, Hindi, Worksheets)...';
+        document.getElementById('resNextHeading').textContent = isHi
+          ? 'नियमित कोचिंग व परीक्षा अभ्यास'
+          : 'Structured Coaching & Exam Practice';
+        document.getElementById('resCoursesSub').textContent = isHi
+          ? 'सेक्टर 62 ऑफ़लाइन बैच (Nursery–Class 12) • मासिक 5-टेस्ट प्रणाली व व्यक्तिगत मार्गदर्शन'
+          : 'Small-group Offline Batches (Nursery–Class 12) with Monthly 5-Test discipline';
+        document.getElementById('resStoreTag').textContent = isHi ? 'टेस्ट पैक' : 'Exam Packs';
+        document.getElementById('resStoreSub').textContent = isHi
+          ? 'शिक्षकों द्वारा तैयार रिवीज़न बुकलेट, टेस्ट सीरीज़ और तुरंत सुरक्षित PDF पैक'
+          : 'Curated revision booklets, sample test series & instant secure PDF packs';
+      }
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value || '';
+        renderHubGrid();
+      });
+
+      function paintFromBundle(bundle) {
+        allHubs = resolveHubList(bundle);
+        renderCategoryBar();
+        renderHubGrid();
+      }
+
+      /* 2. Boot Sequence: 0ms Cached Paint + Live Background Sync */
+      syncLanguageCopy();
+      paintFromBundle(GPN.getCachedPublicBundle());
+
+      GPN.getPublicBundle({
+        onFresh: (fresh, changed) => {
+          if (changed || !allHubs.length) {
+            paintFromBundle(fresh);
+          }
+        }
+      });
+
+      window.addEventListener('gpn:langchange', () => {
+        syncLanguageCopy();
+        renderCategoryBar();
+        renderHubGrid();
+      });
+    })();
+  </script>
+</body>
+</html>
