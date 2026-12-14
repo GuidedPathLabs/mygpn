@@ -1,25 +1,26 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.4.0 — Locked UI Core)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.4.2 — Master Locked Core)
  * File: gpn-hub/assets/core.js
  *
  * ARCHITECTURE & MAINTENANCE MAP (Read this to troubleshoot any module):
- *   01. Live Backend Endpoint (/exec), Production URLs & R2 Icon Registry
- *   02. Synchronous #gpn_token= Cross-Origin Handoff & Scoped Data Wipe
- *   03. Subfolder-Safe Path Resolver (/ vs /digital/) & Home Navigation
- *   04. Race-Proof Vector SVG Image Fallbacks (Zero Broken Thumbnails)
- *   05. Bilingual EN | हिन्दी Dictionary & Centered Zoom Help Topics
- *   06. XSS-Safe Utilities, IST dd-MMM-yyyy Formatters & DAILY_RANGE Engine
- *   07. Toast, Modal (Centered Zoom + Mobile Sheet) & Confirm Systems
- *   08. Session Auth Engine & Session-Scoped E-Store Cart
- *   09. CORS-Safe API Client, Bootstrap & 0ms Public Bundle Cache (ZERO Fallbacks)
- *   10. Locked 2-Row Dynamic Sticky Topbar Engine (Pre-Install vs Post-Install)
- *   11. 3 Blogger-Style Custom HTML/CSS/JS Widget Zones (TOP / MIDDLE / BOTTOM)
- *       + Global Admin Scrolling Marquee (Strict Empty = 0px Hidden)
- *   12. Dynamic Socials Hydrator & Unified Footer + Fixed Bottom Anchor
- *   13. Google Identity Services (STAFF / ESTORE) & 7-Layer Razorpay Engine
- *   14. Password, Profile & Report-Issue Modals + Unified PWA App Shell
- *   15. Pure-White A4 PDF Engine, Pure-SVG Trend Chart & PWA / SW Registration
- *   16. Global Event Delegation (Lang, Help, Password Eye, Tap Ripple, Esc)
+ * 01. Live Backend Endpoint (/exec), Official URLs, R2 Icons & Social Registry
+ * 02. Synchronous #gpn_token= Cross-Origin Handoff & Scoped Data Wipe
+ * 03. Subfolder-Safe Path Resolver (/ vs /digital/) & Home Navigation
+ * 04. Race-Proof Vector SVG Image Fallbacks (Zero Broken Thumbnails)
+ * 05. Bilingual EN | हिन्दी Dictionary & 12 Arrow-List Help Topics (»)
+ * 06. XSS-Safe Utilities, IST dd-MMM-yyyy Formatters & DAILY_RANGE Engine
+ * 07. Toast, Modal (Centered Zoom + Mobile Sheet) & Confirm Systems
+ * 08. Session Auth Engine & Session-Scoped E-Store Cart
+ * 09. CORS-Safe API Client, Bootstrap & 0ms Public Bundle Cache (ZERO Fallbacks)
+ * 10. Unified Framed Sticky Topbar Engine (All 6 R2 Icons + Home Divider +
+ *     Smart Compact iOS/iPadOS Install Button + Android/Desktop Install Tray)
+ * 11. 3 Blogger-Style Custom HTML/CSS/JS Widget Zones (TOP / MIDDLE / BOTTOM)
+ *     + Global Admin Scrolling Marquee (Strict Empty = 0px Hidden)
+ * 12. Dynamic Socials Hydrator, Policy Links & Strict 2-Line Fixed Anchor Footer
+ * 13. Google Identity Services (STAFF / ESTORE) & 7-Layer Razorpay Engine
+ * 14. Password, Profile & Report-Issue Modals + Unified PWA App Shell
+ * 15. Pure-White A4 PDF Engine, Pure-SVG Trend Chart, Paint-Ready Animations & SW
+ * 16. Global Event Delegation (Lang, Help, Install, 140ms .is-pressed, Ripple, Esc)
  * ============================================================================ */
 
 (function (global) {
@@ -30,35 +31,62 @@
    * ========================================================================== */
   const API_URL = 'https://script.google.com/macros/s/AKfycbye5oa2t3zqUPMURBvDcuOXwoexdSKrtz7RMiK9WDVzFwYCWXKmNoHxza4i4i77Sf3g/exec';
 
-  const VERSION = '2026.4.0';
+  const VERSION = '2026.4.2';
 
   const URLS = {
     WEBSITE: 'https://www.guidedpathnoida.in',
     WEBSITE_LABEL: 'www.GuidedPathNoida.in',
-    RESOURCES_HUB: 'https://www.guidedpathnoida.in/p/gpn-library-free-students-study-material.html',
-    YOUTUBE: 'https://www.youtube.com/@GPNPathshala',
+    WEBSITE_ABOUT: 'https://www.guidedpathnoida.in/about',
+    WEBSITE_PROFILE: 'https://www.guidedpathnoida.in/profile',
+    WEBSITE_COURSES: 'https://www.guidedpathnoida.in/courses',
+    WEBSITE_CONTACT: 'https://www.guidedpathnoida.in/contact',
+    WEBSITE_LOCATE: 'https://www.guidedpathnoida.in/locate',
+    WEBSITE_RESOURCES: 'https://www.guidedpathnoida.in/resources',
+    WEBSITE_TIMINGS: 'https://www.guidedpathnoida.in/timings',
+    WEBSITE_YOUTUBE: 'https://www.guidedpathnoida.in/youtube',
+    WEBSITE_SOCIAL: 'https://www.guidedpathnoida.in/social',
+    WEBSITE_PRIVACY: 'https://www.guidedpathnoida.in/privacy',
+    WEBSITE_DISCLAIMER: 'https://www.guidedpathnoida.in/disclaimer',
+    WEBSITE_REFUNDS: 'https://www.guidedpathnoida.in/refunds',
+
+    RESOURCES_HUB: 'https://my.guidedpathnoida.in/resources.html',
+    YOUTUBE: 'https://youtube.com/@GPNPathshala',
     PORTAL: 'https://my.guidedpathnoida.in/',
     DIGITAL_HUB: 'https://my.guidedpathnoida.in/digital/',
     ABOUT: 'https://my.guidedpathnoida.in/digital/#about',
+    COURSES: 'https://my.guidedpathnoida.in/digital/#courses',
     PRIVACY: 'https://my.guidedpathnoida.in/digital/#privacy',
     REFUNDS: 'https://my.guidedpathnoida.in/digital/#refunds',
     DISCLAIMER: 'https://my.guidedpathnoida.in/digital/#disclaimer',
     FEES: 'https://my.guidedpathnoida.in/digital/#fees',
     EXAM_RULES: 'https://my.guidedpathnoida.in/digital/#exam-rules',
     CONTACT: 'https://my.guidedpathnoida.in/digital/#contact',
-    LOCATE: 'https://my.guidedpathnoida.in/digital/#contact',
-    ONLINE_PRESENCE: 'https://my.guidedpathnoida.in/digital/#online-presence',
+    LOCATE: 'https://my.guidedpathnoida.in/digital/#locate',
+    ONLINE_CHANNELS: 'https://my.guidedpathnoida.in/digital/#online-channels',
+    ONLINE_PRESENCE: 'https://my.guidedpathnoida.in/digital/#online-channels',
 
-    /* Official Cloudflare R2 Assets (Locked Verbatim) */
+    /* Verified Official Google Maps, Reviews & WhatsApp Links */
+    DEFAULT_WHATSAPP: 'https://wa.me/guidedpathnoida',
+    WHATSAPP_CHANNEL: 'https://whatsapp.com/channel/0029VbC8KYkJ3jv2lSWsM434',
+    WHATSAPP_CATALOGUE: 'https://wa.me/c/919599411511',
+    GOOGLE_REVIEWS_READ: 'https://maps.app.goo.gl/nMpWsMqiAxBPkzoH8',
+    GOOGLE_REVIEWS_WRITE: 'https://g.page/r/CbA8pKQuca8nEAE/review',
+    GOOGLE_MAPS_DIRECTIONS: 'https://www.google.com/maps/dir/?api=1&destination=28.6195391,77.3673361',
+    GOOGLE_MAPS_LARGER: 'https://www.google.com/maps/place/Guided+Path+Noida/@28.6195391,77.3673361,17z/data=!3m1!4b1!4m6!3m5!1s0x390ce5be092ebbcd:0x27af712ea4a43cb0!8m2!3d28.6195391!4d77.3673361!16s%2Fg%2F11s3llhdsh',
+    GOOGLE_BUSINESS_PROFILE: 'https://share.google/C3RqTNRv2CsBG7jLc',
+
+    /* Official Cloudflare R2 Assets (Locked Verbatim with ?v=2 Cache-Bust) */
     LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
     ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/',
     TOPBAR_ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/',
     NAV_HELP: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-help.png',
     NAV_WEBSITE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png',
     NAV_HOME: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png',
-    NAV_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png',
-    NAV_CONTACT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png',
-    NAV_LOCATE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png',
+    NAV_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2',
+    NAV_CONTACT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2',
+    NAV_LOCATE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2',
+    PHOTO_ADMIN: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin.webp',
+    PHOTO_ACADEMIC_HEAD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/academic_head.webp',
     ESTORE_DEFAULT_IMG: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-default.png',
     YT_BANNER: 'https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg',
 
@@ -66,9 +94,28 @@
     FILES_BASE: 'https://files.guidedpathnoida.in/',
     DOWNLOAD_BASE: 'https://download.guidedpathnoida.in/',
     SECURE_DL_BASE: 'https://secure-dl.guidedpathnoida.in',
-    COMMENTS_API_BASE: 'https://comments.guidedpathnoida.in',
-    DEFAULT_WHATSAPP: 'https://wa.me/919599411511'
+    COMMENTS_API_BASE: 'https://comments.guidedpathnoida.in'
   };
+
+  /* Verified Official Online Channels Directory (Built-In Baseline for Online Channels Page) */
+  const OFFICIAL_CHANNELS = [
+    { Label: 'YouTube — GPNPathshala', Platform: 'YouTube', URL: 'https://youtube.com/@GPNPathshala', Icon_Type: 'youtube' },
+    { Label: 'WhatsApp Helpdesk', Platform: 'WhatsApp', URL: 'https://wa.me/guidedpathnoida', Icon_Type: 'whatsapp' },
+    { Label: 'WhatsApp Channel', Platform: 'Updates & Notices', URL: 'https://whatsapp.com/channel/0029VbC8KYkJ3jv2lSWsM434', Icon_Type: 'whatsapp-channel' },
+    { Label: 'WhatsApp Catalogue', Platform: 'Courses & Fee Plans', URL: 'https://wa.me/c/919599411511', Icon_Type: 'whatsapp-catalogue' },
+    { Label: 'Instagram Page', Platform: 'Instagram', URL: 'https://www.instagram.com/GuidedPathNoida/', Icon_Type: 'instagram' },
+    { Label: 'Instagram DM', Platform: 'Direct Message', URL: 'https://ig.me/m/GuidedPathNoida', Icon_Type: 'instagram-dm' },
+    { Label: 'Facebook Page', Platform: 'Facebook', URL: 'https://www.facebook.com/GuidedPathNoida', Icon_Type: 'facebook' },
+    { Label: 'Facebook Group', Platform: 'Student Community', URL: 'https://www.facebook.com/share/g/1DtRC5rRKk/', Icon_Type: 'facebook-group' },
+    { Label: 'Facebook Messenger', Platform: 'Messenger Chat', URL: 'https://m.me/GuidedPathNoida', Icon_Type: 'messenger' },
+    { Label: 'Threads', Platform: '@guidedpathnoida', URL: 'https://www.threads.com/@guidedpathnoida', Icon_Type: 'threads' },
+    { Label: 'X (Twitter)', Platform: '@GuidedPathNoida', URL: 'https://x.com/GuidedPathNoida', Icon_Type: 'x' },
+    { Label: 'Pinterest', Platform: 'Study Visuals', URL: 'https://www.pinterest.com/guidedpathnoida', Icon_Type: 'pinterest' },
+    { Label: 'Google Business Profile', Platform: 'Official Profile', URL: 'https://share.google/C3RqTNRv2CsBG7jLc', Icon_Type: 'google-business' },
+    { Label: 'Read Google Reviews', Platform: 'Parent Feedback', URL: 'https://maps.app.goo.gl/nMpWsMqiAxBPkzoH8', Icon_Type: 'google-reviews' },
+    { Label: 'Write a Google Review', Platform: 'Rate Guided Path Noida', URL: 'https://g.page/r/CbA8pKQuca8nEAE/review', Icon_Type: 'google-reviews' },
+    { Label: 'Google Maps Directions', Platform: 'Sector 62, Noida', URL: 'https://www.google.com/maps/dir/?api=1&destination=28.6195391,77.3673361', Icon_Type: 'google-maps' }
+  ];
 
   /* Locked Global Class List (Nursery through Class 12) */
   const CLASSES = [
@@ -96,7 +143,7 @@
   const SES_USER_KEY = 'gpn_session_user';
   const SES_CHILD_KEY = 'gpn_active_child_id';
   const LANG_KEY = 'gpn_lang';
-  const BUNDLE_CACHE_KEY = 'gpn_public_bundle_v4';
+  const BUNDLE_CACHE_KEY = 'gpn_public_bundle_v5';
 
   /* ==========================================================================
    * 02. SYNCHRONOUS #gpn_token= CROSS-ORIGIN HANDOFF (Runs BEFORE requireAuth)
@@ -209,21 +256,12 @@
         const actions = topbar.querySelector('.gpn-topbar-actions');
         if (actions && !actions.querySelector('a[href*="index.html"]')) {
           const homeBtn = document.createElement('a');
-          homeBtn.className = 'gpn-btn gpn-btn-outline gpn-btn-sm';
+          homeBtn.className = 'gpn-btn gpn-btn-special gpn-btn-sm';
           homeBtn.href = targetHome;
           homeBtn.title = 'Back to GPN App Home';
           homeBtn.innerHTML = '🏠 <span class="gpn-hide-xs">Home</span>';
           actions.insertBefore(homeBtn, actions.firstChild);
         }
-      }
-
-      const dhBar = document.querySelector('.dh-quick-bar .gpn-flex');
-      if (dhBar && !dhBar.querySelector('a[href*="index.html"]')) {
-        const dhHome = document.createElement('a');
-        dhHome.className = 'gpn-btn gpn-btn-gold gpn-btn-sm';
-        dhHome.href = targetHome;
-        dhHome.textContent = '🏠 Home';
-        dhBar.insertBefore(dhHome, dhBar.firstChild);
       }
     }
   }
@@ -232,21 +270,23 @@
    * 04. RACE-PROOF VECTOR SVG FALLBACKS (Zero Broken Thumbnails Anywhere)
    * ========================================================================== */
   const SVG_META = {
-    student: { bg: '#0E7490', fg: '#FACC15', label: 'ST' },
-    'student-portal': { bg: '#0E7490', fg: '#FACC15', label: 'ST' },
+    student: { bg: '#0E7490', fg: '#FBBF24', label: 'ST' },
+    'student-portal': { bg: '#0E7490', fg: '#FBBF24', label: 'ST' },
     parent: { bg: '#059669', fg: '#FFFFFF', label: 'PR' },
     'parent-portal': { bg: '#059669', fg: '#FFFFFF', label: 'PR' },
-    estore: { bg: '#CA8A04', fg: '#061325', label: 'ES' },
-    'estore-shop': { bg: '#CA8A04', fg: '#061325', label: 'ES' },
+    estore: { bg: '#B45309', fg: '#FEF08A', label: 'ES' },
+    'estore-shop': { bg: '#B45309', fg: '#FEF08A', label: 'ES' },
     'resources-hub': { bg: '#0369A1', fg: '#67E8F9', label: 'LIB' },
-    admin: { bg: '#1E3A5F', fg: '#FACC15', label: 'AD' },
-    'admin-staff': { bg: '#1E3A5F', fg: '#FACC15', label: 'AD' },
+    courses: { bg: '#0F766E', fg: '#FDE047', label: 'CRS' },
+    admin: { bg: '#1E3A5F', fg: '#FBBF24', label: 'AD' },
+    'admin-staff': { bg: '#1E3A5F', fg: '#FBBF24', label: 'AD' },
+    academic_head: { bg: '#1E3A5F', fg: '#67E8F9', label: 'AH' },
     'nav-help': { bg: '#0E4A6F', fg: '#67E8F9', label: '?' },
     'nav-website': { bg: '#0E4A6F', fg: '#67E8F9', label: 'WEB' },
-    'nav-home': { bg: '#163056', fg: '#FDE047', label: 'HM' },
+    'nav-home': { bg: '#163056', fg: '#FBBF24', label: 'HM' },
     'about-us': { bg: '#0E4A6F', fg: '#67E8F9', label: 'ABT' },
     'contact-us': { bg: '#0F5C58', fg: '#6EE7B7', label: 'CNT' },
-    'locate-us': { bg: '#0F5C58', fg: '#FDE047', label: 'MAP' },
+    'locate-us': { bg: '#0F5C58', fg: '#FBBF24', label: 'MAP' },
     about: { bg: '#0E7490', fg: '#FFFFFF', label: 'GPN' },
     'info-about': { bg: '#0E7490', fg: '#FFFFFF', label: 'GPN' },
     privacy: { bg: '#1E3A5F', fg: '#67E8F9', label: 'PRV' },
@@ -259,23 +299,32 @@
     'info-fees': { bg: '#059669', fg: '#FFFFFF', label: '₹' },
     'exam-rules': { bg: '#0369A1', fg: '#FDE047', label: 'EXM' },
     'info-exam-rules': { bg: '#0369A1', fg: '#FDE047', label: 'EXM' },
-    contact: { bg: '#0F766E', fg: '#FFFFFF', label: 'LOC' },
-    'info-contact': { bg: '#0F766E', fg: '#FFFFFF', label: 'LOC' },
-    'online-presence': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'WEB' },
-    'info-channels': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'WEB' },
-    youtube: { bg: '#DC2626', fg: '#FFFFFF', label: 'YT' },
+    contact: { bg: '#0F766E', fg: '#FFFFFF', label: 'CNT' },
+    'info-contact': { bg: '#0F766E', fg: '#FFFFFF', label: 'CNT' },
+    locate: { bg: '#0D9488', fg: '#FDE047', label: 'MAP' },
+    'online-presence': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'NET' },
+    'online-channels': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'NET' },
+    'info-channels': { bg: '#1D4ED8', fg: '#FFFFFF', label: 'NET' },
+    youtube: { bg: '#B91C1C', fg: '#FFFFFF', label: 'YT' },
     instagram: { bg: '#C026D3', fg: '#FFFFFF', label: 'IG' },
+    'instagram-dm': { bg: '#A21CAF', fg: '#FFFFFF', label: 'DM' },
     facebook: { bg: '#1D4ED8', fg: '#FFFFFF', label: 'FB' },
-    whatsapp: { bg: '#16A34A', fg: '#FFFFFF', label: 'WA' },
-    'whatsapp-channel': { bg: '#15803D', fg: '#FDE047', label: 'WC' },
+    'facebook-group': { bg: '#1E40AF', fg: '#93C5FD', label: 'GRP' },
+    messenger: { bg: '#0284C7', fg: '#FFFFFF', label: 'MSG' },
+    threads: { bg: '#1E293B', fg: '#FFFFFF', label: '@' },
+    whatsapp: { bg: '#15803D', fg: '#FFFFFF', label: 'WA' },
+    'whatsapp-channel': { bg: '#166534', fg: '#FDE047', label: 'WC' },
+    'whatsapp-catalogue': { bg: '#0F766E', fg: '#6EE7B7', label: 'CAT' },
     telegram: { bg: '#0284C7', fg: '#FFFFFF', label: 'TG' },
     pinterest: { bg: '#BE123C', fg: '#FFFFFF', label: 'PIN' },
     x: { bg: '#0F172A', fg: '#FFFFFF', label: 'X' },
     'google-maps': { bg: '#0D9488', fg: '#FDE047', label: 'MAP' },
+    'google-reviews': { bg: '#B45309', fg: '#FEF08A', label: '★' },
+    'google-business': { bg: '#1D4ED8', fg: '#FDE047', label: 'GBP' },
     website: { bg: '#1D4ED8', fg: '#FFFFFF', label: 'WEB' },
-    logo: { bg: '#0A192F', fg: '#FACC15', label: 'GPN' },
-    product: { bg: '#172E52', fg: '#FACC15', label: 'GPN' },
-    'estore-default': { bg: '#172E52', fg: '#FACC15', label: 'GPN' }
+    logo: { bg: '#0A192F', fg: '#FBBF24', label: 'GPN' },
+    product: { bg: '#172E52', fg: '#FBBF24', label: 'GPN' },
+    'estore-default': { bg: '#172E52', fg: '#FBBF24', label: 'GPN' }
   };
 
   function svgFallback(key) {
@@ -286,8 +335,8 @@
       '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0%" stop-color="' + m.bg + '"/><stop offset="100%" stop-color="#071324"/>' +
       '</linearGradient></defs>' +
-      '<rect width="96" height="96" rx="20" fill="url(#g)"/>' +
-      '<rect x="3" y="3" width="90" height="90" rx="17" fill="none" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="2"/>' +
+      '<rect width="96" height="96" rx="8" fill="url(#g)"/>' +
+      '<rect x="3" y="3" width="90" height="90" rx="6" fill="none" stroke="#38BDF8" stroke-opacity="0.72" stroke-width="2.5"/>' +
       '<text x="48" y="57" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="25" fill="' + m.fg + '">' + m.label + '</text>' +
       '</svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -334,9 +383,9 @@
   }
 
   /* ==========================================================================
-   * 05. BILINGUAL EN | हिन्दी DICTIONARY & CENTERED ZOOM HELP TOPICS
-   *     Permanent Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM
-   *     Strictly ZERO personal staff phone numbers or IDs in public Help popups.
+   * 05. BILINGUAL EN | हिन्दी DICTIONARY & 12 ARROW-LIST HELP TOPICS (»)
+   * Permanent Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM
+   * Strictly ZERO personal staff phone numbers or IDs in public Help popups.
    * ========================================================================== */
   const I18N_DICT = {
     en: {
@@ -344,9 +393,8 @@
       app_sub: '(Guided Path Noida - Serving since 2019)',
       visit_website: 'www.GuidedPathNoida.in',
       website_short: 'Website',
-      install_app: 'Install GPN Central Hub App',
-      install_app_short: 'Install GPN Hub App',
-      install_auto_hide: '(Auto Hides once Installed)',
+      install_app: 'Install GPN Central HUB App',
+      install_app_compact: 'Install App',
       tb_help: 'Help',
       tb_website: 'Website',
       tb_about: 'About',
@@ -354,12 +402,13 @@
       tb_locate: 'Locate',
       tb_home: 'Home',
       continue_as: 'Continue as',
-      back_home: '← Back to Home',
-      back_hub: '← Back to Info Hub',
+      back_home: '« Back to Home',
+      back_hub: '« Back to Info Hub',
+      back_login: '« Back to Login',
       home_headline: 'Welcome to Guided Path Noida',
       home_tagline: 'Learn • Practice • Grow — Select your portal below',
       sec_portals: 'Portals',
-      sec_study_store: 'Study & Store',
+      sec_study_store: 'Study, Courses & Store',
       sec_quick_links: 'Quick Links',
       card_student: 'Student Portal',
       card_student_sub: 'Classes, Attendance, Online Tests & Notes',
@@ -371,10 +420,16 @@
       card_estore_sub: 'Booklets, Test Packs & Study Materials',
       card_admin: 'Staff / Admin Login',
       card_admin_sub: 'Faculty & Management Command Center',
+      qlink_courses: 'Courses & Fee Structure',
+      qlink_courses_sub: 'Offline Batches (Nursery–Class 12), Subjects & Fee Overview',
       qlink_about: 'About Us',
       qlink_about_sub: 'Faculty, Mission & Sector 62 Center',
-      qlink_contact: 'Contact & Locate',
-      qlink_contact_sub: 'Address, Office Hours, WhatsApp & Directions',
+      qlink_contact: 'Contact Us',
+      qlink_contact_sub: 'Enquiry Form, Office Hours & WhatsApp Helpdesk',
+      qlink_locate: 'Locate Us',
+      qlink_locate_sub: 'Sector 62 Address, Landmarks & Google Maps',
+      qlink_channels: 'Online Channels',
+      qlink_channels_sub: 'YouTube, WhatsApp Channel, Instagram & Official Links',
       student_login_title: 'Student Portal Login',
       parent_login_title: 'Parent Portal Login',
       staff_login_title: 'Staff & Faculty Login',
@@ -405,7 +460,7 @@
       nav_purchases: 'Purchases',
       nav_info_hub: 'Info Hub',
       nav_profile: 'Profile',
-      menu_hubs: 'GPN Hubs & Channels',
+      menu_hubs: 'Resources Hub',
       menu_vault: 'Receipts & Report Vault',
       menu_digital: 'Rules & Info Hub',
       menu_profile: 'My Profile & Password',
@@ -427,19 +482,21 @@
       info_links: 'Rules, Policies & Guides',
       estore_title: 'GPN Study E-Store',
       estore_sub: 'Booklets • Test Packs • Study Materials',
+      resources_title: 'GPN Free Resources Hub',
+      resources_sub: 'CBSE/NCERT Notes • Grammar • Worksheets • Solutions',
       leaderboard_title: 'GPN Hall of Excellence',
       leaderboard_sub: 'Verified Merit Leaderboards • Guided Path Noida',
       digital_title: 'GPN Info & Policy Hub',
-      digital_sub: 'Rules • Fee Guide • Contact • Official Channels'
+      digital_sub: 'Courses • Rules • Fee Guide • Contact • Locate • Channels',
+      digital_online_channels: 'Online Channels'
     },
     hi: {
       app_name: 'GPN Central HUB',
       app_sub: '(गाइडेड पाथ नोएडा - 2019 से सेवारत)',
       visit_website: 'www.GuidedPathNoida.in',
       website_short: 'वेबसाइट',
-      install_app: 'GPN ऐप इंस्टॉल करें',
-      install_app_short: 'GPN ऐप इंस्टॉल',
-      install_auto_hide: '(इंस्टॉल होते ही हट जाएगा)',
+      install_app: 'GPN Central HUB ऐप इंस्टॉल करें',
+      install_app_compact: 'ऐप इंस्टॉल',
       tb_help: 'मदद',
       tb_website: 'वेबसाइट',
       tb_about: 'परिचय',
@@ -447,12 +504,13 @@
       tb_locate: 'लोकेशन',
       tb_home: 'होम',
       continue_as: 'जारी रखें:',
-      back_home: '← होम पर वापस जाएं',
-      back_hub: '← जानकारी हब पर वापस',
+      back_home: '« होम पर वापस',
+      back_hub: '« जानकारी हब पर वापस',
+      back_login: '« लॉगिन पर वापस',
       home_headline: 'गाइडेड पाथ नोएडा में आपका स्वागत है',
       home_tagline: 'सीखें • अभ्यास करें • आगे बढ़ें — अपना पोर्टल चुनें',
       sec_portals: 'पोर्टल्स',
-      sec_study_store: 'स्टडी व स्टोर',
+      sec_study_store: 'स्टडी, कोर्स व ई-स्टोर',
       sec_quick_links: 'त्वरित लिंक',
       card_student: 'छात्र पोर्टल (Student)',
       card_student_sub: 'क्लास, उपस्थिति, ऑनलाइन टेस्ट व नोट्स',
@@ -464,10 +522,16 @@
       card_estore_sub: 'बुकलेट, टेस्ट पैक व स्टडी मटेरियल',
       card_admin: 'स्टाफ / एडमिन लॉगिन',
       card_admin_sub: 'शिक्षक और प्रबंधन कमांड सेंटर',
+      qlink_courses: 'कोर्स और फीस विवरण',
+      qlink_courses_sub: 'ऑफ़लाइन बैच (Nursery–Class 12), विषय व फीस जानकारी',
       qlink_about: 'हमारे बारे में',
       qlink_about_sub: 'शिक्षक, उद्देश्य व सेक्टर 62 केंद्र',
-      qlink_contact: 'संपर्क और पता',
-      qlink_contact_sub: 'पता, कार्यालय समय, WhatsApp व लोकेशन',
+      qlink_contact: 'संपर्क करें',
+      qlink_contact_sub: 'संपर्क फॉर्म, कार्यालय समय व WhatsApp हेल्पडेस्क',
+      qlink_locate: 'लोकेशन और पता',
+      qlink_locate_sub: 'सेक्टर 62 पता, लैंडमार्क व Google Maps',
+      qlink_channels: 'ऑनलाइन चैनल',
+      qlink_channels_sub: 'YouTube, WhatsApp चैनल, Instagram व आधिकारिक लिंक',
       student_login_title: 'Student पोर्टल Login',
       parent_login_title: 'Parent पोर्टल Login',
       staff_login_title: 'स्टाफ व शिक्षक Login',
@@ -498,7 +562,7 @@
       nav_purchases: 'खरीदारी',
       nav_info_hub: 'जानकारी हब',
       nav_profile: 'प्रोफ़ाइल',
-      menu_hubs: 'GPN हब और चैनल',
+      menu_hubs: 'रिसोर्स हब',
       menu_vault: 'रसीद और रिपोर्ट वॉल्ट',
       menu_digital: 'नियम व जानकारी हब',
       menu_profile: 'मेरी प्रोफ़ाइल व पासवर्ड',
@@ -520,179 +584,205 @@
       info_links: 'नियम, नीतियाँ और गाइड',
       estore_title: 'GPN स्टडी ई-स्टोर',
       estore_sub: 'बुकलेट • टेस्ट पैक • स्टडी मटेरियल',
+      resources_title: 'GPN निःशुल्क रिसोर्स हब',
+      resources_sub: 'CBSE/NCERT नोट्स • व्याकरण • वर्कशीट • समाधान',
       leaderboard_title: 'GPN मेरिट लीडरबोर्ड',
       leaderboard_sub: 'सत्यापित टॉपर्स सूची • गाइडेड पाथ नोएडा',
       digital_title: 'GPN नियम व जानकारी हब',
-      digital_sub: 'नियम • फीस गाइड • संपर्क • आधिकारिक चैनल'
+      digital_sub: 'कोर्स • नियम • फीस गाइड • संपर्क • पता • ऑनलाइन चैनल',
+      digital_online_channels: 'ऑनलाइन चैनल'
     }
   };
 
-  const HELP_TOPICS = {
-    home: {
-      titleEn: 'Using GPN Central HUB',
-      titleHi: 'GPN Central HUB का उपयोग कैसे करें',
-      en: [
-        'Tap Student Portal or Parent Portal to access classes, attendance, reports, online tests, and GPN Center Fees.',
-        'Explore free NCERT Notes & Worksheets in Resources Hub, or browse booklets and test packs in GPN E-Store.',
-        'Tap "Install GPN Hub App" to save Guided Path Noida to your phone or iPad home screen (auto-hides once installed).',
-        'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.',
-        'Switch between English and हिन्दी anytime from the top bar.'
-      ],
-      hi: [
-        'क्लास, उपस्थिति, रिपोर्ट, ऑनलाइन टेस्ट और GPN Center Fees के लिए Student या Parent पोर्टल चुनें।',
-        'Resources Hub में निःशुल्क NCERT नोट्स व वर्कशीट पढ़ें, या GPN E-Store में बुकलेट व टेस्ट पैक देखें।',
-        'अपने फोन या iPad पर ऐप जोड़ने के लिए "GPN ऐप इंस्टॉल करें" दबाएं (इंस्टॉल होते ही यह बटन हट जाएगा)।',
-        'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।',
-        'ऊपर दिए गए EN | हिन्दी बटन से कभी भी भाषा बदलें।'
-      ]
-    },
-    'student-login': {
-      titleEn: 'Student & Parent Login Guide',
-      titleHi: 'छात्र व अभिभावक लॉगिन सहायता',
-      en: [
-        'Offline Center Students (Sector 62, Noida): Your Student ID & Password are issued at the center after admission form & parent/guardian consent. No self-registration is needed for your Offline dashboard.',
-        'Already an Offline Student wanting Online access? Tap "Register Now for Free" and enter your same Name, 10-Digit Mobile & Email — verify once via WhatsApp OTP or your existing Offline Password to instantly activate one unified Offline + Online Master Dashboard.',
-        'New Online Students: Self-register 100% free (no credit/debit card required). Your account is verified and activated by the GPN team within 24 hours.',
-        'Parents: Switch to the Parent tab and sign in using your Parent ID or registered 10-digit mobile number to view all linked children.',
-        'Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
-      ],
-      hi: [
-        'ऑफ़लाइन केंद्र के छात्र (सेक्टर 62, नोएडा): एडमिशन फॉर्म और अभिभावक की सहमति के बाद आपकी ID व पासवर्ड केंद्र पर दिए जाते हैं। ऑफ़लाइन डैशबोर्ड के लिए अलग रजिस्ट्रेशन की ज़रूरत नहीं है।',
-        'यदि आप पहले से ऑफ़लाइन छात्र हैं और ऑनलाइन टेस्ट/नोट्स जोड़ना चाहते हैं, तो "निःशुल्क रजिस्टर करें" में अपना वही नाम, मोबाइल और ईमेल दर्ज करें — WhatsApp OTP या अपने ऑफ़लाइन पासवर्ड से सत्यापन करते ही आपका एकीकृत (Offline + Online) डैशबोर्ड तुरंत सक्रिय हो जाएगा।',
-        'नए ऑनलाइन छात्र 100% निःशुल्क रजिस्टर कर सकते हैं (कोई कार्ड नहीं चाहिए); GPN टीम 24 घंटे में खाता सक्रिय कर देती है।',
-        'अभिभावक Parent टैब में अपनी Parent ID या पंजीकृत 10 अंकों के मोबाइल से लॉगिन कर सकते हैं।',
-        'कार्यालय समय: सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
-      ]
-    },
-    'parent-login': {
-      titleEn: 'Parent Login Guide',
-      titleHi: 'अभिभावक लॉगिन सहायता',
-      en: [
-        'Sign in with your Parent ID or registered 10-digit mobile number and password.',
-        'Track all linked children from one account: attendance, Monthly 5-Test progress, online test results, and GPN Center Fees.',
-        'Approve and pay for E-Store items saved by your child directly from your portal.',
-        'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
-      ],
-      hi: [
-        'अपनी Parent ID या पंजीकृत 10 अंकों के मोबाइल नंबर और पासवर्ड से लॉगिन करें।',
-        'एक ही खाते से अपने सभी बच्चों की उपस्थिति, अंक, ऑनलाइन टेस्ट और GPN Center Fees देखें।',
-        'बच्चे द्वारा सेव किए गए ई-स्टोर कार्ट का भुगतान सीधे अभिभावक पोर्टल से करें।',
-        'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
-      ]
-    },
-    'staff-login': {
-      titleEn: 'Staff & Faculty Sign-In',
-      titleHi: 'स्टाफ व शिक्षक लॉगिन',
-      en: [
-        'Use your Staff ID / official email + password, or tap Continue with Google.',
-        'Google Sign-In on this screen strictly allows authorized active faculty accounts only.',
-        'Teachers automatically see only their authorized academic and discussion modules.'
-      ],
-      hi: [
-        'अपनी Staff ID / ईमेल और पासवर्ड से लॉगिन करें या Google साइन-इन चुनें।',
-        'इस पेज पर Google साइन-इन केवल अधिकृत सक्रिय शिक्षकों के लिए है।',
-        'शिक्षकों को केवल उनके अधिकृत शैक्षणिक मॉड्यूल ही दिखाई देते हैं।'
-      ]
-    },
-    estore: {
-      titleEn: 'GPN E-Store, Welcome Perks & Downloads',
-      titleHi: 'GPN ई-स्टोर, वेलकम कूपन और सुरक्षित डाउनलोड',
-      en: [
-        'Browse freely! Sign in via Google OR Register Now (Email OTP + Password) to buy.',
-        'Complete Name + Class (50%) for 5% Off, and verify WhatsApp mobile (100%) to upgrade to 10% Off!',
-        'Digital PDFs unlock instant expiring secure download links in My Purchases.',
-        'Students can tap "Save for Parent to Pay" so parents can pay from their portal.'
-      ],
-      hi: [
-        'सभी बुकलेट और टेस्ट पैक आराम से देखें; खरीदने के लिए Google या Email OTP से जुड़ें।',
-        'नाम + क्लास (50%) पर 5% छूट और WhatsApp सत्यापन (100%) पर 10% छूट कूपन पाएं।',
-        'डिजिटल PDF खरीदने के तुरंत बाद My Purchases में सुरक्षित डाउनलोड लिंक मिलता है।',
-        'छात्र "अभिभावक के भुगतान हेतु सेव करें" विकल्प का उपयोग कर सकते हैं।'
-      ]
-    },
-    'estore-stars': {
-      titleEn: 'GPN Faculty Star Rating',
-      titleHi: 'GPN शिक्षक स्टार रेटिंग',
-      en: [
-        'Curated rating by Guided Path Noida faculty based on syllabus alignment and exam value.',
-        'Zero fake public reviews — every Teacher Pick note is written directly by GPN faculty.'
-      ],
-      hi: [
-        'यह रेटिंग गाइडेड पाथ नोएडा के शिक्षकों द्वारा सिलेबस और परीक्षा उपयोगिता के आधार पर दी गई है।',
-        'यहाँ कोई नकली रिव्यू नहीं है — हर सुझाव सीधे GPN शिक्षकों द्वारा लिखा गया है।'
-      ]
-    },
-    leaderboard: {
-      titleEn: 'Two Independent Merit Leaderboards',
-      titleHi: 'दो स्वतंत्र मेरिट लीडरबोर्ड',
-      en: [
-        'Offline Center Board ranks students purely on Monthly 5-Test percentages.',
-        'Online Exams Board ranks students with at least the minimum completed online tests.',
-        'Dense ranking applies on ties (1, 1, 2) and zero phone numbers or private data are shown.'
-      ],
-      hi: [
-        'ऑफ़लाइन सेंटर बोर्ड में रैंकिंग केवल मासिक 5-टेस्ट के प्रतिशत पर आधारित होती है।',
-        'ऑनलाइन परीक्षा बोर्ड में न्यूनतम टेस्ट पूरे करने वाले छात्रों की शुद्ध मेरिट दिखती है।',
-        'समान अंकों पर समान रैंक (1, 1, 2) मिलती है और कोई निजी जानकारी प्रदर्शित नहीं होती।'
-      ]
-    },
-    'digital-hub': {
-      titleEn: 'GPN Digital Info Hub',
-      titleHi: 'GPN जानकारी और नीति हब',
-      en: [
-        'Switch channels using the top strip (mobile) or left rail (tablet/desktop).',
-        'Read Fee Payment Guide, Refund Policy, Online Exam Rules, and Contact details inside the app.',
-        'Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
-      ],
-      hi: [
-        'मोबाइल पर ऊपर की पट्टी या डेस्कटॉप पर बाएँ मेनू से चैनल बदलें।',
-        'फीस गाइड, रिफंड नीति, ऑनलाइन परीक्षा नियम और संपर्क विवरण सीधे ऐप में पढ़ें।',
-        'कार्यालय समय: सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
-      ]
-    },
-    profile: {
-      titleEn: 'Profile & Password Security',
-      titleHi: 'प्रोफ़ाइल और पासवर्ड सुरक्षा',
-      en: [
-        'Students can update their own email and password; Parent Mobile stays protected.',
-        'Parents and E-Store Customers can update their email, 10-digit mobile, and password.',
-        'Use at least 8 characters for a strong personal password.'
-      ],
-      hi: [
-        'छात्र अपना ईमेल और पासवर्ड बदल सकते हैं; अभिभावक का मोबाइल सुरक्षित रहता है।',
-        'अभिभावक और ई-स्टोर ग्राहक अपना ईमेल, 10 अंकों का मोबाइल और पासवर्ड अपडेट कर सकते हैं।',
-        'सुरक्षित पासवर्ड के लिए कम से कम 8 अक्षरों का उपयोग करें।'
-      ]
-    },
-    fees: {
-      titleEn: 'GPN Center Fees Policy',
-      titleHi: 'GPN Center Fees नियम',
-      en: [
-        'Monthly fee cycles are anchored to the student Date of Joining (DOJ).',
-        'Full cycle payment is required — partial fee installments are not accepted.',
-        'Online payments settle instantly with a printable Pure-White official receipt.'
-      ],
-      hi: [
-        'मासिक फीस चक्र छात्र के Date of Joining (DOJ) से जुड़ा होता है।',
-        'पूरे माह की पूर्ण फीस जमा करना आवश्यक है (आंशिक भुगतान स्वीकार्य नहीं है)।',
-        'ऑनलाइन भुगतान के तुरंत बाद आधिकारिक प्रिंट-योग्य रसीद उपलब्ध होती है।'
-      ]
-    },
-    wallet: {
-      titleEn: 'Online Exam Wallet',
-      titleHi: 'ऑनलाइन परीक्षा वॉलेट',
-      en: [
-        'Top up your Exam Wallet securely via Razorpay UPI / Cards / NetBanking.',
-        'Prepaid Bundle programmes automatically deduct ₹0 per scheduled test.',
-        'Expired or missed dual-window exam tokens are non-refundable.'
-      ],
-      hi: [
-        'Razorpay (UPI / कार्ड / नेटबैंकिंग) से अपना परीक्षा वॉलेट सुरक्षित रूप से रिचार्ज करें।',
-        'Prepaid Bundle प्रोग्राम में शामिल टेस्ट के लिए ₹0 कटते हैं।',
-        'समय सीमा समाप्त या छूटे हुए परीक्षा टोकन पर कोई ऑटो-रिफंड नहीं मिलता।'
-      ]
-    }
-  };
+  function hLink(pageOrUrl, label, external) {
+    const href = external ? pageOrUrl : resolvePage(pageOrUrl);
+    return '<a href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(label) + '</a>';
+  }
+
+  function buildHelpTopics() {
+    return {
+      home: {
+        titleEn: 'Using GPN Central HUB',
+        titleHi: 'GPN Central HUB का उपयोग कैसे करें',
+        en: [
+          'Open ' + hLink('login.html?role=student', 'Student Portal') + ' or ' + hLink('login.html?role=parent', 'Parent Portal') + ' for classes, attendance, live schedules, online exams, reports, and GPN Center Fees.',
+          'Browse free CBSE/NCERT chapter notes and grammar guides in ' + hLink('resources.html', 'Resources Hub') + ', explore ' + hLink('digital/#courses', 'Courses & Fee Structure') + ', or shop booklets and test packs in ' + hLink('estore.html', 'GPN E-Store') + '.',
+          'Install GPN Central HUB on your home screen for a fast full-screen app experience — tap Install App on Android/Desktop, or Share (□↑) → More → Add to Home Screen on iPhone/iPad.',
+          'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM. Need directions? Open ' + hLink('digital/#locate', 'Locate Us') + ' or ' + hLink('digital/#contact', 'Contact Us') + '.',
+          'Switch seamlessly between English and हिन्दी anytime using the top bar toggle.'
+        ],
+        hi: [
+          'क्लास, उपस्थिति, लाइव टाइमटेबल, ऑनलाइन टेस्ट, रिपोर्ट और GPN Center Fees के लिए ' + hLink('login.html?role=student', 'Student Portal') + ' या ' + hLink('login.html?role=parent', 'Parent Portal') + ' खोलें।',
+          hLink('resources.html', 'Resources Hub') + ' में निःशुल्क NCERT नोट्स व व्याकरण पढ़ें, ' + hLink('digital/#courses', 'कोर्स व फीस विवरण') + ' देखें, या ' + hLink('estore.html', 'GPN E-Store') + ' से बुकलेट व टेस्ट पैक लें।',
+          'फुल-स्क्रीन ऐप अनुभव के लिए Android/Desktop पर Install App दबाएं, या iPhone/iPad पर Share (□↑) → More → Add to Home Screen चुनें।',
+          'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00। अधिक जानकारी के लिए ' + hLink('digital/#contact', 'संपर्क करें') + ' या ' + hLink('digital/#locate', 'लोकेशन') + ' देखें।',
+          'ऊपर दिए गए EN | हिन्दी बटन से कभी भी भाषा बदलें।'
+        ]
+      },
+      'student-login': {
+        titleEn: 'Student & Parent Login Guide',
+        titleHi: 'छात्र व अभिभावक लॉगिन सहायता',
+        en: [
+          '<strong>Offline Center Students (Sector 62, Noida):</strong> Your Student ID & Password are issued at the center after admission & parent consent. No self-registration is needed for your Offline dashboard.',
+          '<strong>Existing Offline Student wanting Online access?</strong> Tap "Register Now for Free" and enter your same Name, 10-Digit Mobile & Email — verify once via your Offline Password or WhatsApp OTP to instantly activate one unified Offline + Online Master Dashboard.',
+          '<strong>New Online Students:</strong> Account registration is 100% free (no credit/debit card required) and is activated by the GPN team within 24 hours — unlocking your Online Dashboard and free resources. Paid online exams, test packs, and ' + hLink('estore.html', 'GPN E-Store') + ' booklets are optional paid purchases.',
+          '<strong>Parents:</strong> Switch to the Parent tab and sign in with your Parent ID or registered 10-digit mobile number to track all linked children and pay GPN Center Fees via Razorpay.',
+          'Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM. See ' + hLink('digital/#contact', 'Contact Us') + ' for desk support.'
+        ],
+        hi: [
+          '<strong>ऑफ़लाइन केंद्र के छात्र (सेक्टर 62, नोएडा):</strong> प्रवेश व अभिभावक सहमति के बाद आपकी Student ID व पासवर्ड केंद्र पर दिए जाते हैं। ऑफ़लाइन डैशबोर्ड के लिए अलग रजिस्ट्रेशन आवश्यक नहीं है।',
+          '<strong>मौजूदा ऑफ़लाइन छात्र ऑनलाइन सुविधा जोड़ना चाहते हैं?</strong> "निःशुल्क रजिस्टर करें" में अपना वही नाम, 10 अंकों का मोबाइल और ईमेल दर्ज करें — ऑफ़लाइन पासवर्ड या WhatsApp OTP से सत्यापन करते ही एकीकृत Offline + Online डैशबोर्ड तुरंत सक्रिय हो जाएगा।',
+          '<strong>नए ऑनलाइन छात्र:</strong> खाता बनाना 100% निःशुल्क है (कोई कार्ड नहीं चाहिए) और GPN टीम 24 घंटे में सक्रिय कर देती है — जिससे आपका डैशबोर्ड व निःशुल्क संसाधन खुलते हैं। ऑनलाइन टेस्ट, टेस्ट पैक व ' + hLink('estore.html', 'GPN E-Store') + ' बुकलेट वैकल्पिक सशुल्क सेवाएँ हैं।',
+          '<strong>अभिभावक:</strong> Parent टैब में अपनी Parent ID या पंजीकृत 10 अंकों के मोबाइल से लॉगिन करें।',
+          'कार्यालय समय: सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00। सहायता हेतु ' + hLink('digital/#contact', 'संपर्क करें') + '।'
+        ]
+      },
+      'parent-login': {
+        titleEn: 'Parent Login Guide',
+        titleHi: 'अभिभावक लॉगिन सहायता',
+        en: [
+          'Sign in with your official Parent ID or registered 10-digit mobile number and password.',
+          'Track all linked children from one dashboard: daily attendance, live class schedules, Monthly 5-Test progress, online test results, and ' + hLink('digital/#fees', 'GPN Center Fees') + '.',
+          'Pay monthly GPN Center Fees securely via Razorpay with instant printable receipts, and approve/pay for ' + hLink('estore.html', 'GPN E-Store') + ' items saved by your child.',
+          'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
+        ],
+        hi: [
+          'अपनी आधिकारिक Parent ID या पंजीकृत 10 अंकों के मोबाइल नंबर और पासवर्ड से लॉगिन करें।',
+          'एक ही खाते से अपने सभी बच्चों की उपस्थिति, लाइव शेड्यूल, मासिक 5-टेस्ट प्रगति, ऑनलाइन टेस्ट और ' + hLink('digital/#fees', 'GPN Center Fees') + ' देखें।',
+          'Razorpay द्वारा सुरक्षित ऑनलाइन फीस जमा करके तुरंत रसीद पाएं, और बच्चे द्वारा सेव किए गए ' + hLink('estore.html', 'GPN E-Store') + ' कार्ट का भुगतान करें।',
+          'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
+        ]
+      },
+      'staff-login': {
+        titleEn: 'Staff & Faculty Sign-In',
+        titleHi: 'स्टाफ व शिक्षक लॉगिन',
+        en: [
+          'Use your Staff ID / official @guidedpathnoida.in email + password, or tap Continue with Google.',
+          'Google Sign-In on this screen strictly authorizes active Guided Path Noida faculty accounts only.',
+          'Teachers automatically see only their authorized academic, attendance, and discussion modules.'
+        ],
+        hi: [
+          'अपनी Staff ID / आधिकारिक ईमेल और पासवर्ड से लॉगिन करें या Google साइन-इन चुनें।',
+          'इस पेज पर Google साइन-इन केवल अधिकृत सक्रिय GPN शिक्षकों के लिए है।',
+          'शिक्षकों को केवल उनके अधिकृत शैक्षणिक व मॉडरेशन मॉड्यूल दिखाई देते हैं।'
+        ]
+      },
+      resources: {
+        titleEn: 'Using GPN Free Resources Hub',
+        titleHi: 'GPN निःशुल्क रिसोर्स हब गाइड',
+        en: [
+          'Browse free CBSE/NCERT chapter notes, solutions, English & Hindi grammar hubs, and practice worksheets curated by Guided Path Noida.',
+          'Use the category filter buttons to jump quickly to any subject hub, then tap any card to open the full study material on ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + '.',
+          'Looking for structured offline coaching or premium exam booklets? Explore ' + hLink('digital/#courses', 'Courses & Fees') + ' or visit ' + hLink('estore.html', 'GPN E-Store') + '.',
+          'Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
+        ],
+        hi: [
+          'गाइडेड पाथ नोएडा द्वारा तैयार निःशुल्क CBSE/NCERT नोट्स, समाधान, हिंदी व अंग्रेज़ी व्याकरण हब और अभ्यास वर्कशीट यहाँ पढ़ें।',
+          'विषय फ़िल्टर से अपना हब चुनें और किसी भी कार्ड पर टैप करके ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + ' पर पूरी अध्ययन सामग्री खोलें।',
+          'ऑफ़लाइन बैच या प्रीमियम बुकलेट के लिए ' + hLink('digital/#courses', 'कोर्स व फीस') + ' या ' + hLink('estore.html', 'GPN E-Store') + ' देखें।',
+          'कार्यालय समय: सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
+        ]
+      },
+      estore: {
+        titleEn: 'GPN E-Store, Welcome Perks & Downloads',
+        titleHi: 'GPN ई-स्टोर, वेलकम कूपन और सुरक्षित डाउनलोड',
+        en: [
+          'Browse all booklets, revision packs, and test series freely. Sign in via Google, Student/Parent Portal, or Register Now (Email OTP) to buy.',
+          'Complete Name + Class (50%) to unlock 5% Off, and verify your WhatsApp mobile (100%) to upgrade to 10% Off!',
+          'Digital PDFs unlock instant expiring secure download links in My Purchases. Read our ' + hLink('digital/#refunds', 'Refund Policy') + ' and ' + hLink('digital/#exam-rules', 'Online Exam Rules') + ' before ordering.',
+          'Students can tap "Save for Parent to Pay" so parents can review and complete Razorpay payment from their ' + hLink('login.html?role=parent', 'Parent Portal') + '.'
+        ],
+        hi: [
+          'सभी बुकलेट, रिवीज़न पैक और टेस्ट सीरीज़ आराम से देखें; खरीदने के लिए Google, पोर्टल या Email OTP से जुड़ें।',
+          'नाम + क्लास (50%) पर 5% छूट और WhatsApp सत्यापन (100%) पर 10% छूट कूपन अनलॉक करें।',
+          'डिजिटल PDF खरीदने के तुरंत बाद My Purchases में सुरक्षित डाउनलोड लिंक मिलता है। खरीदने से पहले ' + hLink('digital/#refunds', 'रिफंड नीति') + ' और ' + hLink('digital/#exam-rules', 'ऑनलाइन परीक्षा नियम') + ' पढ़ें।',
+          'छात्र "अभिभावक के भुगतान हेतु सेव करें" चुन सकते हैं ताकि अभिभावक अपने ' + hLink('login.html?role=parent', 'Parent Portal') + ' से Razorpay भुगतान कर सकें।'
+        ]
+      },
+      'estore-stars': {
+        titleEn: 'GPN Faculty Star Rating',
+        titleHi: 'GPN शिक्षक स्टार रेटिंग',
+        en: [
+          'Curated rating by Guided Path Noida faculty based on NCERT/CBSE syllabus alignment and real exam value.',
+          'Zero fake public reviews — every Teacher Pick note is written directly by GPN faculty.'
+        ],
+        hi: [
+          'यह रेटिंग गाइडेड पाथ नोएडा के शिक्षकों द्वारा NCERT/CBSE सिलेबस और परीक्षा उपयोगिता के आधार पर दी गई है।',
+          'यहाँ कोई नकली रिव्यू नहीं है — हर सुझाव सीधे GPN शिक्षकों द्वारा लिखा गया है।'
+        ]
+      },
+      leaderboard: {
+        titleEn: 'Two Independent Merit Leaderboards',
+        titleHi: 'दो स्वतंत्र मेरिट लीडरबोर्ड',
+        en: [
+          '<strong>Offline Center Board:</strong> Ranks Sector 62 center students purely on Monthly 5-Test percentages.',
+          '<strong>Online Exams Board:</strong> Ranks online students who complete at least the minimum qualifying tests.',
+          'Dense ranking applies on ties (1, 1, 2) and zero phone numbers, IDs, or private details are ever displayed.'
+        ],
+        hi: [
+          '<strong>ऑफ़लाइन सेंटर बोर्ड:</strong> सेक्टर 62 केंद्र के छात्रों की रैंकिंग शुद्ध मासिक 5-टेस्ट प्रतिशत पर आधारित है।',
+          '<strong>ऑनलाइन परीक्षा बोर्ड:</strong> न्यूनतम ऑनलाइन टेस्ट पूरे करने वाले छात्रों की शुद्ध मेरिट प्रदर्शित होती है।',
+          'समान अंकों पर समान रैंक (1, 1, 2) मिलती है और कोई निजी जानकारी प्रदर्शित नहीं होती।'
+        ]
+      },
+      'digital-hub': {
+        titleEn: 'GPN Digital Info & Policy Hub',
+        titleHi: 'GPN जानकारी और नीति हब',
+        en: [
+          'Switch tabs using the horizontal strip (mobile/tablet) or left rail (desktop) to read ' + hLink('digital/#courses', 'Courses & Fees') + ', ' + hLink('digital/#fees', 'Fee Payment Guide') + ', ' + hLink('digital/#exam-rules', 'Online Exam Rules') + ', ' + hLink('digital/#refunds', 'Refund Policy') + ', ' + hLink('digital/#contact', 'Contact Us') + ', ' + hLink('digital/#locate', 'Locate Us') + ', and ' + hLink('digital/#online-channels', 'Online Channels') + '.',
+          'Tap <strong>Print / Save PDF</strong> inside any article header for a pure-white A4 copy, or tap <strong>View on Official Website ↗</strong> for the full descriptive version on ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + '.',
+          'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
+        ],
+        hi: [
+          'मोबाइल पर ऊपर की पट्टी या डेस्कटॉप पर बाएँ मेनू से ' + hLink('digital/#courses', 'कोर्स व फीस') + ', ' + hLink('digital/#fees', 'फीस गाइड') + ', ' + hLink('digital/#exam-rules', 'ऑनलाइन परीक्षा नियम') + ', ' + hLink('digital/#refunds', 'रिफंड नीति') + ', ' + hLink('digital/#contact', 'संपर्क करें') + ', ' + hLink('digital/#locate', 'लोकेशन') + ' और ' + hLink('digital/#online-channels', 'ऑनलाइन चैनल') + ' पढ़ें।',
+          'किसी भी पेज के ऊपर <strong>Print / Save PDF</strong> से प्रिंट कॉपी बनाएं या <strong>View on Official Website ↗</strong> से ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + ' पर विस्तृत लेख पढ़ें।',
+          'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
+        ]
+      },
+      profile: {
+        titleEn: 'Profile & Password Security',
+        titleHi: 'प्रोफ़ाइल और पासवर्ड सुरक्षा',
+        en: [
+          'Students can update their own email and password; Parent Mobile stays locked and protected.',
+          'Parents and E-Store Customers can update their email, 10-digit mobile, and password anytime.',
+          'Always use a strong personal password of at least 8 characters.'
+        ],
+        hi: [
+          'छात्र अपना ईमेल और पासवर्ड बदल सकते हैं; अभिभावक का मोबाइल सुरक्षित रहता है।',
+          'अभिभावक और ई-स्टोर ग्राहक अपना ईमेल, 10 अंकों का मोबाइल और पासवर्ड कभी भी अपडेट कर सकते हैं।',
+          'सुरक्षित पासवर्ड के लिए कम से कम 8 अक्षरों का उपयोग करें।'
+        ]
+      },
+      fees: {
+        titleEn: 'GPN Center Fees & Razorpay Guide',
+        titleHi: 'GPN Center Fees व Razorpay नियम',
+        en: [
+          'Monthly GPN Center Fees are anchored to the student Date of Joining (DOJ) and settled securely via Razorpay after login (or at the Sector 62 desk).',
+          'Full cycle payment is required — partial fee installments are not accepted.',
+          'Online Razorpay payments mark PAID instantly with a Pure-White printable official receipt. See ' + hLink('digital/#fees', 'Fee Payment Guide') + ' & ' + hLink('digital/#refunds', 'Refund Policy') + '.'
+        ],
+        hi: [
+          'मासिक GPN Center Fees छात्र के Date of Joining (DOJ) से जुड़ी होती है और लॉगिन के बाद Razorpay (या सेक्टर 62 कार्यालय) द्वारा जमा की जाती है।',
+          'पूरे माह की पूर्ण फीस जमा करना आवश्यक है (आंशिक भुगतान स्वीकार्य नहीं है)।',
+          'ऑनलाइन भुगतान के तुरंत बाद आधिकारिक प्रिंट-योग्य रसीद मिलती है। विस्तृत जानकारी हेतु ' + hLink('digital/#fees', 'फीस गाइड') + ' व ' + hLink('digital/#refunds', 'रिफंड नीति') + ' देखें।'
+        ]
+      },
+      wallet: {
+        titleEn: 'Online Exam Wallet',
+        titleHi: 'ऑनलाइन परीक्षा वॉलेट',
+        en: [
+          'Top up your Exam Wallet securely via Razorpay UPI / Cards / NetBanking inside your portal.',
+          'Prepaid Bundle programmes automatically deduct ₹0 per scheduled test.',
+          'Expired or missed dual-window exam tokens are strictly non-refundable. Read full ' + hLink('digital/#exam-rules', 'Online Exam Rules') + ' & ' + hLink('digital/#refunds', 'Refund Policy') + '.'
+        ],
+        hi: [
+          'अपने पोर्टल से Razorpay (UPI / कार्ड / नेटबैंकिंग) द्वारा परीक्षा वॉलेट सुरक्षित रूप से रिचार्ज करें।',
+          'Prepaid Bundle प्रोग्राम में शामिल टेस्ट के लिए ₹0 कटते हैं।',
+          'समय सीमा समाप्त या छूटे हुए परीक्षा टोकन पर कोई ऑटो-रिफंड नहीं मिलता। पूर्ण नियम ' + hLink('digital/#exam-rules', 'ऑनलाइन परीक्षा नियम') + ' में पढ़ें।'
+        ]
+      }
+    };
+  }
 
   let currentLang = 'en';
   try {
@@ -860,6 +950,9 @@
     const mode = String(counter.Mode || 'LIVE_AUTO').trim().toUpperCase();
     if (mode === 'DAILY_RANGE') {
       return computeDailyRangeValue(counter.Counter_ID, counter.Manual_Value || counter.Value, todayISTStr());
+    }
+    if (mode === 'MANUAL') {
+      return String(counter.Manual_Value || counter.Value || '0');
     }
     const val = (counter.Value !== undefined && counter.Value !== '') ? counter.Value : (counter.Manual_Value || '0');
     return String(val);
@@ -1070,7 +1163,7 @@
       bd.className = 'gpn-modal-backdrop gpn-confirm-backdrop is-centered-zoom';
 
       const needType = opts.requireText ? String(opts.requireText) : '';
-      const dangerCls = opts.danger ? 'gpn-btn-danger' : 'gpn-btn-gold';
+      const dangerCls = opts.danger ? 'gpn-btn-danger' : 'gpn-btn-primary';
 
       bd.innerHTML =
         '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true">' +
@@ -1121,23 +1214,30 @@
 
   function openHelp(topicKey) {
     _activeHelpTopic = topicKey || 'home';
-    const topic = HELP_TOPICS[_activeHelpTopic] || HELP_TOPICS.home;
+    const topics = buildHelpTopics();
+    const topic = topics[_activeHelpTopic] || topics.home;
     const isHi = currentLang === 'hi';
     const title = isHi ? (topic.titleHi || topic.titleEn) : topic.titleEn;
     const items = isHi ? (topic.hi || topic.en) : topic.en;
     const html =
-      '<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;color:#DCE8FA;font-size:0.88rem;line-height:1.5">' +
-      items.map((line) => '<li>' + esc(line) + '</li>').join('') +
+      '<ul class="gpn-arrow-list" style="font-size:0.88rem">' +
+      items.map((line) => '<li>' + line + '</li>').join('') +
       '</ul>' +
-      '<div class="gpn-policy-inline gpn-mt" style="padding-top:10px;border-top:1px solid rgba(56,189,248,0.18)">' +
-      '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a> • ' +
-      '<a href="' + esc(resolvePage('digital/#contact')) + '">' + (isHi ? 'संपर्क व पता' : 'Contact & Locate Us') + '</a> • ' +
+      '<div class="gpn-policy-inline gpn-mt" style="padding-top:11px;border-top:1px solid rgba(56,189,248,0.2)">' +
+      '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a>' +
+      '<span>•</span>' +
+      '<a href="' + esc(resolvePage('digital/#courses')) + '">' + (isHi ? 'कोर्स व फीस' : 'Courses') + '</a>' +
+      '<span>•</span>' +
+      '<a href="' + esc(resolvePage('digital/#contact')) + '">' + (isHi ? 'संपर्क करें' : 'Contact Us') + '</a>' +
+      '<span>•</span>' +
+      '<a href="' + esc(resolvePage('digital/#locate')) + '">' + (isHi ? 'लोकेशन' : 'Locate Us') + '</a>' +
+      '<span>•</span>' +
       '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + esc(URLS.WEBSITE_LABEL) + '</a>' +
       '</div>';
     const bd = openModal('💡 ' + title, html, {
       size: 'sm',
       centeredZoom: true,
-      footerHtml: '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'बंद करें' : 'Got It') + '</button>'
+      footerHtml: '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'बंद करें' : 'Got It') + '</button>'
     });
     if (bd) bd.dataset.gpnHelpModal = _activeHelpTopic;
   }
@@ -1293,7 +1393,7 @@
 
   /* ==========================================================================
    * 09. CORS-SAFE APPS SCRIPT API CLIENT & 0ms PUBLIC BUNDLE CACHE
-   *     LOCKED RULE: STRICT ZERO HARDCODED FALLBACK CONTENT (EMPTY = 0px HIDDEN)
+   * LOCKED RULE: STRICT ZERO HARDCODED FALLBACK CONTENT (EMPTY = 0px HIDDEN)
    * ========================================================================== */
   async function api(action, payload, opts) {
     opts = opts || {};
@@ -1340,13 +1440,13 @@
     return _bootstrapPromise;
   }
 
-  /* Empty-by-Default Public Bundle: Zero Hardcoded Fallback Links, Socials, or Banners */
   const EMPTY_PUBLIC_BUNDLE = {
     announcements: [],
     banners: [],
     widgets: [],
     counters: [],
     hubs: [],
+    onlineChannelsCustomHtml: '',
     footer: {
       brandTitle: '',
       tagline: '',
@@ -1417,12 +1517,13 @@
   }
 
   /* ==========================================================================
-   * 10. LOCKED 2-ROW DYNAMIC STICKY TOPBAR ENGINE
-   *     Row 1: Circular Glowing Logo + Popping "GPN Central HUB" + Subtitle
-   *     Row 2 (Mobile <768px):
-   *       - Pre-Install:  [EN | हिन्दी]  [↓ Install GPN Hub App]  [Help] [Website] [Home]
-   *       - Installed:    [EN | हिन्दी]  [Help] [Website] [About] [Contact] [Locate] [Home]
-   *     Desktop (>=768px): Single row + Collapsible Inset Install Tray (0px when installed)
+   * 10. UNIFIED 4-SIDED FRAMED STICKY TOPBAR ENGINE
+   * - Identical banner across every page
+   * - ALL 6 R2 Icons Always Visible (Help, Website, About, Contact, Locate | Home)
+   * - Visible vertical divider separating Home (Orange-Gold special theme)
+   * - Smart Compact iOS/iPadOS "Install App" button placed LEFT of [EN | हिन्दी]
+   *   (Never permanently dismissed; auto-hides to 0px when opened in Standalone PWA)
+   * - Android/Desktop Chrome native Install Strip below topbar (auto-hides on install)
    * ========================================================================== */
   const DOWNLOAD_TRAY_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1430,13 +1531,15 @@
     '</svg>';
 
   function syncTopbarInstallState() {
-    const canInst = !isEmbedMode() && !document.body.classList.contains('exam-room-active') && pwa.canInstall();
-    document.querySelectorAll('.gpn-tb-row2').forEach((r2) => {
-      r2.classList.toggle('state-preinstall', canInst);
-      r2.classList.toggle('state-installed', !canInst);
+    const blocked = isEmbedMode() || document.body.classList.contains('exam-room-active') || pwa.isStandalone();
+    const showIosTopbarBtn = !blocked && pwa.isIOS();
+    const showNativeTray = !blocked && !pwa.isIOS() && pwa.hasNativePrompt();
+
+    document.querySelectorAll('.gpn-tb-ios-install').forEach((btn) => {
+      btn.classList.toggle('gpn-hidden', !showIosTopbarBtn);
     });
     document.querySelectorAll('.gpn-install-tray').forEach((tray) => {
-      tray.classList.toggle('gpn-hidden', !canInst);
+      tray.classList.toggle('gpn-hidden', !showNativeTray);
     });
   }
 
@@ -1451,77 +1554,75 @@
     const homeUrl = isHome ? '#top' : homeHref();
     const aboutUrl = resolvePage('digital/#about');
     const contactUrl = resolvePage('digital/#contact');
-    const locateUrl = resolvePage('digital/#contact');
+    const locateUrl = resolvePage('digital/#locate');
 
     host.classList.add('gpn-topbar-wrap', 'gpn-no-print');
     host.innerHTML =
       '<header class="gpn-topbar gpn-topbar-2row">' +
-        /* ROW 1: Brand Title Full-Width */
-        '<div class="gpn-tb-row1">' +
-          '<a class="gpn-brand' + (isHome ? '' : ' gpn-brand-home') + '" href="' + esc(homeUrl) + '" title="GPN Central HUB">' +
-            imgWithFallback(URLS.LOGO, 'logo', 'Guided Path Noida Logo', 'gpn-logo-circle') +
-            '<div class="gpn-brand-text">' +
-              '<div class="gpn-brand-title" data-i18n="app_name">' + esc(t('app_name', 'GPN Central HUB')) + '</div>' +
-              '<div class="gpn-brand-sub" data-i18n="app_sub">' + esc(t('app_sub', '(Guided Path Noida - Serving since 2019)')) + '</div>' +
-            '</div>' +
-          '</a>' +
-        '</div>' +
+      /* ROW 1: Brand Identity */
+      '<div class="gpn-tb-row1">' +
+      '<a class="gpn-brand' + (isHome ? '' : ' gpn-brand-home') + '" href="' + esc(homeUrl) + '" title="GPN Central HUB">' +
+      imgWithFallback(URLS.LOGO, 'logo', 'Guided Path Noida Logo', 'gpn-logo-circle') +
+      '<div class="gpn-brand-text">' +
+      '<div class="gpn-brand-title" data-i18n="app_name">' + esc(t('app_name', 'GPN Central HUB')) + '</div>' +
+      '<div class="gpn-brand-sub" data-i18n="app_sub">' + esc(t('app_sub', '(Guided Path Noida - Serving since 2019)')) + '</div>' +
+      '</div>' +
+      '</a>' +
+      '</div>' +
 
-        /* ROW 2: Quiet, Non-Competing Dynamic Utility Bar */
-        '<div class="gpn-tb-row2 state-installed" id="gpnTopbarRow2">' +
-          '<div class="gpn-tb-r2-left">' +
-            renderLangSwitchHtml() +
-          '</div>' +
+      /* ROW 2: Utility Bar — Compact iOS Install (Left of EN|हिन्दी) + ALL 6 R2 Icons + Divider + Home */
+      '<div class="gpn-tb-row2" id="gpnTopbarRow2">' +
+      '<div class="gpn-tb-r2-left">' +
+      '<button type="button" class="gpn-tb-ios-install gpn-hidden" data-gpn-install-trigger="1" title="Install GPN Central HUB App">' +
+      DOWNLOAD_TRAY_SVG +
+      '<span data-i18n="install_app_compact">' + esc(t('install_app_compact', 'Install App')) + '</span>' +
+      '</button>' +
+      renderLangSwitchHtml() +
+      '</div>' +
 
-          '<div class="gpn-tb-r2-center gpn-r2-pre-only">' +
-            '<button type="button" class="gpn-r2-install-pill" data-gpn-install-trigger="1">' +
-              DOWNLOAD_TRAY_SVG +
-              '<span data-i18n="install_app_short">' + esc(t('install_app_short', 'Install GPN Hub App')) + '</span>' +
-            '</button>' +
-          '</div>' +
-
-          '<div class="gpn-tb-r2-right">' +
-            /* 1. Help */
-            '<button type="button" class="gpn-nav-ico-btn with-lbl" data-gpn-help="' + esc(helpTopic) + '" title="Quick Help" aria-label="Help">' +
-              imgWithFallback(URLS.NAV_HELP, 'nav-help', 'Help') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_help">' + esc(t('tb_help', 'Help')) + '</span>' +
-            '</button>' +
-            /* 2. Website */
-            '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer" title="www.GuidedPathNoida.in" aria-label="Website">' +
-              imgWithFallback(URLS.NAV_WEBSITE, 'nav-website', 'Website') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_website">' + esc(t('tb_website', 'Website')) + '</span>' +
-            '</a>' +
-            /* 3. About Us (Post-Install Mobile + Always Desktop) */
-            '<a class="gpn-nav-ico-btn with-lbl gpn-r2-post-only" href="' + esc(aboutUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="About Us" aria-label="About Us">' +
-              imgWithFallback(URLS.NAV_ABOUT, 'about-us', 'About Us') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_about">' + esc(t('tb_about', 'About')) + '</span>' +
-            '</a>' +
-            /* 4. Contact Us (Post-Install Mobile + Always Desktop) */
-            '<a class="gpn-nav-ico-btn with-lbl gpn-r2-post-only" href="' + esc(contactUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Contact Us" aria-label="Contact Us">' +
-              imgWithFallback(URLS.NAV_CONTACT, 'contact-us', 'Contact Us') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_contact">' + esc(t('tb_contact', 'Contact')) + '</span>' +
-            '</a>' +
-            /* 5. Locate Us (Post-Install Mobile + Always Desktop) */
-            '<a class="gpn-nav-ico-btn with-lbl gpn-r2-post-only" href="' + esc(locateUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Locate Us" aria-label="Locate Us">' +
-              imgWithFallback(URLS.NAV_LOCATE, 'locate-us', 'Locate Us') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_locate">' + esc(t('tb_locate', 'Locate')) + '</span>' +
-            '</a>' +
-            /* 6. Home (Subtle Gold Rim Priority) */
-            '<a class="gpn-nav-ico-btn with-lbl is-home" href="' + esc(homeUrl) + '" title="Back to Home" aria-label="Home">' +
-              imgWithFallback(URLS.NAV_HOME, 'nav-home', 'Home') +
-              '<span class="gpn-nav-ico-lbl" data-i18n="tb_home">' + esc(t('tb_home', 'Home')) + '</span>' +
-            '</a>' +
-          '</div>' +
-        '</div>' +
+      '<div class="gpn-tb-r2-right">' +
+      /* 1. Help */
+      '<button type="button" class="gpn-nav-ico-btn with-lbl" data-gpn-help="' + esc(helpTopic) + '" title="Quick Help" aria-label="Help">' +
+      imgWithFallback(URLS.NAV_HELP, 'nav-help', 'Help') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_help">' + esc(t('tb_help', 'Help')) + '</span>' +
+      '</button>' +
+      /* 2. Website */
+      '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer" title="www.GuidedPathNoida.in" aria-label="Website">' +
+      imgWithFallback(URLS.NAV_WEBSITE, 'nav-website', 'Website') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_website">' + esc(t('tb_website', 'Website')) + '</span>' +
+      '</a>' +
+      /* 3. About Us */
+      '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(aboutUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="About Us" aria-label="About Us">' +
+      imgWithFallback(URLS.NAV_ABOUT, 'about-us', 'About Us') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_about">' + esc(t('tb_about', 'About')) + '</span>' +
+      '</a>' +
+      /* 4. Contact Us */
+      '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(contactUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Contact Us" aria-label="Contact Us">' +
+      imgWithFallback(URLS.NAV_CONTACT, 'contact-us', 'Contact Us') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_contact">' + esc(t('tb_contact', 'Contact')) + '</span>' +
+      '</a>' +
+      /* 5. Locate Us */
+      '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(locateUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Locate Us" aria-label="Locate Us">' +
+      imgWithFallback(URLS.NAV_LOCATE, 'locate-us', 'Locate Us') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_locate">' + esc(t('tb_locate', 'Locate')) + '</span>' +
+      '</a>' +
+      /* Vertical Divider Separating Home (#11) */
+      '<span class="gpn-tb-divider" aria-hidden="true"></span>' +
+      /* 6. Home (Orange-Gold Special Priority Button) */
+      '<a class="gpn-nav-ico-btn with-lbl is-home" href="' + esc(homeUrl) + '" title="GPN Central HUB Home" aria-label="Home">' +
+      imgWithFallback(URLS.NAV_HOME, 'nav-home', 'Home') +
+      '<span class="gpn-nav-ico-lbl" data-i18n="tb_home">' + esc(t('tb_home', 'Home')) + '</span>' +
+      '</a>' +
+      '</div>' +
+      '</div>' +
       '</header>' +
 
-      /* ROW 3 (Desktop/Tablet Pre-Install Inset Tray; Auto-Hides to 0px Once Installed) */
-      '<div class="gpn-install-tray gpn-desktop-tray-only gpn-hidden" id="gpnInstallTray">' +
-        '<button type="button" class="gpn-install-btn" id="btnInstallApp" data-gpn-install-trigger="1">' +
-          DOWNLOAD_TRAY_SVG +
-          '<span data-i18n="install_app">' + esc(t('install_app', 'Install GPN Central Hub App')) + '</span>' +
-          '<span class="gpn-install-note" data-i18n="install_auto_hide">' + esc(t('install_auto_hide', '(Auto Hides once Installed)')) + '</span>' +
-        '</button>' +
+      /* Native Android / Desktop Chrome Install Strip (Auto-Hides to 0px when Installed or on iOS) */
+      '<div class="gpn-install-tray gpn-hidden" id="gpnInstallTray">' +
+      '<button type="button" class="gpn-install-btn" id="btnInstallApp" data-gpn-install-trigger="1">' +
+      DOWNLOAD_TRAY_SVG +
+      '<span data-i18n="install_app">' + esc(t('install_app', 'Install GPN Central HUB App')) + '</span>' +
+      '</button>' +
       '</div>';
 
     sweepBrokenImages(host);
@@ -1532,8 +1633,8 @@
 
   /* ==========================================================================
    * 11. BLOGGER-STYLE 3-ZONE CUSTOM HTML/CSS/JS WIDGET ENGINE & MARQUEE
-   *     Zones: TOP (#gpnZoneTop), MIDDLE (#gpnZoneMiddle), BOTTOM (#gpnZoneBottom)
-   *     Strict Rule: Empty = 0px Hidden. Supports multi-select Target Pages + Zones.
+   * Zones: TOP (#gpnZoneTop), MIDDLE (#gpnZoneMiddle), BOTTOM (#gpnZoneBottom)
+   * Strict Rule: Empty = 0px Hidden. Supports multi-select Target Pages + Zones.
    * ========================================================================== */
   function parseJsonArraySafe(raw) {
     if (Array.isArray(raw)) return raw;
@@ -1585,7 +1686,7 @@
       const pageMatch = pages.includes('ALL') || pages.includes(pKey);
       const zoneMatch = zones.includes(zKey);
       return pageMatch && zoneMatch;
-    }).sort((a, b) => (Number(a.Sort_Order ?? a.sortOrder ?? 50) - Number(b.Sort_Order ?? b.sortOrder ?? 50)));
+    }).sort((a, b) => (Number(a.Display_Order ?? a.Sort_Order ?? a.sortOrder ?? 50) - Number(b.Display_Order ?? b.Sort_Order ?? b.sortOrder ?? 50)));
   }
 
   function renderWidgetZoneDom(el, bundle, pageKey, zoneName) {
@@ -1644,7 +1745,7 @@
     });
   }
 
-  /* Legacy Header Marquee Support (0ms Cache, Strict Empty = 0px Hidden) */
+  /* Global Admin Scrolling Marquee (0ms Cache, Strict Empty = 0px Hidden) */
   function extractMarqueeAnnouncements(bundle) {
     const anns = (bundle && Array.isArray(bundle.announcements)) ? bundle.announcements : [];
     return anns.filter((a) => {
@@ -1718,21 +1819,29 @@
   }
 
   /* ==========================================================================
-   * 12. DYNAMIC SOCIALS HYDRATOR & UNIFIED FOOTER + FIXED BOTTOM ANCHOR
-   *     Strict Rule: ZERO hardcoded fallback footer links or social strips.
-   *     Fixed Anchor Always Shown: Report an Issue + Linked "Guided Path Noida, serving since 2019"
+   * 12. DYNAMIC SOCIALS HYDRATOR, POLICY LINKS & STRICT 2-LINE FIXED ANCHOR
+   * LOCKED RULE (#5, #18): Zero legacy Footer_Config links or Social_Links pills
+   * inside #gpnFooter! Zone 3 (#gpnZoneBottom) is the sole Admin footer widget zone.
    * ========================================================================== */
   function renderSocialsIntoContainer(el, socials) {
-    const mode = String(el.getAttribute('data-gpn-dynamic-socials') || 'pills').trim().toLowerCase();
-    const list = Array.isArray(socials) ? socials.filter((s) => String(s.Status || 'ACTIVE').toUpperCase() === 'ACTIVE' && s.URL) : [];
+    const mode = String(el.getAttribute('data-gpn-dynamic-socials') || 'cards').trim().toLowerCase();
+    const useOfficialFallback = el.getAttribute('data-gpn-official-fallback') === '1';
+
+    let list = Array.isArray(socials)
+      ? socials.filter((s) => s && String(s.Status || 'ACTIVE').toUpperCase() === 'ACTIVE' && s.URL)
+      : [];
+
+    /* Protect against legacy 4-row pre-audit seed (LK0004 wrong WhatsApp URL) when official directory is requested */
+    if (useOfficialFallback) {
+      const looksLikeLegacySeed = list.length <= 4 && list.every((s) => /^LK000[1-4]$/i.test(String(s.Social_ID || '')));
+      if (!list.length || looksLikeLegacySeed) {
+        list = OFFICIAL_CHANNELS;
+      }
+    }
 
     if (!list.length) {
-      if (mode === 'cards') {
-        el.innerHTML = '<p class="gpn-muted" style="margin:8px 0">Official social channels will appear here automatically once added from the GPN Admin Dashboard.</p>';
-      } else {
-        el.innerHTML = '';
-        el.classList.add('gpn-hidden');
-      }
+      el.innerHTML = '';
+      el.classList.add('gpn-hidden');
       return;
     }
 
@@ -1743,11 +1852,14 @@
         list.map((s) => {
           const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
           const iconSrc = String(s.Icon_URL || '').trim();
+          const imgHtml = iconSrc && /^https:\/\/assets\.guidedpathnoida\.in/i.test(iconSrc)
+            ? imgWithFallback(iconSrc, pKey, s.Label || s.Platform || 'Channel')
+            : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Label || s.Platform || 'Channel') + '" loading="lazy" decoding="async">';
           return (
             '<a class="gpn-social-card" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer">' +
-            imgWithFallback(iconSrc, pKey, s.Platform || s.Label || 'Channel') +
+            imgHtml +
             '<div style="min-width:0">' +
-            '<div style="font-weight:800;color:#FFFFFF;line-height:1.2">' + esc(s.Label || s.Platform) + '</div>' +
+            '<div style="font-weight:800;color:#FFFFFF;line-height:1.22">' + esc(s.Label || s.Platform) + '</div>' +
             '<div class="gpn-muted" style="font-size:0.76rem">' + esc(s.Platform || 'Official Link') + ' ↗</div>' +
             '</div>' +
             '</a>'
@@ -1760,9 +1872,12 @@
         list.map((s) => {
           const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
           const iconSrc = String(s.Icon_URL || '').trim();
+          const imgHtml = iconSrc && /^https:\/\/assets\.guidedpathnoida\.in/i.test(iconSrc)
+            ? imgWithFallback(iconSrc, pKey, s.Platform || 'Social')
+            : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Platform || 'Social') + '" loading="lazy" decoding="async">';
           return (
             '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
-            imgWithFallback(iconSrc, pKey, s.Platform || 'Social') +
+            imgHtml +
             '<span>' + esc(s.Label || s.Platform) + '</span>' +
             '</a>'
           );
@@ -1792,14 +1907,17 @@
   }
 
   const POLICY_MAP = {
+    courses: { label: 'Courses & Fees', labelHi: 'कोर्स और फीस', hash: 'digital/#courses' },
     fees: { label: 'Fee Payment Guide', labelHi: 'फीस भुगतान गाइड', hash: 'digital/#fees' },
     refunds: { label: 'Refund Policy', labelHi: 'रिफंड नीति', hash: 'digital/#refunds' },
     'exam-rules': { label: 'Online Exam Rules', labelHi: 'ऑनलाइन परीक्षा नियम', hash: 'digital/#exam-rules' },
     privacy: { label: 'Privacy Policy', labelHi: 'गोपनीयता नीति', hash: 'digital/#privacy' },
     disclaimer: { label: 'Disclaimer', labelHi: 'अस्वीकरण', hash: 'digital/#disclaimer' },
     about: { label: 'About GPN', labelHi: 'हमारे बारे में', hash: 'digital/#about' },
-    contact: { label: 'Contact & Locate Us', labelHi: 'संपर्क और पता', hash: 'digital/#contact' },
-    'online-presence': { label: 'Online Presence', labelHi: 'आधिकारिक चैनल', hash: 'digital/#online-presence' }
+    contact: { label: 'Contact Us', labelHi: 'संपर्क करें', hash: 'digital/#contact' },
+    locate: { label: 'Locate Us', labelHi: 'लोकेशन', hash: 'digital/#locate' },
+    'online-channels': { label: 'Online Channels', labelHi: 'ऑनलाइन चैनल', hash: 'digital/#online-channels' },
+    'online-presence': { label: 'Online Channels', labelHi: 'ऑनलाइन चैनल', hash: 'digital/#online-channels' }
   };
 
   function contextualPolicyLinks(keys) {
@@ -1816,104 +1934,32 @@
     );
   }
 
-  function normalizeWebsiteLabel(label, url) {
-    const u = String(url || '').toLowerCase();
-    const l = String(label || '');
-    if (u.indexOf('www.guidedpathnoida.in') >= 0 && /visit\s+gpn\s+website/i.test(l)) {
-      return URLS.WEBSITE_LABEL;
-    }
-    return l;
-  }
-
-  function renderFooterDom(el, bundle, opts) {
+  /* Strict Fixed 2-Line Bottom Anchor ONLY — Zero Legacy Footer_Config or Social_Links Leaks */
+  function renderFooterDom(el, opts) {
     if (!el) return;
     opts = opts || {};
-    const fc = (bundle && bundle.footer) ? bundle.footer : EMPTY_PUBLIC_BUNDLE.footer;
     const showReport = opts.hideReport !== true;
-    const hideLegacyBody = Boolean(opts.anchorOnly);
-
-    const fixedAnchorHtml =
-      '<div class="gpn-fixed-footer-anchor">' +
-        (showReport
-          ? '<div class="gpn-report-strip">' +
-              '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">⚠ <span data-i18n="menu_report">' +
-              esc(t('menu_report', 'Having trouble? Report an issue')) +
-              '</span></button>' +
-            '</div>'
-          : '') +
-        '<div class="gpn-serving-line">' +
-          '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">Guided Path Noida</a>, serving since 2019' +
-        '</div>' +
-      '</div>';
-
-    if (hideLegacyBody) {
-      el.innerHTML = fixedAnchorHtml;
-      return;
-    }
-
-    const customHtml = String(fc.customHtml || '').trim();
-    if (customHtml) {
-      el.innerHTML =
-        '<div class="gpn-footer-custom">' + sanitizeFooterHtml(customHtml) + '</div>' +
-        fixedAnchorHtml;
-      sweepBrokenImages(el);
-      return;
-    }
-
-    /* Strict Empty = Hidden: Render structured Admin footer ONLY if Admin saved links or socials */
-    const links = Array.isArray(fc.links) ? fc.links.filter((l) => l && l.label && l.url) : [];
-    const socials = Array.isArray(fc.socials) ? fc.socials.filter((s) => s && String(s.Status || 'ACTIVE').toUpperCase() === 'ACTIVE' && s.URL) : [];
-
-    if (!links.length && !socials.length) {
-      el.innerHTML = fixedAnchorHtml;
-      return;
-    }
-
-    const brand = String(fc.brandTitle || '').trim();
-    const tagline = String(fc.tagline || '').trim();
 
     el.innerHTML =
-      (brand ? '<div style="font-weight:800;color:var(--gpn-gold-bright);font-size:1rem">' + esc(brand) + '</div>' : '') +
-      (tagline ? '<div class="gpn-muted" style="margin-top:2px">' + esc(tagline) + '</div>' : '') +
-      (links.length
-        ? '<div class="gpn-footer-links">' +
-          links.map((l) => {
-            const isExt = l.external || /^https:\/\/www\.guidedpathnoida\.in/i.test(String(l.url || ''));
-            const disp = normalizeWebsiteLabel(l.label, l.url);
-            return '<a href="' + esc(l.url) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(disp) + '</a>';
-          }).join('') +
+      '<div class="gpn-fixed-footer-anchor">' +
+      (showReport
+        ? '<div class="gpn-report-strip">' +
+          '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">⚠ <span data-i18n="menu_report">' +
+          esc(t('menu_report', 'Having trouble? Report an issue')) +
+          '</span></button>' +
           '</div>'
         : '') +
-      (socials.length
-        ? '<div class="gpn-footer-socials">' +
-          socials.map((s) => {
-            const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
-            const iconSrc = String(s.Icon_URL || '').trim();
-            return (
-              '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
-              imgWithFallback(iconSrc, pKey, s.Platform || 'Social') +
-              '<span>' + esc(s.Label || s.Platform) + '</span>' +
-              '</a>'
-            );
-          }).join('') +
-          '</div>'
-        : '') +
-      fixedAnchorHtml;
-
-    sweepBrokenImages(el);
+      '<div class="gpn-serving-line">' +
+      '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">Guided Path Noida</a>, serving since 2019' +
+      '</div>' +
+      '</div>';
   }
 
   function initFooter(targetId, opts) {
     opts = opts || {};
     const el = document.getElementById(targetId || 'gpnFooter');
     if (!el) return;
-
-    renderFooterDom(el, getCachedPublicBundle(), opts);
-    getPublicBundle({
-      onFresh: (fresh, changed) => {
-        if (changed) renderFooterDom(el, fresh, opts);
-      }
-    });
+    renderFooterDom(el, opts);
   }
 
   /* ==========================================================================
@@ -1985,7 +2031,7 @@
       global.google.accounts.id.renderButton(el, {
         theme: opts.theme || 'filled_blue',
         size: opts.size || 'large',
-        shape: 'pill',
+        shape: 'rectangular',
         text: opts.text || 'continue_with',
         width: Math.min(340, Math.max(240, el.clientWidth || 300))
       });
@@ -2133,7 +2179,7 @@
       pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
       '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
       '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-gold" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
       (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
       '</div>' +
       '</form>';
@@ -2235,7 +2281,7 @@
       pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
       '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
       '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-gold" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
       '</div>' +
       '</form>';
 
@@ -2360,7 +2406,7 @@
       '<form id="gpnErrRepForm">' +
       '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
       '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
-      '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
+      '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
       '</form>';
 
     openModal('⚠ ' + t('report_issue_title', 'Report an Issue'), html, { size: 'sm', centeredZoom: true });
@@ -2517,6 +2563,7 @@
       (!hasHomeExtra
         ? '<a class="gpn-drawer-item" href="' + esc(homeHref()) + '">🏠 ' + esc(t('nav_home', 'App Home')) + '</a>'
         : '') +
+      '<a class="gpn-drawer-item" href="' + esc(resolvePage('resources.html')) + '">📚 ' + esc(t('menu_hubs', 'Resources Hub')) + '</a>' +
       '<a class="gpn-drawer-item" href="' + esc(resolvePage('digital/index.html')) + '">🏛️ ' + esc(t('menu_digital', 'Rules & Info Hub')) + '</a>' +
       '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">🌐 ' + esc(URLS.WEBSITE_LABEL) + ' ↗</a>' +
       (user && user.userId
@@ -2545,7 +2592,7 @@
       '<div class="gpn-drawer-body">' +
       (user && user.userId
         ? '<div class="gpn-drawer-profile">' +
-          '<div style="font-weight:800;color:var(--gpn-gold-bright);font-size:1rem">' + esc(user.displayName || user.userId) + '</div>' +
+          '<div style="font-weight:800;color:var(--gpn-amber-bright);font-size:1rem">' + esc(user.displayName || user.userId) + '</div>' +
           '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' • ' + esc(user.role) + (user.className ? ' • ' + esc(user.className) : '') + '</div>' +
           '</div>'
         : '') +
@@ -2633,7 +2680,7 @@
     btn.addEventListener('click', () => {
       const items = res.data.contacts.map((c) =>
         '<div class="gpn-card" style="margin-bottom:10px">' +
-        '<div style="font-weight:800;color:var(--gpn-gold-bright)">' + esc(c.fullName || c.displayName) + '</div>' +
+        '<div style="font-weight:800;color:var(--gpn-amber-bright)">' + esc(c.fullName || c.displayName) + '</div>' +
         '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' • ' + esc(c.email || '') + '</div>' +
         '<div class="gpn-flex gpn-mt-sm">' +
         '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener noreferrer" href="' + esc(c.whatsappUrl) + '">💬 Chat on WhatsApp</a>' +
@@ -2647,7 +2694,7 @@
   }
 
   /* ==========================================================================
-   * 15. PURE-WHITE A4 PDF ENGINE, PURE-SVG TREND CHART & PWA / SW ENGINE
+   * 15. PURE-WHITE A4 PDF ENGINE, SVG CHART, PAINT-READY ANIMATIONS & PWA / SW
    * ========================================================================== */
   function printPureWhitePdf(title, bodyHtml, opts) {
     opts = opts || {};
@@ -2667,13 +2714,13 @@
       '.hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0A192F;padding-bottom:10px;margin-bottom:14px}' +
       '.hdr-left{display:flex;align-items:center;gap:12px}' +
       '.hdr img{width:54px;height:54px;border-radius:50%;border:2px solid #0A192F;object-fit:cover}' +
-      '.box{border:1px solid #CBD5E1;border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#FFFFFF;break-inside:avoid}' +
+      '.box{border:1px solid #CBD5E1;border-radius:4px;padding:10px 12px;margin-bottom:12px;background:#FFFFFF;break-inside:avoid}' +
       '.meta{font-size:11.5px;color:#334155}' +
       'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;background:#FFFFFF}' +
       'th,td{border:1px solid #CBD5E1;padding:7px 9px;text-align:left;background:#FFFFFF;color:#111827;vertical-align:top}' +
       'thead th{background:#FFFFFF !important;color:#0A192F !important;font-weight:800;border-bottom:2px solid #0A192F !important}' +
       '.no-print{display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}' +
-      '.pbtn{padding:8px 16px;border-radius:8px;border:1px solid #0A192F;background:#FFFFFF;color:#0A192F;font-weight:700;cursor:pointer}' +
+      '.pbtn{padding:8px 16px;border-radius:4px;border:1px solid #0A192F;background:#FFFFFF;color:#0A192F;font-weight:700;cursor:pointer}' +
       '.pbtn-main{background:#0A192F;color:#FFFFFF}' +
       '@media print{.no-print{display:none !important}.wrap{padding:0}}';
 
@@ -2707,7 +2754,7 @@
     const gridClr = printMode ? '#E2E8F0' : 'rgba(56,189,248,0.16)';
     const textClr = printMode ? '#111827' : '#CBD5E1';
     const minorClr = printMode ? '#0369A1' : '#38BDF8';
-    const majorClr = printMode ? '#B45309' : '#FACC15';
+    const majorClr = printMode ? '#B45309' : '#FBBF24';
 
     const xAt = (i) => padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
     const yAt = (pct) => padT + plotH - (Math.max(0, Math.min(100, Number(pct) || 0)) / 100) * plotH;
@@ -2758,6 +2805,49 @@
     );
   }
 
+  /* Paint-Ready Entrance Trigger: Waits for above-the-fold .gpn-domino images to decode (1200ms failsafe) (#1) */
+  let _animTriggered = false;
+  function triggerPaintReadyAnimations() {
+    if (_animTriggered) return;
+    _animTriggered = true;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add('gpn-anim-ready');
+      });
+    });
+  }
+
+  function schedulePaintReadyAnimations() {
+    const dominoImgs = Array.from(document.querySelectorAll('.gpn-domino img')).slice(0, 6);
+    if (!dominoImgs.length) {
+      triggerPaintReadyAnimations();
+      return;
+    }
+
+    const failsafe = setTimeout(triggerPaintReadyAnimations, 1200);
+    const waiters = dominoImgs.map((img) => {
+      if (img.complete) {
+        return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const done = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    });
+
+    Promise.all(waiters).then(() => {
+      clearTimeout(failsafe);
+      triggerPaintReadyAnimations();
+    });
+  }
+
   let _deferredInstallPrompt = null;
 
   function isAppleTouchDevice() {
@@ -2769,21 +2859,24 @@
     return false;
   }
 
+  /* Updated iOS / iPadOS Guide explicitly showing Share (□↑) -> More (if hidden) -> Add to Home Screen -> Add (#19) */
   function openIosInstallGuideModal() {
     const isHi = currentLang === 'hi';
     const title = isHi ? '📲 GPN Central HUB ऐप इंस्टॉल करें' : '📲 Install GPN Central HUB App';
     const html = isHi
-      ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। एक बार Share मेनू से जोड़ने पर यह बिना एड्रेस बार के फुल-स्क्रीन ऐप की तरह खुलेगा:</p>' +
-        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px">' +
+      ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। नीचे दिए 3 आसान चरणों से इसे फुल-स्क्रीन ऐप की तरह जोड़ें:</p>' +
+        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:#DCE8FA;font-size:0.89rem">' +
         '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
-        '<li>नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें और फिर <strong>"Add"</strong> पर टैप करें।</li>' +
+        '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
+        '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
         '</ol>'
-      : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Adding it once from your browser Share menu installs it as a full-screen standalone app:</p>' +
-        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px">' +
+      : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Add GPN Central HUB to your Home Screen in 3 quick taps for the full-screen app experience:</p>' +
+        '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:#DCE8FA;font-size:0.89rem">' +
         '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
-        '<li>Scroll down, tap <strong>"Add to Home Screen"</strong>, and then tap <strong>"Add"</strong>.</li>' +
+        '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
+        '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
         '</ol>';
-    const foot = '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
+    const foot = '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
     openModal(title, html, { size: 'sm', centeredZoom: true, footerHtml: foot });
   }
 
@@ -2828,7 +2921,7 @@
         openIosInstallGuideModal();
         return false;
       }
-      toast('Use your browser menu → "Add to Home Screen" to install the GPN App.', 'info');
+      toast('Use your browser menu → "Add to Home Screen" to install GPN Central HUB.', 'info');
       return false;
     }
   };
@@ -2845,7 +2938,7 @@
             const el = document.createElement('div');
             el.className = 'gpn-toast ok';
             el.style.cursor = 'pointer';
-            el.textContent = '✨ New GPN Hub update ready — Tap to refresh';
+            el.textContent = '✨ New GPN Central HUB update ready — Tap to refresh';
             el.addEventListener('click', () => {
               try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
               window.location.reload();
@@ -2858,8 +2951,19 @@
   }
 
   /* ==========================================================================
-   * 16. GLOBAL DELEGATED LISTENERS (Lang, Help, Install, Password Eye, Ripple, Esc)
+   * 16. GLOBAL DELEGATED LISTENERS (140ms .is-pressed Lock, Ripple, Lang, Help)
    * ========================================================================== */
+  const PRESS_SELECTOR = [
+    '.gpn-btn', '.gpn-portal-card', '.gpn-qlink-card', '.gpn-resource-card',
+    '.gpn-promo-strip', '.gpn-yt-bar', '.gpn-nav-ico-btn', '.gpn-tb-ios-install',
+    '.gpn-install-btn', '.gpn-glance-pill', '.gpn-tab-btn', '.gpn-cat-btn',
+    '.gpn-channel-btn', '.gpn-social-card', '.gpn-social-pill', '.gpn-bnav-btn',
+    '.gpn-nav-btn', '.gpn-drawer-item', '.gpn-help-btn', '.gpn-resume-pill',
+    '.gpn-role-tab', '.gpn-day-pill', '.gpn-check-pill', '.gpn-wa-fab', '.gpn-lang-btn'
+  ].join(', ');
+
+  const RIPPLE_SELECTOR = '.gpn-btn, .gpn-portal-card, .gpn-qlink-card, .gpn-resource-card, .gpn-promo-strip, .gpn-yt-bar, .gpn-install-btn, .gpn-tb-ios-install, .gpn-glance-pill, .gpn-channel-btn, .gpn-cat-btn';
+
   function spawnTouchRipple(target, ev) {
     if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = target.getBoundingClientRect();
@@ -2873,15 +2977,25 @@
     dot.style.left = x + 'px';
     dot.style.top = y + 'px';
     target.appendChild(dot);
-    setTimeout(() => dot.remove(), 560);
+    setTimeout(() => dot.remove(), 540);
   }
 
   document.addEventListener('pointerdown', (e) => {
-    const ripTarget = e.target.closest('.gpn-btn, .gpn-portal-card, .gpn-qlink-card, .gpn-promo-strip, .gpn-yt-bar');
+    const pressTarget = e.target.closest(PRESS_SELECTOR);
+    if (pressTarget && !pressTarget.disabled) {
+      pressTarget.classList.add('is-pressed');
+      if (pressTarget._gpnPressTimer) clearTimeout(pressTarget._gpnPressTimer);
+      pressTarget._gpnPressTimer = setTimeout(() => {
+        pressTarget.classList.remove('is-pressed');
+        pressTarget._gpnPressTimer = null;
+      }, 140);
+    }
+
+    const ripTarget = e.target.closest(RIPPLE_SELECTOR);
     if (ripTarget && !ripTarget.disabled) {
       spawnTouchRipple(ripTarget, e);
     }
-  });
+  }, { passive: true });
 
   document.addEventListener('click', (e) => {
     const langBtn = e.target.closest('.gpn-lang-btn');
@@ -2952,11 +3066,13 @@
     sweepBrokenImages(document);
     wireGlobalHomeNavigation();
     syncTopbarInstallState();
+    schedulePaintReadyAnimations();
   });
 
   window.addEventListener('load', () => {
     sweepBrokenImages(document);
     syncTopbarInstallState();
+    triggerPaintReadyAnimations();
   });
 
   /* ==========================================================================
@@ -2966,6 +3082,7 @@
     VERSION,
     API_URL,
     URLS,
+    OFFICIAL_CHANNELS,
     CLASSES,
     WIDGET_PAGES,
     WIDGET_ZONES,
@@ -2992,6 +3109,7 @@
     resolvePage,
     renderTopbar,
     initWidgets,
+    injectHtmlWithScripts,
     ui: {
       esc,
       formatINR,
