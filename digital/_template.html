@@ -3,62 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#050E1D">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
-  <title>Channel Template — Guided Path Noida</title>
+  <title>Channel Title — GPN Central HUB | Guided Path Noida</title>
+
+  <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Centralized Master Locked UI System (v2026.4.2) -->
   <link rel="stylesheet" href="../assets/app.css">
 </head>
-<body>
-  <!-- Standalone Chrome (Automatically ignored when loaded inside digital/index.html via DOMParser) -->
-  <header class="gpn-topbar gpn-no-print">
-    <div class="gpn-brand">
-      <img src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg" alt="Guided Path Noida" id="tplLogo">
-      <div class="gpn-brand-text">
-        <div class="gpn-brand-title">Guided Path Noida</div>
-        <div class="gpn-brand-sub">GPN Info &amp; Policy Hub</div>
-      </div>
-    </div>
-    <div class="gpn-topbar-actions">
-      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html">← Back to Info Hub</a>
-      <a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="../index.html">← Back to App Home</a>
-    </div>
-  </header>
+<body id="top">
 
-  <div class="gpn-main" style="max-width:900px">
+  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <div id="gpnTopbarSlot"></div>
+
+  <div class="gpn-main" style="max-width:960px">
     <div class="gpn-card">
-      <!-- REQUIRED WRAPPER: digital/index.html extracts ONLY #gpnDigitalContent -->
+      <!-- Standalone Stage Header (Ignored When Extracted Inside digital/index.html) -->
+      <div class="dh-stage-head gpn-no-print">
+        <div class="dh-stage-title-wrap">
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png" alt="Channel Title" data-fallback-key="info-about">
+          <div>
+            <h1 class="gpn-card-title" style="font-size:1.18rem">Channel Title</h1>
+            <div class="gpn-muted" style="font-size:0.78rem">Short channel subtitle • Guided Path Noida</div>
+          </div>
+        </div>
+        <div class="dh-stage-actions">
+          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html" data-i18n="back_hub">« Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           REQUIRED WRAPPER: digital/index.html extracts ONLY #gpnDigitalContent
+           HOW TO ADD A NEW CHANNEL (Zero CSS / JS / Backend Edits Needed):
+            1. Duplicate _template.html as digital/<slug>.html
+            2. Replace the EN & HI copy below inside #gpnDigitalContent
+            3. Append 1 entry inside digital/pages.json
+           ==================================================================== -->
       <main id="gpnDigitalContent" class="gpn-digital-article">
-        <h2>Channel Heading</h2>
-        <p class="gpn-muted">
-          Duplicate this <code>_template.html</code> file as <code>digital/&lt;slug&gt;.html</code>,
-          write your clean institutional content inside <code>&lt;main id="gpnDigitalContent"&gt;</code>,
-          and append 1 JSON entry inside <code>digital/pages.json</code>. Zero backend edits required.
-        </p>
 
-        <h3>Section 1 — Overview</h3>
-        <p>Replace this paragraph with clear, parent-friendly information in Guided Path Noida's institutional voice.</p>
+        <!-- ENGLISH CONTENT -->
+        <div data-lang-block="en">
+          <div class="dh-info-box gold">
+            <h2 style="margin-bottom:4px">Channel Heading</h2>
+            <div class="gpn-muted">Effective Date: 01-Apr-2026 • Guided Path Noida (Sector 62, Noida)</div>
+          </div>
 
-        <h3>Section 2 — Key Points</h3>
-        <ul>
-          <li>All dates follow IST (<code>dd-MMM-yyyy</code>).</li>
-          <li>Always refer to center fees as <strong>GPN Center Fees</strong>.</li>
-          <li>Link to other app channels using <code>./index.html#about</code>, <code>./index.html#fees</code>, or <code>./index.html#refunds</code>.</li>
-        </ul>
+          <h3>1. Overview</h3>
+          <p>
+            Replace this paragraph with clear, parent-friendly information in Guided Path Noida's institutional voice.
+          </p>
+
+          <h3>2. Key Points</h3>
+          <ul class="gpn-arrow-list">
+            <li>All dates follow IST (<code>dd-MMM-yyyy</code>).</li>
+            <li>Always refer to center fees strictly as <strong>GPN Center Fees</strong>.</li>
+            <li>Office Hours: <strong>Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM</strong>.</li>
+            <li>Link to sibling channels using <a href="./index.html#about">About Us</a>, <a href="./index.html#courses">Courses &amp; Fee Structure</a>, <a href="./index.html#fees">Fee Payment Guide</a>, <a href="./index.html#contact">Contact Us</a>, or <a href="./index.html#locate">Locate Us</a>.</li>
+          </ul>
+        </div>
+
+        <!-- HINDI CONTENT -->
+        <div data-lang-block="hi" class="gpn-hidden">
+          <div class="dh-info-box gold">
+            <h2 style="margin-bottom:4px">चैनल शीर्षक</h2>
+            <div class="gpn-muted">प्रभावी तिथि: 01-Apr-2026 • गाइडेड पाथ नोएडा (सेक्टर 62, नोएडा)</div>
+          </div>
+
+          <h3>1. परिचय</h3>
+          <p>
+            यहाँ गाइडेड पाथ नोएडा की स्पष्ट एवं अभिभावक-अनुकूल जानकारी लिखें।
+          </p>
+
+          <h3>2. प्रमुख बिंदु</h3>
+          <ul class="gpn-arrow-list">
+            <li>सभी तिथियाँ IST (<code>dd-MMM-yyyy</code>) में लिखी जाती हैं।</li>
+            <li>केंद्र शुल्क को सदैव <strong>GPN Center Fees</strong> लिखें।</li>
+            <li>कार्यालय समय: <strong>सोम–शनि: सुबह 8:00 – रात 10:00 | रविवार: सुबह 10:00 – रात 8:00</strong>।</li>
+            <li>अन्य पेजों से जुड़ें: <a href="./index.html#about">हमारे बारे में</a>, <a href="./index.html#courses">कोर्स व फीस</a>, <a href="./index.html#contact">संपर्क करें</a>, <a href="./index.html#locate">लोकेशन</a>।</li>
+          </ul>
+        </div>
+
       </main>
     </div>
   </div>
 
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="../assets/core.js"></script>
   <script>
     (function () {
-      GPN.registerSW();
+      'use strict';
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
       GPN.initFooter('gpnFooter');
-      const img = document.getElementById('tplLogo');
-      if (img) img.onerror = function () { this.onerror = null; this.src = GPN.ui.svgFallback('logo'); };
+      GPN.registerSW();
+
+      function syncLang() {
+        const lang = GPN.i18n.getLang();
+        document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
+          el.classList.toggle('gpn-hidden', el.getAttribute('data-lang-block') !== lang);
+        });
+      }
+      window.addEventListener('gpn:langchange', syncLang);
+      syncLang();
     })();
   </script>
 </body>
