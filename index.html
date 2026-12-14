@@ -27,10 +27,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Preload Already-Cached Circular Logo for 0ms Splash Frame 1 -->
+  <!-- Preload Already-Cached Circular Logo for Instant Splash Frame 1 -->
   <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) + Custom Splash (v2026.4.3) -->
+  <!-- Centralized Master Locked UI System (v2026.4.2) + 4.3s Cinematic Splash (v2026.4.5) -->
   <link rel="stylesheet" href="./assets/app.css">
   <link rel="stylesheet" href="./assets/gpn-splash.css">
 
@@ -103,14 +103,15 @@
 <body id="top">
 
   <!-- ========================================================================
-       CUSTOM ANIMATED PWA SPLASH SCREEN (Once Per Session • ~1.3s • 0KB Extra)
-       Skipped Instantly on Repeat Views, Internal Nav, ?embed=1 & Reduced Motion
+       CUSTOM 4.3s CINEMATIC 3D PWA SPLASH SCREEN (Once Per Session • 0KB Extra)
+       Paint-Synced (.is-running) • Skipped on Repeat Views, ?embed=1 & Reduced Motion
        ======================================================================== -->
   <div id="gpnSplash" class="gpn-no-print" role="status" aria-live="polite" aria-label="Loading GPN Central HUB">
     <div class="gpn-splash-spacer" aria-hidden="true"></div>
 
     <div class="gpn-splash-core">
       <div class="gpn-splash-crest">
+        <span class="gpn-splash-ring-echo" aria-hidden="true"></span>
         <div class="gpn-splash-logo-ring">
           <img class="gpn-splash-logo"
                src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg"
@@ -126,13 +127,13 @@
       <div class="gpn-splash-title">GPN Central HUB</div>
 
       <div class="gpn-splash-pill">
-        <span>Portals</span>
+        <span class="gpn-splash-word">Portals</span>
         <span class="gpn-splash-dot" aria-hidden="true">•</span>
-        <span>Tests</span>
+        <span class="gpn-splash-word">Tests</span>
         <span class="gpn-splash-dot" aria-hidden="true">•</span>
-        <span>Resources</span>
+        <span class="gpn-splash-word">Resources</span>
         <span class="gpn-splash-dot" aria-hidden="true">•</span>
-        <span>E-Store</span>
+        <span class="gpn-splash-word">E-Store</span>
       </div>
 
       <div class="gpn-splash-track" aria-hidden="true">
@@ -149,7 +150,7 @@
     </div>
   </div>
 
-  <!-- Independent Splash Dismissal Controller (Hard 2.2s Failsafe — Never Traps User) -->
+  <!-- Paint-Synced Splash Choreography Controller (~4.35s Visible • 6.5s Hard Failsafe) -->
   <script>
     (function () {
       var el = document.getElementById('gpnSplash');
@@ -161,10 +162,12 @@
         return;
       }
 
-      var started = Date.now();
+      var started = false;
       var dismissed = false;
-      var MIN_HOLD_MS = 1320;
-      var MAX_FAILSAFE_MS = 2200;
+      var animStartTs = 0;
+      var SHOW_DURATION_MS = 4350;
+      var SKIP_UNLOCK_MS = 1800;
+      var MAX_FAILSAFE_MS = 6500;
 
       function dismissSplash() {
         if (dismissed) return;
@@ -174,24 +177,48 @@
         window.setTimeout(function () {
           el.classList.add('is-gone');
           if (el.parentNode) el.parentNode.removeChild(el);
-        }, 380);
+        }, 500);
       }
 
-      function scheduleDismiss() {
-        var elapsed = Date.now() - started;
-        var wait = Math.max(0, MIN_HOLD_MS - elapsed);
-        window.setTimeout(dismissSplash, wait);
+      function beginChoreography() {
+        if (started || dismissed) return;
+        started = true;
+        var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+        /* Double rAF guarantees CSS is painted & visible before 4.35s clock begins */
+        raf(function () {
+          raf(function () {
+            if (dismissed) return;
+            animStartTs = Date.now();
+            el.classList.add('is-running');
+            window.setTimeout(dismissSplash, SHOW_DURATION_MS);
+          });
+        });
+      }
+
+      function waitUntilVisibleAndReady() {
+        if (document.visibilityState === 'hidden') {
+          document.addEventListener('visibilitychange', function onVis() {
+            if (document.visibilityState !== 'hidden') {
+              document.removeEventListener('visibilitychange', onVis);
+              beginChoreography();
+            }
+          });
+        } else {
+          beginChoreography();
+        }
       }
 
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        scheduleDismiss();
+        waitUntilVisibleAndReady();
       } else {
-        document.addEventListener('DOMContentLoaded', scheduleDismiss, { once: true });
+        document.addEventListener('DOMContentLoaded', waitUntilVisibleAndReady, { once: true });
       }
 
-      /* Tap-to-skip after initial 600ms logo reveal for power users */
+      /* Tap-to-skip unlocked after 1.8s of visible playback for returning users */
       el.addEventListener('click', function () {
-        if (Date.now() - started > 600) dismissSplash();
+        if (animStartTs && (Date.now() - animStartTs) > SKIP_UNLOCK_MS) {
+          dismissSplash();
+        }
       });
 
       /* Hard safety failsafe guarantees homepage is always accessible */
