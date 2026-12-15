@@ -30,7 +30,7 @@
   <!-- Preload Already-Cached Circular Logo for Instant Splash Frame 1 -->
   <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) + 4.3s Cinematic Splash (v2026.4.5) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) + 4.3s Cinematic Splash -->
   <link rel="stylesheet" href="./assets/app.css">
   <link rel="stylesheet" href="./assets/gpn-splash.css">
 
@@ -55,7 +55,7 @@
   </script>
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — Shared Color Grammar, 4px Brick & 5px 3D Ledge Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
 
     .home-ann-list {
@@ -84,19 +84,49 @@
     }
     .home-ann-title {
       font-family: var(--gpn-font-display);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      color: var(--gpn-amber-bright);
+      color: var(--gpn-cyan-bright);
     }
     .home-ann-body {
       font-size: 0.87rem;
-      color: #DCE8FA;
+      color: var(--gpn-body);
       margin-top: 6px;
-      line-height: 1.5;
+      line-height: 1.52;
     }
     .home-ann-body p { margin: 4px 0; }
+    .home-ann-body strong {
+      color: var(--gpn-mint);
+      text-shadow: var(--gpn-mint-glow);
+      font-weight: 800;
+    }
+    .home-ann-body a:not(.gpn-btn) {
+      color: var(--gpn-amber-bright);
+      font-weight: 700;
+      text-decoration: underline;
+    }
     .home-ann-cta {
       margin-top: 10px;
+    }
+
+    /* Cold-Load Shimmer Skeletons for "Guided Path Noida at a Glance" Counters */
+    .gpn-stat-skel {
+      min-height: 102px;
+      justify-content: center;
+      gap: 8px;
+    }
+    .gpn-stat-skel-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+    }
+    .gpn-stat-skel-val {
+      width: 58%;
+      height: 22px;
+    }
+    .gpn-stat-skel-lbl {
+      width: 78%;
+      height: 12px;
     }
   </style>
 </head>
@@ -357,20 +387,41 @@
         <h2 class="gpn-glance-title" data-i18n="highlights">Guided Path Noida at a Glance</h2>
         <div class="gpn-glance-actions">
           <a id="pillToppers" class="gpn-glance-pill" href="./leaderboard.html">
-            <span aria-hidden="true">🏆</span>
+            <span class="gpn-ico" aria-hidden="true">🏆</span>
             <span data-i18n="toppers_board">Toppers Board</span>
           </a>
           <a id="pillReviews" class="gpn-glance-pill is-gold"
              href="https://maps.app.goo.gl/nMpWsMqiAxBPkzoH8"
              target="_blank" rel="noopener noreferrer">
-            <span aria-hidden="true">★</span>
+            <span class="gpn-ico" aria-hidden="true">★</span>
             <span data-i18n="google_reviews">Google Reviews ↗</span>
           </a>
         </div>
       </div>
 
-      <!-- Counter Grid: Populated in 0ms from Admin Counters_Config (Label_EN / Label_HI Fixed) -->
-      <div id="homeStatGrid" class="gpn-stat-grid gpn-hidden"></div>
+      <!-- Counter Grid: Cold-Load Shimmer -> 0ms Cache Paint -> Live Admin Counters_Config Sync -->
+      <div id="homeStatGrid" class="gpn-stat-grid" aria-live="polite">
+        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
+          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
+          <div class="gpn-skeleton gpn-stat-skel-val"></div>
+          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
+        </div>
+        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
+          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
+          <div class="gpn-skeleton gpn-stat-skel-val"></div>
+          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
+        </div>
+        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
+          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
+          <div class="gpn-skeleton gpn-stat-skel-val"></div>
+          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
+        </div>
+        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
+          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
+          <div class="gpn-skeleton gpn-stat-skel-val"></div>
+          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
+        </div>
+      </div>
     </section>
 
     <!-- SECTION 3: QUICK LINKS (Balanced 6-Row / 3x2 Grid on Desktop — Courses Spotlighted) -->
@@ -389,7 +440,7 @@
             <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
             <span class="gpn-spotlight-tag" id="tagCourses">Nursery–12</span>
           </div>
-          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">Offline Batches (Nursery–Class 12), Subjects &amp; Fee Overview</div>
+          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">7 Offline Batches (Nursery–Class 12 • Arts • NEET • IIT JEE) &amp; Monthly Fees</div>
         </div>
         <span class="gpn-qlink-chev" aria-hidden="true">›</span>
       </a>
@@ -436,7 +487,7 @@
         <span class="gpn-qlink-chev" aria-hidden="true">›</span>
       </a>
 
-      <!-- 5. Online Channels (Renamed from Online Presence) -->
+      <!-- 5. Online Channels -->
       <a id="qlinkChannels" class="gpn-qlink-card" href="./digital/#online-channels">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png"
@@ -485,6 +536,7 @@
 
       const { esc, sanitizeRichHtml, resolveCounterValue } = GPN.ui;
       const isEmb = GPN.isEmbedMode();
+      let hasLoadedLive = false;
 
       /* 1. Embed Mode (?embed=1 inside Blogger /gpn-hub) Adjustments */
       if (isEmb) {
@@ -511,7 +563,7 @@
         const tagEs = document.getElementById('tagEstore');
         const tagCr = document.getElementById('tagCourses');
         if (tagEs) tagEs.textContent = isHi ? 'बुकलेट व पैक' : 'Packs';
-        if (tagCr) tagCr.textContent = isHi ? 'Nursery–12' : 'Nursery–12';
+        if (tagCr) tagCr.textContent = isHi ? 'नर्सरी–12' : 'Nursery–12';
       }
 
       /* 3. Active Session Resume Banner (SessionStorage Only) */
@@ -538,8 +590,8 @@
         banner.classList.remove('gpn-hidden');
       }
 
-      /* 4. Render "At a Glance" Counters (Fixed Label_EN / Label_HI & Display_Order Mapping) */
-      function renderCounters(bundle) {
+      /* 4. Render "At a Glance" Counters (Cold-Load Shimmer -> 0ms Cache -> Live Sync) */
+      function renderCounters(bundle, isLive) {
         const grid = document.getElementById('homeStatGrid');
         if (!grid) return;
 
@@ -551,6 +603,10 @@
         }).sort((a, b) => (Number(a.Display_Order ?? a.Sort_Order ?? 50) - Number(b.Display_Order ?? b.Sort_Order ?? 50)));
 
         if (!active.length) {
+          /* Keep cold-load shimmer visible until live bundle finishes returning */
+          if (!isLive && !hasLoadedLive) {
+            return;
+          }
           grid.innerHTML = '';
           grid.classList.add('gpn-hidden');
           return;
@@ -629,11 +685,11 @@
         GPN.ui.sweepBrokenImages(listEl);
       }
 
-      /* 6. Boot Sequence: 0ms Instant Paint + Single Deduplicated Background Sync */
+      /* 6. Boot Sequence: 0ms Instant Paint (or Shimmer) + Single Deduplicated Background Sync */
       const cachedBundle = GPN.getCachedPublicBundle();
       syncLocalizedBadges();
       renderSessionResume();
-      renderCounters(cachedBundle);
+      renderCounters(cachedBundle, false);
       renderHomeAnnouncements(cachedBundle);
 
       GPN.initWidgets('HOMEPAGE');
@@ -641,19 +697,30 @@
       GPN.initFooter('gpnFooter');
       GPN.registerSW();
 
+      function applyLiveBundle(fresh) {
+        hasLoadedLive = true;
+        renderCounters(fresh, true);
+        renderHomeAnnouncements(fresh);
+      }
+
       GPN.getPublicBundle({
-        onFresh: (fresh, changed) => {
-          if (changed || !document.getElementById('homeStatGrid').innerHTML) {
-            renderCounters(fresh);
-            renderHomeAnnouncements(fresh);
-          }
+        onFresh: (fresh) => {
+          applyLiveBundle(fresh);
+        }
+      }).then((fresh) => {
+        if (!hasLoadedLive) {
+          applyLiveBundle(fresh);
+        }
+      }).catch(() => {
+        if (!hasLoadedLive) {
+          applyLiveBundle(GPN.getCachedPublicBundle());
         }
       });
 
       window.addEventListener('gpn:langchange', () => {
         syncLocalizedBadges();
         renderSessionResume();
-        renderCounters(GPN.getCachedPublicBundle());
+        renderCounters(GPN.getCachedPublicBundle(), hasLoadedLive);
       });
     })();
   </script>
