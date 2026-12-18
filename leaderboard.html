@@ -18,11 +18,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.0) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — All Shared 4px Brick & 3D Ledge Styles Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
     body.is-embed .gpn-main { padding: 10px; }
 
@@ -31,6 +31,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      max-width: 100%;
     }
 
     .board-switch {
@@ -48,18 +49,19 @@
       justify-content: center;
       gap: 4px;
       padding: 13px 12px;
+      max-width: 100%;
       border-radius: var(--gpn-radius);
       border: 1px solid var(--gpn-rim);
       background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
-      color: var(--gpn-text);
+      color: var(--gpn-text-strong);
       font-family: var(--gpn-font-display);
-      font-size: 0.96rem;
-      font-weight: 800;
+      font-size: 0.94rem;
+      font-weight: 700;
       text-align: center;
       white-space: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
       cursor: pointer;
-      box-shadow: 0 5px 0 var(--gpn-ledge), var(--gpn-spec-top);
+      box-shadow: 0 5px 0 var(--gpn-ledge), 0 8px 18px rgba(2, 8, 20, 0.5), var(--gpn-spec-top);
       transition: transform 0.13s var(--gpn-ease), border-color 0.16s var(--gpn-ease), box-shadow 0.15s var(--gpn-ease);
     }
     .board-btn > span {
@@ -67,7 +69,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       max-width: 100%;
       line-height: 1.28;
       text-align: center;
@@ -75,8 +77,8 @@
     .board-btn small {
       font-family: var(--gpn-font);
       font-size: 0.74rem;
-      font-weight: 600;
-      line-height: 1.32;
+      font-weight: 500;
+      line-height: 1.35;
       color: var(--gpn-muted);
       text-align: center;
       max-width: 100%;
@@ -88,16 +90,16 @@
         box-shadow: 0 7px 0 var(--gpn-ledge-cyan), var(--gpn-rim-glow-hover), var(--gpn-spec-top);
       }
     }
-    /* Active Board Switcher: Glowing Obsidian-Cyan (ZERO Solid Yellow Fill) */
+    /* Active Board Switcher: Consistent Gold Active-State Semantics (Zero Solid Gold Fill) */
     .board-btn.active {
-      background: linear-gradient(180deg, #104269 0%, #092640 100%);
-      color: #FFFFFF;
-      border-color: var(--gpn-cyan-bright);
-      text-shadow: 0 0 10px rgba(103, 232, 249, 0.45);
-      box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 0 18px rgba(56, 189, 248, 0.34), var(--gpn-spec-top);
+      background: linear-gradient(180deg, #163052 0%, #0B1B34 100%);
+      color: var(--gpn-amber-bright);
+      border-color: var(--gpn-amber-rim);
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.34);
+      box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 8px 20px rgba(2, 8, 20, 0.55), 0 0 16px rgba(245, 158, 11, 0.24), var(--gpn-spec-amber);
     }
     .board-btn.active small {
-      color: #BAE6FD;
+      color: #DCE7F7;
     }
     .board-btn:active,
     .board-btn.is-pressed {
@@ -105,59 +107,79 @@
       box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
     }
 
-    /* Narrow-screen safe wrapping for leaderboard view tabs & action buttons */
+    /* Narrow-Screen Safe Wrapping for Leaderboard View Tabs & Action Buttons */
     #lbViewTabs {
+      position: static;
+      top: auto;
+      z-index: auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
+      padding: 2px 0 10px;
+      margin: 0 0 10px;
+      border: none;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      overflow: visible;
     }
     #lbViewTabs .gpn-tab-btn {
       flex: 1 1 auto;
+      width: auto;
+      max-width: 100%;
       white-space: normal;
+      overflow-wrap: anywhere;
       text-align: center;
-      line-height: 1.25;
+      justify-content: center;
+      line-height: 1.28;
       height: auto;
       min-height: 38px;
-      overflow-wrap: break-word;
+      padding: 8px 12px;
     }
     .gpn-card-header .gpn-btn,
     .gpn-filter-bar .gpn-btn {
+      max-width: 100%;
       white-space: normal;
+      overflow-wrap: anywhere;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.28;
       height: auto;
-      min-height: 36px;
+      min-height: 38px;
     }
 
     @media (max-width: 520px) {
       .board-switch {
         grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
+        gap: 9px;
       }
       .board-btn {
-        padding: 10px 10px;
+        padding: 11px 10px;
         font-size: 0.9rem;
       }
       .board-btn small {
         font-size: 0.72rem;
       }
       #lbViewTabs {
-        gap: 5px;
+        gap: 6px;
       }
       #lbViewTabs .gpn-tab-btn {
         padding: 7px 10px;
-        font-size: 0.78rem;
+        font-size: 0.79rem;
       }
       .gpn-filter-bar {
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
       }
       .gpn-filter-bar .gpn-select {
         max-width: 100% !important;
-        flex: 1 1 140px;
+        width: 100%;
       }
-      .gpn-card-header .gpn-btn,
       .gpn-filter-bar .gpn-btn {
+        width: 100%;
+      }
+      .gpn-card-header .gpn-btn {
         padding: 7px 10px;
         font-size: 0.8rem;
       }
@@ -172,7 +194,7 @@
       padding: 0 6px;
       border-radius: var(--gpn-radius);
       font-family: var(--gpn-font-display);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.84rem;
       background: linear-gradient(180deg, #142B4F 0%, #0A1931 100%);
       color: var(--gpn-cyan-bright);
@@ -182,7 +204,7 @@
       border-color: var(--gpn-amber-rim);
       color: var(--gpn-amber-bright);
       background: linear-gradient(180deg, #24324E 0%, #111D34 100%);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
     }
     .lb-rank-pill.r2 {
       border-color: rgba(203, 213, 225, 0.72);
@@ -203,17 +225,25 @@
     }
     .lb-empty-card {
       text-align: center;
-      padding: 34px 18px;
+      padding: 28px 16px;
       border-radius: var(--gpn-radius);
-      background: linear-gradient(165deg, #132A4D 0%, #09172B 100%);
-      border: 1px dashed var(--gpn-rim);
+      background: linear-gradient(160deg, #0F2B4D 0%, #08182E 100%);
+      border: 1px solid var(--gpn-rim);
+      box-shadow: var(--gpn-card-3d);
+    }
+    .lb-empty-card h2 {
+      margin: 0 0 6px;
+      font-family: var(--gpn-font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gpn-cyan-bright);
     }
   </style>
 </head>
 <body id="top">
 
   <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
+       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
        ======================================================================== -->
   <div id="gpnTopbarSlot" class="embed-hide"></div>
 
@@ -239,7 +269,7 @@
         </div>
       </div>
 
-      <!-- Two Strictly Isolated Leaderboards (4px Brick Obsidian-Cyan) -->
+      <!-- Two Strictly Isolated Leaderboards -->
       <div class="board-switch" role="tablist" aria-label="Select Leaderboard">
         <button type="button" class="board-btn active" id="btnBoardOffline" data-board="offline" role="tab" aria-selected="true">
           <span id="lblBoardOffline">🏫 Offline Center Board</span>
@@ -262,7 +292,7 @@
           <option value="MINOR">Minor Tests Only</option>
           <option value="MAJOR">Major Tests Only</option>
         </select>
-        <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLbRefresh">↻ Refresh</button>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnLbRefresh">↻ Refresh</button>
       </div>
 
       <div id="lbContextBar" class="gpn-muted gpn-mb" style="font-size:0.84rem"></div>
@@ -272,7 +302,7 @@
         <div class="gpn-skeleton gpn-skeleton-card"></div>
       </div>
 
-      <p class="gpn-muted gpn-mt" id="lbPrivacyNote" style="font-size:0.79rem;text-align:center;margin-bottom:0">
+      <p class="gpn-muted gpn-mt" id="lbPrivacyNote" style="font-size:0.8rem;text-align:center;margin-bottom:0">
         🔒 Privacy-First Board: Rankings are strictly pure-mark based with dense tie-ranking (1, 1, 2). Zero phone numbers or personal IDs are displayed.
       </p>
     </section>
@@ -388,7 +418,7 @@
         const wrap = document.getElementById('lbViewTabs');
         wrap.innerHTML = tabs.map((t) =>
           '<button type="button" class="gpn-tab-btn' + (t.key === activeView ? ' active' : '') + '" data-lbview="' + esc(t.key) + '" role="tab" aria-selected="' + (t.key === activeView ? 'true' : 'false') + '">' +
-            esc(isHi ? t.labelHi : t.labelEn) +
+          esc(isHi ? t.labelHi : t.labelEn) +
           '</button>'
         ).join('');
         wrap.querySelectorAll('[data-lbview]').forEach((btn) => {
@@ -431,7 +461,7 @@
         if (!Array.isArray(badges) || !badges.length) return '';
         return '<div class="lb-badge-row">' +
           badges.slice(0, 3).map((b) => '<span class="gpn-badge gpn-badge-info" style="font-size:0.68rem">⭐ ' + esc(b) + '</span>').join('') +
-        '</div>';
+          '</div>';
       }
 
       async function loadBoard() {
@@ -461,8 +491,8 @@
         if (d.enabled === false) {
           body.innerHTML =
             '<div class="lb-empty-card">' +
-              '<div style="font-size:2rem;margin-bottom:6px">🔒</div>' +
-              '<h2 style="margin:0 0 6px;color:var(--gpn-amber-bright)">Public Leaderboards Paused</h2>' +
+              '<div style="font-size:1.9rem;margin-bottom:6px">🔒</div>' +
+              '<h2>Public Leaderboards Paused</h2>' +
               '<p class="gpn-muted" style="margin:0">Guided Path Noida has temporarily paused the public leaderboard display. Enrolled students can check their results inside the Student Portal.</p>' +
             '</div>';
           return;
@@ -472,8 +502,8 @@
         if (!d.hasResults || !rows.length) {
           body.innerHTML =
             '<div class="lb-empty-card">' +
-              '<div style="font-size:2.2rem;margin-bottom:6px">🏆</div>' +
-              '<h2 style="margin:0 0 6px;color:var(--gpn-amber-bright)">' + esc(d.emptyMessage || 'Upcoming Test Results') + '</h2>' +
+              '<div style="font-size:2rem;margin-bottom:6px">🏆</div>' +
+              '<h2>' + esc(d.emptyMessage || 'Upcoming Test Results') + '</h2>' +
               '<p class="gpn-muted" style="margin:0">Rankings will appear here automatically as soon as evaluated test results are published for this filter.</p>' +
             '</div>';
           return;
@@ -496,7 +526,7 @@
               top3.map((r, idx) =>
                 '<div class="gpn-podium-slot rank-' + (idx + 1) + '">' +
                   '<div class="gpn-podium-medal">' + medals[idx] + '</div>' +
-                  '<div style="font-size:0.74rem;font-weight:800;color:var(--gpn-cyan-bright);margin-top:3px">Rank #' + esc(r.rank) + '</div>' +
+                  '<div style="font-size:0.74rem;font-weight:700;color:var(--gpn-cyan-bright);margin-top:3px">Rank #' + esc(r.rank) + '</div>' +
                   '<div class="gpn-podium-name">' + esc(r.display_name) + '</div>' +
                   '<div class="gpn-muted" style="font-size:0.75rem">' + esc(r.class_name) + (r.school_name ? (' • ' + esc(r.school_name)) : '') + '</div>' +
                   '<div class="gpn-podium-score">' + esc(Number(r.score_percent || 0).toFixed(1)) + '%</div>' +
@@ -521,7 +551,7 @@
                       '<td><span class="lb-rank-pill ' + rCls + '">#' + esc(rk) + '</span></td>' +
                       '<td><strong>' + esc(r.display_name) + '</strong>' + renderBadges(r.badges) + '</td>' +
                       '<td><strong>' + esc(r.class_name) + '</strong>' + (r.school_name ? '<div class="gpn-muted" style="font-size:0.78rem">' + esc(r.school_name) + '</div>' : '') + '</td>' +
-                      '<td><strong style="color:var(--gpn-amber-bright);font-size:1rem">' + esc(Number(r.score_percent || 0).toFixed(1)) + '%</strong></td>' +
+                      '<td><strong style="color:var(--gpn-cyan-bright);font-size:0.98rem">' + esc(Number(r.score_percent || 0).toFixed(1)) + '%</strong></td>' +
                       '<td>' + esc(r.tests_count || r.tests_taken || 1) + '</td>' +
                       '<td><div>' + esc(r.exam_title || '-') + '</div><div class="gpn-muted" style="font-size:0.76rem">' + esc(r.exam_date_ist || '') + '</div></td>' +
                     '</tr>'

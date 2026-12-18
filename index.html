@@ -55,13 +55,13 @@
   </script>
 
   <style>
-    /* Page-Scoped Helpers Only — Shared Color Grammar, 4px Brick & 5px 3D Ledge Live in assets/app.css */
+    /* Page-Scoped Helpers Only — All Shared 4px Brick & 3D Ledge Styles Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
 
     .home-ann-list {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
       margin-top: 12px;
     }
     .home-ann-card {
@@ -69,11 +69,12 @@
       border-radius: var(--gpn-radius);
       border: 1px solid var(--gpn-rim);
       background: linear-gradient(160deg, #102444 0%, #09172B 100%);
-      box-shadow: 0 4px 0 var(--gpn-ledge), var(--gpn-shadow-sm);
+      box-shadow: var(--gpn-card-3d);
     }
     .home-ann-card.is-pinned {
-      border-color: var(--gpn-amber-rim);
-      box-shadow: 0 4px 0 var(--gpn-ledge-amber), var(--gpn-shadow-sm), var(--gpn-amber-glow);
+      border-color: var(--gpn-rim-strong);
+      background: linear-gradient(160deg, #102C4E 0%, #081A31 100%);
+      box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 12px 26px rgba(2, 8, 20, 0.58), var(--gpn-rim-glow), var(--gpn-spec-top);
     }
     .home-ann-head {
       display: flex;
@@ -84,49 +85,19 @@
     }
     .home-ann-title {
       font-family: var(--gpn-font-display);
-      font-size: 0.98rem;
-      font-weight: 800;
+      font-size: 0.96rem;
+      font-weight: 700;
       color: var(--gpn-cyan-bright);
     }
     .home-ann-body {
-      font-size: 0.87rem;
-      color: var(--gpn-body);
+      font-size: 0.88rem;
+      color: var(--gpn-text);
       margin-top: 6px;
-      line-height: 1.52;
+      line-height: 1.58;
     }
     .home-ann-body p { margin: 4px 0; }
-    .home-ann-body strong {
-      color: var(--gpn-mint);
-      text-shadow: var(--gpn-mint-glow);
-      font-weight: 800;
-    }
-    .home-ann-body a:not(.gpn-btn) {
-      color: var(--gpn-amber-bright);
-      font-weight: 700;
-      text-decoration: underline;
-    }
     .home-ann-cta {
       margin-top: 10px;
-    }
-
-    /* Cold-Load Shimmer Skeletons for "Guided Path Noida at a Glance" Counters */
-    .gpn-stat-skel {
-      min-height: 102px;
-      justify-content: center;
-      gap: 8px;
-    }
-    .gpn-stat-skel-ico {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-    }
-    .gpn-stat-skel-val {
-      width: 58%;
-      height: 22px;
-    }
-    .gpn-stat-skel-lbl {
-      width: 78%;
-      height: 12px;
     }
   </style>
 </head>
@@ -202,8 +173,10 @@
       function dismissSplash() {
         if (dismissed) return;
         dismissed = true;
-        root.classList.remove('gpn-splash-active');
         el.classList.add('is-exiting');
+        /* Release .gpn-domino cards immediately so they slide in cleanly as splash clears */
+        root.classList.remove('gpn-splash-active');
+        root.classList.add('gpn-anim-ready');
         window.setTimeout(function () {
           el.classList.add('is-gone');
           if (el.parentNode) el.parentNode.removeChild(el);
@@ -257,7 +230,7 @@
   </script>
 
   <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
+       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
        ======================================================================== -->
   <div id="gpnTopbarSlot"></div>
 
@@ -381,47 +354,30 @@
       <div id="homeAnnList" class="home-ann-list"></div>
     </section>
 
-    <!-- GUIDED PATH NOIDA AT A GLANCE (2x2 Below 768px / 4-Col >= 768px) -->
+    <!-- GUIDED PATH NOIDA AT A GLANCE (Equal-Width 2-Button Pair + 2x2/4-Col Counters) -->
     <section id="homeGlanceSection" class="gpn-glance-card" aria-label="Guided Path Noida at a Glance">
       <div class="gpn-glance-head">
         <h2 class="gpn-glance-title" data-i18n="highlights">Guided Path Noida at a Glance</h2>
         <div class="gpn-glance-actions">
           <a id="pillToppers" class="gpn-glance-pill" href="./leaderboard.html">
-            <span class="gpn-ico" aria-hidden="true">🏆</span>
+            <span aria-hidden="true">🏆</span>
             <span data-i18n="toppers_board">Toppers Board</span>
           </a>
-          <a id="pillReviews" class="gpn-glance-pill is-gold"
+          <a id="pillReviews" class="gpn-glance-pill"
              href="https://maps.app.goo.gl/nMpWsMqiAxBPkzoH8"
              target="_blank" rel="noopener noreferrer">
-            <span class="gpn-ico" aria-hidden="true">★</span>
+            <img class="gpn-btn-ico-img"
+                 src="https://assets.guidedpathnoida.in/social/google-reviews.png"
+                 alt=""
+                 data-fallback-key="google-reviews"
+                 loading="lazy" decoding="async">
             <span data-i18n="google_reviews">Google Reviews ↗</span>
           </a>
         </div>
       </div>
 
-      <!-- Counter Grid: Cold-Load Shimmer -> 0ms Cache Paint -> Live Admin Counters_Config Sync -->
-      <div id="homeStatGrid" class="gpn-stat-grid" aria-live="polite">
-        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
-          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
-          <div class="gpn-skeleton gpn-stat-skel-val"></div>
-          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
-        </div>
-        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
-          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
-          <div class="gpn-skeleton gpn-stat-skel-val"></div>
-          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
-        </div>
-        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
-          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
-          <div class="gpn-skeleton gpn-stat-skel-val"></div>
-          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
-        </div>
-        <div class="gpn-stat-box gpn-stat-skel" aria-hidden="true">
-          <div class="gpn-skeleton gpn-stat-skel-ico"></div>
-          <div class="gpn-skeleton gpn-stat-skel-val"></div>
-          <div class="gpn-skeleton gpn-stat-skel-lbl"></div>
-        </div>
-      </div>
+      <!-- Counter Grid: Populated in 0ms from Admin Counters_Config -->
+      <div id="homeStatGrid" class="gpn-stat-grid gpn-hidden"></div>
     </section>
 
     <!-- SECTION 3: QUICK LINKS (Balanced 6-Row / 3x2 Grid on Desktop — Courses Spotlighted) -->
@@ -440,7 +396,7 @@
             <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
             <span class="gpn-spotlight-tag" id="tagCourses">Nursery–12</span>
           </div>
-          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">7 Offline Batches (Nursery–Class 12 • Arts • NEET • IIT JEE) &amp; Monthly Fees</div>
+          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">Offline Batches (Nursery–Class 12), Subjects &amp; Fee Overview</div>
         </div>
         <span class="gpn-qlink-chev" aria-hidden="true">›</span>
       </a>
@@ -459,7 +415,7 @@
         <span class="gpn-qlink-chev" aria-hidden="true">›</span>
       </a>
 
-      <!-- 3. Contact Us (Separated) -->
+      <!-- 3. Contact Us -->
       <a id="qlinkContact" class="gpn-qlink-card" href="./digital/#contact">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2"
@@ -473,7 +429,7 @@
         <span class="gpn-qlink-chev" aria-hidden="true">›</span>
       </a>
 
-      <!-- 4. Locate Us (Separated) -->
+      <!-- 4. Locate Us -->
       <a id="qlinkLocate" class="gpn-qlink-card" href="./digital/#locate">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2"
@@ -536,7 +492,6 @@
 
       const { esc, sanitizeRichHtml, resolveCounterValue } = GPN.ui;
       const isEmb = GPN.isEmbedMode();
-      let hasLoadedLive = false;
 
       /* 1. Embed Mode (?embed=1 inside Blogger /gpn-hub) Adjustments */
       if (isEmb) {
@@ -555,7 +510,7 @@
         });
       }
 
-      /* 2. Mount Unified Framed Sticky Topbar */
+      /* 2. Mount Unified 2-Row Frameless Sticky Topbar */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'home' });
 
       function syncLocalizedBadges() {
@@ -563,7 +518,7 @@
         const tagEs = document.getElementById('tagEstore');
         const tagCr = document.getElementById('tagCourses');
         if (tagEs) tagEs.textContent = isHi ? 'बुकलेट व पैक' : 'Packs';
-        if (tagCr) tagCr.textContent = isHi ? 'नर्सरी–12' : 'Nursery–12';
+        if (tagCr) tagCr.textContent = isHi ? 'Nursery–12' : 'Nursery–12';
       }
 
       /* 3. Active Session Resume Banner (SessionStorage Only) */
@@ -590,8 +545,8 @@
         banner.classList.remove('gpn-hidden');
       }
 
-      /* 4. Render "At a Glance" Counters (Cold-Load Shimmer -> 0ms Cache -> Live Sync) */
-      function renderCounters(bundle, isLive) {
+      /* 4. Render "At a Glance" Counters (Label_EN / Label_HI & Display_Order) */
+      function renderCounters(bundle) {
         const grid = document.getElementById('homeStatGrid');
         if (!grid) return;
 
@@ -603,10 +558,6 @@
         }).sort((a, b) => (Number(a.Display_Order ?? a.Sort_Order ?? 50) - Number(b.Display_Order ?? b.Sort_Order ?? 50)));
 
         if (!active.length) {
-          /* Keep cold-load shimmer visible until live bundle finishes returning */
-          if (!isLive && !hasLoadedLive) {
-            return;
-          }
           grid.innerHTML = '';
           grid.classList.add('gpn-hidden');
           return;
@@ -630,7 +581,7 @@
         grid.classList.remove('gpn-hidden');
       }
 
-      /* 5. Render Non-Marquee APP_HOME Announcements (0ms Cache, Strict Empty = 0px Hidden) */
+      /* 5. Render Non-Marquee APP_HOME Announcements (Strict Empty = 0px Hidden) */
       function renderHomeAnnouncements(bundle) {
         const sec = document.getElementById('homeAnnSection');
         const listEl = document.getElementById('homeAnnList');
@@ -663,7 +614,7 @@
           const ctaUrl = String(a.CTA_URL || '').trim();
           const ctaLabel = String(a.CTA_Label || '').trim();
           const badge = pinned
-            ? '<span class="gpn-badge gpn-badge-gold">PINNED</span>'
+            ? '<span class="gpn-badge gpn-badge-info">PINNED</span>'
             : ((prio === 'URGENT' || prio === 'HIGH') ? '<span class="gpn-badge gpn-badge-warn">' + esc(prio) + '</span>' : '');
           const ctaHtml = (ctaUrl && /^https:\/\//i.test(ctaUrl) && ctaLabel)
             ? '<div class="home-ann-cta"><a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(ctaUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ctaLabel) + ' ↗</a></div>'
@@ -671,12 +622,12 @@
 
           return (
             '<article class="home-ann-card' + (pinned ? ' is-pinned' : '') + '">' +
-            '<div class="home-ann-head">' +
-            '<div class="home-ann-title">' + esc(a.Title || 'Notice') + '</div>' +
-            badge +
-            '</div>' +
-            '<div class="home-ann-body">' + sanitizeRichHtml(a.Message || '') + '</div>' +
-            ctaHtml +
+              '<div class="home-ann-head">' +
+                '<div class="home-ann-title">' + esc(a.Title || 'Notice') + '</div>' +
+                badge +
+              '</div>' +
+              '<div class="home-ann-body">' + sanitizeRichHtml(a.Message || '') + '</div>' +
+              ctaHtml +
             '</article>'
           );
         }).join('');
@@ -685,11 +636,11 @@
         GPN.ui.sweepBrokenImages(listEl);
       }
 
-      /* 6. Boot Sequence: 0ms Instant Paint (or Shimmer) + Single Deduplicated Background Sync */
+      /* 6. Boot Sequence: 0ms Instant Paint + Single Deduplicated Background Sync */
       const cachedBundle = GPN.getCachedPublicBundle();
       syncLocalizedBadges();
       renderSessionResume();
-      renderCounters(cachedBundle, false);
+      renderCounters(cachedBundle);
       renderHomeAnnouncements(cachedBundle);
 
       GPN.initWidgets('HOMEPAGE');
@@ -697,30 +648,19 @@
       GPN.initFooter('gpnFooter');
       GPN.registerSW();
 
-      function applyLiveBundle(fresh) {
-        hasLoadedLive = true;
-        renderCounters(fresh, true);
-        renderHomeAnnouncements(fresh);
-      }
-
       GPN.getPublicBundle({
-        onFresh: (fresh) => {
-          applyLiveBundle(fresh);
-        }
-      }).then((fresh) => {
-        if (!hasLoadedLive) {
-          applyLiveBundle(fresh);
-        }
-      }).catch(() => {
-        if (!hasLoadedLive) {
-          applyLiveBundle(GPN.getCachedPublicBundle());
+        onFresh: (fresh, changed) => {
+          if (changed || !document.getElementById('homeStatGrid').innerHTML) {
+            renderCounters(fresh);
+            renderHomeAnnouncements(fresh);
+          }
         }
       });
 
       window.addEventListener('gpn:langchange', () => {
         syncLocalizedBadges();
         renderSessionResume();
-        renderCounters(GPN.getCachedPublicBundle(), hasLoadedLive);
+        renderCounters(GPN.getCachedPublicBundle());
       });
     })();
   </script>
