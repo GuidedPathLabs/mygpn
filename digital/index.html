@@ -16,37 +16,56 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) -->
   <link rel="stylesheet" href="../assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — Option 1 Digital Info Hub (All 4px Brick & 5px Ledges in assets/app.css) */
+    /* Page-Scoped Helpers Only — Sticky Rail, 3D Cards & Typography Live in assets/app.css */
+    .dh-main {
+      max-width: 1180px;
+      padding-top: 2px;
+    }
+
     .dh-group-lbl {
       font-family: var(--gpn-font-display);
       font-size: 0.7rem;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--gpn-cyan-bright);
       padding: 8px 6px 2px;
     }
 
-    /* Mobile/Tablet Horizontal Swipe Strip with Subtle Right-Edge Fade Indicator */
     .dh-rail-wrap {
-      position: relative;
       min-width: 0;
     }
+
+    /* Mobile/Tablet: Preserve sticky docking from app.css + subtle right-edge fade hint */
     @media (max-width: 959px) {
       .dh-group-lbl { display: none; }
       .dh-rail-wrap::after {
         content: "";
         position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 9px;
-        width: 28px;
+        top: 4px;
+        right: 1px;
+        bottom: 12px;
+        width: 26px;
         pointer-events: none;
-        background: linear-gradient(90deg, rgba(5, 14, 29, 0) 0%, rgba(5, 14, 29, 0.92) 100%);
+        border-radius: 0 var(--gpn-radius) var(--gpn-radius) 0;
+        background: linear-gradient(90deg, rgba(7, 19, 38, 0) 0%, rgba(7, 19, 38, 0.94) 100%);
+      }
+      .dh-stage {
+        margin-top: 4px;
+      }
+      .dh-stage-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+      }
+      .dh-stage-actions .gpn-btn {
+        width: 100%;
+        justify-content: center;
       }
     }
 
@@ -60,7 +79,7 @@
 <body id="top">
 
   <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
+       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
        ======================================================================== -->
   <div id="gpnTopbarSlot"></div>
 
@@ -71,12 +90,12 @@
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
   <!-- ========================================================================
-       OPTION 1 DIGITAL INFO HUB STAGE (ZERO Redundant Shortcut Toolbar)
+       OPTION 1 DIGITAL INFO HUB STAGE (Zero Top Dead Space + Sticky Channel Strip)
        ======================================================================== -->
-  <main class="gpn-main" style="max-width:1180px">
+  <main class="gpn-main dh-main">
 
     <div class="gpn-digital-shell">
-      <!-- Sleek 4px Brick Channel Switcher (Mobile Swipe Strip / Desktop Left Rail) -->
+      <!-- Sleek 4px Brick Channel Switcher (Sticky Mobile Swipe Strip / Desktop Left Rail) -->
       <div class="dh-rail-wrap gpn-no-print">
         <nav class="gpn-channel-rail" id="channelRail" aria-label="Information Channels">
           <div class="gpn-skeleton gpn-skeleton-line" style="width:180px;height:40px"></div>
@@ -132,12 +151,13 @@
         'online-presence': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social'
       };
 
-      /* 1. Mount Unified Framed Sticky Topbar, 3-Zone Widgets, Marquee, Fixed Footer & SW */
+      /* 1. Mount Unified 2-Row Frameless Sticky Topbar, 3-Zone Widgets, Marquee, Footer & SW */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
       GPN.initWidgets('DIGITAL_HUB');
       GPN.initMarquee('gpnMarqueeBar');
       GPN.initFooter('gpnFooter');
       GPN.registerSW();
+      if (typeof GPN.syncTopbarHeightVar === 'function') GPN.syncTopbarHeightVar();
 
       function normalizeHashId(rawHash) {
         const clean = String(rawHash || '').replace(/^#\/?/, '').trim().toLowerCase();
@@ -178,6 +198,28 @@
         return OFFICIAL_WEBSITE_MAP[pid] || GPN.URLS.WEBSITE;
       }
 
+      /* Smoothly Center Active Channel Button Inside Horizontal Strip (Without Jumping Vertical Scroll) */
+      function centerActiveChannelBtn(instant) {
+        const rail = document.getElementById('channelRail');
+        if (!rail || window.innerWidth >= 960) return;
+        const activeBtn = rail.querySelector('.gpn-channel-btn.active');
+        if (!activeBtn) return;
+
+        const doScroll = () => {
+          const targetLeft = Math.max(
+            0,
+            activeBtn.offsetLeft - Math.round((rail.clientWidth - activeBtn.offsetWidth) / 2)
+          );
+          try {
+            rail.scrollTo({ left: targetLeft, behavior: instant ? 'auto' : 'smooth' });
+          } catch (e) {
+            rail.scrollLeft = targetLeft;
+          }
+        };
+
+        requestAnimationFrame(() => requestAnimationFrame(doScroll));
+      }
+
       function renderChannelRail() {
         const rail = document.getElementById('channelRail');
         const isHi = GPN.i18n.getLang() === 'hi';
@@ -214,13 +256,7 @@
           });
         });
 
-        /* Ensure active pill is smoothly scrolled into view on mobile horizontal strip */
-        const activeBtn = rail.querySelector('.gpn-channel-btn.active');
-        if (activeBtn && window.innerWidth < 960 && typeof activeBtn.scrollIntoView === 'function') {
-          try {
-            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          } catch (e) {}
-        }
+        centerActiveChannelBtn(true);
       }
 
       /* Apply Full-Page Admin Custom HTML/CSS/JS on Online Channels When Set in Admin */
@@ -243,7 +279,7 @@
         return true;
       }
 
-      /* Wire Interactive Elements Inside Injected Channel HTML (e.g., Department Contact Form) */
+      /* Wire Interactive Elements Inside Injected Channel HTML (Department Contact Form) */
       function wireChannelInteractiveElements(stage) {
         const contactForm = stage.querySelector('#gpnContactForm');
         if (contactForm && contactForm.dataset.gpnWired !== '1') {
@@ -287,7 +323,7 @@
             }
 
             submitBtn.disabled = true;
-            const origText = submitBtn.textContent;
+            const origHtml = submitBtn.innerHTML;
             submitBtn.textContent = 'Sending Enquiry...';
             statusEl.classList.add('gpn-hidden');
 
@@ -301,7 +337,7 @@
             }, { silentAuthRedirect: true });
 
             submitBtn.disabled = false;
-            submitBtn.textContent = origText;
+            submitBtn.innerHTML = origHtml;
 
             if (res.ok) {
               contactForm.reset();
@@ -311,7 +347,6 @@
                 esc((res.data && res.data.message) || ('Routed directly to ' + dept + '. We will respond during Office Hours (Mon–Sat 8:00 AM–10:00 PM | Sun 10:00 AM–8:00 PM).'));
               toast('Enquiry sent to ' + dept + '!', 'ok');
             } else {
-              /* Graceful fallback mailto link if backend route is not yet deployed */
               const mailHref = 'mailto:' + encodeURIComponent(dept) +
                 '?subject=' + encodeURIComponent('GPN Enquiry from ' + name) +
                 '&body=' + encodeURIComponent('Name: ' + name + '\nPhone: ' + (phone || '-') + '\nEmail: ' + (email || '-') + '\n\n' + message);
@@ -346,7 +381,8 @@
         GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);
       }
 
-      async function loadChannel(id) {
+      async function loadChannel(id, opts) {
+        opts = opts || {};
         if (!pages.length) return;
         const page = findPageById(id);
         if (!page) return;
@@ -355,6 +391,7 @@
         document.querySelectorAll('#channelRail [data-ch-id]').forEach((b) => {
           b.classList.toggle('active', String(b.dataset.chId || '').toLowerCase() === String(activeId).toLowerCase());
         });
+        centerActiveChannelBtn(Boolean(opts.instant));
 
         const isHi = GPN.i18n.getLang() === 'hi';
         const displayTitle = isHi ? (page.titleHi || page.title) : page.title;
@@ -387,20 +424,20 @@
           const iconSrc = resolveChannelIcon(page);
           const websiteUrl = resolveOfficialWebsiteUrl(page);
 
-          /* Option 1 Article Header: Title + Print / Save PDF + View on Official Website ↗ */
+          /* Uniform Sibling Buttons in Stage Header */
           stage.innerHTML =
             '<div class="dh-stage-head">' +
-            '<div class="dh-stage-title-wrap">' +
-            '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" data-fallback-key="' + esc(page.id) + '">' +
-            '<div>' +
-            '<h1 class="gpn-card-title" style="font-size:1.18rem">' + esc(displayTitle) + '</h1>' +
-            '<div class="dh-stage-meta">' + esc(displayGroup) + ' • Guided Path Noida</div>' +
-            '</div>' +
-            '</div>' +
-            '<div class="dh-stage-actions gpn-no-print">' +
-            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnPrintChannel">🖨️ ' + (isHi ? 'प्रिंट / PDF' : 'Print / Save PDF') + '</button>' +
-            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">🌐 ' + (isHi ? 'वेबसाइट पर देखें ↗' : 'View on Official Website ↗') + '</a>' +
-            '</div>' +
+              '<div class="dh-stage-title-wrap">' +
+                '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" data-fallback-key="' + esc(page.id) + '">' +
+                '<div>' +
+                  '<h1 class="gpn-card-title" style="font-size:1.14rem">' + esc(displayTitle) + '</h1>' +
+                  '<div class="dh-stage-meta">' + esc(displayGroup) + ' • Guided Path Noida</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="dh-stage-actions gpn-no-print">' +
+                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnPrintChannel">🖨️ ' + (isHi ? 'प्रिंट / PDF' : 'Print / Save PDF') + '</button>' +
+                '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">🌐 ' + (isHi ? 'वेबसाइट पर देखें ↗' : 'View on Website ↗') + '</a>' +
+              '</div>' +
             '</div>' +
             '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>';
 
@@ -411,7 +448,7 @@
 
           const articleEl = document.getElementById('activeChannelArticle');
 
-          /* Hydrate Online Channels Full-Page Admin HTML/CSS/JS Override (or Official 16-Channel Fallback) */
+          /* Hydrate Online Channels Full-Page Admin Override (or Official 16-Channel Logos) */
           if (isOnlineChannelsPage(page)) {
             const cached = GPN.getCachedPublicBundle();
             const overridden = applyOnlineChannelsAdminOverride(articleEl, cached);
@@ -433,6 +470,7 @@
           wireChannelInteractiveElements(stage);
           GPN.ui.sweepBrokenImages(stage);
           applyArticleLang();
+          if (typeof GPN.syncTopbarHeightVar === 'function') GPN.syncTopbarHeightVar();
         } catch (err) {
           stage.innerHTML =
             '<div class="gpn-alert gpn-alert-err">' + esc(err.message || 'Unable to load channel content.') + '</div>';
@@ -440,12 +478,12 @@
       }
 
       window.addEventListener('hashchange', () => {
-        loadChannel(getRequestedHashId());
+        loadChannel(getRequestedHashId(), { instant: false });
       });
 
       window.addEventListener('gpn:langchange', () => {
         renderChannelRail();
-        loadChannel(activeId);
+        loadChannel(activeId, { instant: true });
       });
 
       (async function boot() {
@@ -461,7 +499,7 @@
         const initialPage = findPageById(initialId);
         if (initialPage) activeId = initialPage.id;
         renderChannelRail();
-        loadChannel(activeId);
+        loadChannel(activeId, { instant: true });
       })();
     })();
   </script>

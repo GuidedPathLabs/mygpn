@@ -16,12 +16,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) -->
   <link rel="stylesheet" href="../assets/app.css">
 </head>
 <body id="top">
 
-  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
   <div id="gpnTopbarSlot"></div>
 
   <div class="gpn-main" style="max-width:960px">
@@ -30,20 +30,20 @@
         <div class="dh-stage-title-wrap">
           <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png" alt="Online Channels" data-fallback-key="online-channels">
           <div>
-            <h1 class="gpn-card-title" style="font-size:1.18rem">Online Channels</h1>
+            <h1 class="gpn-card-title" style="font-size:1.16rem">Online Channels</h1>
             <div class="gpn-muted" style="font-size:0.78rem">Verified Official Platforms • YouTube • WhatsApp • Social Directory</div>
           </div>
         </div>
         <div class="dh-stage-actions">
           <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#online-channels" data-i18n="back_hub">« Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/social" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/social" target="_blank" rel="noopener noreferrer">🌐 View on Website ↗</a>
         </div>
       </div>
 
       <!-- ====================================================================
            #gpnDigitalContent — Extracted Cleanly by digital/index.html
            Supports Full-Page Admin HTML/CSS/JS Override (#onlineChannelsCustomSlot)
-           OR Built-In Verified 14-Channel Directory (#onlineChannelsDefaultView)
+           OR Built-In Verified Official Channels Directory (#onlineChannelsDefaultView)
            ==================================================================== -->
       <main id="gpnDigitalContent" class="gpn-digital-article">
 
@@ -54,53 +54,55 @@
         <div id="onlineChannelsDefaultView">
 
           <!-- Intro Banner (Bilingual) -->
-          <div class="dh-info-box gold">
+          <div class="dh-info-box cyan">
             <div data-lang-block="en">
-              <h2 style="margin-bottom:4px">Official Online Channels Directory</h2>
-              <div class="gpn-muted">Connect, learn, and verify updates strictly through Guided Path Noida's official online platforms below.</div>
+              <h2>Official Online Channels Directory</h2>
+              <p style="margin:0">Connect, learn, and verify updates strictly through Guided Path Noida's official online platforms below.</p>
             </div>
             <div data-lang-block="hi" class="gpn-hidden">
-              <h2 style="margin-bottom:4px">आधिकारिक ऑनलाइन चैनल निर्देशिका</h2>
-              <div class="gpn-muted">नीचे दिए गए केवल गाइडेड पाथ नोएडा के सत्यापित डिजिटल और सोशल प्लेटफॉर्म से ही जुड़ें।</div>
+              <h2>आधिकारिक ऑनलाइन चैनल निर्देशिका</h2>
+              <p style="margin:0">नीचे दिए गए केवल गाइडेड पाथ नोएडा के सत्यापित डिजिटल और सोशल प्लेटफॉर्म से ही जुड़ें।</p>
             </div>
           </div>
 
-          <!-- 1. Core GPN Web & App Platforms -->
+          <!-- 1. Core GPN Web & App Platforms (Non-Clickable Titles Strictly Cyan) -->
           <h3>
             <span data-lang-block="en">1. Core GPN Learning &amp; Portal Platforms</span>
             <span data-lang-block="hi" class="gpn-hidden">1. प्रमुख GPN अध्ययन एवं पोर्टल प्लेटफॉर्म</span>
           </h3>
           <div class="gpn-grid gpn-grid-2">
-            <div class="dh-info-box">
-              <strong style="color:var(--gpn-amber-bright);display:block;margin-bottom:4px">
+            <div class="dh-info-box" style="margin:0;display:flex;flex-direction:column;gap:8px">
+              <h4 style="margin:0;font-size:1rem;font-weight:700;color:var(--gpn-cyan-bright)">
                 <span data-lang-block="en">🌐 Official Educational Website</span>
                 <span data-lang-block="hi" class="gpn-hidden">🌐 आधिकारिक शैक्षणिक वेबसाइट</span>
-              </strong>
-              <p class="gpn-muted" style="margin:0 0 10px;font-size:0.84rem">
+              </h4>
+              <p class="gpn-muted" style="margin:0;font-size:0.84rem">
                 <span data-lang-block="en">Free CBSE &amp; NCERT Notes, Chapter Solutions, Grammar Hubs, Practice Worksheets &amp; Student Q&amp;A.</span>
                 <span data-lang-block="hi" class="gpn-hidden">निःशुल्क CBSE व NCERT नोट्स, अध्याय समाधान, व्याकरण हब और अभ्यास वर्कशीट।</span>
               </p>
-              <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">www.GuidedPathNoida.in ↗</a>
+              <div style="margin-top:auto;padding-top:4px">
+                <a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">www.GuidedPathNoida.in ↗</a>
+              </div>
             </div>
 
-            <div class="dh-info-box">
-              <strong style="color:var(--gpn-amber-bright);display:block;margin-bottom:4px">
+            <div class="dh-info-box" style="margin:0;display:flex;flex-direction:column;gap:8px">
+              <h4 style="margin:0;font-size:1rem;font-weight:700;color:var(--gpn-cyan-bright)">
                 <span data-lang-block="en">📱 GPN Central HUB, Resources &amp; E-Store</span>
                 <span data-lang-block="hi" class="gpn-hidden">📱 GPN Central HUB, स्टडी हब व ई-स्टोर</span>
-              </strong>
-              <p class="gpn-muted" style="margin:0 0 10px;font-size:0.84rem">
+              </h4>
+              <p class="gpn-muted" style="margin:0;font-size:0.84rem">
                 <span data-lang-block="en">Student &amp; Parent Portals, Free Resources Hub, Online Assessments, Toppers Board &amp; Study E-Store.</span>
                 <span data-lang-block="hi" class="gpn-hidden">छात्र व अभिभावक पोर्टल, रिसोर्स हब, ऑनलाइन परीक्षा, टॉपर्स बोर्ड और ई-स्टोर।</span>
               </p>
-              <div class="gpn-grid gpn-grid-3" style="gap:6px">
-                <a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-btn-block" href="../resources.html">📚 Hubs</a>
-                <a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-btn-block" href="../estore.html">🛒 E-Store</a>
-                <a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-btn-block" href="../leaderboard.html">🏆 Toppers</a>
+              <div style="margin-top:auto;padding-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+                <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="../resources.html">📚 Hubs</a>
+                <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="../estore.html">🛒 E-Store</a>
+                <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="../leaderboard.html">🏆 Toppers</a>
               </div>
             </div>
           </div>
 
-          <!-- 2. All 14 Verified Official Social, Messaging & Maps Channels -->
+          <!-- 2. All 15 Verified Official Social, Messaging & Maps Channels (Real R2 /social/ Logos) -->
           <h3>
             <span data-lang-block="en">2. Official Video, WhatsApp, Social &amp; Maps Channels</span>
             <span data-lang-block="hi" class="gpn-hidden">2. आधिकारिक वीडियो, WhatsApp, सोशल और मैप्स चैनल</span>
@@ -110,107 +112,170 @@
             <span data-lang-block="hi" class="gpn-hidden">सीधे संबंधित ऐप या ब्राउज़र में खोलने के लिए किसी भी आधिकारिक चैनल कार्ड पर टैप करें:</span>
           </p>
 
-          <div class="dh-dept-grid">
+          <div class="gpn-social-card-grid">
             <!-- 1. YouTube – GPNPathshala -->
-            <a class="dh-dept-card" href="https://youtube.com/@GPNPathshala" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#FCA5A5;font-size:0.9rem">▶️ YouTube – GPNPathshala ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Free NCERT concept classes, board revision &amp; explainer videos (@GPNPathshala)</span>
+            <a class="gpn-social-card" href="https://youtube.com/@GPNPathshala" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/youtube.png" alt="YouTube" data-fallback-key="youtube" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">YouTube – GPNPathshala ↗</span>
+                <span class="gpn-social-card-desc">Free NCERT concept classes, board revision &amp; explainer videos (@GPNPathshala)</span>
+              </div>
             </a>
 
-            <!-- 2. WhatsApp Custom Link -->
-            <a class="dh-dept-card" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#6EE7B7;font-size:0.9rem">💬 WhatsApp Direct Chat ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Official WhatsApp Helpdesk &amp; Admission Enquiry (wa.me/guidedpathnoida)</span>
+            <!-- 2. WhatsApp Direct Chat -->
+            <a class="gpn-social-card" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="WhatsApp" data-fallback-key="whatsapp" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">WhatsApp Direct Chat ↗</span>
+                <span class="gpn-social-card-desc">Official WhatsApp Helpdesk &amp; Admission Enquiry (wa.me/guidedpathnoida)</span>
+              </div>
             </a>
 
-            <!-- 3. WhatsApp Channel -->
-            <a class="dh-dept-card" href="https://whatsapp.com/channel/0029VbC8KYkJ3jv2lSWsM434" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#6EE7B7;font-size:0.9rem">📢 WhatsApp Official Channel ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Follow instant study notes, exam alerts &amp; class announcements</span>
+            <!-- 3. WhatsApp Official Channel -->
+            <a class="gpn-social-card" href="https://whatsapp.com/channel/0029VbC8KYkJ3jv2lSWsM434" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/whatsapp-channel.png" alt="WhatsApp Channel" data-fallback-key="whatsapp-channel" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">WhatsApp Official Channel ↗</span>
+                <span class="gpn-social-card-desc">Follow instant study notes, exam alerts &amp; class announcements</span>
+              </div>
             </a>
 
-            <!-- 4. WhatsApp Catalogue -->
-            <a class="dh-dept-card" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#6EE7B7;font-size:0.9rem">📋 WhatsApp Course &amp; Fee Catalogue ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Browse offline batch plans, subjects &amp; study packs on WhatsApp</span>
+            <!-- 4. WhatsApp Course & Fee Catalogue -->
+            <a class="gpn-social-card" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="WhatsApp Catalogue" data-fallback-key="whatsapp-catalogue" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">WhatsApp Course &amp; Fee Catalogue ↗</span>
+                <span class="gpn-social-card-desc">Browse offline batch plans, subjects &amp; study packs on WhatsApp</span>
+              </div>
             </a>
 
-            <!-- 5. Facebook Page -->
-            <a class="dh-dept-card" href="https://www.facebook.com/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#93C5FD;font-size:0.9rem">📘 Facebook Official Page ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Academic updates, highlights &amp; parent notices (@GuidedPathNoida)</span>
+            <!-- 5. Facebook Official Page -->
+            <a class="gpn-social-card" href="https://www.facebook.com/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/facebook.png" alt="Facebook" data-fallback-key="facebook" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Facebook Official Page ↗</span>
+                <span class="gpn-social-card-desc">Academic updates, highlights &amp; parent notices (@GuidedPathNoida)</span>
+              </div>
             </a>
 
-            <!-- 6. Facebook Group -->
-            <a class="dh-dept-card" href="https://www.facebook.com/share/g/1DtRC5rRKk/" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#93C5FD;font-size:0.9rem">👥 Facebook Learning Community Group ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Join student &amp; parent academic discussions and resource sharing</span>
+            <!-- 6. Facebook Learning Community Group -->
+            <a class="gpn-social-card" href="https://www.facebook.com/share/g/1DtRC5rRKk/" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/facebook-group.png" alt="Facebook Group" data-fallback-key="facebook-group" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Facebook Community Group ↗</span>
+                <span class="gpn-social-card-desc">Join student &amp; parent academic discussions and resource sharing</span>
+              </div>
             </a>
 
             <!-- 7. Facebook Messenger -->
-            <a class="dh-dept-card" href="https://m.me/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#93C5FD;font-size:0.9rem">✉️ Facebook Messenger ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Direct message Guided Path Noida via Messenger (m.me/GuidedPathNoida)</span>
+            <a class="gpn-social-card" href="https://m.me/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/facebook-messenger.png" alt="Facebook Messenger" data-fallback-key="messenger" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Facebook Messenger ↗</span>
+                <span class="gpn-social-card-desc">Direct message Guided Path Noida via Messenger (m.me/GuidedPathNoida)</span>
+              </div>
             </a>
 
-            <!-- 8. Instagram Page -->
-            <a class="dh-dept-card" href="https://www.instagram.com/GuidedPathNoida/" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#F9A8D4;font-size:0.9rem">📸 Instagram Official Page ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Quick study reels, formula cards &amp; campus updates (@GuidedPathNoida)</span>
+            <!-- 8. Instagram Official Page -->
+            <a class="gpn-social-card" href="https://www.instagram.com/GuidedPathNoida/" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/instagram.png" alt="Instagram" data-fallback-key="instagram" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Instagram Official Page ↗</span>
+                <span class="gpn-social-card-desc">Quick study reels, formula cards &amp; campus updates (@GuidedPathNoida)</span>
+              </div>
             </a>
 
-            <!-- 9. Instagram DM -->
-            <a class="dh-dept-card" href="https://ig.me/m/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#F9A8D4;font-size:0.9rem">💌 Instagram Direct Message (DM) ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Message our academic &amp; student desk directly on Instagram</span>
+            <!-- 9. Instagram Direct Message (DM) -->
+            <a class="gpn-social-card" href="https://ig.me/m/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/instagram-messenger.png" alt="Instagram DM" data-fallback-key="instagram-dm" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Instagram Direct Message ↗</span>
+                <span class="gpn-social-card-desc">Message our academic &amp; student desk directly on Instagram</span>
+              </div>
             </a>
 
             <!-- 10. Threads -->
-            <a class="dh-dept-card" href="https://www.threads.com/@guidedpathnoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#E2E8F0;font-size:0.9rem">🧵 Threads (@guidedpathnoida) ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Daily bite-sized study tips, exam reminders &amp; announcements</span>
+            <a class="gpn-social-card" href="https://www.threads.com/@guidedpathnoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/threads.png" alt="Threads" data-fallback-key="threads" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Threads (@guidedpathnoida) ↗</span>
+                <span class="gpn-social-card-desc">Daily bite-sized study tips, exam reminders &amp; announcements</span>
+              </div>
             </a>
 
             <!-- 11. X (Twitter) -->
-            <a class="dh-dept-card" href="https://x.com/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#BAE6FD;font-size:0.9rem">𝕏 X (Twitter) — @GuidedPathNoida ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Official CBSE exam updates, study threads &amp; institutional news</span>
+            <a class="gpn-social-card" href="https://x.com/GuidedPathNoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/x.png" alt="X" data-fallback-key="x" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">X (Twitter) — @GuidedPathNoida ↗</span>
+                <span class="gpn-social-card-desc">Official CBSE exam updates, study threads &amp; institutional news</span>
+              </div>
             </a>
 
             <!-- 12. Pinterest -->
-            <a class="dh-dept-card" href="https://www.pinterest.com/guidedpathnoida" target="_blank" rel="noopener noreferrer">
-              <strong style="color:#FDA4AF;font-size:0.9rem">📌 Pinterest (@guidedpathnoida) ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Visual mind-maps, formula charts, diagrams &amp; revision boards</span>
+            <a class="gpn-social-card" href="https://www.pinterest.com/guidedpathnoida" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/pinterest.png" alt="Pinterest" data-fallback-key="pinterest" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Pinterest (@guidedpathnoida) ↗</span>
+                <span class="gpn-social-card-desc">Visual mind-maps, formula charts, diagrams &amp; revision boards</span>
+              </div>
             </a>
 
-            <!-- 13. Google Reviews -->
-            <a class="dh-dept-card" href="https://g.page/r/CbA8pKQuca8nEAE/review" target="_blank" rel="noopener noreferrer">
-              <strong style="color:var(--gpn-amber-bright);font-size:0.9rem">⭐ Google Reviews (Share Feedback) ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Rate &amp; review Guided Path Noida on Google Business Profile</span>
+            <!-- 13. Google Business Profile -->
+            <a class="gpn-social-card" href="https://share.google/C3RqTNRv2CsBG7jLc" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/google-business-profile.png" alt="Google Business Profile" data-fallback-key="google-business" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Google Business Profile ↗</span>
+                <span class="gpn-social-card-desc">Official center listing, verified photos &amp; timings on Google</span>
+              </div>
             </a>
 
-            <!-- 14. Google Maps / Directions -->
-            <a class="dh-dept-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.6195391,77.3673361" target="_blank" rel="noopener noreferrer">
-              <strong style="color:var(--gpn-cyan-bright);font-size:0.9rem">🧭 Google Maps / Directions ↗</strong>
-              <span class="gpn-muted" style="font-size:0.78rem">Turn-by-turn navigation to Sector 62, Nawada, Noida 201301</span>
+            <!-- 14. Google Reviews -->
+            <a class="gpn-social-card" href="https://g.page/r/CbA8pKQuca8nEAE/review" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/google-reviews.png" alt="Google Reviews" data-fallback-key="google-reviews" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Google Reviews (Share Feedback) ↗</span>
+                <span class="gpn-social-card-desc">Rate &amp; review Guided Path Noida on Google Business Profile</span>
+              </div>
+            </a>
+
+            <!-- 15. Google Maps / Directions -->
+            <a class="gpn-social-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.6195391,77.3673361" target="_blank" rel="noopener noreferrer">
+              <img class="dh-channel-logo" src="https://assets.guidedpathnoida.in/social/google-maps.png" alt="Google Maps" data-fallback-key="google-maps" loading="lazy" decoding="async">
+              <div style="min-width:0">
+                <span class="gpn-social-card-title">Google Maps / Directions ↗</span>
+                <span class="gpn-social-card-desc">Turn-by-turn navigation to Sector 62, Nawada, Noida 201301</span>
+              </div>
             </a>
           </div>
 
-          <!-- Quick Internal Navigation Links -->
-          <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#contact">✉️ Department Email &amp; Contact Form »</a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" href="./index.html#locate">📍 Interactive Map &amp; Center Address »</a>
+          <!-- Uniform Quick Internal Navigation Links -->
+          <div class="gpn-btn-pair gpn-mt">
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">✉️ Department Email &amp; Contact Form »</a>
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate"><img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/google-maps.png" alt="" data-fallback-key="google-maps" loading="lazy" decoding="async"> Interactive Map &amp; Address »</a>
           </div>
 
           <!-- Security & Anti-Impersonation Notice -->
           <div class="dh-info-box cyan gpn-mt">
             <div data-lang-block="en">
-              <strong style="color:var(--gpn-cyan-bright)">🔒 Security &amp; Verification Notice:</strong> Guided Path Noida never asks for your portal password, bank OTP, or UPI PIN on social media or WhatsApp. Always sign in directly at <strong>my.guidedpathnoida.in</strong>.<br>
-              <span class="gpn-muted" style="font-size:0.8rem">Office Hours: Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM</span>
+              <h3 style="margin-top:0;margin-bottom:6px">🔒 Security &amp; Verification Notice</h3>
+              <p style="margin:0 0 8px;font-size:0.86rem">
+                Guided Path Noida never asks for your portal password, bank OTP, or UPI PIN on social media or WhatsApp. Always sign in directly at <strong>my.guidedpathnoida.in</strong>.
+              </p>
+              <ul class="gpn-arrow-list" style="font-size:0.83rem">
+                <li><strong>Mon–Sat:</strong> 8:00 AM – 10:00 PM</li>
+                <li><strong>Sunday:</strong> 10:00 AM – 8:00 PM</li>
+              </ul>
             </div>
             <div data-lang-block="hi" class="gpn-hidden">
-              <strong style="color:var(--gpn-cyan-bright)">🔒 सुरक्षा चेतावनी:</strong> गाइडेड पाथ नोएडा कभी भी सोशल मीडिया या व्हाट्सएप पर आपका पासवर्ड, बैंक OTP या UPI PIN नहीं पूछता। हमेशा सीधे <strong>my.guidedpathnoida.in</strong> पर ही लॉगिन करें।<br>
-              <span class="gpn-muted" style="font-size:0.8rem">कार्यालय समय: सोम–शनि: सुबह 8:00 – रात 10:00 | रविवार: सुबह 10:00 – रात 8:00</span>
+              <h3 style="margin-top:0;margin-bottom:6px">🔒 सुरक्षा एवं सत्यापन चेतावनी</h3>
+              <p style="margin:0 0 8px;font-size:0.86rem">
+                गाइडेड पाथ नोएडा कभी भी सोशल मीडिया या व्हाट्सएप पर आपका पासवर्ड, बैंक OTP या UPI PIN नहीं पूछता। हमेशा सीधे <strong>my.guidedpathnoida.in</strong> पर ही लॉगिन करें।
+              </p>
+              <ul class="gpn-arrow-list" style="font-size:0.83rem">
+                <li><strong>सोम–शनि:</strong> सुबह 8:00 – रात 10:00</li>
+                <li><strong>रविवार:</strong> सुबह 10:00 – रात 8:00</li>
+              </ul>
             </div>
           </div>
 

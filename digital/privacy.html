@@ -16,12 +16,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) -->
   <link rel="stylesheet" href="../assets/app.css">
 </head>
 <body id="top">
 
-  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
   <div id="gpnTopbarSlot"></div>
 
   <div class="gpn-main" style="max-width:960px">
@@ -30,13 +30,13 @@
         <div class="dh-stage-title-wrap">
           <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png" alt="Privacy Policy" data-fallback-key="info-privacy">
           <div>
-            <h1 class="gpn-card-title" style="font-size:1.18rem">Privacy Policy</h1>
+            <h1 class="gpn-card-title" style="font-size:1.16rem">Privacy Policy</h1>
             <div class="gpn-muted" style="font-size:0.78rem">Minor-PII Protection • Zero Data Resale • Session &amp; Payment Security</div>
           </div>
         </div>
         <div class="dh-stage-actions">
           <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#privacy" data-i18n="back_hub">« Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/privacy" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/privacy" target="_blank" rel="noopener noreferrer">🌐 View on Website ↗</a>
         </div>
       </div>
 
@@ -47,9 +47,9 @@
 
         <!-- ENGLISH CONTENT -->
         <div data-lang-block="en">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">Privacy Policy</h2>
-            <div class="gpn-muted">Effective Date: 01-Apr-2026 • Applies to GPN Central HUB (my.guidedpathnoida.in) &amp; GPN Study E-Store</div>
+          <div class="dh-info-box cyan">
+            <h2>Privacy Policy</h2>
+            <p class="gpn-muted" style="margin:0">Effective Date: 01-Apr-2026 • Applies to GPN Central HUB (my.guidedpathnoida.in) &amp; GPN Study E-Store</p>
           </div>
 
           <p>
@@ -65,13 +65,13 @@
 
           <h3>2. Strict Minor-Student Privacy Protection</h3>
           <ul class="gpn-arrow-list">
-            <li>Public pages such as the <a href="../leaderboard.html"><strong>Hall of Excellence Leaderboards</strong></a> display only masked display names (e.g., First Name + Last Initial), Class, School, and Merit Score %. <strong>Zero phone numbers, emails, addresses, Student IDs, or fee details</strong> are ever exposed on any public endpoint.</li>
+            <li>Public pages such as the <a href="../leaderboard.html">Hall of Excellence Leaderboards</a> display only masked display names (e.g., First Name + Last Initial), Class, School, and Merit Score %. <strong>Zero phone numbers, emails, addresses, Student IDs, or fee details</strong> are ever exposed on any public endpoint.</li>
             <li>Direct WhatsApp faculty support contacts are visible strictly after authenticated Student or Parent sign-in inside the portal.</li>
           </ul>
 
           <h3>3. Security &amp; Session Controls</h3>
           <ul class="gpn-arrow-list">
-            <li><strong>Password Protection:</strong> Passwords are stored exclusively as salted multi-round SHA-256 cryptographic hashes. Temporary onboarding codes are automatically wiped the moment a user sets their personal password.</li>
+            <li><strong>Password Protection:</strong> Passwords are stored exclusively as salted cryptographic hashes. Temporary onboarding codes are automatically wiped the moment a user sets their personal password.</li>
             <li><strong>Session-Scoped Browser Storage:</strong> Active login tokens and shopping carts are kept strictly inside browser <code>sessionStorage</code> (never permanent <code>localStorage</code>) and are wiped automatically on logout or account switch.</li>
             <li><strong>Private Digital Downloads:</strong> Paid <a href="../estore.html">GPN E-Store</a> PDFs and Online Study Materials are hosted in a private storage bucket and delivered only via short-lived, cryptographically signed expiring links.</li>
           </ul>
@@ -83,20 +83,24 @@
 
           <h3>5. Profile Updates, Corrections &amp; Privacy Requests</h3>
           <p>
-            Parents and E-Store customers can update their email or mobile number directly via the in-app <strong>Profile</strong> menu. Students can update their own email and password while Parent Mobile stays protected. For data corrections, deletion requests, or privacy inquiries, email <a href="mailto:support@guidedpathnoida.in">support@guidedpathnoida.in</a> / <a href="mailto:admin@guidedpathnoida.in">admin@guidedpathnoida.in</a> or reach out via <a href="./index.html#contact">Contact Us</a> during Office Hours (<strong>Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM</strong>).
+            Parents and E-Store customers can update their email or mobile number directly via the in-app <strong>Profile</strong> menu. Students can update their own email and password while Parent Mobile stays protected. For data corrections, deletion requests, or privacy inquiries, email <a href="mailto:support@guidedpathnoida.in">support@guidedpathnoida.in</a> / <a href="mailto:admin@guidedpathnoida.in">admin@guidedpathnoida.in</a> or reach out via <a href="./index.html#contact">Contact Us</a> during Office Hours:
           </p>
+          <ul class="gpn-arrow-list" style="margin-bottom:12px;font-size:0.87rem">
+            <li><strong>Mon–Sat:</strong> 8:00 AM – 10:00 PM</li>
+            <li><strong>Sunday:</strong> 10:00 AM – 8:00 PM</li>
+          </ul>
 
-          <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#contact">✉️ Contact Privacy &amp; Support Desk »</a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 Read Refund &amp; Cancellation Policy »</a>
+          <div class="gpn-btn-pair gpn-mt">
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">✉️ Privacy &amp; Support Desk »</a>
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">📜 Refund &amp; Cancellation Policy »</a>
           </div>
         </div>
 
         <!-- HINDI CONTENT -->
         <div data-lang-block="hi" class="gpn-hidden">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">गोपनीयता नीति (Privacy Policy)</h2>
-            <div class="gpn-muted">प्रभावी तिथि: 01-Apr-2026 • GPN Central HUB (my.guidedpathnoida.in) एवं GPN ई-स्टोर</div>
+          <div class="dh-info-box cyan">
+            <h2>गोपनीयता नीति (Privacy Policy)</h2>
+            <p class="gpn-muted" style="margin:0">प्रभावी तिथि: 01-Apr-2026 • GPN Central HUB (my.guidedpathnoida.in) एवं GPN ई-स्टोर</p>
           </div>
 
           <p>
@@ -112,13 +116,13 @@
 
           <h3>2. छात्रों की निजी जानकारी की कड़ी सुरक्षा</h3>
           <ul class="gpn-arrow-list">
-            <li>सार्वजनिक <a href="../leaderboard.html"><strong>हॉल ऑफ़ एक्सीलेंस लीडरबोर्ड</strong></a> पर केवल छात्र का संक्षिप्त नाम, कक्षा, स्कूल और मेरिट प्रतिशत दिखता है — मोबाइल नंबर, ईमेल, पता, Student ID या फीस की जानकारी कभी सार्वजनिक नहीं की जाती।</li>
+            <li>सार्वजनिक <a href="../leaderboard.html">हॉल ऑफ़ एक्सीलेंस लीडरबोर्ड</a> पर केवल छात्र का संक्षिप्त नाम, कक्षा, स्कूल और मेरिट प्रतिशत दिखता है — मोबाइल नंबर, ईमेल, पता, Student ID या फीस की जानकारी कभी सार्वजनिक नहीं की जाती।</li>
             <li>शिक्षकों के प्रत्यक्ष WhatsApp सहायता संपर्क केवल प्रमाणित छात्र या अभिभावक लॉगिन के बाद ही दिखाई देते हैं।</li>
           </ul>
 
           <h3>3. सुरक्षा और सेशन नियंत्रण</h3>
           <ul class="gpn-arrow-list">
-            <li><strong>पासवर्ड सुरक्षा:</strong> सभी पासवर्ड सुरक्षित एन्क्रिप्टेड (Salted SHA-256) रूप में संग्रहीत रहते हैं। निजी पासवर्ड सेट करते ही अस्थायी ऑनबोर्डिंग कोड स्वतः हट जाता है।</li>
+            <li><strong>पासवर्ड सुरक्षा:</strong> सभी पासवर्ड सुरक्षित एन्क्रिप्टेड रूप में संग्रहीत रहते हैं। निजी पासवर्ड सेट करते ही अस्थायी ऑनबोर्डिंग कोड स्वतः हट जाता है।</li>
             <li><strong>सेशन-सीमित स्टोरेज:</strong> सक्रिय लॉगिन टोकन और कार्ट केवल ब्राउज़र <code>sessionStorage</code> में रहते हैं और लॉगआउट या खाता बदलने पर तुरंत साफ हो जाते हैं।</li>
             <li><strong>निजी डिजिटल डाउनलोड:</strong> <a href="../estore.html">GPN E-Store</a> की पेड PDF और अध्ययन सामग्री निजी स्टोरेज में सुरक्षित रहती है और केवल सीमित समय के हस्ताक्षरित डाउनलोड लिंक से ही खुलती है।</li>
           </ul>
@@ -130,12 +134,16 @@
 
           <h3>5. प्रोफ़ाइल अपडेट और डेटा सुधार अनुरोध</h3>
           <p>
-            अभिभावक और ई-स्टोर उपयोगकर्ता ऐप के <strong>Profile</strong> विकल्प से अपना ईमेल व मोबाइल अपडेट कर सकते हैं। छात्र अपना ईमेल व पासवर्ड बदल सकते हैं जबकि अभिभावक का मोबाइल सुरक्षित रहता है। किसी भी डेटा सुधार या गोपनीयता सहायता के लिए कार्यालय समय (<strong>सोम–शनि: सुबह 8:00 – रात 10:00 | रविवार: सुबह 10:00 – रात 8:00</strong>) में <a href="mailto:support@guidedpathnoida.in">support@guidedpathnoida.in</a> / <a href="mailto:admin@guidedpathnoida.in">admin@guidedpathnoida.in</a> पर ईमेल करें या <a href="./index.html#contact">संपर्क करें</a> पेज का उपयोग करें।
+            अभिभावक और ई-स्टोर उपयोगकर्ता ऐप के <strong>Profile</strong> विकल्प से अपना ईमेल व मोबाइल अपडेट कर सकते हैं। छात्र अपना ईमेल व पासवर्ड बदल सकते हैं जबकि अभिभावक का मोबाइल सुरक्षित रहता है। किसी भी डेटा सुधार या गोपनीयता सहायता के लिए कार्यालय समय में <a href="mailto:support@guidedpathnoida.in">support@guidedpathnoida.in</a> / <a href="mailto:admin@guidedpathnoida.in">admin@guidedpathnoida.in</a> पर ईमेल करें या <a href="./index.html#contact">संपर्क करें</a> पेज का उपयोग करें:
           </p>
+          <ul class="gpn-arrow-list" style="margin-bottom:12px;font-size:0.87rem">
+            <li><strong>सोम–शनि:</strong> सुबह 8:00 – रात 10:00</li>
+            <li><strong>रविवार:</strong> सुबह 10:00 – रात 8:00</li>
+          </ul>
 
-          <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#contact">✉️ सहायता व गोपनीयता डेस्क »</a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 रिफंड और रद्दीकरण नीति पढ़ें »</a>
+          <div class="gpn-btn-pair gpn-mt">
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">✉️ सहायता व गोपनीयता डेस्क »</a>
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">📜 रिफंड और रद्दीकरण नीति »</a>
           </div>
         </div>
 

@@ -16,12 +16,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.1) -->
   <link rel="stylesheet" href="../assets/app.css">
 </head>
 <body id="top">
 
-  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
   <div id="gpnTopbarSlot"></div>
 
   <div class="gpn-main" style="max-width:960px">
@@ -30,13 +30,13 @@
         <div class="dh-stage-title-wrap">
           <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png" alt="Online Exam Rules" data-fallback-key="info-exam-rules">
           <div>
-            <h1 class="gpn-card-title" style="font-size:1.18rem">Online Exam Rules</h1>
+            <h1 class="gpn-card-title" style="font-size:1.16rem">Online Exam Rules</h1>
             <div class="gpn-muted" style="font-size:0.78rem">Dual-Window Tokens • Answer Uploads • Strict No Auto-Refund • 90-Day Rule</div>
           </div>
         </div>
         <div class="dh-stage-actions">
           <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#exam-rules" data-i18n="back_hub">« Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">🌐 View on Website ↗</a>
         </div>
       </div>
 
@@ -47,9 +47,9 @@
 
         <!-- ENGLISH CONTENT -->
         <div data-lang-block="en">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">Online Exam Rules &amp; Dual-Window Protocol</h2>
-            <div class="gpn-muted">Applies to All GPN Online Assessments • Strict Isolation • Transparent Evaluation</div>
+          <div class="dh-info-box cyan">
+            <h2>Online Exam Rules &amp; Dual-Window Protocol</h2>
+            <p class="gpn-muted" style="margin:0">Applies to All GPN Online Assessments • Strict Isolation • Transparent Evaluation</p>
           </div>
 
           <h3>1. Eligibility &amp; Programme Access</h3>
@@ -74,7 +74,7 @@
           </ul>
 
           <h3>4. Exam Fee, Prepaid Bundles &amp; Strict No Auto-Refund Rule</h3>
-          <div class="gpn-alert gpn-alert-warn">
+          <div class="dh-info-box cyan">
             <strong>Mandatory Policy Acceptance:</strong> Before unlocking any online test, students must confirm acceptance of GPN's <strong>No Auto-Refund Policy</strong>. If an exam attempt is missed, failed, abandoned, or expired across both windows, the deducted exam fee is <strong>NOT refunded</strong>. Read full terms in <a href="./index.html#refunds">Refund &amp; Cancellation Policy</a>.
           </div>
           <ul class="gpn-arrow-list">
@@ -88,17 +88,17 @@
             <li><strong>90-Day Online Inactivity Policy:</strong> To keep active rosters accurate, <em>Online-Only</em> student accounts with <strong>90 consecutive days of zero exam activity</strong> receive a portal warning from Days 83–90 and are automatically paused on Day 90. Paused students can tap <strong>Request Reactivation</strong> directly on the <a href="../login.html?role=student">Login Screen</a> anytime to alert Admin.</li>
           </ul>
 
-          <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=student">🎓 Open Student Portal »</a>
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 Read Refund &amp; Cancellation Policy »</a>
+          <div class="gpn-btn-pair gpn-mt">
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm" href="../login.html?role=student">🎓 Open Student Portal »</a>
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">📜 Refund &amp; Cancellation Policy »</a>
           </div>
         </div>
 
         <!-- HINDI CONTENT -->
         <div data-lang-block="hi" class="gpn-hidden">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">ऑनलाइन परीक्षा नियम और डुअल-विंडो प्रोटोकॉल</h2>
-            <div class="gpn-muted">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम • निष्पक्ष मूल्यांकन</div>
+          <div class="dh-info-box cyan">
+            <h2>ऑनलाइन परीक्षा नियम और डुअल-विंडो प्रोटोकॉल</h2>
+            <p class="gpn-muted" style="margin:0">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम • निष्पक्ष मूल्यांकन</p>
           </div>
 
           <h3>1. पात्रता और प्रोग्राम</h3>
@@ -122,7 +122,7 @@
           </ul>
 
           <h3>4. परीक्षा शुल्क और नो ऑटो-रिफंड नीति</h3>
-          <div class="gpn-alert gpn-alert-warn">
+          <div class="dh-info-box cyan">
             <strong>कठोर नो ऑटो-रिफंड नियम:</strong> यदि दोनों विंडो में परीक्षा छूट जाती है, समय समाप्त हो जाता है या छात्र अधूरा छोड़ देता है, तो कटा हुआ परीक्षा शुल्क <strong>वापस (Refund) नहीं किया जाएगा</strong>। विस्तृत नियम <a href="./index.html#refunds">रिफंड नीति</a> में पढ़ें।
           </div>
           <ul class="gpn-arrow-list">
@@ -136,9 +136,9 @@
             <li><strong>90-दिन नियम:</strong> लगातार <strong>90 दिन</strong> तक कोई ऑनलाइन परीक्षा गतिविधि न होने पर <em>Online-Only</em> खाता अस्थायी रूप से रुक जाता है (83–90 दिन के बीच चेतावनी दिखती है)। रुके हुए खाते को <a href="../login.html?role=student">लॉगिन पेज</a> पर <strong>Request Reactivation</strong> से पुनः सक्रिय कराने का अनुरोध भेजा जा सकता है।</li>
           </ul>
 
-          <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=student">🎓 छात्र पोर्टल खोलें »</a>
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#refunds">📜 रिफंड और रद्दीकरण नीति पढ़ें »</a>
+          <div class="gpn-btn-pair gpn-mt">
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm" href="../login.html?role=student">🎓 छात्र पोर्टल खोलें »</a>
+            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">📜 रिफंड और रद्दीकरण नीति »</a>
           </div>
         </div>
 
