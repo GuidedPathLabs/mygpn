@@ -1,8 +1,9 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.2 — UI Polish Hotfix)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.3 — Domino Fill-Mode Tactile Press Fix)
  * File: gpn-hub/assets/app.css
  *
- * HOTFIX v2026.5.2:
+ * HOTFIX v2026.5.3:
+ * - Fixed .gpn-domino animation-fill-mode (both -> backwards) so the 4 main Portal/Resource cards & YouTube bar release transform after landing and compress 5px cleanly on tap/click
  * - Unified .gpn-btn-back to Obsidian-Navy + Cyan rim (zero purple/indigo clash)
  * - Option A Topbar: Full readable Brand + Tagline + Help in Row 1; [EN|हिन्दी] + 5 icons in Row 2
  * - Install bar tagline moved cleanly INSIDE .gpn-install-btn as a stacked 2-line label
@@ -1186,8 +1187,13 @@ a:hover {
 
 /* ============================================================================
  * 07. PAINT-READY BOLD ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH SYNC)
+ *     CRITICAL: Uses `backwards` fill-mode ONLY (never `both`/`forwards`) so
+ *     completed animations release `transform` completely, preserving 100%
+ *     tactile :hover lift and 5px :active / .is-pressed push-down compression
+ *     on the 4 main Portal/Resources cards & YouTube bar.
  * ============================================================================ */
-.gpn-domino {
+html:not(.gpn-anim-ready) .gpn-domino,
+html.gpn-splash-active .gpn-domino {
   opacity: 0;
   will-change: transform, opacity;
   transform: perspective(900px) translate3d(0, 72px, 0) rotateX(8deg) scale(0.92);
@@ -1203,7 +1209,7 @@ html.gpn-splash-active .gpn-sheen::after {
 }
 
 html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino {
-  animation: gpnBoldMobileDrop 0.76s var(--gpn-spring) both;
+  animation: gpnBoldMobileDrop 0.76s var(--gpn-spring) backwards;
   animation-delay: calc(var(--domino-i, 0) * 130ms + 40ms);
 }
 
@@ -1248,10 +1254,12 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-right {
 }
 
 @media (min-width: 640px) {
-  .gpn-domino.gpn-domino-left {
+  html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-left,
+  html.gpn-splash-active .gpn-domino.gpn-domino-left {
     transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92);
   }
-  .gpn-domino.gpn-domino-right {
+  html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-right,
+  html.gpn-splash-active .gpn-domino.gpn-domino-right {
     transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92);
   }
   html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-left {
@@ -1298,7 +1306,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-right {
   transform: translateX(-135%);
 }
 html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
-  animation: gpnLandingSheen 0.95s var(--gpn-ease) both;
+  animation: gpnLandingSheen 0.95s var(--gpn-ease) backwards;
   animation-delay: calc(var(--domino-i, 0) * 130ms + 460ms);
 }
 @keyframes gpnLandingSheen {
@@ -1307,8 +1315,9 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 @media (hover: hover) {
-  .gpn-sheen:hover::after {
-    animation: gpnHoverSheen 0.72s var(--gpn-ease) forwards;
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen:hover::after {
+    animation: gpnHoverSheen 0.72s var(--gpn-ease) backwards;
+    animation-delay: 0ms;
   }
 }
 @keyframes gpnHoverSheen {
@@ -1453,7 +1462,9 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 .gpn-portal-card:active,
-.gpn-portal-card.is-pressed {
+.gpn-portal-card.is-pressed,
+.gpn-portal-card.is-spotlight:active,
+.gpn-portal-card.is-spotlight.is-pressed {
   transform: translateY(5px) scale(0.955);
   border-color: var(--gpn-cyan-bright);
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset), 0 0 18px rgba(56, 189, 248, 0.36);
@@ -1772,7 +1783,9 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-qlink-card:hover .gpn-qlink-chev { transform: translateX(4px); color: var(--gpn-amber-bright); }
 }
 .gpn-qlink-card:active,
-.gpn-qlink-card.is-pressed {
+.gpn-qlink-card.is-pressed,
+.gpn-qlink-card.is-spotlight:active,
+.gpn-qlink-card.is-spotlight.is-pressed {
   transform: translateY(5px) scale(0.955);
   border-color: var(--gpn-cyan-bright);
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
