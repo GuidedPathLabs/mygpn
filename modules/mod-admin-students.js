@@ -1,14 +1,16 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Clean Student Cards)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.6 — Receipts & Undo Pay)
  * Module: admin-students (mod-admin-students.js)
  * Clean Compact Student Cards (built for 200+ students: Monthly Income KPI +
  * Active/Inactive/Total strip + Search/+Add + Collapsible Filters + crisp
- * 3-line cards: ID & Name | Class · Joined · Mobile | Due/Late + Mark Paid +
- * Remove), Tap-to-Open Unified 360° Command Popup (Profile & Actions, Academic
- * Performance & Badges, Fee Ledger, E-Store Purchases & Wallet + Pure-White PDF),
- * Single-ID Elevation Flow 3, 3-Layer Bulk Register (20 rows/call + Undo Batch),
- * Parents & Bilingual Note Presets (NPxxxx), E-Store Customers (U0001+) CRUD,
- * Forever-Protected Contact Directory (C0001+) + Alumni Import, Promotion Roster.
+ * 3-line cards: ID & Name | Class · Joined · Mobile | Due:Xd/Late:Xd or Paid
+ * + Mark Paid / Receipt PDF / Click-Paid-to-Reverse + Remove), Tap-to-Open
+ * Unified 360° Command Popup (Profile & Actions, Academic Performance & Badges,
+ * Fee Ledger with Print Receipt PDF & Reverse, E-Store Purchases & Wallet +
+ * Pure-White 360° PDF), Single-ID Elevation Flow 3, 3-Layer Bulk Register
+ * (20 rows/call + Undo Batch), Parents & Bilingual Note Presets (NPxxxx),
+ * E-Store Customers (U0001+) CRUD, Forever-Protected Contact Directory (C0001+)
+ * + Alumni Import, Annual Promotion Roster.
  * ============================================================================ */
 
 (function () {
@@ -78,8 +80,11 @@
       '.gpn-stu-detail-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.22);}',
       '.gpn-stu-detail-actions .gpn-btn{white-space:nowrap;}',
       '.gpn-badge-row{padding:9px 11px;border-radius:4px;background:rgba(8,22,42,0.82);border:1px solid rgba(56,189,248,0.24);margin-bottom:7px;}',
-      '#stModBody .gpn-table td .gpn-btn{white-space:nowrap;flex-shrink:0;}',
-      '#stModBody .gpn-table td .gpn-flex{flex-wrap:nowrap;gap:6px;}',
+      '.gpn-reason-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}',
+      '.gpn-reason-chip{padding:4px 9px;border-radius:4px;border:1px solid rgba(56,189,248,0.34);background:rgba(14,35,68,0.8);color:#CBD5E1;font-size:0.74rem;cursor:pointer;}',
+      '.gpn-reason-chip:hover{border-color:#38BDF8;color:#7DD3FC;}',
+      '#stModBody .gpn-table td .gpn-btn,#gpnModalBody .gpn-table td .gpn-btn{white-space:nowrap;flex-shrink:0;}',
+      '#stModBody .gpn-table td .gpn-flex,#gpnModalBody .gpn-table td .gpn-flex{flex-wrap:nowrap;gap:6px;align-items:center;}',
       '@media (max-width:600px){',
       '  .gpn-sc-search-row{flex-wrap:wrap;}',
       '  .gpn-sc-search-row .gpn-input{flex:1 1 180px;}',
@@ -134,18 +139,26 @@
         pillText: '🌐 Online',
         cycleNote: 'Online Mode (Per-Test / Bundle)',
         isPaid: false,
+        isWaived: false,
         isOnline: true,
-        amount: 0
+        amount: 0,
+        daysElapsed: 0,
+        daysLate: 0
       };
     }
     const st = String(s.Fee_Status || 'UNPAID').toUpperCase();
-    const daysLate = Number(s.Days_Late || 0);
+    const daysElapsed = Math.max(0, Number(s.Days_Elapsed || 0));
+    const daysLate = Math.max(0, Number(s.Days_Late || 0));
     const amt = Number(s.Fee_Amount != null && s.Fee_Amount > 0 ? s.Fee_Amount : monthlyAmt);
     const dueStr = s.Fee_Due_Date || '';
     const monthStr = s.Fee_Month || '';
 
     if (st === 'PAID') {
-      const note = [monthStr || 'Current cycle', s.Fee_Receipt_ID ? ('Receipt ' + s.Fee_Receipt_ID) : 'Paid'].filter(Boolean).join(' • ');
+      const note = [
+        monthStr || 'Current cycle',
+        s.Fee_Receipt_ID ? ('Receipt ' + s.Fee_Receipt_ID) : 'Paid',
+        s.Fee_Payment_Mode ? s.Fee_Payment_Mode : ''
+      ].filter(Boolean).join(' • ');
       return {
         key: 'PAID',
         rowClass: 'is-paid',
@@ -153,8 +166,11 @@
         pillText: '✓ Paid',
         cycleNote: note,
         isPaid: true,
+        isWaived: false,
         isOnline: false,
-        amount: amt
+        amount: amt,
+        daysElapsed: 0,
+        daysLate: 0
       };
     }
     if (st === 'WAIVED') {
@@ -165,8 +181,11 @@
         pillText: '✓ Waived',
         cycleNote: (monthStr ? monthStr + ' • ' : '') + 'Waived by Admin',
         isPaid: true,
+        isWaived: true,
         isOnline: false,
-        amount: amt
+        amount: amt,
+        daysElapsed: 0,
+        daysLate: 0
       };
     }
     if (st === 'OVERDUE' || daysLate > 0) {
@@ -175,11 +194,14 @@
         key: 'OVERDUE',
         rowClass: 'is-overdue',
         pillClass: 'gpn-sc-pill-late',
-        pillText: '⚠ Late +' + daysLate + 'd',
+        pillText: '⚠ Late: ' + daysLate + 'd',
         cycleNote: note,
         isPaid: false,
+        isWaived: false,
         isOnline: false,
-        amount: amt
+        amount: amt,
+        daysElapsed: daysElapsed,
+        daysLate: daysLate
       };
     }
     const note = dueStr
@@ -189,12 +211,72 @@
       key: 'UNPAID',
       rowClass: 'is-unpaid',
       pillClass: 'gpn-sc-pill-due',
-      pillText: '⏳ Due',
+      pillText: '⏳ Due: ' + daysElapsed + 'd',
       cycleNote: note,
       isPaid: false,
+      isWaived: false,
       isOnline: false,
-      amount: amt
+      amount: amt,
+      daysElapsed: daysElapsed,
+      daysLate: 0
     };
+  }
+
+  /* ==========================================================================
+   * PURE-WHITE A4 OFFICIAL GPN CENTER FEE RECEIPT PDF
+   * ========================================================================== */
+  function printFeeReceiptPdf(student, cycle) {
+    const s = student || {};
+    const c = cycle || {};
+    const receiptId = c.Receipt_No || c.receipt_id || s.Fee_Receipt_ID || 'RECEIPT';
+    const cycleLabel = c.Cycle_Label || c.month_label || s.Fee_Month || 'Current Cycle';
+    const dueDate = c.Due_Date || s.Fee_Due_Date || '-';
+    const paidAt = c.Paid_At || s.Fee_Paid_At || todayISTStr();
+    const payMode = String(c.Payment_Mode || c.payment_mode || s.Fee_Payment_Mode || 'OFFICE').toUpperCase();
+    const amount = Number(c.Cycle_Fee ?? c.amount ?? s.Fee_Amount ?? s.Monthly_Fee ?? 0);
+    const refundUrl = (GPN.URLS && GPN.URLS.REFUNDS) || 'https://my.guidedpathnoida.in/digital/#refunds';
+    const portalUrl = (GPN.URLS && GPN.URLS.PORTAL) || 'https://my.guidedpathnoida.in/';
+    const logoUrl = (GPN.URLS && GPN.URLS.LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+
+    const html =
+      '<div class="hdr">' +
+      '<div class="hdr-left">' +
+      '<img src="' + esc(logoUrl) + '" alt="Guided Path Noida">' +
+      '<div>' +
+      '<h2>Guided Path Noida</h2>' +
+      '<div class="meta">Sector 62, Noida, Uttar Pradesh • Official GPN Center Fee Receipt</div>' +
+      '<div class="meta">Receipt No: <strong>' + esc(receiptId) + '</strong> &nbsp;•&nbsp; Date: <strong>' + esc(paidAt) + '</strong></div>' +
+      '</div></div>' +
+      '<div style="text-align:right;font-size:12px">' +
+      '<div><strong>Status:</strong> <span style="color:#047857;font-weight:800">PAID</span></div>' +
+      '<div><strong>Portal:</strong> ' + esc(portalUrl) + '</div>' +
+      '</div></div>' +
+
+      '<div class="box">' +
+      '<h3>Student &amp; Admission Details</h3>' +
+      '<table><tbody>' +
+      '<tr><th>Student ID</th><td><strong>' + esc(s.Student_ID || '-') + '</strong></td><th>Student Name</th><td><strong>' + esc(s.Student_Name || '-') + '</strong></td></tr>' +
+      '<tr><th>Class / Board</th><td>' + esc(s.Class || '-') + ' (' + esc(s.Board || 'CBSE') + ')</td><th>Coaching Mode</th><td>' + esc(s.Mode || 'OFFLINE') + '</td></tr>' +
+      '<tr><th>Father / Guardian</th><td>' + esc(s.Father_Name || '-') + (s.Parent_ID ? ' (' + esc(s.Parent_ID) + ')' : '') + '</td><th>Parent Mobile</th><td>' + esc(s.Parent_Phone || '-') + '</td></tr>' +
+      '<tr><th>Date of Joining</th><td>' + esc(s.DOJ || '-') + '</td><th>School</th><td>' + esc(s.School_Name || '-') + '</td></tr>' +
+      '</tbody></table></div>' +
+
+      '<div class="box">' +
+      '<h3>GPN Center Fee Payment Summary</h3>' +
+      '<table><thead><tr><th>Receipt No.</th><th>Billing Cycle</th><th>Due Date (IST)</th><th>Payment Mode</th><th style="text-align:right">Amount Paid</th></tr></thead><tbody>' +
+      '<tr><td><strong>' + esc(receiptId) + '</strong></td><td>' + esc(cycleLabel) + '</td><td>' + esc(dueDate) + '</td><td>' + esc(payMode) + '</td><td style="text-align:right"><strong>' + formatINR(amount) + '</strong></td></tr>' +
+      '</tbody></table>' +
+      '<div style="margin-top:10px;font-size:12px;color:#334155">' +
+      '<strong>Settlement Type:</strong> Full monthly GPN Center Fee cycle settlement (no partial installments).' +
+      '</div></div>' +
+
+      '<div class="box" style="font-size:11.5px;color:#475569">' +
+      '<div><strong>Office Hours:</strong> Mon–Sat: 8:00 AM – 10:00 PM &nbsp;|&nbsp; Sun: 10:00 AM – 8:00 PM</div>' +
+      '<div style="margin-top:4px"><strong>Fee &amp; Refund Policy:</strong> <a href="' + esc(refundUrl) + '">' + esc(refundUrl) + '</a></div>' +
+      '<div style="margin-top:6px;font-style:italic">This is a computer-generated official receipt from Guided Path Noida Central System 2026 and does not require a physical signature.</div>' +
+      '</div>';
+
+    printPureWhitePdf('GPN Fee Receipt — ' + receiptId + ' (' + (s.Student_ID || '') + ')', html);
   }
 
   function normalizeSummary360(raw, fallbackStudent) {
@@ -258,10 +340,13 @@
     const cycles = rawCycles.map((c) => ({
       Fee_Cycle_ID: c.Fee_Cycle_ID || c.fee_cycle_id || c.Cycle_ID || '',
       Cycle_Label: c.Cycle_Label || c.month_label || '-',
+      Cycle_Start: c.Cycle_Start || '',
       Due_Date: c.Due_Date || (c.due_date ? String(c.due_date).slice(0, 10) : '-'),
       Cycle_Fee: Number(c.Cycle_Fee ?? c.amount ?? 0),
       Payment_Status: String(c.Payment_Status || c.status || 'UNPAID').toUpperCase(),
-      Receipt_No: c.Receipt_No || c.receipt_id || ''
+      Receipt_No: c.Receipt_No || c.receipt_id || '',
+      Paid_At: c.Paid_At || '',
+      Payment_Mode: c.Payment_Mode || c.payment_mode || ''
     }));
     let paidTotal = Number((d.fees && d.fees.paidTotal) || 0);
     let pendingTotal = Number((d.fees && d.fees.pendingTotal) || 0);
@@ -504,11 +589,12 @@
       };
     }
 
-    /* ---- Quick Full-Fee Payment Modal (Zero Partial Payment) ---- */
+    /* ---- Quick Full-Fee Payment Modal (Zero Partial Payment + Instant Receipt PDF) ---- */
     function openQuickPayModal(s, cycleOverride) {
       const feeMeta = getStudentFeeMeta(s);
       const cycleId = (cycleOverride && cycleOverride.Fee_Cycle_ID) || s.Fee_Cycle_ID || '';
       const cycleLbl = (cycleOverride && cycleOverride.Cycle_Label) || s.Fee_Month || 'Current DOJ Cycle';
+      const dueDate = (cycleOverride && cycleOverride.Due_Date) || s.Fee_Due_Date || '-';
       const amt = Number((cycleOverride && cycleOverride.Cycle_Fee) != null ? cycleOverride.Cycle_Fee : feeMeta.amount);
       if (amt <= 0) {
         toast('Monthly fee is ₹0. Edit the student fee first.', 'warn');
@@ -527,7 +613,7 @@
         '<option value="CASH">Cash (At Center Desk)</option>' +
         '<option value="BANK">Bank Transfer / NEFT</option>' +
         '</select></div>' +
-        '<p class="gpn-muted" style="font-size:0.78rem;margin:8px 0 0">Full cycle payment only (no partial installments). Marks cycle PAID and generates an official receipt.</p>' +
+        '<p class="gpn-muted" style="font-size:0.78rem;margin:8px 0 0">Full cycle payment only (no partial installments). Marks cycle PAID and mints an official receipt.</p>' +
         '<div class="gpn-flex gpn-mt">' +
         '<button type="submit" class="gpn-btn gpn-btn-ok" id="btnQpConfirm">✓ Confirm Full Payment (' + formatINR(amt) + ')</button>' +
         '</div></form>',
@@ -536,13 +622,14 @@
 
       document.getElementById('frmQuickPay').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const payMode = document.getElementById('qpMode').value;
         const btn = document.getElementById('btnQpConfirm');
         btn.disabled = true;
         btn.textContent = 'Recording payment...';
         const r = await GPN.api('fees.cycles.markPaid', {
           feeCycleId: cycleId,
           studentId: s.Student_ID,
-          paymentMode: document.getElementById('qpMode').value,
+          paymentMode: payMode,
           sendNotify: false
         });
         btn.disabled = false;
@@ -551,9 +638,108 @@
           toast(r.error || 'Could not record payment.', 'err');
           return;
         }
+        const rd = r.data || {};
+        const receiptId = rd.receiptId || rd.receipt_id || rd.Receipt_No || 'PAID';
         closeModal(true);
-        toast(s.Student_ID + ' marked PAID (' + formatINR(amt) + ')!', 'ok');
+        toast(s.Student_ID + ' marked PAID (' + formatINR(amt) + ' • ' + receiptId + ')!', 'ok');
         fetchStudents();
+
+        openModal('✅ Payment Recorded — ' + receiptId,
+          '<div class="gpn-alert gpn-alert-ok" style="margin-top:0">' +
+          '<strong>' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ')</strong><br>' +
+          esc(cycleLbl) + ' settled in full: <strong>' + formatINR(amt) + '</strong> via <strong>' + esc(payMode) + '</strong>.' +
+          '</div>' +
+          '<div class="gpn-flex gpn-mt">' +
+          '<button type="button" class="gpn-btn gpn-btn-primary" id="btnPrintNewRcpt">🖨️ Print / Save Receipt PDF</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnDoneNewRcpt">Done</button>' +
+          '</div>',
+          { size: 'sm' }
+        );
+        document.getElementById('btnPrintNewRcpt').addEventListener('click', () => {
+          printFeeReceiptPdf(s, {
+            Receipt_No: receiptId,
+            Cycle_Label: cycleLbl,
+            Due_Date: dueDate,
+            Cycle_Fee: amt,
+            Paid_At: todayISTStr(),
+            Payment_Mode: payMode
+          });
+        });
+        document.getElementById('btnDoneNewRcpt').addEventListener('click', () => closeModal(true));
+      });
+    }
+
+    /* ---- Backup Reverse Payment Modal (Click ✓ Paid or Reverse -> UNPAID) ---- */
+    function openReversePayModal(s, cycleOverride, reopenPopupTab) {
+      const cycleId = (cycleOverride && cycleOverride.Fee_Cycle_ID) || s.Fee_Cycle_ID || '';
+      const cycleLbl = (cycleOverride && cycleOverride.Cycle_Label) || s.Fee_Month || 'Current Cycle';
+      const receiptId = (cycleOverride && cycleOverride.Receipt_No) || s.Fee_Receipt_ID || '';
+      const amt = Number((cycleOverride && cycleOverride.Cycle_Fee) != null ? cycleOverride.Cycle_Fee : (s.Fee_Amount || s.Monthly_Fee || 0));
+      const payMode = String((cycleOverride && cycleOverride.Payment_Mode) || s.Fee_Payment_Mode || '').toUpperCase();
+
+      if (!cycleId) {
+        toast('Fee cycle ID missing. Open Fee Ledger to reverse.', 'warn');
+        return;
+      }
+
+      openModal('↩ Reverse Payment — ' + s.Student_ID + (receiptId ? ' (' + receiptId + ')' : ''),
+        '<div class="gpn-alert gpn-alert-warn" style="margin-top:0">' +
+        '<strong>' + esc(s.Student_Name) + '</strong> • ' + esc(cycleLbl) + ' • <strong>' + formatINR(amt) + '</strong>' +
+        (receiptId ? ' • Receipt <code>' + esc(receiptId) + '</code>' : '') + '<br>' +
+        '<span style="font-size:0.82rem">Use this backup option if a manual payment was entered by mistake. Marks the receipt <strong>REVERSED</strong> in the audit log and switches the cycle back to <strong>UNPAID</strong>.</span>' +
+        '</div>' +
+        (payMode === 'RAZORPAY'
+          ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.8rem"><strong>Online Razorpay Payment:</strong> Reversing here only resets the GPN ledger to UNPAID — it does not issue an automatic Razorpay refund.</div>'
+          : '') +
+        '<form id="frmReversePay">' +
+        '<div class="gpn-field">' +
+        '<label>Reversal Reason (Logged in Audit Trail) *</label>' +
+        '<input class="gpn-input" id="revReason" required minlength="3" placeholder="e.g. Entered by mistake / Wrong student">' +
+        '<div class="gpn-reason-chips">' +
+        '<button type="button" class="gpn-reason-chip" data-r="Entered by mistake">Entered by mistake</button>' +
+        '<button type="button" class="gpn-reason-chip" data-r="Wrong student selected">Wrong student</button>' +
+        '<button type="button" class="gpn-reason-chip" data-r="UPI transaction failed / bounced">UPI failed</button>' +
+        '</div></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+        '<button type="submit" class="gpn-btn gpn-btn-danger" id="btnRevConfirm">↩ Confirm Reverse to UNPAID</button>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline" id="btnRevCancel">Cancel</button>' +
+        '</div></form>',
+        { size: 'sm' }
+      );
+
+      const reasonInp = document.getElementById('revReason');
+      document.querySelectorAll('#frmReversePay .gpn-reason-chip').forEach((chip) => {
+        chip.addEventListener('click', () => { reasonInp.value = chip.dataset.r; reasonInp.focus(); });
+      });
+      document.getElementById('btnRevCancel').addEventListener('click', () => closeModal(true));
+
+      document.getElementById('frmReversePay').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const reason = reasonInp.value.trim();
+        if (reason.length < 3) {
+          toast('Enter a short reversal reason (min 3 characters).', 'warn');
+          return;
+        }
+        const btn = document.getElementById('btnRevConfirm');
+        btn.disabled = true;
+        btn.textContent = 'Reversing...';
+        const r = await GPN.api('fees.cycles.reverse', {
+          feeCycleId: cycleId,
+          reason: reason
+        });
+        btn.disabled = false;
+        if (!r.ok) {
+          btn.textContent = '↩ Confirm Reverse to UNPAID';
+          toast(r.error || 'Could not reverse payment.', 'err');
+          return;
+        }
+        closeModal(true);
+        toast((receiptId ? receiptId + ' reversed — ' : '') + cycleLbl + ' is UNPAID again.', 'ok');
+        await fetchStudents();
+        if (reopenPopupTab) {
+          const fresh = rawList.find((x) => x.Student_ID === s.Student_ID) || s;
+          openUnifiedStudentPopup(fresh, reopenPopupTab);
+        }
       });
     }
 
@@ -630,6 +816,7 @@
         if (!pane) return;
 
         if (activePopupTab === 'profile') {
+          const latestPaidCycle = d.fees.cycles.find((c) => c.Payment_Status === 'PAID');
           pane.innerHTML =
             '<div class="gpn-stu-detail-grid">' +
             '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Father / Guardian</div><div class="gpn-stu-kv-v">' + esc(s.Father_Name || '-') + (s.Parent_ID ? ' <span class="gpn-muted" style="font-size:0.75rem">(' + esc(s.Parent_ID) + ')</span>' : '') + '</div></div>' +
@@ -650,6 +837,9 @@
             '<div class="gpn-stu-detail-actions">' +
             (!isOnlineOnly && !feeMeta.isPaid
               ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">💰 Mark Paid</button>'
+              : '') +
+            (!isOnlineOnly && latestPaidCycle
+              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="detBtnRcpt">🖨️ Receipt (' + esc(latestPaidCycle.Receipt_No || 'PDF') + ')</button>'
               : '') +
             '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="detBtnWk">📄 Welcome Kit PDF</button>' +
             (isOnlineOnly
@@ -674,6 +864,8 @@
           }
           const bPay = pane.querySelector('#detBtnPay');
           if (bPay) bPay.addEventListener('click', () => { closeModal(true); openQuickPayModal(s); });
+          const bRcpt = pane.querySelector('#detBtnRcpt');
+          if (bRcpt && latestPaidCycle) bRcpt.addEventListener('click', () => printFeeReceiptPdf(s, latestPaidCycle));
           pane.querySelector('#detBtnWk').addEventListener('click', () => { closeModal(true); openWelcomeKitLocal(s.Student_ID, s.Student_Name); });
           const bUpg = pane.querySelector('#detBtnUpg');
           if (bUpg) bUpg.addEventListener('click', () => { closeModal(true); openStudentFormModal(null, lookups, fetchStudents, buildMatchFromStudentRow(s)); });
@@ -725,15 +917,28 @@
             '</div>' +
             (d.fees.cycles.length
               ? '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Cycle</th><th>Due Date</th><th>Fee</th><th>Status</th><th>Receipt / Action</th></tr></thead><tbody>' +
-                d.fees.cycles.map((c, idx) =>
-                  '<tr><td><strong>' + esc(c.Cycle_Label) + '</strong></td>' +
-                  '<td>' + esc(c.Due_Date) + '</td>' +
-                  '<td>' + formatINR(c.Cycle_Fee) + '</td>' +
-                  '<td>' + statusBadge(c.Payment_Status) + '</td>' +
-                  '<td>' + (c.Payment_Status === 'UNPAID' || c.Payment_Status === 'OVERDUE'
-                    ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnPayCycRow" data-cidx="' + idx + '">Mark Paid</button>'
-                    : esc(c.Receipt_No || '-')) + '</td></tr>'
-                ).join('') +
+                d.fees.cycles.map((c, idx) => {
+                  const isUnpaidRow = (c.Payment_Status === 'UNPAID' || c.Payment_Status === 'OVERDUE');
+                  const isPaidRow = (c.Payment_Status === 'PAID');
+                  let actionCell = '-';
+                  if (isUnpaidRow) {
+                    actionCell = '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnPayCycRow" data-cidx="' + idx + '">Mark Paid</button>';
+                  } else if (isPaidRow) {
+                    actionCell =
+                      '<div class="gpn-flex">' +
+                      '<code>' + esc(c.Receipt_No || 'PAID') + '</code>' +
+                      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnPrintCycRcpt" data-cidx="' + idx + '">🖨️ Receipt</button>' +
+                      '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnRevCycRow" data-cidx="' + idx + '">↩ Reverse</button>' +
+                      '</div>';
+                  }
+                  return (
+                    '<tr><td><strong>' + esc(c.Cycle_Label) + '</strong>' + (c.Paid_At ? '<div class="gpn-muted" style="font-size:0.72rem">Paid ' + esc(c.Paid_At) + (c.Payment_Mode ? ' (' + esc(c.Payment_Mode) + ')' : '') + '</div>' : '') + '</td>' +
+                    '<td>' + esc(c.Due_Date) + '</td>' +
+                    '<td>' + formatINR(c.Cycle_Fee) + '</td>' +
+                    '<td>' + statusBadge(c.Payment_Status) + '</td>' +
+                    '<td>' + actionCell + '</td></tr>'
+                  );
+                }).join('') +
                 '</tbody></table></div>'
               : empty(isOnlineOnly ? 'Online-only student (₹0 GPN Center Fee).' : 'No fee cycles generated yet. Click "Collect Current Cycle" to record payment.')) +
             '</div>';
@@ -745,6 +950,18 @@
               const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
               closeModal(true);
               openQuickPayModal(s, cyc);
+            });
+          });
+          pane.querySelectorAll('.btnPrintCycRcpt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
+              if (cyc) printFeeReceiptPdf(s, cyc);
+            });
+          });
+          pane.querySelectorAll('.btnRevCycRow').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
+              if (cyc) openReversePayModal(s, cyc, 'fees');
             });
           });
           return;
@@ -886,6 +1103,10 @@
           const phone = s.Parent_Phone || s.Parent_WhatsApp || '-';
           const feeChip = isOnlineOnly ? 'Online' : (formatINR(s.Monthly_Fee) + '/mo');
 
+          const statusPillHtml = (!isOnlineOnly && fm.isPaid && !fm.isWaived && s.Fee_Cycle_ID)
+            ? '<button type="button" class="gpn-sc-pill ' + fm.pillClass + ' btnRowReverse" data-id="' + esc(s.Student_ID) + '" title="Tap to reverse payment if entered by mistake">' + esc(fm.pillText) + '</button>'
+            : '<span class="gpn-sc-pill ' + fm.pillClass + '">' + esc(fm.pillText) + '</span>';
+
           return (
             '<div class="gpn-sc-card ' + fm.rowClass + '" data-sid="' + esc(s.Student_ID) + '" role="button" tabindex="0">' +
             '<div class="gpn-sc-top">' +
@@ -911,9 +1132,12 @@
             '</div>' +
 
             '<div class="gpn-sc-actions">' +
-            '<span class="gpn-sc-pill ' + fm.pillClass + '">' + esc(fm.pillText) + '</span>' +
+            statusPillHtml +
             (!isOnlineOnly && !fm.isPaid
               ? '<button type="button" class="gpn-sc-pill gpn-sc-pill-pay btnRowPay" data-id="' + esc(s.Student_ID) + '">Mark Paid</button>'
+              : '') +
+            (!isOnlineOnly && fm.isPaid && !fm.isWaived && s.Fee_Receipt_ID
+              ? '<button type="button" class="gpn-sc-pill gpn-sc-pill-pay btnRowReceipt" data-id="' + esc(s.Student_ID) + '">🖨️ Receipt</button>'
               : '') +
             (!isOnlineOnly && fm.isPaid
               ? '<button type="button" class="gpn-sc-pill gpn-sc-pill-pay btnRowLedger" data-id="' + esc(s.Student_ID) + '">Fee Ledger</button>'
@@ -927,7 +1151,7 @@
         '</div>' +
 
         '<div class="gpn-sc-pager">' +
-        '<span class="gpn-muted" style="font-size:0.78rem">Showing ' + (start + 1) + '–' + Math.min(start + slice.length, filteredList.length) + ' of ' + filteredList.length + ' • Tap any card for full 360° profile</span>' +
+        '<span class="gpn-muted" style="font-size:0.78rem">Showing ' + (start + 1) + '–' + Math.min(start + slice.length, filteredList.length) + ' of ' + filteredList.length + ' • Tap any card for 360° profile • Tap ✓ Paid to undo a wrong entry</span>' +
         '<div class="gpn-flex" style="gap:6px">' +
         '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="pgPrev"' + (currentPage <= 1 ? ' disabled' : '') + '>← Prev</button>' +
         '<span class="gpn-badge gpn-badge-info">' + currentPage + ' / ' + totalPages + '</span>' +
@@ -951,6 +1175,22 @@
           e.stopPropagation();
           const st = filteredList.find((x) => x.Student_ID === btn.dataset.id);
           if (st) openQuickPayModal(st);
+        });
+      });
+
+      wrap.querySelectorAll('.btnRowReverse').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const st = filteredList.find((x) => x.Student_ID === btn.dataset.id);
+          if (st) openReversePayModal(st, null, '');
+        });
+      });
+
+      wrap.querySelectorAll('.btnRowReceipt').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const st = filteredList.find((x) => x.Student_ID === btn.dataset.id);
+          if (st) printFeeReceiptPdf(st, null);
         });
       });
 
@@ -1522,9 +1762,15 @@
 
       '<div class="gpn-card" style="padding:12px"><strong>Fee Cycles (' + d.fees.cycles.length + ')</strong>' +
       '<div class="gpn-table-wrap gpn-mt-sm"><table class="gpn-table"><thead><tr><th>Cycle</th><th>Due Date</th><th>Fee</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' +
-      d.fees.cycles.map((c) => '<tr><td>' + esc(c.Cycle_Label) + '</td><td>' + esc(c.Due_Date) + '</td><td>' + formatINR(c.Cycle_Fee) + '</td><td>' + statusBadge(c.Payment_Status) + '</td><td>' + esc(c.Receipt_No || '-') + '</td></tr>').join('') +
+      d.fees.cycles.map((c, idx) => '<tr><td>' + esc(c.Cycle_Label) + '</td><td>' + esc(c.Due_Date) + '</td><td>' + formatINR(c.Cycle_Fee) + '</td><td>' + statusBadge(c.Payment_Status) + '</td><td>' + (c.Payment_Status === 'PAID' ? '<div class="gpn-flex"><code>' + esc(c.Receipt_No || 'PAID') + '</code><button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnSt360Rcpt" data-cidx="' + idx + '">🖨️ Receipt</button></div>' : esc(c.Receipt_No || '-')) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
 
+    body.querySelectorAll('.btnSt360Rcpt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
+        if (cyc) printFeeReceiptPdf(s, cyc);
+      });
+    });
     body.querySelector('#s360Sess').addEventListener('change', (e) => openStudent360Modal(studentId, e.target.value));
     body.querySelector('#btn360Print').addEventListener('click', () => {
       const html =
