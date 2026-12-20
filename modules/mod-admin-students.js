@@ -1,5 +1,5 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.7 — Bulk Teacher_ID)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.8 — Multi-Cycle Fees, Parents CRUD & All-Class Promote)
  * Module: admin-students (mod-admin-students.js)
  * Clean Compact Student Cards (built for 200+ students: Monthly Income KPI +
  * Active/Inactive/Total strip + Search/+Add + Collapsible Filters + crisp
@@ -84,6 +84,14 @@
       '.gpn-reason-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}',
       '.gpn-reason-chip{padding:4px 9px;border-radius:4px;border:1px solid rgba(56,189,248,0.34);background:rgba(14,35,68,0.8);color:#CBD5E1;font-size:0.74rem;cursor:pointer;}',
       '.gpn-reason-chip:hover{border-color:#38BDF8;color:#7DD3FC;}',
+      '.gpn-mc-list{display:flex;flex-direction:column;gap:7px;margin:10px 0;}',
+      '.gpn-mc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:4px;background:rgba(7,19,36,0.86);border:1px solid rgba(56,189,248,0.28);cursor:pointer;transition:border-color 0.15s ease,background 0.15s ease;}',
+      '.gpn-mc-row:hover{border-color:rgba(56,189,248,0.65);background:rgba(12,30,58,0.92);}',
+      '.gpn-mc-row input[type=checkbox]{width:17px;height:17px;accent-color:#22D3EE;flex-shrink:0;}',
+      '.gpn-mc-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;}',
+      '.gpn-mc-amt{font-weight:800;color:#22D3EE;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+      '.gpn-mc-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:8px;border-radius:4px;background:linear-gradient(180deg,#0E2344 0%,#08162C 100%);border:1px solid rgba(34,211,238,0.52);font-weight:800;color:#F8FAFC;}',
+      '.gpn-mc-total-val{font-size:1.08rem;color:#22D3EE;font-variant-numeric:tabular-nums;white-space:nowrap;}',
       '#stModBody .gpn-table td .gpn-btn,#gpnModalBody .gpn-table td .gpn-btn{white-space:nowrap;flex-shrink:0;}',
       '#stModBody .gpn-table td .gpn-flex,#gpnModalBody .gpn-table td .gpn-flex{flex-wrap:nowrap;gap:6px;align-items:center;}',
       '@media (max-width:600px){',
@@ -295,6 +303,75 @@
     printPureWhitePdf('GPN Fee Receipt — ' + receiptId + ' (' + (s.Student_ID || '') + ')', html);
   }
 
+  /* ==========================================================================
+   * PURE-WHITE A4 COMBINED MULTI-CYCLE GPN CENTER FEE RECEIPT PDF
+   * ========================================================================== */
+  function printCombinedFeeReceiptPdf(student, items, totalAmount, paymentMode, paidAt) {
+    const s = student || {};
+    const list = Array.isArray(items) ? items : [];
+    if (!list.length) return;
+    if (list.length === 1) {
+      return printFeeReceiptPdf(s, Object.assign({}, list[0], {
+        Paid_At: paidAt || todayISTStr(),
+        Payment_Mode: paymentMode || list[0].Payment_Mode || 'OFFICE'
+      }));
+    }
+    const payMode = String(paymentMode || list[0].Payment_Mode || 'OFFICE').toUpperCase();
+    const paidStr = paidAt || todayISTStr();
+    const receiptListStr = list.map((x) => x.Receipt_No || x.receipt_id || '').filter(Boolean).join(', ') || 'COMBINED';
+    const sumAmt = Number(totalAmount != null ? totalAmount : list.reduce((a, x) => a + Number(x.Cycle_Fee ?? x.amount ?? 0), 0));
+    const refundUrl = (GPN.URLS && GPN.URLS.REFUNDS) || 'https://my.guidedpathnoida.in/digital/#refunds';
+    const portalUrl = (GPN.URLS && GPN.URLS.PORTAL) || 'https://my.guidedpathnoida.in/';
+    const logoUrl = (GPN.URLS && GPN.URLS.LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+
+    const html =
+      '<div class="hdr">' +
+        '<div class="hdr-left">' +
+          '<img src="' + esc(logoUrl) + '" alt="Guided Path Noida">' +
+          '<div>' +
+            '<h2>Guided Path Noida</h2>' +
+            '<div class="meta">Sector 62, Noida, Uttar Pradesh • Official Combined GPN Center Fee Receipt</div>' +
+            '<div class="meta">Receipts: <strong>' + esc(receiptListStr) + '</strong> &nbsp;•&nbsp; Date: <strong>' + esc(paidStr) + '</strong></div>' +
+          '</div></div>' +
+        '<div style="text-align:right;font-size:12px">' +
+          '<div><strong>Status:</strong> <span style="color:#047857;font-weight:800">PAID (' + list.length + ' CYCLES)</span></div>' +
+          '<div><strong>Portal:</strong> ' + esc(portalUrl) + '</div>' +
+        '</div></div>' +
+
+      '<div class="box">' +
+        '<h3>Student &amp; Admission Details</h3>' +
+        '<table><tbody>' +
+          '<tr><th>Student ID</th><td><strong>' + esc(s.Student_ID || '-') + '</strong></td><th>Student Name</th><td><strong>' + esc(s.Student_Name || '-') + '</strong></td></tr>' +
+          '<tr><th>Class / Board</th><td>' + esc(s.Class || '-') + ' (' + esc(s.Board || 'CBSE') + ')</td><th>Coaching Mode</th><td>' + esc(s.Mode || 'OFFLINE') + '</td></tr>' +
+          '<tr><th>Father / Guardian</th><td>' + esc(s.Father_Name || '-') + (s.Parent_ID ? ' (' + esc(s.Parent_ID) + ')' : '') + '</td><th>Parent Mobile</th><td>' + esc(s.Parent_Phone || '-') + '</td></tr>' +
+          '<tr><th>Date of Joining</th><td>' + esc(s.DOJ || '-') + '</td><th>School</th><td>' + esc(s.School_Name || '-') + '</td></tr>' +
+        '</tbody></table></div>' +
+
+      '<div class="box">' +
+        '<h3>Combined GPN Center Fee Payment Summary (' + list.length + ' Full Cycles)</h3>' +
+        '<table><thead><tr><th>Receipt No.</th><th>Billing Cycle</th><th>Due Date (IST)</th><th>Payment Mode</th><th style="text-align:right">Amount Paid</th></tr></thead><tbody>' +
+          list.map((c) =>
+            '<tr><td><strong>' + esc(c.Receipt_No || '-') + '</strong></td>' +
+            '<td>' + esc(c.Cycle_Label || '-') + '</td>' +
+            '<td>' + esc(c.Due_Date || '-') + '</td>' +
+            '<td>' + esc(payMode) + '</td>' +
+            '<td style="text-align:right"><strong>' + formatINR(c.Cycle_Fee ?? c.amount ?? 0) + '</strong></td></tr>'
+          ).join('') +
+          '<tr><th colspan="4" style="text-align:right">Total Paid (' + list.length + ' Full Cycles)</th><th style="text-align:right;font-size:14px">' + formatINR(sumAmt) + '</th></tr>' +
+        '</tbody></table>' +
+        '<div style="margin-top:10px;font-size:12px;color:#334155">' +
+          '<strong>Settlement Type:</strong> Full monthly GPN Center Fee cycle settlement (no partial installments).' +
+        '</div></div>' +
+
+      '<div class="box" style="font-size:11.5px;color:#475569">' +
+        '<div><strong>Office Hours:</strong> Mon–Sat: 8:00 AM – 10:00 PM &nbsp;|&nbsp; Sun: 10:00 AM – 8:00 PM</div>' +
+        '<div style="margin-top:4px"><strong>Fee &amp; Refund Policy:</strong> <a href="' + esc(refundUrl) + '">' + esc(refundUrl) + '</a></div>' +
+        '<div style="margin-top:6px;font-style:italic">This is a computer-generated official receipt from Guided Path Noida Central System 2026 and does not require a physical signature.</div>' +
+      '</div>';
+
+    printPureWhitePdf('GPN Combined Fee Receipt — ' + (s.Student_ID || '') + ' (' + list.length + ' Cycles)', html);
+  }
+
   function normalizeSummary360(raw, fallbackStudent) {
     const d = raw || {};
     const sRaw = d.student || fallbackStudent || {};
@@ -482,7 +559,7 @@
     function loadTab() {
       if (activeTab === 'students') return renderStudentsTab(bodyEl, isSuper, lookups);
       if (activeTab === 'bulk') return renderBulkTab(bodyEl, isSuper, lookups);
-      if (activeTab === 'parents') return renderParentsAndPresetsTab(bodyEl);
+      if (activeTab === 'parents') return renderParentsAndPresetsTab(bodyEl, isSuper);
       if (activeTab === 'customers') return renderCustomersTab(bodyEl, lookups);
       if (activeTab === 'contacts') return renderContactsTab(bodyEl, isSuper);
       if (activeTab === 'promote') return renderPromoteTab(bodyEl);
@@ -605,83 +682,246 @@
       };
     }
 
-    /* ---- Quick Full-Fee Payment Modal (Zero Partial Payment + Instant Receipt PDF) ---- */
-    function openQuickPayModal(s, cycleOverride) {
+    /* ---- Helper: Normalize & Sort Unpaid Cycles Oldest-First ---- */
+    function sortUnpaidCyclesAsc(list) {
+      const MON_IDX = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+      const score = (c) => {
+        const lbl = String(c.Cycle_Label || c.month_label || '').trim();
+        const m = lbl.match(/^([A-Za-z]{3})-(\d{4})$/);
+        if (m && MON_IDX[m[1].toLowerCase()] !== undefined) return Number(m[2]) * 12 + MON_IDX[m[1].toLowerCase()];
+        const dt = String(c.Cycle_Start || c.Due_Date || c.due_date || '');
+        const dm = dt.match(/^(\d{4})-(\d{2})/);
+        if (dm) return Number(dm[1]) * 12 + Number(dm[2]);
+        return 999999;
+      };
+      return (Array.isArray(list) ? list : [])
+        .map((c) => ({
+          Fee_Cycle_ID: c.Fee_Cycle_ID || c.fee_cycle_id || c.Cycle_ID || '',
+          Cycle_Label: c.Cycle_Label || c.month_label || '-',
+          Cycle_Start: c.Cycle_Start || (c.cycle_start ? String(c.cycle_start).slice(0, 10) : ''),
+          Due_Date: c.Due_Date || (c.due_date ? String(c.due_date).slice(0, 10) : '-'),
+          Cycle_Fee: Number(c.Cycle_Fee ?? c.amount ?? sFallbackFee(c)),
+          Payment_Status: String(c.Payment_Status || c.status || 'UNPAID').toUpperCase()
+        }))
+        .filter((c) => c.Fee_Cycle_ID && (c.Payment_Status === 'UNPAID' || c.Payment_Status === 'OVERDUE'))
+        .sort((a, b) => score(a) - score(b));
+    }
+    function sFallbackFee(c) { return Number(c && (c.Monthly_Fee || c.monthly_fee) || 0); }
+
+    /* ---- Multi-Cycle & Single-Cycle Full-Fee Collector Modal (Zero Partial Months) ---- */
+    async function openQuickPayModal(s, cycleOverride, knownUnpaidCycles, reopenPopupTab) {
       const feeMeta = getStudentFeeMeta(s);
-      const cycleId = (cycleOverride && cycleOverride.Fee_Cycle_ID) || s.Fee_Cycle_ID || '';
-      const cycleLbl = (cycleOverride && cycleOverride.Cycle_Label) || s.Fee_Month || 'Current DOJ Cycle';
-      const dueDate = (cycleOverride && cycleOverride.Due_Date) || s.Fee_Due_Date || '-';
-      const amt = Number((cycleOverride && cycleOverride.Cycle_Fee) != null ? cycleOverride.Cycle_Fee : feeMeta.amount);
-      if (amt <= 0) {
+
+      // If caller did NOT pin a specific single cycle and did not pass knownUnpaidCycles, check all unpaid cycles for this student
+      let unpaidList = [];
+      if (cycleOverride && cycleOverride.Fee_Cycle_ID) {
+        unpaidList = [{
+          Fee_Cycle_ID: cycleOverride.Fee_Cycle_ID,
+          Cycle_Label: cycleOverride.Cycle_Label || s.Fee_Month || 'Current Cycle',
+          Due_Date: cycleOverride.Due_Date || s.Fee_Due_Date || '-',
+          Cycle_Fee: Number(cycleOverride.Cycle_Fee != null ? cycleOverride.Cycle_Fee : feeMeta.amount),
+          Payment_Status: String(cycleOverride.Payment_Status || 'UNPAID').toUpperCase()
+        }];
+      } else if (Array.isArray(knownUnpaidCycles) && knownUnpaidCycles.length) {
+        unpaidList = sortUnpaidCyclesAsc(knownUnpaidCycles);
+      } else {
+        openModal('💰 Collect GPN Center Fee — ' + s.Student_ID, loading('Checking all pending monthly fee cycles...'), { size: 'sm' });
+        const lr = await GPN.api('fees.cycles.list', { studentId: s.Student_ID, status: 'UNPAID' });
+        if (lr.ok && lr.data && Array.isArray(lr.data.cycles)) {
+          unpaidList = sortUnpaidCyclesAsc(lr.data.cycles);
+        }
+        if (!unpaidList.length && s.Fee_Cycle_ID && feeMeta.amount > 0) {
+          unpaidList = [{
+            Fee_Cycle_ID: s.Fee_Cycle_ID,
+            Cycle_Label: s.Fee_Month || 'Current DOJ Cycle',
+            Due_Date: s.Fee_Due_Date || '-',
+            Cycle_Fee: feeMeta.amount,
+            Payment_Status: 'UNPAID'
+          }];
+        }
+      }
+
+      if (!unpaidList.length) {
+        if (feeMeta.amount <= 0) {
+          closeModal(true);
+          toast('Monthly fee is ₹0. Edit the student fee first.', 'warn');
+          return;
+        }
+        // Fallback for students whose first cycle needs lazy minting via markPaid
+        unpaidList = [{
+          Fee_Cycle_ID: s.Fee_Cycle_ID || '',
+          Cycle_Label: s.Fee_Month || 'Current DOJ Cycle',
+          Due_Date: s.Fee_Due_Date || '-',
+          Cycle_Fee: feeMeta.amount,
+          Payment_Status: 'UNPAID'
+        }];
+      }
+
+      const isMulti = unpaidList.length > 1;
+      const allSum = unpaidList.reduce((acc, c) => acc + Number(c.Cycle_Fee || 0), 0);
+      if (allSum <= 0) {
+        closeModal(true);
         toast('Monthly fee is ₹0. Edit the student fee first.', 'warn');
         return;
       }
-      openModal('💰 Collect Full GPN Center Fee — ' + s.Student_ID,
-        '<div class="gpn-alert gpn-alert-info" style="margin-top:0">' +
-          '<strong>' + esc(s.Student_Name) + '</strong> (' + esc(s.Class) + ')<br>' +
-          'Cycle: <strong>' + esc(cycleLbl) + '</strong> • Full Fee: <strong>' + formatINR(amt) + '</strong>' +
-          (feeMeta.key === 'OVERDUE' ? ' • <strong style="color:#FCA5A5">Late by ' + Number(s.Days_Late || 0) + ' day(s)</strong>' : '') +
-        '</div>' +
+
+      const title = isMulti
+        ? ('💰 Collect Pending Fees (' + unpaidList.length + ' Months) — ' + s.Student_ID)
+        : ('💰 Collect Full GPN Center Fee — ' + s.Student_ID);
+
+      const itemsHtml = isMulti
+        ? ('<div class="gpn-muted" style="font-size:0.78rem;margin-bottom:6px">All ' + unpaidList.length + ' unpaid full cycles are selected by default. Uncheck newer month(s) if paying fewer cycles today:</div>' +
+          '<div class="gpn-mc-list" id="mcCycleList">' +
+          unpaidList.map((c, idx) =>
+            '<label class="gpn-mc-row">' +
+              '<span class="gpn-mc-left">' +
+                '<input type="checkbox" class="mcCycChk" data-idx="' + idx + '" value="' + esc(c.Fee_Cycle_ID) + '" checked>' +
+                '<span><strong style="color:#F8FAFC">' + esc(c.Cycle_Label) + '</strong>' +
+                  '<div class="gpn-muted" style="font-size:0.74rem">Due ' + esc(c.Due_Date) + '</div></span>' +
+              '</span>' +
+              '<span class="gpn-mc-amt">' + formatINR(c.Cycle_Fee) + '</span>' +
+            '</label>'
+          ).join('') +
+          '</div>' +
+          '<div class="gpn-mc-total">' +
+            '<span id="mcSelSummary">Pay All (' + unpaidList.length + ' full cycles)</span>' +
+            '<span class="gpn-mc-total-val" id="mcSelTotal">' + formatINR(allSum) + '</span>' +
+          '</div>')
+        : ('<div class="gpn-alert gpn-alert-info" style="margin-top:0">' +
+            '<strong>' + esc(s.Student_Name) + '</strong> (' + esc(s.Class) + ')<br>' +
+            'Cycle: <strong>' + esc(unpaidList[0].Cycle_Label) + '</strong> • Full Fee: <strong>' + formatINR(unpaidList[0].Cycle_Fee) + '</strong>' +
+            (feeMeta.key === 'OVERDUE' ? ' • <strong style="color:#FCA5A5">Late by ' + Number(s.Days_Late || 0) + ' day(s)</strong>' : '') +
+          '</div>');
+
+      openModal(title,
+        (isMulti ? ('<div class="gpn-alert gpn-alert-info" style="margin-top:0;margin-bottom:8px"><strong>' + esc(s.Student_Name) + '</strong> (' + esc(s.Class) + ') • Total Pending: <strong>' + formatINR(allSum) + '</strong></div>') : '') +
         '<form id="frmQuickPay">' +
-          '<div class="gpn-field"><label>Payment Channel *</label>' +
+          itemsHtml +
+          '<div class="gpn-field gpn-mt-sm"><label>Payment Channel *</label>' +
             '<select class="gpn-select" id="qpMode">' +
               '<option value="UPI">UPI (Direct Office UPI)</option>' +
               '<option value="CASH">Cash (At Center Desk)</option>' +
               '<option value="BANK">Bank Transfer / NEFT</option>' +
             '</select></div>' +
-          '<p class="gpn-muted" style="font-size:0.78rem;margin:8px 0 0">Full cycle payment only (no partial installments). Marks cycle PAID and mints an official receipt.</p>' +
+          '<p class="gpn-muted" style="font-size:0.77rem;margin:8px 0 0">Full cycle payment only (no partial installments). App-only discount codes are reserved for Student/Parent Portal online checkout.</p>' +
           '<div class="gpn-flex gpn-mt">' +
-            '<button type="submit" class="gpn-btn gpn-btn-ok" id="btnQpConfirm">✓ Confirm Full Payment (' + formatINR(amt) + ')</button>' +
+            '<button type="submit" class="gpn-btn gpn-btn-ok" id="btnQpConfirm">' +
+              (isMulti ? ('✓ Pay All (' + formatINR(allSum) + ')') : ('✓ Confirm Full Payment (' + formatINR(unpaidList[0].Cycle_Fee) + ')')) +
+            '</button>' +
           '</div></form>',
         { size: 'sm' }
       );
 
+      const confirmBtn = document.getElementById('btnQpConfirm');
+      const getSelectedCycles = () => {
+        if (!isMulti) return unpaidList;
+        const chks = Array.from(document.querySelectorAll('#mcCycleList .mcCycChk:checked'));
+        return chks.map((c) => unpaidList[Number(c.dataset.idx)]).filter(Boolean);
+      };
+
+      if (isMulti) {
+        const updateMultiSummary = () => {
+          const sel = getSelectedCycles();
+          const sum = sel.reduce((a, c) => a + Number(c.Cycle_Fee || 0), 0);
+          const sumLbl = document.getElementById('mcSelSummary');
+          const totEl = document.getElementById('mcSelTotal');
+          if (sumLbl) sumLbl.textContent = sel.length === unpaidList.length
+            ? ('Pay All (' + sel.length + ' full cycles)')
+            : ('Selected (' + sel.length + ' of ' + unpaidList.length + ' full cycle' + (sel.length === 1 ? '' : 's') + ')');
+          if (totEl) totEl.textContent = formatINR(sum);
+          if (confirmBtn) {
+            confirmBtn.disabled = sel.length === 0;
+            confirmBtn.textContent = sel.length === unpaidList.length
+              ? ('✓ Pay All (' + formatINR(sum) + ')')
+              : ('✓ Confirm ' + sel.length + ' Cycle' + (sel.length === 1 ? '' : 's') + ' (' + formatINR(sum) + ')');
+          }
+        };
+        document.querySelectorAll('#mcCycleList .mcCycChk').forEach((chk) => chk.addEventListener('change', updateMultiSummary));
+      }
+
       document.getElementById('frmQuickPay').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const sel = getSelectedCycles();
+        if (!sel.length) { toast('Select at least one fee cycle.', 'warn'); return; }
         const payMode = document.getElementById('qpMode').value;
-        const btn = document.getElementById('btnQpConfirm');
-        btn.disabled = true;
-        btn.textContent = 'Recording payment...';
-        const r = await GPN.api('fees.cycles.markPaid', {
-          feeCycleId: cycleId,
-          studentId: s.Student_ID,
-          paymentMode: payMode,
-          sendNotify: false
-        });
-        btn.disabled = false;
+        const selTotal = sel.reduce((a, c) => a + Number(c.Cycle_Fee || 0), 0);
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = sel.length > 1 ? ('Recording ' + sel.length + ' cycles...') : 'Recording payment...';
+
+        let r;
+        let settledItems = [];
+        let receiptSummary = '';
+
+        if (sel.length > 1) {
+          r = await GPN.api('fees.cycles.markPaidBulk', {
+            studentId: s.Student_ID,
+            feeCycleIds: sel.map((x) => x.Fee_Cycle_ID),
+            paymentMode: payMode
+          });
+          if (r.ok && r.data) {
+            settledItems = r.data.items || [];
+            receiptSummary = (r.data.receiptIds || []).join(', ') || 'PAID';
+          }
+        } else {
+          const one = sel[0];
+          r = await GPN.api('fees.cycles.markPaid', {
+            feeCycleId: one.Fee_Cycle_ID,
+            studentId: s.Student_ID,
+            paymentMode: payMode,
+            sendNotify: false
+          });
+          if (r.ok) {
+            const rd = r.data || {};
+            const rid = rd.receiptId || rd.receipt_id || rd.Receipt_No || 'PAID';
+            receiptSummary = rid;
+            settledItems = [{
+              Fee_Cycle_ID: one.Fee_Cycle_ID,
+              Receipt_No: rid,
+              Cycle_Label: one.Cycle_Label,
+              Due_Date: one.Due_Date,
+              Cycle_Fee: one.Cycle_Fee,
+              Paid_At: todayISTStr(),
+              Payment_Mode: payMode
+            }];
+          }
+        }
+
+        confirmBtn.disabled = false;
         if (!r.ok) {
-          btn.textContent = '✓ Confirm Full Payment (' + formatINR(amt) + ')';
+          confirmBtn.textContent = '✓ Confirm Payment (' + formatINR(selTotal) + ')';
           toast(r.error || 'Could not record payment.', 'err');
           return;
         }
-        const rd = r.data || {};
-        const receiptId = rd.receiptId || rd.receipt_id || rd.Receipt_No || 'PAID';
-        closeModal(true);
-        toast(s.Student_ID + ' marked PAID (' + formatINR(amt) + ' • ' + receiptId + ')!', 'ok');
-        fetchStudents();
 
-        openModal('✅ Payment Recorded — ' + receiptId,
+        closeModal(true);
+        toast(s.Student_ID + ' marked PAID (' + settledItems.length + ' cycle' + (settledItems.length > 1 ? 's' : '') + ' • ' + formatINR(selTotal) + ')!', 'ok');
+        await fetchStudents();
+
+        const paidDateStr = todayISTStr();
+        openModal('✅ Payment Recorded — ' + (settledItems.length > 1 ? (settledItems.length + ' Cycles') : receiptSummary),
           '<div class="gpn-alert gpn-alert-ok" style="margin-top:0">' +
             '<strong>' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ')</strong><br>' +
-            esc(cycleLbl) + ' settled in full: <strong>' + formatINR(amt) + '</strong> via <strong>' + esc(payMode) + '</strong>.' +
+            (settledItems.length > 1
+              ? (settledItems.length + ' cycles settled atomically: <strong>' + formatINR(selTotal) + '</strong> via <strong>' + esc(payMode) + '</strong>.<br>' +
+                 '<span style="font-size:0.8rem">Months: ' + settledItems.map((x) => esc(x.Cycle_Label) + ' (<code>' + esc(x.Receipt_No) + '</code>)').join(' · ') + '</span>')
+              : (esc(settledItems[0].Cycle_Label) + ' settled in full: <strong>' + formatINR(selTotal) + '</strong> via <strong>' + esc(payMode) + '</strong> (<code>' + esc(receiptSummary) + '</code>).')) +
           '</div>' +
           '<div class="gpn-flex gpn-mt">' +
-            '<button type="button" class="gpn-btn gpn-btn-primary" id="btnPrintNewRcpt">🖨️ Print / Save Receipt PDF</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-primary" id="btnPrintNewRcpt">🖨️ ' + (settledItems.length > 1 ? 'Print Combined Receipt PDF' : 'Print / Save Receipt PDF') + '</button>' +
             '<button type="button" class="gpn-btn gpn-btn-outline" id="btnDoneNewRcpt">Done</button>' +
           '</div>',
           { size: 'sm' }
         );
         document.getElementById('btnPrintNewRcpt').addEventListener('click', () => {
-          printFeeReceiptPdf(s, {
-            Receipt_No: receiptId,
-            Cycle_Label: cycleLbl,
-            Due_Date: dueDate,
-            Cycle_Fee: amt,
-            Paid_At: todayISTStr(),
-            Payment_Mode: payMode
-          });
+          printCombinedFeeReceiptPdf(s, settledItems, selTotal, payMode, paidDateStr);
         });
-        document.getElementById('btnDoneNewRcpt').addEventListener('click', () => closeModal(true));
+        document.getElementById('btnDoneNewRcpt').addEventListener('click', () => {
+          closeModal(true);
+          if (reopenPopupTab) {
+            const fresh = rawList.find((x) => x.Student_ID === s.Student_ID) || s;
+            openUnifiedStudentPopup(fresh, reopenPopupTab);
+          }
+        });
       });
     }
 
@@ -830,6 +1070,8 @@
       function renderPopupPane() {
         const pane = body.querySelector('#s360Pane');
         if (!pane) return;
+        const unpaidCycles = sortUnpaidCyclesAsc(d.fees.cycles);
+        const unpaidSum = unpaidCycles.reduce((acc, x) => acc + Number(x.Cycle_Fee || 0), 0);
 
         if (activePopupTab === 'profile') {
           const latestPaidCycle = d.fees.cycles.find((c) => c.Payment_Status === 'PAID');
@@ -851,9 +1093,9 @@
             (s.Notes ? '<div class="gpn-muted gpn-mb" style="font-size:0.8rem"><strong>Notes:</strong> ' + esc(s.Notes) + '</div>' : '') +
 
             '<div class="gpn-stu-detail-actions">' +
-              (!isOnlineOnly && !feeMeta.isPaid
-                ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">💰 Mark Paid</button>'
-                : '') +
+              (!isOnlineOnly && unpaidCycles.length
+                ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">💰 ' + (unpaidCycles.length > 1 ? ('Collect Pending (' + unpaidCycles.length + ' mo · ' + formatINR(unpaidSum) + ')') : ('Mark Paid (' + formatINR(unpaidSum) + ')')) + '</button>'
+                : (!isOnlineOnly && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">💰 Mark Paid</button>' : '')) +
               (!isOnlineOnly && latestPaidCycle
                 ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="detBtnRcpt">🖨️ Receipt (' + esc(latestPaidCycle.Receipt_No || 'PDF') + ')</button>'
                 : '') +
@@ -879,7 +1121,7 @@
             });
           }
           const bPay = pane.querySelector('#detBtnPay');
-          if (bPay) bPay.addEventListener('click', () => { closeModal(true); openQuickPayModal(s); });
+          if (bPay) bPay.addEventListener('click', () => { closeModal(true); openQuickPayModal(s, null, unpaidCycles, 'profile'); });
           const bRcpt = pane.querySelector('#detBtnRcpt');
           if (bRcpt && latestPaidCycle) bRcpt.addEventListener('click', () => printFeeReceiptPdf(s, latestPaidCycle));
           pane.querySelector('#detBtnWk').addEventListener('click', () => { closeModal(true); openWelcomeKitLocal(s.Student_ID, s.Student_Name); });
@@ -928,8 +1170,10 @@
         if (activePopupTab === 'fees') {
           pane.innerHTML =
             '<div class="gpn-card" style="padding:12px">' +
-              '<div class="gpn-between gpn-mb"><strong>GPN Center Fee Cycles (' + d.fees.cycles.length + ')</strong>' +
-              (!isOnlineOnly && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">💰 Collect Current Cycle</button>' : '') +
+              '<div class="gpn-between gpn-mb" style="gap:8px;flex-wrap:wrap"><strong>GPN Center Fee Cycles (' + d.fees.cycles.length + ')</strong>' +
+              (!isOnlineOnly && unpaidCycles.length
+                ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">💰 ' + (unpaidCycles.length > 1 ? ('Collect Pending (' + unpaidCycles.length + ' mo · ' + formatINR(unpaidSum) + ')') : ('Collect Fee (' + formatINR(unpaidSum) + ')')) + '</button>'
+                : (!isOnlineOnly && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">💰 Collect Fee</button>' : '')) +
               '</div>' +
               (d.fees.cycles.length
                 ? '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Cycle</th><th>Due Date</th><th>Fee</th><th>Status</th><th>Receipt / Action</th></tr></thead><tbody>' +
@@ -960,12 +1204,12 @@
             '</div>';
 
           const lqp = pane.querySelector('#btnLedgerQuickPay');
-          if (lqp) lqp.addEventListener('click', () => { closeModal(true); openQuickPayModal(s); });
+          if (lqp) lqp.addEventListener('click', () => { closeModal(true); openQuickPayModal(s, null, unpaidCycles, 'fees'); });
           pane.querySelectorAll('.btnPayCycRow').forEach((btn) => {
             btn.addEventListener('click', () => {
               const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
               closeModal(true);
-              openQuickPayModal(s, cyc);
+              openQuickPayModal(s, cyc, null, 'fees');
             });
           });
           pane.querySelectorAll('.btnPrintCycRcpt').forEach((btn) => {
@@ -2022,7 +2266,7 @@
   /* ==========================================================================
    * TAB 3: PARENTS & BILINGUAL PARENT NOTE PRESETS (NPxxxx)
    * ========================================================================== */
-  async function renderParentsAndPresetsTab(el) {
+  async function renderParentsAndPresetsTab(el, isSuper) {
     el.innerHTML = skeletonCards(2);
     const [pRes, npRes] = await Promise.all([
       GPN.api('master.parents.list'),
@@ -2060,9 +2304,9 @@
 
     function drawParents(q) {
       const term = String(q || '').toLowerCase().trim();
-      const filtered = term ? parents.filter((p) => (p.Parent_ID + ' ' + p.Parent_Name + ' ' + p.Parent_Phone + ' ' + p.Linked_Student_IDs).toLowerCase().includes(term)) : parents;
+      const filtered = term ? parents.filter((p) => (p.Parent_ID + ' ' + p.Parent_Name + ' ' + p.Parent_Phone + ' ' + (p.Parent_Email || '') + ' ' + p.Linked_Student_IDs).toLowerCase().includes(term)) : parents;
       el.querySelector('#parTblWrap').innerHTML =
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Parent ID</th><th>Name</th><th>Mobile / WhatsApp</th><th>Linked Students</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Parent ID</th><th>Name</th><th>Mobile / WhatsApp</th><th>Linked Students</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
         (filtered.length
           ? filtered.map((p) => {
               const wa = waHref(p.Parent_WhatsApp || p.Parent_Phone);
@@ -2072,23 +2316,53 @@
                 '<td>' + esc(p.Parent_Phone) + (wa ? ' <a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 6px;min-height:22px;font-size:0.72rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') + '</td>' +
                 '<td><code>' + esc(p.Linked_Student_IDs || '-') + '</code></td>' +
                 '<td>' + statusBadge(p.Parent_Status) + '</td>' +
-                '<td><button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnRstPar" data-id="' + esc(p.Parent_ID) + '">🔑 Reset PW</button></td></tr>'
+                '<td><div class="gpn-flex">' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnEdPar" data-id="' + esc(p.Parent_ID) + '">Edit</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnRstPar" data-id="' + esc(p.Parent_ID) + '" title="Reset Parent Password">🔑 Reset PW</button>' +
+                  (isSuper ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelPar" data-id="' + esc(p.Parent_ID) + '" title="Hard Delete Parent">🗑</button>' : '') +
+                '</div></td></tr>'
               );
             }).join('')
           : '<tr><td colspan="6">' + empty('No parent accounts match.') + '</td></tr>') +
         '</tbody></table></div>';
 
+      el.querySelectorAll('.btnEdPar').forEach((b) => {
+        b.addEventListener('click', () => {
+          const par = parents.find((x) => x.Parent_ID === b.dataset.id);
+          if (par) openParentEditModal(par, () => renderParentsAndPresetsTab(el, isSuper));
+        });
+      });
       el.querySelectorAll('.btnRstPar').forEach((b) => b.addEventListener('click', () => resetAccountPassword('PARENT', b.dataset.id)));
+      el.querySelectorAll('.btnDelPar').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const par = parents.find((x) => x.Parent_ID === b.dataset.id);
+          const linkedTxt = par && par.Linked_Student_IDs ? (' Linked student(s): ' + par.Linked_Student_IDs + '.') : '';
+          const ok = await confirmDialog('Hard Delete Parent ' + b.dataset.id + '?', 'Permanently removes this parent login.' + linkedTxt + ' Student records, receipts, and Contact Directory stay intact.', { requireText: 'DELETE', danger: true });
+          if (!ok) return;
+          let dr = await GPN.api('master.parents.hardDelete', { parentId: b.dataset.id, confirmText: 'DELETE', forceUnlink: false });
+          if (!dr.ok && dr.code === 'LINKED_STUDENTS_EXIST') {
+            const ok2 = await confirmDialog('Unlink Students & Delete Parent?', dr.error, { danger: true, okText: 'Unlink & Delete' });
+            if (!ok2) return;
+            dr = await GPN.api('master.parents.hardDelete', { parentId: b.dataset.id, confirmText: 'DELETE', forceUnlink: true });
+          }
+          if (dr.ok) {
+            toast('Parent ' + b.dataset.id + ' deleted cleanly.', 'ok');
+            renderParentsAndPresetsTab(el, isSuper);
+          } else {
+            toast(dr.error || 'Delete failed.', 'err');
+          }
+        });
+      });
     }
 
     drawParents('');
     el.querySelector('#fParSearch').addEventListener('input', (e) => drawParents(e.target.value));
 
-    el.querySelector('#btnAddPreset').addEventListener('click', () => openPresetModal(null, () => renderParentsAndPresetsTab(el)));
+    el.querySelector('#btnAddPreset').addEventListener('click', () => openPresetModal(null, () => renderParentsAndPresetsTab(el, isSuper)));
     el.querySelectorAll('.btnEdNp').forEach((b) => {
       b.addEventListener('click', () => {
         const np = presets.find((x) => x.Preset_ID === b.dataset.id);
-        if (np) openPresetModal(np, () => renderParentsAndPresetsTab(el));
+        if (np) openPresetModal(np, () => renderParentsAndPresetsTab(el, isSuper));
       });
     });
     el.querySelectorAll('.btnDelNp').forEach((b) => {
@@ -2096,9 +2370,51 @@
         const ok = await confirmDialog('Delete Note Preset?', 'Remove preset ' + b.dataset.id + '?', { danger: true });
         if (!ok) return;
         const r = await GPN.api('master.notePresets.delete', { presetId: b.dataset.id });
-        if (r.ok) { toast('Preset deleted.', 'ok'); renderParentsAndPresetsTab(el); }
+        if (r.ok) { toast('Preset deleted.', 'ok'); renderParentsAndPresetsTab(el, isSuper); }
         else toast(r.error || 'Delete failed.', 'err');
       });
+    });
+  }
+
+  function openParentEditModal(parent, onSaved) {
+    const p = parent || {};
+    const curStatus = String(p.Parent_Status || 'ACTIVE').toUpperCase();
+    openModal('Edit Parent — ' + p.Parent_ID,
+      '<form id="frmParEdit">' +
+        (p.Linked_Student_IDs ? '<div class="gpn-alert gpn-alert-info" style="margin-top:0;font-size:0.82rem">Linked Student(s): <strong>' + esc(p.Linked_Student_IDs) + '</strong></div>' : '') +
+        '<div class="gpn-field"><label>Parent Full Name *</label><input class="gpn-input" id="peName" value="' + esc(p.Parent_Name || '') + '" required></div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>10-Digit Mobile *</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="pePhone" value="' + esc(p.Parent_Phone || '') + '" required></div>' +
+          '<div class="gpn-field"><label>WhatsApp (10-Digit)</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="peWa" value="' + esc(p.Parent_WhatsApp || '') + '" placeholder="Same as mobile if blank"></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Parent Email</label><input class="gpn-input" type="email" id="peEmail" value="' + esc(p.Parent_Email || '') + '" placeholder="Optional"></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Account Status</label><select class="gpn-select" id="peStatus">' +
+          '<option value="ACTIVE"' + (curStatus === 'ACTIVE' ? ' selected' : '') + '>ACTIVE (Portal Login Enabled)</option>' +
+          '<option value="INACTIVE"' + (curStatus === 'INACTIVE' ? ' selected' : '') + '>INACTIVE (Portal Login Disabled)</option>' +
+        '</select></div>' +
+        '<div class="gpn-flex gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary" id="btnPeSave">Save Parent</button></div>' +
+      '</form>',
+      { size: 'sm' }
+    );
+    document.getElementById('frmParEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ph = document.getElementById('pePhone').value.trim();
+      if (!isValidPhone10(ph)) { toast('Enter a valid 10-digit Indian mobile number.', 'err'); return; }
+      const btn = document.getElementById('btnPeSave');
+      btn.disabled = true;
+      const r = await GPN.api('master.parents.update', {
+        parentId: p.Parent_ID,
+        patch: {
+          Parent_Name: document.getElementById('peName').value.trim(),
+          Parent_Phone: cleanPhone10(ph),
+          Parent_WhatsApp: document.getElementById('peWa').value.trim() ? cleanPhone10(document.getElementById('peWa').value.trim()) : cleanPhone10(ph),
+          Parent_Email: document.getElementById('peEmail').value.trim(),
+          Parent_Status: document.getElementById('peStatus').value
+        }
+      });
+      btn.disabled = false;
+      if (r.ok) { closeModal(true); toast('Parent ' + p.Parent_ID + ' updated.', 'ok'); if (onSaved) onSaved(); }
+      else toast(r.error || 'Update failed.', 'err');
     });
   }
 
@@ -2427,60 +2743,108 @@
   }
 
   /* ==========================================================================
-   * TAB 6: ANNUAL PROMOTION ROSTER
+   * TAB 6: ANNUAL PROMOTION ROSTER (Single Class OR All Remaining Classes)
    * ========================================================================== */
   function renderPromoteTab(el) {
     el.innerHTML =
       '<div class="gpn-card">' +
         '<h3 class="gpn-card-title" style="margin-bottom:8px">🚀 Annual Student Promotion Roster</h3>' +
-        '<p class="gpn-muted" style="margin-top:0">Promote selected students cleanly to the next class (Class 12 automatically moves to ALUMNI while keeping Contact Directory forever).</p>' +
+        '<p class="gpn-muted" style="margin-top:0">Promote a single class or choose <strong>All Classes</strong> to promote all remaining active students at once (Class 12 automatically moves to ALUMNI while keeping Contact Directory forever).</p>' +
         '<div class="gpn-filter-bar gpn-mb">' +
-          '<select class="gpn-select" id="prFromCls" style="max-width:160px">' + classOptionsHtml('Class 10') + '</select>' +
-          '<input class="gpn-input" id="prTargetSess" value="2027-28" placeholder="Target Session" style="max-width:140px">' +
+          '<select class="gpn-select" id="prFromCls" style="max-width:170px">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
+          '<input class="gpn-input" id="prTargetSess" value="2027-28" placeholder="Target Session" style="max-width:135px">' +
           '<label class="gpn-flex" style="font-size:0.84rem"><input type="checkbox" id="prClearBat" checked> Clear old batches</label>' +
-          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrLoad">Load Class Roster</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrLoad">Load Roster</button>' +
         '</div>' +
-        '<div id="prWrap">' + empty('Select a class and click "Load Class Roster".') + '</div>' +
+        '<div id="prWrap">' + empty('Select "All Classes" or a specific class and click "Load Roster".') + '</div>' +
       '</div>';
+
+    const getNextClass = (cls) => {
+      const idx = GPN.CLASSES.indexOf(cls);
+      if (idx >= 0 && idx < GPN.CLASSES.length - 1) return GPN.CLASSES[idx + 1];
+      if (idx === GPN.CLASSES.length - 1) return 'ALUMNI';
+      return '-';
+    };
 
     el.querySelector('#btnPrLoad').addEventListener('click', async () => {
       const fromCls = el.querySelector('#prFromCls').value;
+      const targetSess = el.querySelector('#prTargetSess').value.trim() || '2027-28';
       const wrap = el.querySelector('#prWrap');
-      wrap.innerHTML = loading('Loading ' + fromCls + ' students...');
+      const isAll = fromCls === 'ALL';
+      wrap.innerHTML = loading('Loading ' + (isAll ? 'all active' : fromCls) + ' students...');
       const r = await GPN.api('master.students.list', { status: 'ACTIVE', className: fromCls });
       if (!r.ok) { wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error) + '</div>'; return; }
-      const list = (r.data && r.data.students) || [];
-      if (!list.length) { wrap.innerHTML = empty('No active students found in ' + fromCls + '.'); return; }
+      let list = (r.data && r.data.students) || [];
+      if (!list.length) { wrap.innerHTML = empty('No active students found' + (isAll ? '.' : (' in ' + fromCls + '.'))); return; }
 
-      const idx = GPN.CLASSES.indexOf(fromCls);
-      const nextLabel = (idx >= 0 && idx < GPN.CLASSES.length - 1) ? GPN.CLASSES[idx + 1] : 'ALUMNI';
+      list = list.slice().sort((a, b) => {
+        const ia = GPN.CLASSES.indexOf(a.Class), ib = GPN.CLASSES.indexOf(b.Class);
+        if (ia !== ib) return ia - ib;
+        return String(a.Student_ID || '').localeCompare(String(b.Student_ID || ''));
+      });
+
+      const alreadyInTarget = list.filter((s) => String(s.Session_Label || s.session_label || '').trim() === targetSess).length;
+      const nextHeaderLabel = isAll ? 'Next Class / ALUMNI' : getNextClass(fromCls);
 
       wrap.innerHTML =
-        '<div class="gpn-between gpn-mb">' +
-          '<label><input type="checkbox" id="prAllChk" checked> Select All (' + list.length + ')</label>' +
-          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnRunPromote">🚀 Promote Selected → ' + esc(nextLabel) + '</button>' +
+        (alreadyInTarget
+          ? '<div class="gpn-alert gpn-alert-warn" style="margin-top:0;font-size:0.82rem">' + alreadyInTarget + ' student(s) are already on session <strong>' + esc(targetSess) + '</strong> and are unchecked by default to prevent accidental double-promotion.</div>'
+          : '') +
+        '<div class="gpn-between gpn-mb" style="gap:8px;flex-wrap:wrap">' +
+          '<label class="gpn-flex" style="font-size:0.86rem;cursor:pointer"><input type="checkbox" id="prAllChk"' + (alreadyInTarget === 0 ? ' checked' : '') + '> Select All Eligible (' + list.length + ')</label>' +
+          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnRunPromote">🚀 Promote Selected → ' + esc(nextHeaderLabel) + '</button>' +
         '</div>' +
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Pick</th><th>Student ID</th><th>Name</th><th>Current Batch</th><th>Mode</th></tr></thead><tbody>' +
-        list.map((s) => '<tr><td><input type="checkbox" class="prChk" value="' + esc(s.Student_ID) + '" checked></td><td><strong>' + esc(s.Student_ID) + '</strong></td><td>' + esc(s.Student_Name) + '</td><td>' + esc(s.Batch_Name || '-') + '</td><td>' + esc(s.Mode) + '</td></tr>').join('') +
+        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Pick</th><th>Student ID</th><th>Name</th><th>Promotion Path</th><th>Current Batch</th><th>Mode</th></tr></thead><tbody>' +
+        list.map((s) => {
+          const curCls = s.Class || '-';
+          const nxtCls = getNextClass(curCls);
+          const curSess = String(s.Session_Label || s.session_label || '').trim();
+          const isAlready = curSess === targetSess;
+          return (
+            '<tr>' +
+              '<td><input type="checkbox" class="prChk" value="' + esc(s.Student_ID) + '" data-next="' + esc(nxtCls) + '"' + (isAlready ? '' : ' checked') + '></td>' +
+              '<td><strong>' + esc(s.Student_ID) + '</strong>' + (curSess ? '<div class="gpn-muted" style="font-size:0.72rem">' + esc(curSess) + '</div>' : '') + '</td>' +
+              '<td>' + esc(s.Student_Name) + (isAlready ? ' <span class="gpn-badge gpn-badge-warn" style="font-size:0.68rem">Already ' + esc(targetSess) + '</span>' : '') + '</td>' +
+              '<td><span class="gpn-muted">' + esc(curCls) + '</span> → <strong style="color:' + (nxtCls === 'ALUMNI' ? '#FBBF24' : '#22D3EE') + '">' + esc(nxtCls) + '</strong></td>' +
+              '<td>' + esc(s.Batch_Name || '-') + '</td>' +
+              '<td>' + esc(s.Mode) + '</td>' +
+            '</tr>'
+          );
+        }).join('') +
         '</tbody></table></div>';
+
+      const runBtn = wrap.querySelector('#btnRunPromote');
+      const syncPromoteBtn = () => {
+        const cnt = wrap.querySelectorAll('.prChk:checked').length;
+        runBtn.disabled = cnt === 0;
+        runBtn.textContent = '🚀 Promote ' + cnt + ' Selected → ' + nextHeaderLabel;
+      };
+      syncPromoteBtn();
 
       wrap.querySelector('#prAllChk').addEventListener('change', (e) => {
         wrap.querySelectorAll('.prChk').forEach((c) => { c.checked = e.target.checked; });
+        syncPromoteBtn();
       });
+      wrap.querySelectorAll('.prChk').forEach((c) => c.addEventListener('change', syncPromoteBtn));
 
-      wrap.querySelector('#btnRunPromote').addEventListener('click', async () => {
-        const ids = Array.from(wrap.querySelectorAll('.prChk:checked')).map((c) => c.value);
+      runBtn.addEventListener('click', async () => {
+        const picked = Array.from(wrap.querySelectorAll('.prChk:checked'));
+        const ids = picked.map((c) => c.value);
         if (!ids.length) { toast('Select at least one student.', 'warn'); return; }
-        const ok = await confirmDialog('Promote ' + ids.length + ' Students?', 'Promote selected students from ' + fromCls + ' to ' + nextLabel + ' for session ' + el.querySelector('#prTargetSess').value.trim() + '?');
+        const alumniCnt = picked.filter((c) => c.dataset.next === 'ALUMNI').length;
+        const msg = isAll
+          ? ('Promote ' + ids.length + ' selected student(s) across classes to their next class' + (alumniCnt ? (' (' + alumniCnt + ' Class 12 → ALUMNI)') : '') + ' for session ' + targetSess + '?')
+          : ('Promote ' + ids.length + ' selected student(s) from ' + fromCls + ' to ' + nextHeaderLabel + ' for session ' + targetSess + '?');
+        const ok = await confirmDialog('Promote ' + ids.length + ' Student(s)?', msg);
         if (!ok) return;
         const pr = await GPN.api('master.students.promote', {
           studentIds: ids,
-          targetSession: el.querySelector('#prTargetSess').value.trim(),
+          targetSession: targetSess,
           clearBatches: el.querySelector('#prClearBat').checked
         });
         if (pr.ok) {
-          toast('Promoted ' + pr.data.promotedCount + ' student(s) to ' + nextLabel + '!', 'ok');
-          wrap.innerHTML = empty('Promotion completed for ' + pr.data.promotedCount + ' student(s).');
+          toast('Promoted ' + pr.data.promotedCount + ' student(s) for session ' + targetSess + '!', 'ok');
+          wrap.innerHTML = empty('Promotion completed cleanly for ' + pr.data.promotedCount + ' student(s).');
         } else {
           toast(pr.error || 'Promotion failed.', 'err');
         }
