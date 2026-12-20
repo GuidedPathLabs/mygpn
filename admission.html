@@ -874,10 +874,10 @@
         <span>कोर्स या फीस की जानकारी के लिए नीचे दिए गए विकल्प देखें</span>
       </div>
       <div class="adm-info-btns">
-        <a class="adm-info-link" id="lnkAdmCourses" href="./digital/#courses" target="_blank" rel="noopener noreferrer">
+        <a class="adm-info-link" id="lnkAdmCourses" href="./digital/#courses" data-gpn-preview="courses">
           <span>📚 Courses &amp; Batches</span>
         </a>
-        <a class="adm-info-link" id="lnkAdmFees" href="./digital/#fees" target="_blank" rel="noopener noreferrer">
+        <a class="adm-info-link" id="lnkAdmFees" href="./digital/#fees" data-gpn-preview="fees">
           <span>💰 GPN Center Fee Guide</span>
         </a>
         <a class="adm-info-link is-wa" id="lnkAdmCatalogue" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
@@ -899,7 +899,7 @@
           <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display='none'">
           <span>Enquire on WhatsApp Catalogue</span>
         </a>
-        <a class="adm-help-pill" href="./digital/#contact">Contact &amp; Directions</a>
+        <a class="adm-help-pill" href="./digital/#contact" data-gpn-preview="contact">Contact &amp; Directions</a>
         <a class="adm-help-pill" href="./index.html">« Back to Home</a>
       </div>
     </section>
@@ -1104,9 +1104,9 @@
               <input type="checkbox" id="admPolicy" required>
               <span>
                 I confirm that the details entered above are true and accurate, and I agree to the Guided Path Noida
-                <a id="lnkPolicyFees" href="./digital/#fees" target="_blank" rel="noopener noreferrer">GPN Center Fee Guide</a>,
-                <a href="./digital/#refunds" target="_blank" rel="noopener noreferrer">Refund Policy</a>, and
-                <a href="./digital/#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                <a id="lnkPolicyFees" href="./digital/#fees" data-gpn-preview="fees">GPN Center Fee Guide</a>,
+                <a href="./digital/#refunds" data-gpn-preview="refunds">Refund Policy</a>, and
+                <a href="./digital/#privacy" data-gpn-preview="privacy">Privacy Policy</a>.
                 <br><span class="gpn-muted" style="font-size:0.78rem">मैं पुष्टि करता/करती हूँ कि ऊपर दी गई जानकारी सही है और मैं गाइडेड पाथ नोएडा के नियमों से सहमत हूँ।</span>
               </span>
             </label>
@@ -1143,10 +1143,10 @@
       <div class="adm-help-links-wrap">
         <div class="adm-help-links-label">Quick Navigation</div>
         <nav class="adm-help-links" aria-label="Admission Quick Links">
-          <a class="adm-help-pill" id="lnkFootCourses" href="./digital/#courses">📚 Courses</a>
-          <a class="adm-help-pill" id="lnkFootFees" href="./digital/#fees">💰 Fee Guide</a>
+          <a class="adm-help-pill" id="lnkFootCourses" href="./digital/#courses" data-gpn-preview="courses">📚 Courses</a>
+          <a class="adm-help-pill" id="lnkFootFees" href="./digital/#fees" data-gpn-preview="fees">💰 Fee Guide</a>
           <a class="adm-help-pill is-gold" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">💬 WhatsApp Catalogue</a>
-          <a class="adm-help-pill" href="./digital/#contact">📍 Contact &amp; Directions</a>
+          <a class="adm-help-pill" href="./digital/#contact" data-gpn-preview="contact">📍 Contact &amp; Directions</a>
           <a class="adm-help-pill" href="./index.html">🏠 Back to Home</a>
         </nav>
       </div>
@@ -1163,7 +1163,7 @@
 
       const {
         esc, isValidPhone10, cleanPhone10, classOptionsHtml,
-        printPureWhitePdf, todayISTStr, toast
+        printPureWhitePdf, todayISTStr, toast, openModal, closeModal, loading
       } = GPN.ui;
 
       const qs = new URLSearchParams(window.location.search || '');
@@ -1175,6 +1175,61 @@
         GPN.initFooter('gpnFooter');
       }
       GPN.registerSW();
+
+      // In-Page Digital Preview Modal (Zero PWA Splash, Zero Page Leave, Zero Form Loss)
+      const PREVIEW_TITLES = {
+        courses: '📚 Courses & Batches',
+        fees: '💰 GPN Center Fee Guide',
+        refunds: '📜 Refund & Cancellation Policy',
+        privacy: '🔒 Privacy Policy',
+        contact: '📍 Contact & Directions'
+      };
+
+      async function openDigitalPreviewModal(channel) {
+        const safeCh = String(channel || '').toLowerCase().replace(/[^a-z0-9\-]/g, '');
+        if (!safeCh) return;
+        const title = PREVIEW_TITLES[safeCh] || 'Guided Path Noida Info';
+        openModal(title, loading('Loading ' + title + '...'), { size: 'lg' });
+        try {
+          const resp = await fetch('./digital/' + safeCh + '.html', { cache: 'no-cache' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const rawHtml = await resp.text();
+          const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+          doc.querySelectorAll('script, style, #gpnTopbarSlot, footer, .gpn-no-print').forEach((n) => n.remove());
+          const inner = (doc.querySelector('main') || doc.body).innerHTML;
+          const body = document.getElementById('gpnModalBody');
+          if (!body) return;
+          body.innerHTML =
+            '<div style="max-height:66vh;overflow-y:auto;padding-right:4px">' + inner + '</div>' +
+            '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.22)">' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackToForm">← Back to Admission Form</button>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/' + (safeCh === 'fees' ? 'courses' : safeCh) + '" target="_blank" rel="noopener noreferrer">Open on Website</a>' +
+            '</div>';
+          const backBtn = document.getElementById('btnPrevBackToForm');
+          if (backBtn) backBtn.addEventListener('click', () => closeModal(true));
+        } catch (err) {
+          const body = document.getElementById('gpnModalBody');
+          if (body) {
+            body.innerHTML =
+              '<div class="gpn-alert gpn-alert-warn">Could not load inline preview. You can view this page directly on our website without losing your form.</div>' +
+              '<div class="gpn-flex gpn-mt">' +
+                '<a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="https://www.guidedpathnoida.in/' + (safeCh === 'fees' ? 'courses' : safeCh) + '" target="_blank" rel="noopener noreferrer">Open on www.GuidedPathNoida.in</a>' +
+                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPrevBackErr">← Back to Form</button>' +
+              '</div>';
+            const b = document.getElementById('btnPrevBackErr');
+            if (b) b.addEventListener('click', () => closeModal(true));
+          }
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const link = e.target && e.target.closest ? e.target.closest('a[data-gpn-preview]') : null;
+        if (!link) return;
+        const ch = link.getAttribute('data-gpn-preview');
+        if (!ch) return;
+        e.preventDefault();
+        openDigitalPreviewModal(ch);
+      });
 
       // Dynamic Admin-Controlled Admission Config (hydrated from VPS settings)
       let activeCfg = {
@@ -1236,7 +1291,17 @@
 
         const setHref = (id, url) => {
           const a = document.getElementById(id);
-          if (a && url) a.href = url;
+          if (!a || !url) return;
+          a.href = url;
+          if (/^https?:\/\//i.test(url) && !url.includes(window.location.host + '/digital/')) {
+            a.removeAttribute('data-gpn-preview');
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          } else {
+            const hm = url.match(/#([a-z0-9\-]+)/i);
+            if (hm) a.setAttribute('data-gpn-preview', hm[1].toLowerCase());
+            a.removeAttribute('target');
+          }
         };
         setHref('lnkAdmCourses', activeCfg.coursesUrl);
         setHref('lnkFootCourses', activeCfg.coursesUrl);
