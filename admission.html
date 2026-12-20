@@ -199,6 +199,8 @@
     }
 
     .adm-info-link {
+      font-family: inherit;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -768,6 +770,8 @@
     }
 
     .adm-help-pill {
+      font-family: inherit;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -874,12 +878,12 @@
         <span>कोर्स या फीस की जानकारी के लिए नीचे दिए गए विकल्प देखें</span>
       </div>
       <div class="adm-info-btns">
-        <a class="adm-info-link" id="lnkAdmCourses" href="./digital/#courses" data-gpn-preview="courses">
+        <button type="button" class="adm-info-link" id="lnkAdmCourses" data-gpn-preview="courses">
           <span>📚 Courses &amp; Batches</span>
-        </a>
-        <a class="adm-info-link" id="lnkAdmFees" href="./digital/#fees" data-gpn-preview="fees">
+        </button>
+        <button type="button" class="adm-info-link" id="lnkAdmFees" data-gpn-preview="fees">
           <span>💰 GPN Center Fee Guide</span>
-        </a>
+        </button>
         <a class="adm-info-link is-wa" id="lnkAdmCatalogue" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
           <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display='none'">
           <span>WhatsApp Fee Catalogue</span>
@@ -899,7 +903,7 @@
           <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display='none'">
           <span>Enquire on WhatsApp Catalogue</span>
         </a>
-        <a class="adm-help-pill" href="./digital/#contact" data-gpn-preview="contact">Contact &amp; Directions</a>
+        <button type="button" class="adm-help-pill" data-gpn-preview="contact">Contact &amp; Directions</button>
         <a class="adm-help-pill" href="./index.html">« Back to Home</a>
       </div>
     </section>
@@ -1104,9 +1108,9 @@
               <input type="checkbox" id="admPolicy" required>
               <span>
                 I confirm that the details entered above are true and accurate, and I agree to the Guided Path Noida
-                <a id="lnkPolicyFees" href="./digital/#fees" data-gpn-preview="fees">GPN Center Fee Guide</a>,
-                <a href="./digital/#refunds" data-gpn-preview="refunds">Refund Policy</a>, and
-                <a href="./digital/#privacy" data-gpn-preview="privacy">Privacy Policy</a>.
+                <a id="lnkPolicyFees" href="javascript:void(0)" data-gpn-preview="fees">GPN Center Fee Guide</a>,
+                <a href="javascript:void(0)" data-gpn-preview="refunds">Refund Policy</a>, and
+                <a href="javascript:void(0)" data-gpn-preview="privacy">Privacy Policy</a>.
                 <br><span class="gpn-muted" style="font-size:0.78rem">मैं पुष्टि करता/करती हूँ कि ऊपर दी गई जानकारी सही है और मैं गाइडेड पाथ नोएडा के नियमों से सहमत हूँ।</span>
               </span>
             </label>
@@ -1143,12 +1147,13 @@
       <div class="adm-help-links-wrap">
         <div class="adm-help-links-label">Quick Navigation</div>
         <nav class="adm-help-links" aria-label="Admission Quick Links">
-          <a class="adm-help-pill" id="lnkFootCourses" href="./digital/#courses" data-gpn-preview="courses">📚 Courses</a>
-          <a class="adm-help-pill" id="lnkFootFees" href="./digital/#fees" data-gpn-preview="fees">💰 Fee Guide</a>
+          <button type="button" class="adm-help-pill" id="lnkFootCourses" data-gpn-preview="courses">📚 Courses</button>
+          <button type="button" class="adm-help-pill" id="lnkFootFees" data-gpn-preview="fees">💰 Fee Guide</button>
           <a class="adm-help-pill is-gold" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">💬 WhatsApp Catalogue</a>
-          <a class="adm-help-pill" href="./digital/#contact" data-gpn-preview="contact">📍 Contact &amp; Directions</a>
+          <button type="button" class="adm-help-pill" data-gpn-preview="contact">📍 Contact &amp; Directions</button>
           <a class="adm-help-pill" href="./index.html">🏠 Back to Home</a>
         </nav>
+        <div class="gpn-muted" style="font-size:0.68rem;opacity:0.62;margin-top:4px">Admission Form v2026.5.10</div>
       </div>
     </section>
   </main>
@@ -1210,11 +1215,14 @@
         } catch (err) {
           const body = document.getElementById('gpnModalBody');
           if (body) {
+            const fallbackBody = safeCh === 'fees'
+              ? '<div class="gpn-card" style="padding:12px;margin:0"><strong>GPN Center Fee Guide (Offline Coaching)</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Anchored to student Date of Joining (DOJ) with 10-day IST grace period.</li><li>Full monthly cycle settlement only (zero partial installments).</li><li>Online-only accounts have ₹0 GPN Center Fee.</li><li>Use WhatsApp Fee Catalogue for class-wise enquiries.</li></ul></div>'
+              : '<div class="gpn-card" style="padding:12px;margin:0"><strong>Courses &amp; Batches</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Classes: Nursery – Class 12 (CBSE, UP Board, ICSE, NIOS).</li><li>Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.</li><li>Sector 62, Noida center.</li></ul></div>';
             body.innerHTML =
-              '<div class="gpn-alert gpn-alert-warn">Could not load inline preview. You can view this page directly on our website without losing your form.</div>' +
-              '<div class="gpn-flex gpn-mt">' +
-                '<a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="https://www.guidedpathnoida.in/' + (safeCh === 'fees' ? 'courses' : safeCh) + '" target="_blank" rel="noopener noreferrer">Open on www.GuidedPathNoida.in</a>' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPrevBackErr">← Back to Form</button>' +
+              fallbackBody +
+              '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackErr">← Back to Admission Form</button>' +
+                '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">💬 WhatsApp Fee Catalogue</a>' +
               '</div>';
             const b = document.getElementById('btnPrevBackErr');
             if (b) b.addEventListener('click', () => closeModal(true));
@@ -1223,7 +1231,7 @@
       }
 
       document.addEventListener('click', (e) => {
-        const link = e.target && e.target.closest ? e.target.closest('a[data-gpn-preview]') : null;
+        const link = e.target && e.target.closest ? e.target.closest('[data-gpn-preview]') : null;
         if (!link) return;
         const ch = link.getAttribute('data-gpn-preview');
         if (!ch) return;
@@ -1290,17 +1298,30 @@
         if (subHi && activeCfg.subtitleHi) subHi.textContent = activeCfg.subtitleHi;
 
         const setHref = (id, url) => {
-          const a = document.getElementById(id);
-          if (!a || !url) return;
-          a.href = url;
-          if (/^https?:\/\//i.test(url) && !url.includes(window.location.host + '/digital/')) {
-            a.removeAttribute('data-gpn-preview');
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
+          const el = document.getElementById(id);
+          if (!el || !url) return;
+          const isWaCat = /wa\.me\/c\//i.test(url);
+          const hm = url.match(/#([a-z0-9\-]+)/i);
+          const previewKey = hm ? hm[1].toLowerCase() : (id.toLowerCase().includes('course') ? 'courses' : 'fees');
+          if (el.tagName === 'BUTTON') {
+            if (isWaCat) {
+              el.removeAttribute('data-gpn-preview');
+              el.onclick = () => window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+              el.setAttribute('data-gpn-preview', previewKey);
+              el.onclick = null;
+            }
+            return;
+          }
+          if (isWaCat) {
+            el.href = url;
+            el.removeAttribute('data-gpn-preview');
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
           } else {
-            const hm = url.match(/#([a-z0-9\-]+)/i);
-            if (hm) a.setAttribute('data-gpn-preview', hm[1].toLowerCase());
-            a.removeAttribute('target');
+            el.href = 'javascript:void(0)';
+            el.setAttribute('data-gpn-preview', previewKey);
+            el.removeAttribute('target');
           }
         };
         setHref('lnkAdmCourses', activeCfg.coursesUrl);
