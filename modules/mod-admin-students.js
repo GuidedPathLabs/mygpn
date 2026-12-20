@@ -1,5 +1,5 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.9 — Offline Admissions Queue & Form Settings)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.10 — Offline Admissions Full Edit & Parent Link Sync)
  * Module: admin-students (mod-admin-students.js)
  * Clean Compact Student Cards (built for 200+ students: Monthly Income KPI +
  * Active/Inactive/Total strip + Search/+Add + Collapsible Filters + crisp
@@ -2133,8 +2133,22 @@
   }
 
   /* ==========================================================================
-   * TAB 1B: OFFLINE ADMISSION APPLICATIONS (MANUAL APPROVAL + LIVE FORM CONFIG)
+   * TAB 1B: OFFLINE ADMISSION APPLICATIONS (FULL EDIT + PARENT SYNC + APPROVAL)
    * ========================================================================== */
+  async function loadParentsCacheForAdmissions() {
+    const res = await GPN.api('master.parents.list', {}, { silentAuthRedirect: true });
+    const rows = (res && res.ok && res.data && Array.isArray(res.data.parents)) ? res.data.parents : [];
+    return rows.map((p) => ({
+      parentId: p.Parent_ID || p.parent_id || '',
+      fullName: p.Parent_Name || p.full_name || '',
+      phone: cleanPhone10(p.Parent_Phone || p.parent_phone || ''),
+      whatsapp: cleanPhone10(p.Parent_WhatsApp || p.parent_whatsapp || p.Parent_Phone || p.parent_phone || ''),
+      email: String(p.Parent_Email || p.email || '').trim().toLowerCase(),
+      linkedStudents: p.Linked_Student_IDs || '',
+      status: String(p.Parent_Status || p.status || 'ACTIVE').toUpperCase()
+    })).filter((p) => p.parentId);
+  }
+
   async function renderAdmissionsTab(el, isSuper, lookups, onCountUpdated) {
     let statusFilter = 'PENDING';
     let lastApps = [];
@@ -2279,6 +2293,7 @@
             '<div class="gpn-sc-actions">' +
               (st === 'PENDING'
                 ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnAdmApprove" data-id="' + esc(a.application_id) + '">✓ Approve &amp; Enroll</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnAdmEdit" data-id="' + esc(a.application_id) + '">✏ Edit Form</button>' +
                   '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnAdmView" data-id="' + esc(a.application_id) + '">👁 Full Details</button>' +
                   '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnAdmReject" data-id="' + esc(a.application_id) + '">✕ Reject</button>'
                 : '') +
@@ -2305,10 +2320,17 @@
         });
       });
 
+      wrap.querySelectorAll('.btnAdmEdit').forEach((b) => {
+        b.addEventListener('click', () => {
+          const app = lastApps.find((x) => x.application_id === b.dataset.id);
+          if (app) openEditAdmissionModal(app, loadAdmissions);
+        });
+      });
+
       wrap.querySelectorAll('.btnAdmView').forEach((b) => {
         b.addEventListener('click', () => {
           const app = lastApps.find((x) => x.application_id === b.dataset.id);
-          if (app) openAdmissionDetailsModal(app);
+          if (app) openAdmissionDetailsModal(app, loadAdmissions);
         });
       });
 
@@ -2371,9 +2393,10 @@
     loadAdmissions();
   }
 
-  function openAdmissionDetailsModal(app) {
+  function openAdmissionDetailsModal(app, onUpdated) {
     const a = app || {};
     const wa = waHref(a.parent_whatsapp || a.parent_phone);
+    const isPending = String(a.status || '').toUpperCase() === 'PENDING';
     openModal('📋 Admission Application — ' + a.application_id,
       '<div class="gpn-between gpn-mb" style="gap:8px;flex-wrap:wrap">' +
         '<div class="gpn-flex" style="gap:6px;flex-wrap:wrap">' +
@@ -2382,7 +2405,10 @@
           '<span class="gpn-badge gpn-badge-info">Submitted ' + esc(a.submitted_display || '-') + '</span>' +
           (a.enrolled_student_id ? '<span class="gpn-badge gpn-badge-ok">Student ' + esc(a.enrolled_student_id) + '</span>' : '') +
         '</div>' +
-        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPrintAdmDetailPdf">🖨️ Print Slip PDF</button>' +
+        '<div class="gpn-flex" style="gap:6px">' +
+          (isPending ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnDetEditAdm">✏ Edit Fields</button>' : '') +
+          '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPrintAdmDetailPdf">🖨️ Print Slip PDF</button>' +
+        '</div>' +
       '</div>' +
 
       '<div class="gpn-stu-detail-grid">' +
@@ -2404,6 +2430,14 @@
       { size: 'lg' }
     );
 
+    const btnEd = document.getElementById('btnDetEditAdm');
+    if (btnEd) {
+      btnEd.addEventListener('click', () => {
+        closeModal(true);
+        openEditAdmissionModal(a, onUpdated);
+      });
+    }
+
     const btnPdf = document.getElementById('btnPrintAdmDetailPdf');
     if (btnPdf) {
       btnPdf.addEventListener('click', () => {
@@ -2424,8 +2458,166 @@
     }
   }
 
-  function openApproveAdmissionModal(app, lookups, onEnrolled) {
+  /* ---- Full 14-Field Admin Edit Modal for Pending Admission Applications ---- */
+  async function openEditAdmissionModal(app, onSaved) {
     const a = app || {};
+    openModal('✏ Edit Admission Form — ' + a.application_id, loading('Loading application editor & existing parents...'), { size: 'lg' });
+    const parentsList = await loadParentsCacheForAdmissions();
+    const body = document.getElementById('gpnModalBody');
+    if (!body) return;
+
+    const dobIso = String(a.dob_iso || (a.dob ? String(a.dob).slice(0, 10) : '')).slice(0, 10);
+    const matchedPid = (a.matchedParent && a.matchedParent.parentId) ? a.matchedParent.parentId : '';
+    const parentOpts = '<option value="">-- Do Not Sync / Keep Typed Contact Details --</option>' +
+      parentsList.map((pr) =>
+        '<option value="' + esc(pr.parentId) + '"' + (pr.parentId === matchedPid ? ' selected' : '') + '>' +
+          esc(pr.parentId) + ' — ' + esc(pr.fullName) + ' (' + esc(pr.phone) + (pr.email ? (' · ' + esc(pr.email)) : '') + ')' +
+        '</option>'
+      ).join('');
+
+    body.innerHTML =
+      '<div class="gpn-alert gpn-alert-info" style="margin-top:0;font-size:0.82rem">' +
+        'Fix typos (e.g. missing spaces in names, wrong Date of Birth, or alternate parent email) before approving. Selecting an existing Parent ID below automatically syncs their permanent Mobile, WhatsApp &amp; Email.' +
+      '</div>' +
+
+      '<form id="frmAdmEdit">' +
+        '<div class="gpn-field gpn-mb">' +
+          '<label>👪 Sync Permanent Contact from Existing Parent ID (Optional)</label>' +
+          '<div class="gpn-flex" style="gap:8px;flex-wrap:wrap">' +
+            '<select class="gpn-select" id="aeLinkParent" style="flex:1 1 260px">' + parentOpts + '</select>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnAeSyncParent">↻ Sync Permanent Email &amp; Phone</button>' +
+          '</div>' +
+          '<div id="aeSyncNote" class="gpn-muted" style="font-size:0.75rem;margin-top:4px"></div>' +
+        '</div>' +
+
+        '<div class="gpn-form-row">' +
+          '<div class="gpn-field"><label>1. Student Full Name *</label><input class="gpn-input" id="aeName" value="' + esc(a.student_name || '') + '" required></div>' +
+          '<div class="gpn-field"><label>2. Father / Guardian Name *</label><input class="gpn-input" id="aeFather" value="' + esc(a.father_name || '') + '" required></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>3. Mother Name *</label><input class="gpn-input" id="aeMother" value="' + esc(a.mother_name || '') + '" required></div>' +
+          '<div class="gpn-field"><label>4. Father Occupation</label><input class="gpn-input" id="aeOcc" value="' + esc(a.father_occupation || '') + '"></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>5. Sex *</label><select class="gpn-select" id="aeGender" required>' +
+            ['Boy', 'Girl'].map((g) => '<option value="' + g + '"' + (a.gender === g ? ' selected' : '') + '>' + g + '</option>').join('') +
+          '</select></div>' +
+          '<div class="gpn-field"><label>6. Date of Birth *</label><input class="gpn-input" type="date" id="aeDob" min="1995-01-01" max="2025-12-31" value="' + esc(dobIso) + '" required></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>7. School Name *</label><input class="gpn-input" id="aeSchool" value="' + esc(a.school_name || '') + '" required></div>' +
+          '<div class="gpn-field"><label>8. Class (Locked) *</label><select class="gpn-select" id="aeClass" required>' + classOptionsHtml(a.class_name || 'Class 10') + '</select></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>9. Board *</label><select class="gpn-select" id="aeBoard" required>' +
+            ['CBSE', 'UP Board', 'ICSE', 'NIOS'].map((bd) => '<option value="' + bd + '"' + ((a.board || 'CBSE') === bd ? ' selected' : '') + '>' + bd + '</option>').join('') +
+          '</select></div>' +
+          '<div class="gpn-field"><label>10. Language Preference *</label><select class="gpn-select" id="aeLang" required>' +
+            ['English', 'हिंदी'].map((lg) => '<option value="' + lg + '"' + ((a.language_pref || 'English') === lg ? ' selected' : '') + '>' + lg + '</option>').join('') +
+          '</select></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>11. Parent 10-Digit Mobile *</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aePhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
+          '<div class="gpn-field"><label>Alternate WhatsApp (10-Digit)</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aeWa" value="' + esc(a.parent_whatsapp || '') + '"></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>12. Parent Email *</label><input class="gpn-input" type="email" id="aeEmail" value="' + esc(a.parent_email || '') + '" required></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>13. Current Address *</label><textarea class="gpn-textarea" id="aeAddr" rows="2" required>' + esc(a.current_address || '') + '</textarea></div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>14. Parent Queries</label><input class="gpn-input" id="aeQueries" value="' + esc(a.queries || '') + '"></div>' +
+          '<div class="gpn-field"><label>Admin Notes</label><input class="gpn-input" id="aeNotes" value="' + esc(a.admin_notes || '') + '"></div>' +
+        '</div>' +
+
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="btnAeSave">💾 Save Corrected Form</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnAeCancel">Cancel</button>' +
+        '</div>' +
+      '</form>';
+
+    const parSel = body.querySelector('#aeLinkParent');
+    const syncNote = body.querySelector('#aeSyncNote');
+    function applyParentContactSync(explicit) {
+      const pid = parSel.value;
+      const pr = parentsList.find((x) => x.parentId === pid);
+      if (!pr) {
+        if (syncNote) syncNote.textContent = '';
+        return;
+      }
+      if (pr.phone) body.querySelector('#aePhone').value = pr.phone;
+      if (pr.whatsapp || pr.phone) body.querySelector('#aeWa').value = pr.whatsapp || pr.phone;
+      if (pr.email) body.querySelector('#aeEmail').value = pr.email;
+      if (explicit && pr.fullName) body.querySelector('#aeFather').value = pr.fullName;
+      if (syncNote) {
+        syncNote.innerHTML = '✅ Synced permanent contact from <strong>' + esc(pr.parentId) + ' (' + esc(pr.fullName) + ')</strong>: ' +
+          esc(pr.phone) + (pr.email ? (' · <code>' + esc(pr.email) + '</code>') : '') +
+          (pr.linkedStudents ? (' · Linked: ' + esc(pr.linkedStudents)) : '');
+      }
+      if (explicit) toast('Synced permanent phone, email & father name from ' + pr.parentId, 'ok');
+    }
+
+    parSel.addEventListener('change', () => applyParentContactSync(false));
+    body.querySelector('#btnAeSyncParent').addEventListener('click', () => applyParentContactSync(true));
+    body.querySelector('#btnAeCancel').addEventListener('click', () => closeModal(true));
+
+    body.querySelector('#frmAdmEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ph = body.querySelector('#aePhone').value.trim();
+      const wa = body.querySelector('#aeWa').value.trim();
+      const em = body.querySelector('#aeEmail').value.trim().toLowerCase();
+      if (!isValidPhone10(ph)) { toast('Enter a valid 10-digit Indian mobile number.', 'err'); return; }
+      if (wa && !isValidPhone10(wa)) { toast('Enter a valid 10-digit WhatsApp number or leave blank.', 'err'); return; }
+      if (!isLikelyEmail(em)) { toast('Enter a valid email address.', 'err'); return; }
+
+      const btn = body.querySelector('#btnAeSave');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const r = await GPN.api('admissions.update', {
+        applicationId: a.application_id,
+        studentName: body.querySelector('#aeName').value.trim(),
+        fatherName: body.querySelector('#aeFather').value.trim(),
+        motherName: body.querySelector('#aeMother').value.trim(),
+        fatherOccupation: body.querySelector('#aeOcc').value.trim(),
+        gender: body.querySelector('#aeGender').value,
+        dob: body.querySelector('#aeDob').value.trim(),
+        schoolName: body.querySelector('#aeSchool').value.trim(),
+        className: body.querySelector('#aeClass').value,
+        board: body.querySelector('#aeBoard').value,
+        languagePref: body.querySelector('#aeLang').value,
+        parentPhone: cleanPhone10(ph),
+        parentWhatsapp: wa ? cleanPhone10(wa) : cleanPhone10(ph),
+        parentEmail: em,
+        currentAddress: body.querySelector('#aeAddr').value.trim(),
+        queries: body.querySelector('#aeQueries').value.trim(),
+        adminNotes: body.querySelector('#aeNotes').value.trim()
+      });
+
+      btn.disabled = false;
+      btn.textContent = '💾 Save Corrected Form';
+
+      if (!r.ok) { toast(r.error || 'Could not save changes.', 'err'); return; }
+      closeModal(true);
+      toast('Application ' + a.application_id + ' updated cleanly!', 'ok');
+      if (onSaved) onSaved();
+    });
+  }
+
+  /* ---- Manual Approve & Enroll Modal (With Live Parent Picker + Full-Field Fix) ---- */
+  async function openApproveAdmissionModal(app, lookups, onEnrolled) {
+    const a = app || {};
+    openModal('✓ Approve & Enroll — ' + a.application_id + ' (' + a.student_name + ')', loading('Loading enrollment form & parents directory...'), { size: 'lg' });
+    const parentsList = await loadParentsCacheForAdmissions();
+    const body = document.getElementById('gpnModalBody');
+    if (!body) return;
+
+    const dobIso = String(a.dob_iso || (a.dob ? String(a.dob).slice(0, 10) : '')).slice(0, 10);
+    const matchedPid = (a.matchedParent && a.matchedParent.parentId) ? a.matchedParent.parentId : '';
+    const parentOpts = '<option value="">-- New Parent / Auto-Match by Mobile --</option>' +
+      parentsList.map((pr) =>
+        '<option value="' + esc(pr.parentId) + '"' + (pr.parentId === matchedPid ? ' selected' : '') + '>' +
+          esc(pr.parentId) + ' — ' + esc(pr.fullName) + ' (' + esc(pr.phone) + (pr.email ? (' · ' + esc(pr.email)) : '') + ')' +
+        '</option>'
+      ).join('');
+
     const batchOpts = '<option value="">-- Decoupled / Assign Later --</option>' +
       lookups.batches.map((b) => {
         const bId = b.Batch_ID || b.batch_id || '';
@@ -2437,26 +2629,8 @@
       '<option value="' + esc(ad.Admin_ID) + '"' + (ad.Admin_ID === 'T0001' ? ' selected' : '') + '>' + esc(ad.Display_Name) + ' (' + esc(ad.Admin_ID) + ')</option>'
     ).join('');
 
-    openModal('✓ Approve & Enroll — ' + a.application_id + ' (' + a.student_name + ')',
-      (a.matchedParent
-        ? '<div class="gpn-alert gpn-alert-ok" style="margin-top:0;font-size:0.83rem">' +
-            '<strong>👪 Existing Family Match:</strong> Mobile <code>' + esc(a.parent_phone) + '</code> belongs to Parent <strong>' + esc(a.matchedParent.parentId) + ' (' + esc(a.matchedParent.fullName) + ')</strong>' +
-            (a.matchedParent.linkedList ? (' — Linked: ' + esc(a.matchedParent.linkedList)) : '') + '. This student will automatically group under the same Parent Portal login.' +
-          '</div>'
-        : '') +
-
-      (a.emailMismatch && a.matchedParent
-        ? '<div class="gpn-alert gpn-alert-warn" style="margin-top:0;font-size:0.83rem">' +
-            '<strong>⚠ Parent Email Mismatch Detected:</strong><br>' +
-            'Existing ' + esc(a.matchedParent.parentId) + ' email: <code>' + esc(a.matchedParent.email) + '</code><br>' +
-            'Submitted form email: <code>' + esc(a.parent_email) + '</code>' +
-            '<div class="gpn-field gpn-mt-sm" style="margin-bottom:0"><label style="font-size:0.78rem">Choose Parent Email Action:</label>' +
-              '<select class="gpn-select" id="admEmailPolicy">' +
-                '<option value="KEEP_EXISTING" selected>Keep Existing Parent Email (' + esc(a.matchedParent.email) + ') — Recommended</option>' +
-                '<option value="UPDATE_PARENT">Update Parent ' + esc(a.matchedParent.parentId) + ' Email to ' + esc(a.parent_email) + '</option>' +
-              '</select></div>' +
-          '</div>'
-        : '') +
+    body.innerHTML =
+      '<div id="aaParentBannerWrap"></div>' +
 
       (a.duplicateStudent
         ? '<div class="gpn-alert gpn-alert-err" style="margin-top:0;font-size:0.83rem">' +
@@ -2466,18 +2640,25 @@
         : '') +
 
       '<form id="frmAdmApprove">' +
+        '<div class="gpn-field gpn-mb">' +
+          '<label>👪 Link to Existing Parent Account (Selecting auto-syncs permanent Phone &amp; Email)</label>' +
+          '<select class="gpn-select" id="aaLinkParent">' + parentOpts + '</select>' +
+        '</div>' +
+
+        '<div id="aaEmailMismatchBox" class="gpn-hidden"></div>' +
+
         '<div class="gpn-form-row">' +
           '<div class="gpn-field"><label>Student Full Name *</label><input class="gpn-input" id="aaName" value="' + esc(a.student_name || '') + '" required></div>' +
           '<div class="gpn-field"><label>Father / Guardian Name *</label><input class="gpn-input" id="aaFather" value="' + esc(a.father_name || '') + '" required></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Parent 10-Digit Mobile *</label><input class="gpn-input" maxlength="10" id="aaPhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
+          '<div class="gpn-field"><label>Parent 10-Digit Mobile *</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aaPhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
           '<div class="gpn-field"><label>Parent Email *</label><input class="gpn-input" type="email" id="aaEmail" value="' + esc(a.parent_email || '') + '" required></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="aaClass" required>' + classOptionsHtml(a.class_name || 'Class 10') + '</select></div>' +
-          '<div class="gpn-field"><label>Board</label><select class="gpn-select" id="aaBoard">' +
-            ['CBSE', 'UP Board', 'ICSE', 'NIOS', 'IB', 'Other'].map((bd) => '<option value="' + bd + '"' + ((a.board || 'CBSE') === bd ? ' selected' : '') + '>' + bd + '</option>').join('') +
+          '<div class="gpn-field"><label>Board *</label><select class="gpn-select" id="aaBoard">' +
+            ['CBSE', 'UP Board', 'ICSE', 'NIOS'].map((bd) => '<option value="' + bd + '"' + ((a.board || 'CBSE') === bd ? ' selected' : '') + '>' + bd + '</option>').join('') +
           '</select></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
@@ -2490,22 +2671,104 @@
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Assign Batch (Optional)</label><select class="gpn-select" id="aaBatch">' + batchOpts + '</select></div>' +
-          '<div class="gpn-field"><label>School Name</label><input class="gpn-input" id="aaSchool" value="' + esc(a.school_name || '') + '"></div>' +
+          '<div class="gpn-field"><label>School Name *</label><input class="gpn-input" id="aaSchool" value="' + esc(a.school_name || '') + '" required></div>' +
         '</div>' +
+
+        '<details class="gpn-mt-sm" style="padding:10px 12px;border-radius:4px;border:1px solid rgba(56,189,248,0.28);background:rgba(5,15,32,0.55)">' +
+          '<summary style="cursor:pointer;font-weight:700;color:#7DD3FC;font-size:0.84rem">✏ Fix Personal &amp; Address Details (DOB: ' + esc(a.dob_display || dobIso || '-') + ' · ' + esc(a.gender || '-') + ' · Mother: ' + esc(a.mother_name || '-') + ')</summary>' +
+          '<div class="gpn-form-row gpn-mt-sm">' +
+            '<div class="gpn-field"><label>Date of Birth *</label><input class="gpn-input" type="date" id="aaDob" min="1995-01-01" max="2025-12-31" value="' + esc(dobIso) + '" required></div>' +
+            '<div class="gpn-field"><label>Sex *</label><select class="gpn-select" id="aaGender">' +
+              ['Boy', 'Girl'].map((g) => '<option value="' + g + '"' + (a.gender === g ? ' selected' : '') + '>' + g + '</option>').join('') +
+            '</select></div>' +
+          '</div>' +
+          '<div class="gpn-form-row gpn-mt-sm">' +
+            '<div class="gpn-field"><label>Mother Name *</label><input class="gpn-input" id="aaMother" value="' + esc(a.mother_name || '') + '" required></div>' +
+            '<div class="gpn-field"><label>Father Occupation</label><input class="gpn-input" id="aaOcc" value="' + esc(a.father_occupation || '') + '"></div>' +
+          '</div>' +
+          '<div class="gpn-form-row gpn-mt-sm">' +
+            '<div class="gpn-field"><label>Language Preference</label><select class="gpn-select" id="aaLang">' +
+              ['English', 'हिंदी'].map((lg) => '<option value="' + lg + '"' + ((a.language_pref || 'English') === lg ? ' selected' : '') + '>' + lg + '</option>').join('') +
+            '</select></div>' +
+            '<div class="gpn-field"><label>Alternate WhatsApp</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aaWa" value="' + esc(a.parent_whatsapp || a.parent_phone || '') + '"></div>' +
+          '</div>' +
+          '<div class="gpn-field gpn-mt-sm"><label>Current Address *</label><textarea class="gpn-textarea" id="aaAddr" rows="2" required>' + esc(a.current_address || '') + '</textarea></div>' +
+        '</details>' +
+
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Paid Till Month (Optional Migration)</label><input class="gpn-input" id="aaPaidTill" placeholder="e.g. Nov-2026"></div>' +
-          '<div class="gpn-field"><label>Admin Notes</label><input class="gpn-input" id="aaNotes" placeholder="Optional enrollment notes"></div>' +
+          '<div class="gpn-field"><label>Admin Notes</label><input class="gpn-input" id="aaNotes" value="' + esc(a.admin_notes || '') + '" placeholder="Optional enrollment notes"></div>' +
         '</div>' +
         '<div class="gpn-flex gpn-mt">' +
           '<button type="submit" class="gpn-btn gpn-btn-ok" id="btnAaSubmit">✓ Confirm Approve &amp; Enroll Student</button>' +
           '<button type="button" class="gpn-btn gpn-btn-outline" id="btnAaCancel">Cancel</button>' +
         '</div>' +
-      '</form>',
-      { size: 'lg' }
-    );
+      '</form>';
 
-    const modeSel = document.getElementById('aaMode');
-    const feeInp = document.getElementById('aaFee');
+    const parSel = body.querySelector('#aaLinkParent');
+    const parBanner = body.querySelector('#aaParentBannerWrap');
+    const mismatchBox = body.querySelector('#aaEmailMismatchBox');
+    const phInp = body.querySelector('#aaPhone');
+    const emInp = body.querySelector('#aaEmail');
+    const waInp = body.querySelector('#aaWa');
+    const formOriginalEmail = String(a.parent_email || '').trim().toLowerCase();
+
+    function syncSelectedParent(userChanged) {
+      const pid = parSel.value;
+      const pr = parentsList.find((x) => x.parentId === pid) || null;
+      if (!pr) {
+        parBanner.innerHTML = '';
+        mismatchBox.className = 'gpn-hidden';
+        mismatchBox.innerHTML = '';
+        return;
+      }
+
+      parBanner.innerHTML =
+        '<div class="gpn-alert gpn-alert-ok" style="margin-top:0;font-size:0.83rem">' +
+          '<strong>👪 Linked Family Account:</strong> <strong>' + esc(pr.parentId) + ' (' + esc(pr.fullName) + ')</strong> · Mobile <code>' + esc(pr.phone) + '</code>' +
+          (pr.email ? (' · Permanent Email: <code>' + esc(pr.email) + '</code>') : '') +
+          (pr.linkedStudents ? (' · Linked: ' + esc(pr.linkedStudents)) : '') +
+        '</div>';
+
+      // Auto-sync phone, WhatsApp & permanent email whenever Parent ID is selected
+      if (pr.phone) phInp.value = pr.phone;
+      if (waInp && (pr.whatsapp || pr.phone)) waInp.value = pr.whatsapp || pr.phone;
+      if (pr.email) emInp.value = pr.email;
+
+      if (pr.email && formOriginalEmail && pr.email !== formOriginalEmail) {
+        mismatchBox.className = 'gpn-alert gpn-alert-warn';
+        mismatchBox.style.marginTop = '0';
+        mismatchBox.style.fontSize = '0.82rem';
+        mismatchBox.innerHTML =
+          '<strong>⚠ Email Auto-Synced to Permanent Parent Email:</strong><br>' +
+          'Permanent ' + esc(pr.parentId) + ' email: <code>' + esc(pr.email) + '</code> (active in field below)<br>' +
+          'Submitted form email: <code>' + esc(formOriginalEmail) + '</code>' +
+          '<div class="gpn-field gpn-mt-sm" style="margin-bottom:0"><label style="font-size:0.78rem">Parent Email Action:</label>' +
+            '<select class="gpn-select" id="admEmailPolicy">' +
+              '<option value="KEEP_EXISTING" selected>Keep Permanent Parent Email (' + esc(pr.email) + ') — Recommended</option>' +
+              '<option value="UPDATE_PARENT">Overwrite ' + esc(pr.parentId) + ' Email with Form Email (' + esc(formOriginalEmail) + ')</option>' +
+            '</select></div>';
+        const polSel = mismatchBox.querySelector('#admEmailPolicy');
+        if (polSel) {
+          polSel.addEventListener('change', () => {
+            emInp.value = polSel.value === 'UPDATE_PARENT' ? formOriginalEmail : pr.email;
+          });
+        }
+      } else {
+        mismatchBox.className = 'gpn-hidden';
+        mismatchBox.innerHTML = '';
+      }
+
+      if (userChanged) {
+        toast('Synced permanent mobile & email from ' + pr.parentId, 'ok');
+      }
+    }
+
+    parSel.addEventListener('change', () => syncSelectedParent(true));
+    syncSelectedParent(false);
+
+    const modeSel = body.querySelector('#aaMode');
+    const feeInp = body.querySelector('#aaFee');
     const syncFee = () => {
       const isOn = modeSel.value === 'ONLINE';
       if (isOn) feeInp.value = '0';
@@ -2515,53 +2778,63 @@
     syncFee();
     setTimeout(() => { feeInp.focus(); feeInp.select(); }, 80);
 
-    document.getElementById('btnAaCancel').addEventListener('click', () => closeModal(true));
+    body.querySelector('#btnAaCancel').addEventListener('click', () => closeModal(true));
 
-    document.getElementById('frmAdmApprove').addEventListener('submit', async (e) => {
+    body.querySelector('#frmAdmApprove').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const ph = document.getElementById('aaPhone').value.trim();
+      const ph = phInp.value.trim();
+      const em = emInp.value.trim().toLowerCase();
       if (!isValidPhone10(ph)) { toast('Enter a valid 10-digit Indian mobile number.', 'err'); return; }
+      if (!isLikelyEmail(em)) { toast('Enter a valid parent email address.', 'err'); return; }
       const feeVal = modeSel.value === 'ONLINE' ? 0 : Number(feeInp.value || 0);
       if (modeSel.value !== 'ONLINE' && feeVal <= 0) {
         const okZero = await confirmDialog('Monthly Fee is ₹0?', 'You are enrolling an ' + modeSel.value + ' student with ₹0 Monthly GPN Center Fee. Continue anyway?');
         if (!okZero) { feeInp.focus(); feeInp.select(); return; }
       }
-      const dupChk = document.getElementById('admAllowDup');
+      const dupChk = body.querySelector('#admAllowDup');
       if (a.duplicateStudent && dupChk && !dupChk.checked) {
         toast('Tick the duplicate confirmation box to enroll anyway.', 'warn');
         return;
       }
 
-      const btn = document.getElementById('btnAaSubmit');
+      const btn = body.querySelector('#btnAaSubmit');
       btn.disabled = true;
       btn.textContent = 'Enrolling Student...';
 
-      const batchSel = document.getElementById('aaBatch');
+      const batchSel = body.querySelector('#aaBatch');
       const selOpt = batchSel && batchSel.options[batchSel.selectedIndex];
       const batchId = selOpt ? String(selOpt.getAttribute('data-bid') || '') : '';
-      const policySel = document.getElementById('admEmailPolicy');
+      const policySel = body.querySelector('#admEmailPolicy');
 
       const payload = {
         applicationId: a.application_id,
-        Student_Name: document.getElementById('aaName').value.trim(),
-        Father_Name: document.getElementById('aaFather').value.trim(),
+        linkedParentId: parSel.value || '',
+        Student_Name: body.querySelector('#aaName').value.trim(),
+        Father_Name: body.querySelector('#aaFather').value.trim(),
+        Mother_Name: body.querySelector('#aaMother').value.trim(),
+        Father_Occupation: body.querySelector('#aaOcc').value.trim(),
+        Gender: body.querySelector('#aaGender').value,
+        DOB: body.querySelector('#aaDob').value.trim(),
+        Language_Pref: body.querySelector('#aaLang').value,
+        Address: body.querySelector('#aaAddr').value.trim(),
         Parent_Phone: cleanPhone10(ph),
-        Parent_WhatsApp: a.parent_whatsapp || cleanPhone10(ph),
-        Parent_Email: document.getElementById('aaEmail').value.trim(),
-        Class: document.getElementById('aaClass').value,
-        Board: document.getElementById('aaBoard').value,
-        School_Name: document.getElementById('aaSchool').value.trim(),
+        Parent_WhatsApp: waInp.value.trim() ? cleanPhone10(waInp.value.trim()) : cleanPhone10(ph),
+        Parent_Email: em,
+        Class: body.querySelector('#aaClass').value,
+        Board: body.querySelector('#aaBoard').value,
+        School_Name: body.querySelector('#aaSchool').value.trim(),
         Mode: modeSel.value,
         Monthly_Fee: feeVal,
-        Teacher_ID: document.getElementById('aaTeacher').value,
-        DOJ: document.getElementById('aaDoj').value.trim(),
+        Teacher_ID: body.querySelector('#aaTeacher').value,
+        DOJ: body.querySelector('#aaDoj').value.trim(),
         Batch_Name: batchSel ? batchSel.value : '',
         Batch_ID: batchId,
-        Notes: document.getElementById('aaNotes').value.trim(),
+        Notes: body.querySelector('#aaNotes').value.trim(),
+        adminNotes: body.querySelector('#aaNotes').value.trim(),
         emailPolicy: policySel ? policySel.value : 'KEEP_EXISTING',
         allowDuplicate: Boolean(dupChk && dupChk.checked)
       };
-      const pt = normalizePaidTillMonth(document.getElementById('aaPaidTill').value);
+      const pt = normalizePaidTillMonth(body.querySelector('#aaPaidTill').value);
       if (pt) payload.Paid_Till_Month = pt;
 
       const r = await GPN.api('admissions.approveAndEnroll', payload);
