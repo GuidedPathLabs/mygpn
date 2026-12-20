@@ -1,5 +1,5 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.8 — Multi-Cycle Fees, Parents CRUD & All-Class Promote)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.9 — Offline Admissions Queue & Form Settings)
  * Module: admin-students (mod-admin-students.js)
  * Clean Compact Student Cards (built for 200+ students: Monthly Income KPI +
  * Active/Inactive/Total strip + Search/+Add + Collapsible Filters + crisp
@@ -92,6 +92,20 @@
       '.gpn-mc-amt{font-weight:800;color:#22D3EE;font-variant-numeric:tabular-nums;white-space:nowrap;}',
       '.gpn-mc-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:8px;border-radius:4px;background:linear-gradient(180deg,#0E2344 0%,#08162C 100%);border:1px solid rgba(34,211,238,0.52);font-weight:800;color:#F8FAFC;}',
       '.gpn-mc-total-val{font-size:1.08rem;color:#22D3EE;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+      '.gpn-adm-card{padding:13px 14px;border-radius:4px;background:linear-gradient(180deg,#0E203C 0%,#081428 100%);border:1px solid rgba(56,189,248,0.34);box-shadow:0 3px 0 #040B16;margin-bottom:10px;}',
+      '.gpn-adm-card.st-pending{border-left:3px solid #F59E0B;}',
+      '.gpn-adm-card.st-enrolled{border-left:3px solid #10B981;}',
+      '.gpn-adm-card.st-rejected{border-left:3px solid #EF4444;}',
+      '.gpn-adm-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}',
+      '.gpn-adm-flag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:4px;font-size:0.75rem;font-weight:700;line-height:1.3;}',
+      '.gpn-adm-flag.is-sib{background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.48);color:#6EE7B7;}',
+      '.gpn-adm-flag.is-warn{background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.52);color:#FDE68A;}',
+      '.gpn-adm-flag.is-dup{background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.55);color:#FCA5A5;}',
+      '.gpn-adm-flag.is-info{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.46);color:#7DD3FC;}',
+      '.gpn-adm-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;}',
+      '.gpn-adm-pills{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}',
+      '.gpn-adm-pillbtn{padding:6px 11px;border-radius:4px;border:1px solid rgba(56,189,248,0.34);background:rgba(7,19,36,0.88);color:#CBD5E1;font-size:0.79rem;font-weight:700;cursor:pointer;white-space:nowrap;}',
+      '.gpn-adm-pillbtn.active{border-color:#38BDF8;background:rgba(14,116,144,0.3);color:#67E8F9;box-shadow:0 0 10px rgba(56,189,248,0.22);}',
       '#stModBody .gpn-table td .gpn-btn,#gpnModalBody .gpn-table td .gpn-btn{white-space:nowrap;flex-shrink:0;}',
       '#stModBody .gpn-table td .gpn-flex,#gpnModalBody .gpn-table td .gpn-flex{flex-wrap:nowrap;gap:6px;align-items:center;}',
       '@media (max-width:600px){',
@@ -395,6 +409,13 @@
       Batch_Name: sRaw.Batch_Name || (fallbackStudent && fallbackStudent.Batch_Name) || '',
       School_Name: sRaw.School_Name || sRaw.school_name || (fallbackStudent && fallbackStudent.School_Name) || '',
       Notes: sRaw.Notes || sRaw.notes || (fallbackStudent && fallbackStudent.Notes) || '',
+      Mother_Name: sRaw.Mother_Name || sRaw.mother_name || (fallbackStudent && fallbackStudent.Mother_Name) || '',
+      Father_Occupation: sRaw.Father_Occupation || sRaw.father_occupation || (fallbackStudent && fallbackStudent.Father_Occupation) || '',
+      Gender: sRaw.Gender || sRaw.gender || (fallbackStudent && fallbackStudent.Gender) || '',
+      DOB: sRaw.DOB || (sRaw.dob ? String(sRaw.dob).slice(0, 10) : '') || (fallbackStudent && fallbackStudent.DOB) || '',
+      Language_Pref: sRaw.Language_Pref || sRaw.language_pref || (fallbackStudent && fallbackStudent.Language_Pref) || '',
+      Address: sRaw.Address || sRaw.address || (fallbackStudent && fallbackStudent.Address) || '',
+      Admission_App_ID: sRaw.Admission_App_ID || sRaw.admission_app_id || (fallbackStudent && fallbackStudent.Admission_App_ID) || '',
       Student_Status: sRaw.Student_Status || sRaw.status || (fallbackStudent && fallbackStudent.Student_Status) || 'ACTIVE'
     });
 
@@ -538,6 +559,7 @@
     container.innerHTML =
       '<div class="gpn-tabs">' +
         '<button type="button" class="gpn-tab-btn active" data-tab="students">🎓 Students</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="admissions">📝 Admissions <span id="admTabBadge" class="gpn-badge gpn-badge-warn gpn-hidden" style="margin-left:4px;font-size:0.7rem;padding:1px 6px"></span></button>' +
         '<button type="button" class="gpn-tab-btn" data-tab="bulk">📥 Bulk Register</button>' +
         '<button type="button" class="gpn-tab-btn" data-tab="parents">👪 Parents &amp; Presets</button>' +
         '<button type="button" class="gpn-tab-btn" data-tab="customers">🛒 Customers (U)</button>' +
@@ -545,6 +567,19 @@
         '<button type="button" class="gpn-tab-btn" data-tab="promote">🚀 Promotion Roster</button>' +
       '</div>' +
       '<div id="stModBody">' + skeletonCards(3) + '</div>';
+
+    function updateAdmTabBadge(pendingCnt) {
+      const b = container.querySelector('#admTabBadge');
+      if (!b) return;
+      const n = Number(pendingCnt || 0);
+      b.textContent = n > 0 ? String(n) : '';
+      b.classList.toggle('gpn-hidden', n <= 0);
+    }
+
+    // Background pending admissions count fetch for instant Admin visibility
+    GPN.api('admissions.list', { status: 'PENDING', search: '' }, { silentAuthRedirect: true })
+      .then((r) => { if (r && r.ok && r.data && r.data.counts) updateAdmTabBadge(r.data.counts.pending); })
+      .catch(() => {});
 
     const bodyEl = container.querySelector('#stModBody');
 
@@ -558,6 +593,7 @@
 
     function loadTab() {
       if (activeTab === 'students') return renderStudentsTab(bodyEl, isSuper, lookups);
+      if (activeTab === 'admissions') return renderAdmissionsTab(bodyEl, isSuper, lookups, updateAdmTabBadge);
       if (activeTab === 'bulk') return renderBulkTab(bodyEl, isSuper, lookups);
       if (activeTab === 'parents') return renderParentsAndPresetsTab(bodyEl, isSuper);
       if (activeTab === 'customers') return renderCustomersTab(bodyEl, lookups);
@@ -1078,11 +1114,22 @@
           pane.innerHTML =
             '<div class="gpn-stu-detail-grid">' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Father / Guardian</div><div class="gpn-stu-kv-v">' + esc(s.Father_Name || '-') + (s.Parent_ID ? ' <span class="gpn-muted" style="font-size:0.75rem">(' + esc(s.Parent_ID) + ')</span>' : '') + '</div></div>' +
-              '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Parent Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' + esc(s.Parent_Phone || '-') + (wa ? ' <a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 7px;min-height:22px;font-size:0.72rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA ↗</a>' : '') + '</div></div>' +
+              '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Parent Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' + esc(s.Parent_Phone || '-') + (wa ? ' <a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 7px;min-height:22px;font-size:0.72rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">DOJ &amp; Assigned Faculty</div><div class="gpn-stu-kv-v">' + esc(s.DOJ || '-') + ' • ' + esc(teacherMap[s.Teacher_ID] || s.Teacher_ID || '-') + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">GPN Center Fees</div><div class="gpn-stu-kv-v">' + (isOnlineOnly ? 'Online Mode (₹0)' : (formatINR(s.Monthly_Fee) + ' / month')) + '</div><div class="gpn-stu-kv-sub">' + esc(feeMeta.cycleNote) + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">School</div><div class="gpn-stu-kv-v">' + esc(s.School_Name || '-') + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Emails</div><div class="gpn-stu-kv-v" style="font-size:0.78rem">' + esc(emailDisplay) + '</div></div>' +
+              (s.Mother_Name || s.Father_Occupation
+                ? '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Mother &amp; Father Occupation</div><div class="gpn-stu-kv-v">' + esc(s.Mother_Name || '-') + (s.Father_Occupation ? (' · ' + esc(s.Father_Occupation)) : '') + '</div></div>'
+                : '') +
+              (s.Gender || s.DOB || s.Language_Pref || s.Admission_App_ID
+                ? '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Personal / Admission Ref</div><div class="gpn-stu-kv-v">' +
+                    [s.Gender, s.DOB ? ('DOB ' + s.DOB) : '', s.Language_Pref, s.Admission_App_ID].filter(Boolean).map(esc).join(' · ') +
+                  '</div></div>'
+                : '') +
+              (s.Address
+                ? '<div class="gpn-stu-kv" style="grid-column:1/-1"><div class="gpn-stu-kv-k">Residential Address</div><div class="gpn-stu-kv-v" style="font-size:0.82rem">' + esc(s.Address) + '</div></div>'
+                : '') +
             '</div>' +
 
             (!isOnlineOnly
@@ -2081,6 +2128,578 @@
         btn.disabled = false;
         btn.textContent = '🗑 Permanently Delete ' + studentId;
         toast(r.error || 'Hard delete failed.', 'err');
+      }
+    });
+  }
+
+  /* ==========================================================================
+   * TAB 1B: OFFLINE ADMISSION APPLICATIONS (MANUAL APPROVAL + LIVE FORM CONFIG)
+   * ========================================================================== */
+  async function renderAdmissionsTab(el, isSuper, lookups, onCountUpdated) {
+    let statusFilter = 'PENDING';
+    let lastApps = [];
+    let lastCounts = { pending: 0, enrolled: 0, rejected: 0, total: 0 };
+    const FORM_PUBLIC_URL = 'https://my.guidedpathnoida.in/admission.html';
+
+    el.innerHTML =
+      '<div class="gpn-card">' +
+        '<div class="gpn-card-header" style="margin-bottom:10px">' +
+          '<h3 class="gpn-card-title">📝 Offline Admission Applications</h3>' +
+          '<div class="gpn-flex" style="gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnAdmConfig">⚙️ Form Settings</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnAdmCopyUrl">🔗 Copy Form Link</button>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./admission.html" target="_blank" rel="noopener noreferrer">👁 Open Form</a>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnAdmRefresh">↻ Refresh</button>' +
+          '</div></div>' +
+
+        '<div class="gpn-adm-subbar">' +
+          '<div class="gpn-adm-pills" id="admStatusPills">' +
+            '<button type="button" class="gpn-adm-pillbtn active" data-st="PENDING">⏳ Pending (<span id="admCntPend">0</span>)</button>' +
+            '<button type="button" class="gpn-adm-pillbtn" data-st="ENROLLED">✅ Enrolled (<span id="admCntEnr">0</span>)</button>' +
+            '<button type="button" class="gpn-adm-pillbtn" data-st="REJECTED">✕ Rejected (<span id="admCntRej">0</span>)</button>' +
+            '<button type="button" class="gpn-adm-pillbtn" data-st="ALL">All (<span id="admCntAll">0</span>)</button>' +
+          '</div>' +
+          '<input class="gpn-input" id="fAdmSearch" placeholder="Search AD-ID, student, father, phone, school..." style="max-width:270px">' +
+        '</div>' +
+
+        '<div id="admListWrap">' + skeletonCards(2) + '</div>' +
+      '</div>';
+
+    const wrap = el.querySelector('#admListWrap');
+
+    function updateCountsUI(c) {
+      lastCounts = c || { pending: 0, enrolled: 0, rejected: 0, total: 0 };
+      const setTxt = (id, v) => { const n = el.querySelector('#' + id); if (n) n.textContent = String(Number(v || 0)); };
+      setTxt('admCntPend', lastCounts.pending);
+      setTxt('admCntEnr', lastCounts.enrolled);
+      setTxt('admCntRej', lastCounts.rejected);
+      setTxt('admCntAll', lastCounts.total);
+      if (typeof onCountUpdated === 'function') onCountUpdated(lastCounts.pending);
+    }
+
+    async function loadAdmissions() {
+      wrap.innerHTML = skeletonCards(2);
+      const q = el.querySelector('#fAdmSearch').value.trim();
+      const r = await GPN.api('admissions.list', { status: statusFilter, search: q });
+      if (!r.ok) {
+        wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error || 'Could not load admission applications.') + '</div>';
+        return;
+      }
+      const d = r.data || {};
+      lastApps = Array.isArray(d.applications) ? d.applications : [];
+      if (d.counts) updateCountsUI(d.counts);
+
+      if (!lastApps.length) {
+        wrap.innerHTML = empty(
+          statusFilter === 'PENDING'
+            ? 'No pending offline admission applications right now.'
+            : 'No admission applications match the selected filter.'
+        );
+        return;
+      }
+
+      wrap.innerHTML = lastApps.map((a) => {
+        const st = String(a.status || 'PENDING').toUpperCase();
+        const stCls = st === 'ENROLLED' ? 'st-enrolled' : (st === 'REJECTED' ? 'st-rejected' : 'st-pending');
+        const wa = waHref(a.parent_whatsapp || a.parent_phone);
+        const flags = [];
+
+        if (st === 'PENDING' && a.matchedParent) {
+          flags.push(
+            '<span class="gpn-adm-flag is-sib">👪 Sibling Match: ' + esc(a.matchedParent.parentId) + ' (' + esc(a.matchedParent.fullName) + ')' +
+            (a.matchedParent.linkedList ? (' · Linked: ' + esc(a.matchedParent.linkedList)) : '') + '</span>'
+          );
+        }
+        if (st === 'PENDING' && a.is_sibling_claim) {
+          flags.push('<span class="gpn-adm-flag is-info">✓ Parent Marked Sibling</span>');
+        }
+        if (st === 'PENDING' && a.emailMismatch && a.matchedParent) {
+          flags.push(
+            '<span class="gpn-adm-flag is-warn">⚠ Email Differs: Form (' + esc(a.parent_email) + ') vs ' + esc(a.matchedParent.parentId) + ' (' + esc(a.matchedParent.email) + ')</span>'
+          );
+        }
+        if (st === 'PENDING' && a.duplicateStudent) {
+          flags.push(
+            '<span class="gpn-adm-flag is-dup">🚨 Possible Duplicate: ' + esc(a.duplicateStudent.studentId) + ' (' + esc(a.duplicateStudent.className) + ' · ' + esc(a.duplicateStudent.mode) + ')</span>'
+          );
+        }
+        if (st === 'PENDING' && a.matchedCustomer) {
+          flags.push(
+            '<span class="gpn-adm-flag is-info">🛒 E-Store Customer: ' + esc(a.matchedCustomer.customerId) + '</span>'
+          );
+        }
+        if (st === 'ENROLLED' && a.enrolled_student_id) {
+          flags.push(
+            '<span class="gpn-adm-flag is-sib">✅ Enrolled → ' + esc(a.enrolled_student_id) + (a.enrolled_parent_id ? (' · Parent ' + esc(a.enrolled_parent_id)) : '') + '</span>'
+          );
+        }
+        if (st === 'REJECTED' && a.rejection_reason) {
+          flags.push(
+            '<span class="gpn-adm-flag is-dup">✕ Rejected: ' + esc(a.rejection_reason) + '</span>'
+          );
+        }
+
+        return (
+          '<div class="gpn-adm-card ' + stCls + '">' +
+            '<div class="gpn-sc-top">' +
+              '<div class="gpn-sc-title">' +
+                '<span class="gpn-sc-id">' + esc(a.application_id) + '</span>' +
+                '<span class="gpn-sc-name">' + esc(a.student_name) + '</span>' +
+                statusBadge(st) +
+              '</div>' +
+              '<div class="gpn-sc-right">' +
+                '<span class="gpn-muted" style="font-size:0.75rem;white-space:nowrap">' + esc(a.session_label || '') + ' · ' + esc(a.submitted_display || '') + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="gpn-sc-meta">' +
+              '<span><strong>' + esc(a.class_name) + '</strong> (' + esc(a.board) + ')</span>' +
+              '<span class="sep">·</span>' +
+              '<span>' + esc(a.gender) + ' · DOB: ' + esc(a.dob_display || '-') + '</span>' +
+              '<span class="sep">·</span>' +
+              '<span>' + esc(a.language_pref || 'English') + '</span>' +
+              '<span class="sep">·</span>' +
+              '<span>🏫 ' + esc(a.school_name) + '</span>' +
+            '</div>' +
+
+            '<div class="gpn-sc-meta" style="margin-top:4px">' +
+              '<span>Father: <strong style="color:#E2E8F0">' + esc(a.father_name) + '</strong> · Mother: ' + esc(a.mother_name) + '</span>' +
+              '<span class="sep">·</span>' +
+              '<span class="phone-num">📞 ' + esc(a.parent_phone) + '</span>' +
+              (wa ? '<a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 7px;min-height:22px;font-size:0.71rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') +
+              (a.parent_email ? '<span class="sep">·</span><span>✉ ' + esc(a.parent_email) + '</span>' : '') +
+            '</div>' +
+
+            (a.queries
+              ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:6px;padding:6px 9px;border-radius:4px;background:rgba(5,15,32,0.72);border-left:2px solid #38BDF8"><strong>Parent Query:</strong> ' + esc(a.queries) + '</div>'
+              : '') +
+
+            (flags.length ? '<div class="gpn-adm-flags">' + flags.join('') + '</div>' : '') +
+
+            '<div class="gpn-sc-actions">' +
+              (st === 'PENDING'
+                ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnAdmApprove" data-id="' + esc(a.application_id) + '">✓ Approve &amp; Enroll</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnAdmView" data-id="' + esc(a.application_id) + '">👁 Full Details</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnAdmReject" data-id="' + esc(a.application_id) + '">✕ Reject</button>'
+                : '') +
+              (st === 'ENROLLED'
+                ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnAdmWk" data-sid="' + esc(a.enrolled_student_id) + '" data-name="' + esc(a.student_name) + '">📄 Welcome Kit PDF</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnAdm360" data-sid="' + esc(a.enrolled_student_id) + '">👁 360° Profile</button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnAdmView" data-id="' + esc(a.application_id) + '">📋 Application Slip</button>'
+                : '') +
+              (st === 'REJECTED'
+                ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnAdmView" data-id="' + esc(a.application_id) + '">👁 Full Details</button>'
+                : '') +
+              (isSuper && st !== 'ENROLLED'
+                ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnAdmDel" data-id="' + esc(a.application_id) + '" title="Delete spam/test entry">🗑</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      wrap.querySelectorAll('.btnAdmApprove').forEach((b) => {
+        b.addEventListener('click', () => {
+          const app = lastApps.find((x) => x.application_id === b.dataset.id);
+          if (app) openApproveAdmissionModal(app, lookups, loadAdmissions);
+        });
+      });
+
+      wrap.querySelectorAll('.btnAdmView').forEach((b) => {
+        b.addEventListener('click', () => {
+          const app = lastApps.find((x) => x.application_id === b.dataset.id);
+          if (app) openAdmissionDetailsModal(app);
+        });
+      });
+
+      wrap.querySelectorAll('.btnAdmReject').forEach((b) => {
+        b.addEventListener('click', () => {
+          const app = lastApps.find((x) => x.application_id === b.dataset.id);
+          if (app) openRejectAdmissionModal(app, loadAdmissions);
+        });
+      });
+
+      wrap.querySelectorAll('.btnAdmWk').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.sid) openWelcomeKitLocal(b.dataset.sid, b.dataset.name || b.dataset.sid);
+        });
+      });
+
+      wrap.querySelectorAll('.btnAdm360').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.sid) openStudent360Modal(b.dataset.sid);
+        });
+      });
+
+      wrap.querySelectorAll('.btnAdmDel').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const ok = await confirmDialog('Delete Application ' + b.dataset.id + '?', 'Permanently removes this non-enrolled admission entry (spam/test cleanup).', { requireText: 'DELETE', danger: true });
+          if (!ok) return;
+          const dr = await GPN.api('admissions.delete', { applicationId: b.dataset.id, confirmText: 'DELETE' });
+          if (dr.ok) { toast('Application ' + b.dataset.id + ' deleted.', 'ok'); loadAdmissions(); }
+          else toast(dr.error || 'Delete failed.', 'err');
+        });
+      });
+    }
+
+    el.querySelectorAll('#admStatusPills .gpn-adm-pillbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        statusFilter = btn.dataset.st;
+        el.querySelectorAll('#admStatusPills .gpn-adm-pillbtn').forEach((b) => b.classList.toggle('active', b === btn));
+        loadAdmissions();
+      });
+    });
+
+    let admSearchT = null;
+    el.querySelector('#fAdmSearch').addEventListener('input', () => {
+      clearTimeout(admSearchT);
+      admSearchT = setTimeout(loadAdmissions, 220);
+    });
+    el.querySelector('#btnAdmRefresh').addEventListener('click', loadAdmissions);
+    el.querySelector('#btnAdmConfig').addEventListener('click', openAdmissionConfigModal);
+    el.querySelector('#btnAdmCopyUrl').addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(FORM_PUBLIC_URL);
+          toast('Copied: ' + FORM_PUBLIC_URL, 'ok');
+          return;
+        }
+      } catch (e) {}
+      window.prompt('Copy Admission Form URL:', FORM_PUBLIC_URL);
+    });
+
+    loadAdmissions();
+  }
+
+  function openAdmissionDetailsModal(app) {
+    const a = app || {};
+    const wa = waHref(a.parent_whatsapp || a.parent_phone);
+    openModal('📋 Admission Application — ' + a.application_id,
+      '<div class="gpn-between gpn-mb" style="gap:8px;flex-wrap:wrap">' +
+        '<div class="gpn-flex" style="gap:6px;flex-wrap:wrap">' +
+          statusBadge(a.status) +
+          '<span class="gpn-badge gpn-badge-info">Session ' + esc(a.session_label || '-') + '</span>' +
+          '<span class="gpn-badge gpn-badge-info">Submitted ' + esc(a.submitted_display || '-') + '</span>' +
+          (a.enrolled_student_id ? '<span class="gpn-badge gpn-badge-ok">Student ' + esc(a.enrolled_student_id) + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPrintAdmDetailPdf">🖨️ Print Slip PDF</button>' +
+      '</div>' +
+
+      '<div class="gpn-stu-detail-grid">' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">1. Student Name</div><div class="gpn-stu-kv-v">' + esc(a.student_name) + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">5 &amp; 6. Sex &amp; DOB</div><div class="gpn-stu-kv-v">' + esc(a.gender) + ' · ' + esc(a.dob_display || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">2. Father / Guardian</div><div class="gpn-stu-kv-v">' + esc(a.father_name) + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">3. Mother Name</div><div class="gpn-stu-kv-v">' + esc(a.mother_name) + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">4. Father Occupation</div><div class="gpn-stu-kv-v">' + esc(a.father_occupation || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">7. School Name</div><div class="gpn-stu-kv-v">' + esc(a.school_name) + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">8 &amp; 9. Class &amp; Board</div><div class="gpn-stu-kv-v">' + esc(a.class_name) + ' (' + esc(a.board) + ')</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">10. Language Preference</div><div class="gpn-stu-kv-v">' + esc(a.language_pref || 'English') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">11. Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' + esc(a.parent_phone) + (a.parent_whatsapp && a.parent_whatsapp !== a.parent_phone ? (' · WA: ' + esc(a.parent_whatsapp)) : '') + (wa ? ' <a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 6px;min-height:20px;font-size:0.7rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">12. Email</div><div class="gpn-stu-kv-v" style="font-size:0.8rem">' + esc(a.parent_email || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv" style="grid-column:1/-1"><div class="gpn-stu-kv-k">13. Current Address</div><div class="gpn-stu-kv-v" style="font-size:0.84rem">' + esc(a.current_address || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv" style="grid-column:1/-1"><div class="gpn-stu-kv-k">14. Other Queries</div><div class="gpn-stu-kv-v" style="font-size:0.84rem">' + esc(a.queries || 'None') + '</div></div>' +
+      '</div>' +
+      (a.admin_notes ? '<div class="gpn-muted" style="font-size:0.8rem"><strong>Admin Notes:</strong> ' + esc(a.admin_notes) + '</div>' : '') +
+      (a.rejection_reason ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.8rem"><strong>Rejection Reason:</strong> ' + esc(a.rejection_reason) + ' (' + esc(a.reviewed_by || '') + ' · ' + esc(a.reviewed_display || '') + ')</div>' : ''),
+      { size: 'lg' }
+    );
+
+    const btnPdf = document.getElementById('btnPrintAdmDetailPdf');
+    if (btnPdf) {
+      btnPdf.addEventListener('click', () => {
+        const html =
+          '<div class="hdr"><div class="hdr-left"><img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN"><div><h2>Guided Path Noida — Admission Application Record</h2>' +
+          '<div class="meta">Application ID: <strong>' + esc(a.application_id) + '</strong> • Session ' + esc(a.session_label || '') + ' • Submitted: ' + esc(a.submitted_display || '') + ' • Status: ' + esc(a.status) + '</div></div></div></div>' +
+          '<div class="box"><h3>Personal &amp; Academic Details</h3><table><tbody>' +
+            '<tr><th>Student Name</th><td><strong>' + esc(a.student_name) + '</strong></td><th>Sex / DOB</th><td>' + esc(a.gender) + ' · ' + esc(a.dob_display || '-') + '</td></tr>' +
+            '<tr><th>Father / Guardian</th><td>' + esc(a.father_name) + '</td><th>Mother Name</th><td>' + esc(a.mother_name) + '</td></tr>' +
+            '<tr><th>Father Occupation</th><td>' + esc(a.father_occupation || '-') + '</td><th>School</th><td>' + esc(a.school_name) + '</td></tr>' +
+            '<tr><th>Class / Board</th><td>' + esc(a.class_name) + ' (' + esc(a.board) + ')</td><th>Language</th><td>' + esc(a.language_pref || 'English') + '</td></tr>' +
+            '<tr><th>Mobile / WhatsApp</th><td>' + esc(a.parent_phone) + (a.parent_whatsapp && a.parent_whatsapp !== a.parent_phone ? (' / WA ' + esc(a.parent_whatsapp)) : '') + '</td><th>Email</th><td>' + esc(a.parent_email || '-') + '</td></tr>' +
+            '<tr><th>Address</th><td colspan="3">' + esc(a.current_address || '-') + '</td></tr>' +
+            (a.queries ? '<tr><th>Queries</th><td colspan="3">' + esc(a.queries) + '</td></tr>' : '') +
+          '</tbody></table></div>';
+        printPureWhitePdf('Admission Application — ' + a.application_id, html);
+      });
+    }
+  }
+
+  function openApproveAdmissionModal(app, lookups, onEnrolled) {
+    const a = app || {};
+    const batchOpts = '<option value="">-- Decoupled / Assign Later --</option>' +
+      lookups.batches.map((b) => {
+        const bId = b.Batch_ID || b.batch_id || '';
+        const bName = b.Batch_Name || b.batch_name || '';
+        const bCls = b.Class || b.class_name || '';
+        return '<option value="' + esc(bName) + '" data-bid="' + esc(bId) + '">' + esc(bName) + (bCls ? ' (' + esc(bCls) + ')' : '') + '</option>';
+      }).join('');
+    const teacherOpts = lookups.admins.map((ad) =>
+      '<option value="' + esc(ad.Admin_ID) + '"' + (ad.Admin_ID === 'T0001' ? ' selected' : '') + '>' + esc(ad.Display_Name) + ' (' + esc(ad.Admin_ID) + ')</option>'
+    ).join('');
+
+    openModal('✓ Approve & Enroll — ' + a.application_id + ' (' + a.student_name + ')',
+      (a.matchedParent
+        ? '<div class="gpn-alert gpn-alert-ok" style="margin-top:0;font-size:0.83rem">' +
+            '<strong>👪 Existing Family Match:</strong> Mobile <code>' + esc(a.parent_phone) + '</code> belongs to Parent <strong>' + esc(a.matchedParent.parentId) + ' (' + esc(a.matchedParent.fullName) + ')</strong>' +
+            (a.matchedParent.linkedList ? (' — Linked: ' + esc(a.matchedParent.linkedList)) : '') + '. This student will automatically group under the same Parent Portal login.' +
+          '</div>'
+        : '') +
+
+      (a.emailMismatch && a.matchedParent
+        ? '<div class="gpn-alert gpn-alert-warn" style="margin-top:0;font-size:0.83rem">' +
+            '<strong>⚠ Parent Email Mismatch Detected:</strong><br>' +
+            'Existing ' + esc(a.matchedParent.parentId) + ' email: <code>' + esc(a.matchedParent.email) + '</code><br>' +
+            'Submitted form email: <code>' + esc(a.parent_email) + '</code>' +
+            '<div class="gpn-field gpn-mt-sm" style="margin-bottom:0"><label style="font-size:0.78rem">Choose Parent Email Action:</label>' +
+              '<select class="gpn-select" id="admEmailPolicy">' +
+                '<option value="KEEP_EXISTING" selected>Keep Existing Parent Email (' + esc(a.matchedParent.email) + ') — Recommended</option>' +
+                '<option value="UPDATE_PARENT">Update Parent ' + esc(a.matchedParent.parentId) + ' Email to ' + esc(a.parent_email) + '</option>' +
+              '</select></div>' +
+          '</div>'
+        : '') +
+
+      (a.duplicateStudent
+        ? '<div class="gpn-alert gpn-alert-err" style="margin-top:0;font-size:0.83rem">' +
+            '<strong>🚨 Possible Duplicate Student:</strong> <strong>' + esc(a.duplicateStudent.studentId) + '</strong> (' + esc(a.duplicateStudent.fullName) + ' · ' + esc(a.duplicateStudent.className) + ' · ' + esc(a.duplicateStudent.mode) + ' · ' + esc(a.duplicateStudent.status) + ').' +
+            '<label class="gpn-flex gpn-mt-sm" style="cursor:pointer;font-weight:700"><input type="checkbox" id="admAllowDup"> Confirm enrolling anyway (not a duplicate)</label>' +
+          '</div>'
+        : '') +
+
+      '<form id="frmAdmApprove">' +
+        '<div class="gpn-form-row">' +
+          '<div class="gpn-field"><label>Student Full Name *</label><input class="gpn-input" id="aaName" value="' + esc(a.student_name || '') + '" required></div>' +
+          '<div class="gpn-field"><label>Father / Guardian Name *</label><input class="gpn-input" id="aaFather" value="' + esc(a.father_name || '') + '" required></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Parent 10-Digit Mobile *</label><input class="gpn-input" maxlength="10" id="aaPhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
+          '<div class="gpn-field"><label>Parent Email *</label><input class="gpn-input" type="email" id="aaEmail" value="' + esc(a.parent_email || '') + '" required></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="aaClass" required>' + classOptionsHtml(a.class_name || 'Class 10') + '</select></div>' +
+          '<div class="gpn-field"><label>Board</label><select class="gpn-select" id="aaBoard">' +
+            ['CBSE', 'UP Board', 'ICSE', 'NIOS', 'IB', 'Other'].map((bd) => '<option value="' + bd + '"' + ((a.board || 'CBSE') === bd ? ' selected' : '') + '>' + bd + '</option>').join('') +
+          '</select></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Coaching Mode *</label><select class="gpn-select" id="aaMode"><option value="OFFLINE" selected>OFFLINE</option><option value="BOTH">BOTH</option><option value="ONLINE">ONLINE (₹0)</option></select></div>' +
+          '<div class="gpn-field"><label>Monthly GPN Center Fee (₹) *</label><input class="gpn-input" type="number" min="0" id="aaFee" value="0" required placeholder="e.g. 2500"></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Assigned Faculty *</label><select class="gpn-select" id="aaTeacher">' + teacherOpts + '</select></div>' +
+          '<div class="gpn-field"><label>Date of Joining (dd-MMM-yyyy) *</label><input class="gpn-input" id="aaDoj" value="' + esc(todayISTStr()) + '" required></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Assign Batch (Optional)</label><select class="gpn-select" id="aaBatch">' + batchOpts + '</select></div>' +
+          '<div class="gpn-field"><label>School Name</label><input class="gpn-input" id="aaSchool" value="' + esc(a.school_name || '') + '"></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Paid Till Month (Optional Migration)</label><input class="gpn-input" id="aaPaidTill" placeholder="e.g. Nov-2026"></div>' +
+          '<div class="gpn-field"><label>Admin Notes</label><input class="gpn-input" id="aaNotes" placeholder="Optional enrollment notes"></div>' +
+        '</div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-ok" id="btnAaSubmit">✓ Confirm Approve &amp; Enroll Student</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnAaCancel">Cancel</button>' +
+        '</div>' +
+      '</form>',
+      { size: 'lg' }
+    );
+
+    const modeSel = document.getElementById('aaMode');
+    const feeInp = document.getElementById('aaFee');
+    const syncFee = () => {
+      const isOn = modeSel.value === 'ONLINE';
+      if (isOn) feeInp.value = '0';
+      feeInp.readOnly = isOn;
+    };
+    modeSel.addEventListener('change', syncFee);
+    syncFee();
+    setTimeout(() => { feeInp.focus(); feeInp.select(); }, 80);
+
+    document.getElementById('btnAaCancel').addEventListener('click', () => closeModal(true));
+
+    document.getElementById('frmAdmApprove').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ph = document.getElementById('aaPhone').value.trim();
+      if (!isValidPhone10(ph)) { toast('Enter a valid 10-digit Indian mobile number.', 'err'); return; }
+      const feeVal = modeSel.value === 'ONLINE' ? 0 : Number(feeInp.value || 0);
+      if (modeSel.value !== 'ONLINE' && feeVal <= 0) {
+        const okZero = await confirmDialog('Monthly Fee is ₹0?', 'You are enrolling an ' + modeSel.value + ' student with ₹0 Monthly GPN Center Fee. Continue anyway?');
+        if (!okZero) { feeInp.focus(); feeInp.select(); return; }
+      }
+      const dupChk = document.getElementById('admAllowDup');
+      if (a.duplicateStudent && dupChk && !dupChk.checked) {
+        toast('Tick the duplicate confirmation box to enroll anyway.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('btnAaSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Enrolling Student...';
+
+      const batchSel = document.getElementById('aaBatch');
+      const selOpt = batchSel && batchSel.options[batchSel.selectedIndex];
+      const batchId = selOpt ? String(selOpt.getAttribute('data-bid') || '') : '';
+      const policySel = document.getElementById('admEmailPolicy');
+
+      const payload = {
+        applicationId: a.application_id,
+        Student_Name: document.getElementById('aaName').value.trim(),
+        Father_Name: document.getElementById('aaFather').value.trim(),
+        Parent_Phone: cleanPhone10(ph),
+        Parent_WhatsApp: a.parent_whatsapp || cleanPhone10(ph),
+        Parent_Email: document.getElementById('aaEmail').value.trim(),
+        Class: document.getElementById('aaClass').value,
+        Board: document.getElementById('aaBoard').value,
+        School_Name: document.getElementById('aaSchool').value.trim(),
+        Mode: modeSel.value,
+        Monthly_Fee: feeVal,
+        Teacher_ID: document.getElementById('aaTeacher').value,
+        DOJ: document.getElementById('aaDoj').value.trim(),
+        Batch_Name: batchSel ? batchSel.value : '',
+        Batch_ID: batchId,
+        Notes: document.getElementById('aaNotes').value.trim(),
+        emailPolicy: policySel ? policySel.value : 'KEEP_EXISTING',
+        allowDuplicate: Boolean(dupChk && dupChk.checked)
+      };
+      const pt = normalizePaidTillMonth(document.getElementById('aaPaidTill').value);
+      if (pt) payload.Paid_Till_Month = pt;
+
+      const r = await GPN.api('admissions.approveAndEnroll', payload);
+      btn.disabled = false;
+      btn.textContent = '✓ Confirm Approve & Enroll Student';
+
+      if (!r.ok) { toast(r.error || 'Enrollment failed.', 'err'); return; }
+      const cr = r.data || {};
+      closeModal(true);
+      toast('Approved ' + a.application_id + ' → Student ' + (cr.Student_ID || cr.enrolledStudentId) + '!', 'ok');
+      if (onEnrolled) onEnrolled();
+
+      const sid = cr.Student_ID || cr.enrolledStudentId || '';
+      openModal('✅ Admission Approved & Enrolled — ' + sid,
+        '<div class="gpn-alert gpn-alert-ok" style="margin-top:0"><strong>' + esc(payload.Student_Name) + '</strong> enrolled cleanly from <code>' + esc(a.application_id) + '</code>!</div>' +
+        '<div class="gpn-table-wrap"><table class="gpn-table"><tbody>' +
+          '<tr><th>Student ID</th><td><strong>' + esc(sid) + '</strong></td></tr>' +
+          '<tr><th>Student One-Time Code</th><td><strong>' + esc(cr.Onboarding_Temp_PW || cr.Default_Password || '-') + '</strong></td></tr>' +
+          (cr.Parent ? '<tr><th>Parent ID</th><td><strong>' + esc(cr.Parent.parentId) + '</strong>' + (cr.Parent.created ? ' (New Parent Account)' : ' (Linked Existing Parent)') + '</td></tr>' : '') +
+          (cr.Parent && cr.Parent.tempPassword ? '<tr><th>Parent One-Time Code</th><td><strong>' + esc(cr.Parent.tempPassword) + '</strong></td></tr>' : '') +
+          (cr.parentEmailUpdated ? '<tr><th>Parent Email Updated</th><td><code>' + esc(cr.updatedParentEmail) + '</code></td></tr>' : '') +
+        '</tbody></table></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="button" class="gpn-btn gpn-btn-primary" id="btnEnrWk">📄 Print 3-Way Welcome Kit PDF</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnEnrDone">Done</button>' +
+        '</div>',
+        { size: 'sm' }
+      );
+      document.getElementById('btnEnrWk').addEventListener('click', () => openWelcomeKitLocal(sid, payload.Student_Name));
+      document.getElementById('btnEnrDone').addEventListener('click', () => closeModal(true));
+    });
+  }
+
+  function openRejectAdmissionModal(app, onRejected) {
+    const a = app || {};
+    openModal('✕ Reject Application — ' + a.application_id,
+      '<div class="gpn-alert gpn-alert-warn" style="margin-top:0"><strong>' + esc(a.student_name) + '</strong> (' + esc(a.class_name) + ' · ' + esc(a.parent_phone) + ')</div>' +
+      '<form id="frmAdmRej">' +
+        '<div class="gpn-field"><label>Rejection Reason *</label>' +
+          '<input class="gpn-input" id="arReason" required minlength="3" placeholder="e.g. Duplicate submission / Batch full / Inquiry only">' +
+          '<div class="gpn-reason-chips">' +
+            '<button type="button" class="gpn-reason-chip" data-r="Duplicate application">Duplicate</button>' +
+            '<button type="button" class="gpn-reason-chip" data-r="Parent did not complete center verification">Not verified</button>' +
+            '<button type="button" class="gpn-reason-chip" data-r="Test / Spam submission">Spam / Test</button>' +
+          '</div></div>' +
+        '<label class="gpn-flex gpn-mt-sm" style="cursor:pointer;font-size:0.84rem">' +
+          '<input type="checkbox" id="arSaveLead" checked> Save family contact to Forever-Protected Contact Directory as <strong>LEAD</strong>' +
+        '</label>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-danger" id="btnArGo">✕ Confirm Reject</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnArCancel">Cancel</button>' +
+        '</div>' +
+      '</form>',
+      { size: 'sm' }
+    );
+    const inp = document.getElementById('arReason');
+    document.querySelectorAll('#frmAdmRej .gpn-reason-chip').forEach((ch) => {
+      ch.addEventListener('click', () => { inp.value = ch.dataset.r; inp.focus(); });
+    });
+    document.getElementById('btnArCancel').addEventListener('click', () => closeModal(true));
+    document.getElementById('frmAdmRej').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reason = inp.value.trim();
+      if (reason.length < 3) { toast('Enter a short reason (min 3 characters).', 'warn'); return; }
+      const btn = document.getElementById('btnArGo');
+      btn.disabled = true;
+      const r = await GPN.api('admissions.reject', {
+        applicationId: a.application_id,
+        reason,
+        saveToContacts: document.getElementById('arSaveLead').checked
+      });
+      btn.disabled = false;
+      if (r.ok) {
+        closeModal(true);
+        toast('Application ' + a.application_id + ' rejected' + (r.data && r.data.savedLead ? ' (saved as LEAD).' : '.'), 'ok');
+        if (onRejected) onRejected();
+      } else {
+        toast(r.error || 'Reject failed.', 'err');
+      }
+    });
+  }
+
+  async function openAdmissionConfigModal() {
+    openModal('⚙️ Live Admission Form Settings', loading('Loading live admission.html configuration...'), { size: 'md' });
+    const res = await GPN.api('public.admissions.config', {});
+    const body = document.getElementById('gpnModalBody');
+    if (!body) return;
+    if (!res.ok) { body.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(res.error || 'Could not load config.') + '</div>'; return; }
+    const cfg = res.data || {};
+    body.innerHTML =
+      '<form id="frmAdmCfg">' +
+        '<div class="gpn-form-row">' +
+          '<div class="gpn-field"><label>Form Status *</label><select class="gpn-select" id="acOpen">' +
+            '<option value="TRUE"' + (cfg.isOpen !== false ? ' selected' : '') + '>OPEN (Accepting Submissions)</option>' +
+            '<option value="FALSE"' + (cfg.isOpen === false ? ' selected' : '') + '>PAUSED (Show Closed Notice)</option>' +
+          '</select></div>' +
+          '<div class="gpn-field"><label>Academic Session Label *</label><input class="gpn-input" id="acSess" value="' + esc(cfg.sessionLabel || '2026-27') + '" required placeholder="e.g. 2026-27"></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Form Heading Title</label><input class="gpn-input" id="acTitle" value="' + esc(cfg.title || 'GPN Offline Admission Form') + '"></div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Subtitle (English)</label><input class="gpn-input" id="acSubEn" value="' + esc(cfg.subtitleEn || '') + '"></div>' +
+          '<div class="gpn-field"><label>Subtitle (हिंदी)</label><input class="gpn-input" id="acSubHi" value="' + esc(cfg.subtitleHi || '') + '"></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Paused / Closed Notice Message</label><textarea class="gpn-textarea" id="acClosed" rows="2">' + esc(cfg.closedMessage || '') + '</textarea></div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Courses Link</label><input class="gpn-input" id="acCourses" value="' + esc(cfg.coursesUrl || './digital/#courses') + '"></div>' +
+          '<div class="gpn-field"><label>Fee Guide Link</label><input class="gpn-input" id="acFees" value="' + esc(cfg.feesUrl || './digital/#fees') + '"></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>WhatsApp Fee Catalogue URL</label><input class="gpn-input" id="acCat" value="' + esc(cfg.catalogueUrl || 'https://wa.me/c/919599411511') + '"></div>' +
+        '<p class="gpn-muted" style="font-size:0.76rem;margin:8px 0 0">Tip: Keep Courses &amp; Fee Guide as <code>./digital/#courses</code> and <code>./digital/#fees</code> so they open inside an in-page modal without leaving the form.</p>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="btnAcSave">Save Live Form Settings</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnAcCancel">Cancel</button>' +
+        '</div>' +
+      '</form>';
+
+    document.getElementById('btnAcCancel').addEventListener('click', () => closeModal(true));
+    document.getElementById('frmAdmCfg').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnAcSave');
+      btn.disabled = true;
+      const sr = await GPN.api('admissions.config.save', {
+        isOpen: document.getElementById('acOpen').value === 'TRUE',
+        sessionLabel: document.getElementById('acSess').value.trim(),
+        title: document.getElementById('acTitle').value.trim(),
+        subtitleEn: document.getElementById('acSubEn').value.trim(),
+        subtitleHi: document.getElementById('acSubHi').value.trim(),
+        closedMessage: document.getElementById('acClosed').value.trim(),
+        coursesUrl: document.getElementById('acCourses').value.trim(),
+        feesUrl: document.getElementById('acFees').value.trim(),
+        catalogueUrl: document.getElementById('acCat').value.trim()
+      });
+      btn.disabled = false;
+      if (sr.ok) {
+        closeModal(true);
+        toast('Admission form settings updated live!', 'ok');
+      } else {
+        toast(sr.error || 'Could not save settings.', 'err');
       }
     });
   }
