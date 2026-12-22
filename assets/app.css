@@ -1,19 +1,21 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.12 — Option A 2-Tier Icons)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.14 — Locked Uniform 3D Icon Tiles)
  * File: gpn-hub/assets/app.css
  *
- * UPDATES v2026.5.12:
- * - Section 17 upgraded to Option A 2-Tier Icon System:
- *   * Tier 1: Custom 3D R2 PNGs (.gpn-r2-ico-md/lg/xl, topbar, portal cards,
- *     role crests, 3D podiums & achievement badges) + bumped xs/sm to 18px/22px
- *     so legacy R2 icons on secondary pages never crush into unreadable dots.
- *   * Tier 2: Crisp 2px-stroke inline vector SVG chrome (.gpn-svg-ico +
- *     bottom-nav, left-rail, drawer, tab & button alignment inheriting theme
- *     currentColor — Gold active, Ice-Slate inactive, Cyan primary, Crimson logout).
- * - Preserves 100% of v2026.5.4 Domino backwards fill-mode fix, Homepage 4-card
- *   & maroon YouTube bar press physics, Option A 2-row frameless sticky topbar,
- *   4px brick geometry, 5px 3D ledges, nowrap .gpn-btn locks, Section 16 sleek
- *   row system, Digital Info Hub shell, modals, toasts, and Pure-White A4 print.
+ * UPDATES v2026.5.14:
+ * - Unified ALL rectangular card icons (.gpn-portal-icon, .gpn-qlink-icon,
+ *   .gpn-resource-icon, .gpn-launcher-icon) to the exact Student Portal
+ *   benchmark: 68px x 68px on mobile and 84px x 84px on tablet/PC (>= 768px).
+ * - Flush full-bleed #0A192F rounded tiles (padding: 0; overflow: hidden) so
+ *   both #0A192F-baked PNGs and transparent PNGs align seamlessly with zero
+ *   double-frame gap, ready for drop-in same-filename R2 icon replacements.
+ * - Proportional tablet/PC (>= 768px) scaling for .admin-role-crest (50->58px),
+ *   .gpn-card-title .gpn-r2-ico (36->44px, nowrap header lock), .gpn-badge-thumb
+ *   (44->54px), .gpn-glance-pill / .gpn-tab-btn R2 icons (28->32px), and
+ *   .gpn-btn .gpn-r2-ico (24->28px).
+ * - Preserves 100% of Option A 2-Tier inline SVGs, Domino backwards fill-mode,
+ *   Homepage 4-card & maroon YouTube bar press physics, 2-row sticky topbar,
+ *   4px brick geometry, 5px 3D ledges, Section 16 sleek rows & A4 print CSS.
  * ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -1479,11 +1481,15 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   min-height: 68px;
   object-fit: contain;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 8px;
   padding: 0;
-  filter: drop-shadow(0 6px 14px rgba(56, 189, 248, 0.32));
-  transition: transform 0.2s var(--gpn-ease), filter 0.2s var(--gpn-ease);
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
+  transition: transform 0.2s var(--gpn-ease), filter 0.2s var(--gpn-ease), border-color 0.2s var(--gpn-ease);
 }
 
 .gpn-portal-copy {
@@ -1810,17 +1816,21 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.14s var(--gpn-ease), border-color 0.18s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease);
 }
 .gpn-qlink-icon {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
   object-fit: contain;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 8px;
   padding: 0;
-  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.3));
-  transition: transform 0.18s var(--gpn-ease);
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
+  transition: transform 0.18s var(--gpn-ease), border-color 0.18s var(--gpn-ease);
 }
 .gpn-qlink-copy { min-width: 0; flex: 1 1 auto; }
 .gpn-qlink-title {
@@ -1888,7 +1898,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-stat-val { font-size: 1.66rem; }
   .gpn-stat-lbl { font-size: 0.82rem; }
   .gpn-qlink-card { padding: 14px 18px; gap: 16px; }
-  .gpn-qlink-icon { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+  .gpn-qlink-icon { width: 84px; height: 84px; min-width: 84px; min-height: 84px; }
   .gpn-qlink-title { font-size: 1.04rem; }
   .gpn-qlink-sub { font-size: 0.85rem; }
 }
@@ -2333,11 +2343,13 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   font-family: var(--gpn-font-display);
   font-size: 1.06rem;
   font-weight: 700;
+  line-height: 1.28;
   color: var(--gpn-cyan-bright);
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
 }
 
 .gpn-grid { display: grid; gap: 14px; }
@@ -2394,11 +2406,27 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 .gpn-launcher-icon {
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
   object-fit: contain;
   flex-shrink: 0;
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+}
+@media (min-width: 768px) {
+  .gpn-launcher-icon {
+    width: 84px;
+    height: 84px;
+    min-width: 84px;
+    min-height: 84px;
+  }
 }
 .gpn-launcher-title { font-size: 1.02rem; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
 .gpn-launcher-sub { font-size: 0.79rem; color: #A4BCDD; line-height: 1.35; }
@@ -2923,13 +2951,28 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.14s var(--gpn-ease), border-color 0.18s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease);
 }
 .gpn-resource-icon {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  min-height: 56px;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.3));
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
+}
+@media (min-width: 768px) {
+  .gpn-resource-icon {
+    width: 84px;
+    height: 84px;
+    min-width: 84px;
+    min-height: 84px;
+  }
 }
 @media (hover: hover) {
   .gpn-resource-card:hover {
@@ -4037,27 +4080,121 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 
 .gpn-r2-ico {
   display: inline-block;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
   object-fit: contain;
   vertical-align: middle;
   flex-shrink: 0;
   pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65)) drop-shadow(0 0 6px rgba(56, 189, 248, 0.22));
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(2, 8, 20, 0.55);
 }
-.gpn-r2-ico-xs { width: 18px; height: 18px; min-width: 18px; min-height: 18px; }
-.gpn-r2-ico-sm { width: 22px; height: 22px; min-width: 22px; min-height: 22px; }
-.gpn-r2-ico-md { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
-.gpn-r2-ico-lg { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
-.gpn-r2-ico-xl { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
+.gpn-r2-ico-xs { width: 22px; height: 22px; min-width: 22px; min-height: 22px; border-radius: 5px; }
+.gpn-r2-ico-sm { width: 26px; height: 26px; min-width: 26px; min-height: 26px; border-radius: 6px; }
+.gpn-r2-ico-md { width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 7px; }
+.gpn-r2-ico-lg { width: 48px; height: 48px; min-width: 48px; min-height: 48px; border-radius: 8px; }
+.gpn-r2-ico-xl { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 8px; }
+
+/* Flush Full-Bleed #0A192F Tile Framing (Works Seamlessly With Both Baked & Transparent 512px PNGs) */
+.gpn-glance-pill .gpn-r2-ico,
+.gpn-glance-pill img {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  margin: -4px 0;
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.gpn-glance-pill.is-gold .gpn-r2-ico,
+.gpn-glance-pill.is-gold img {
+  border-color: rgba(251, 191, 36, 0.48);
+}
+.gpn-tab-btn .gpn-r2-ico {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  margin: -4px 0;
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+}
+.gpn-tab-btn.active .gpn-r2-ico {
+  border-color: rgba(251, 191, 36, 0.58);
+}
+.gpn-btn .gpn-r2-ico {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -2px 0;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+}
+.gpn-card-title .gpn-r2-ico {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 7px;
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(56, 189, 248, 0.36);
+}
+.gpn-modal-head .gpn-card-title .gpn-r2-ico {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Admin Identity Bar Role Crest — Flush #0A192F Tile (50px Mobile / 58px Tablet+PC) */
+body .admin-identity-bar .admin-identity-left .admin-role-crest {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
+  background: #0A192F;
+  border: 1px solid rgba(251, 191, 36, 0.54);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.65), 0 0 12px rgba(245, 158, 11, 0.24);
+  filter: none;
+}
+@media (max-width: 767px) {
+  body .admin-identity-bar .admin-identity-left .admin-role-crest {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    min-height: 50px;
+  }
+}
 
 .gpn-r2-ico-cyan {
-  filter: drop-shadow(0 4px 8px rgba(2, 8, 20, 0.7)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.44));
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.65), 0 0 10px rgba(56, 189, 248, 0.34);
 }
 .gpn-r2-ico-gold {
-  filter: drop-shadow(0 4px 8px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.48));
+  border-color: rgba(251, 191, 36, 0.58);
+  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.68), 0 0 12px rgba(251, 191, 36, 0.34);
 }
 
 /* 3D Badge Strips & Tier Chips (Admin Tab 4, Leaderboard & Portals) */
@@ -4065,19 +4202,77 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 6px;
 }
 .gpn-badge-thumb {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   object-fit: contain;
   display: inline-block;
   flex-shrink: 0;
-  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.72));
-  transition: transform 0.16s var(--gpn-ease), filter 0.16s var(--gpn-ease);
+  background: #0A192F;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 7px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.65);
+  transition: transform 0.16s var(--gpn-ease), filter 0.16s var(--gpn-ease), border-color 0.16s var(--gpn-ease);
+}
+.gpn-badge-chip .gpn-badge-thumb {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Tablet & Desktop (>= 768px) Proportional 3D Icon & Badge Scaling */
+@media (min-width: 768px) {
+  .gpn-glance-pill .gpn-r2-ico,
+  .gpn-glance-pill img,
+  .gpn-tab-btn .gpn-r2-ico {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .gpn-btn .gpn-r2-ico {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+  .gpn-card-title .gpn-r2-ico {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+  }
+  .gpn-modal-head .gpn-card-title .gpn-r2-ico {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .gpn-badge-thumb {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+    border-radius: 8px;
+  }
+  .gpn-badge-chip .gpn-badge-thumb {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
 }
 @media (hover: hover) {
   .gpn-badge-thumb:hover {
