@@ -16,28 +16,35 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — Shared 4px Brick, 5px Ledges & Sleek Rows Live in assets/app.css */
     .portal-identity-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 12px 15px;
+      padding: 11px 14px;
       margin-bottom: 14px;
       border-radius: var(--gpn-radius);
       border: 1px solid var(--gpn-rim);
       background: linear-gradient(155deg, #132B50 0%, #09172B 100%);
       box-shadow: 0 5px 0 var(--gpn-ledge), var(--gpn-shadow-sm), var(--gpn-rim-glow), var(--gpn-spec-top);
     }
-    .portal-id-copy { min-width: 0; flex: 1 1 220px; }
+    .portal-id-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+    .portal-id-copy { min-width: 0; flex: 1 1 auto; }
     .portal-id-name {
       font-family: var(--gpn-font-display);
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--gpn-amber-bright);
       line-height: 1.24;
@@ -47,15 +54,20 @@
       gap: 6px;
     }
     .portal-id-meta {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: #B4CBE6;
       margin-top: 2px;
     }
     .portal-id-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .portal-identity-bar { padding: 10px 11px; gap: 8px; }
+      .portal-id-actions { margin-left: auto; }
     }
 
     .portal-ann-strip {
@@ -69,16 +81,26 @@
       margin-bottom: 0;
     }
     .portal-ann-card {
-      padding: 13px 15px;
+      padding: 12px 14px;
       border-radius: var(--gpn-radius);
       background: linear-gradient(160deg, #12284A 0%, #09172B 100%);
       border: 1px solid var(--gpn-rim);
+      border-left: 3px solid var(--gpn-cyan);
       box-shadow: 0 4px 0 var(--gpn-ledge), var(--gpn-shadow-sm);
       font-size: 0.88rem;
     }
     .portal-ann-card.pinned {
       border-color: var(--gpn-amber-rim);
+      border-left-color: var(--gpn-amber-bright);
       box-shadow: 0 4px 0 var(--gpn-ledge-amber), var(--gpn-shadow-sm), var(--gpn-amber-glow);
+    }
+    .portal-ann-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--gpn-amber-bright);
+      font-family: var(--gpn-font-display);
+      font-weight: 700;
     }
     .portal-ann-body {
       color: #DCE8FA;
@@ -105,40 +127,47 @@
 </head>
 <body id="top">
 
-  <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Auto-Hidden Inside Exam Room)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Auto-Hidden Inside Exam Room) -->
   <div id="gpnTopbarSlot" class="exam-hide gpn-no-print"></div>
 
-  <!-- ========================================================================
-       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print exam-hide gpn-hidden" role="region" aria-label="Top Portal Announcements"></div>
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print exam-hide gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
-  <!-- ========================================================================
-       UNIFIED NATIVE PWA PORTAL SHELL (Bottom Nav <1024px / Left Rail >=1024px)
-       ======================================================================== -->
+  <!-- Unified Native PWA Portal Shell (Bottom Nav <1024px / Left Rail >=1024px) -->
   <div class="gpn-app-shell">
     <aside class="gpn-rail gpn-no-print exam-hide" id="portalRail" aria-label="Portal Navigation"></aside>
 
     <main class="gpn-app-main">
-      <!-- Authenticated User Identity & Quick Profile/Logout Strip -->
+      <!-- Authenticated User Identity & Always-Visible Profile + Logout Bar -->
       <section class="portal-identity-bar exam-hide gpn-no-print" aria-label="Account Status">
-        <div class="portal-id-copy">
-          <div class="portal-id-name" id="portalNameHeading">Verifying your portal session...</div>
-          <div class="portal-id-meta" id="portalIdentity">Guided Path Noida • Student &amp; Parent Portal</div>
+        <div class="portal-id-left">
+          <img class="gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-cyan"
+               id="portalRoleIcon"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png"
+               alt="GPN Portal"
+               data-fallback-key="student-portal">
+          <div class="portal-id-copy">
+            <div class="portal-id-name" id="portalNameHeading">Verifying your portal session...</div>
+            <div class="portal-id-meta" id="portalIdentity">Guided Path Noida &middot; Student &amp; Parent Portal</div>
+          </div>
         </div>
         <div class="portal-id-actions">
-          <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPortalProfile">👤 Profile</button>
-          <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnPortalLogout">🚪 Logout</button>
+          <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnPortalProfile">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png" alt="" data-fallback-key="icon-profile">
+            <span>Profile</span>
+          </button>
+          <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs" id="btnPortalLogout">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-logout.png" alt="" data-fallback-key="icon-logout">
+            <span>Logout</span>
+          </button>
         </div>
       </section>
 
       <!-- Surface-Filtered Portal Announcements -->
       <div id="portalAnnouncements" class="portal-ann-strip exam-hide gpn-no-print"></div>
 
-      <!-- ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN) -->
+      <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
       <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-no-print exam-hide gpn-hidden" style="padding:0" role="region" aria-label="Portal Highlights"></div>
 
       <!-- Active Role Module Stage (mod-portal-student.js / mod-portal-parent.js / mod-portal-exam.js) -->
@@ -150,12 +179,12 @@
         </div>
       </div>
 
-      <!-- ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN) -->
+      <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
       <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print exam-hide gpn-hidden" style="padding:0" role="region" aria-label="Portal Footer Widgets"></div>
     </main>
   </div>
 
-  <!-- FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS; HIDDEN IN EXAM ROOM) -->
+  <!-- Fixed 2-Line Bottom Anchor (Hidden in Exam Room) -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print exam-hide"></footer>
 
   <script src="./assets/core.js"></script>
@@ -169,7 +198,12 @@
       let activeSection = 'home';
       let shellCtrl = null;
       let manifestCache = [];
-      let activePortalMode = 'legacy'; // 'split' (Phase 4) or 'legacy' fallback
+      let activePortalMode = 'legacy'; // 'split' or 'legacy' fallback
+
+      const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
+      const R2_TOP = 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/';
+      const R2_ANN_ICO = R2_BASE + 'icon-announcements.png';
+      const R2_VAULT_ICO = R2_BASE + 'icon-vault.png';
 
       /* 1. Mount Unified Topbar, Marquee & Fixed 2-Line Footer Immediately */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'student-login' });
@@ -195,11 +229,7 @@
         return loadedScripts[src];
       }
 
-      /* Dynamic Role/Mode-Scoped 3-Zone Widget Mounting:
-         - PARENT -> PARENT_PORTAL
-         - ONLINE-only STUDENT -> ONLINE_STUDENT
-         - OFFLINE STUDENT -> OFFLINE_STUDENT
-         - BOTH STUDENT -> merges OFFLINE_STUDENT & ONLINE_STUDENT (deduplicated by Banner_ID) */
+      /* Dynamic Role/Mode-Scoped 3-Zone Widget Mounting */
       function mountRoleScopedWidgets(user) {
         if (!user) return;
         const role = String(user.role || '').toUpperCase();
@@ -220,7 +250,7 @@
           return;
         }
 
-        /* BOTH Mode Student: Render widgets targeted to OFFLINE_STUDENT, ONLINE_STUDENT, or ALL */
+        /* BOTH Mode Student: Merge widgets targeted to OFFLINE_STUDENT, ONLINE_STUDENT, or ALL */
         const zoneMap = {
           TOP: document.getElementById('gpnZoneTop'),
           MIDDLE: document.getElementById('gpnZoneMiddle'),
@@ -278,7 +308,7 @@
                 const durSec = Math.max(18, Math.min(55, Math.round((plainLen + 20) * 0.24)));
                 block.innerHTML =
                   '<div class="gpn-marquee-bar" style="--gpn-marquee-dur:' + durSec + 's">' +
-                  '<div class="gpn-marquee-track"><span class="gpn-marquee-item">' + rawCode + '</span></div>' +
+                    '<div class="gpn-marquee-track"><span class="gpn-marquee-item">' + rawCode + '</span></div>' +
                   '</div>';
                 GPN.ui.sweepBrokenImages(block);
               } else {
@@ -312,17 +342,21 @@
           const isPinned = a.Is_Pinned === true || String(a.Is_Pinned).toUpperCase() === 'TRUE';
           return (
             '<div class="portal-ann-card' + (isPinned ? ' pinned' : '') + '">' +
-            '<div class="gpn-between">' +
-            '<strong style="color:var(--gpn-amber-bright)">' + (isPinned ? '📌 ' : '📢 ') + GPN.ui.esc(a.Title) + '</strong>' +
-            (isPinned ? '<span class="gpn-badge gpn-badge-gold">Pinned</span>' : '') +
-            '</div>' +
-            '<div class="portal-ann-body">' + GPN.ui.sanitizeRichHtml(a.Message) + '</div>' +
-            (a.CTA_URL
-              ? '<div class="gpn-mt-sm"><a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="' + GPN.ui.esc(a.CTA_URL) + '" target="_blank" rel="noopener noreferrer">' + GPN.ui.esc(a.CTA_Label || 'Open') + ' »</a></div>'
-              : '') +
+              '<div class="gpn-between">' +
+                '<span class="portal-ann-title">' +
+                  GPN.ui.r2Icon(R2_ANN_ICO, 'icon-announcements', 'gpn-r2-ico-xs') +
+                  '<span>' + GPN.ui.esc(a.Title) + '</span>' +
+                '</span>' +
+                (isPinned ? '<span class="gpn-badge gpn-badge-gold">Pinned</span>' : '') +
+              '</div>' +
+              '<div class="portal-ann-body">' + GPN.ui.sanitizeRichHtml(a.Message) + '</div>' +
+              (a.CTA_URL
+                ? '<div class="gpn-mt-sm"><a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="' + GPN.ui.esc(a.CTA_URL) + '" target="_blank" rel="noopener noreferrer">' + GPN.ui.esc(a.CTA_Label || 'Open') + ' &raquo;</a></div>'
+                : '') +
             '</div>'
           );
         }).join('');
+        GPN.ui.sweepBrokenImages(wrap);
       }
 
       async function renderSplitSection(sectionId) {
@@ -332,7 +366,7 @@
         if (shellCtrl) shellCtrl.setActive(sectionId);
 
         const main = document.getElementById('portalMain');
-        main.innerHTML = '<div class="gpn-card">' + GPN.ui.skeletonCards(3) + '</div>';
+        main.innerHTML = '<div class="gpn-card">' + GPN.ui.skeletonRows(4) + '</div>';
 
         const modId = activeUser.role === 'PARENT' ? 'portal-parent' : 'portal-student';
         const entry = manifestCache.find((m) => m.id === modId) || {
@@ -359,7 +393,7 @@
         if (shellCtrl) shellCtrl.setActive(modId);
 
         const main = document.getElementById('portalMain');
-        main.innerHTML = '<div class="gpn-card">' + GPN.ui.skeletonCards(2) + '</div>';
+        main.innerHTML = '<div class="gpn-card">' + GPN.ui.skeletonRows(4) + '</div>';
 
         const entry = manifestCache.find((m) => m.id === modId);
         if (!entry) {
@@ -431,25 +465,31 @@
 
           if (activeUser.role === 'PARENT') {
             navItems = [
-              { id: 'home', icon: '🏠', label: GPN.t('nav_overview', 'Overview'), shortLabel: GPN.t('nav_overview', 'Overview') },
-              { id: 'fees-cart', icon: '💳', label: GPN.t('nav_fees_cart', 'Fees & Cart'), shortLabel: GPN.t('nav_fees_cart', 'Fees & Cart') },
-              { id: 'toppers', icon: '🏆', label: GPN.t('nav_toppers', 'Toppers'), shortLabel: GPN.t('nav_toppers', 'Toppers') },
-              { id: 'estore', icon: '🛒', label: GPN.t('nav_estore', 'E-Store'), shortLabel: GPN.t('nav_estore', 'E-Store'), href: './estore.html' }
+              { id: 'home', iconUrl: R2_TOP + 'nav-home.png?v=3', fallbackKey: 'nav-home', label: GPN.t('nav_overview', 'Overview'), shortLabel: GPN.t('nav_overview', 'Overview') },
+              { id: 'fees-cart', iconUrl: R2_BASE + 'icon-finance.png', fallbackKey: 'icon-finance', label: GPN.t('nav_fees_cart', 'Fees & Cart'), shortLabel: GPN.t('nav_fees_cart', 'Fees & Cart') },
+              { id: 'toppers', iconUrl: R2_BASE + 'icon-toppers-leaderboard.png', fallbackKey: 'icon-toppers-leaderboard', label: GPN.t('nav_toppers', 'Toppers'), shortLabel: GPN.t('nav_toppers', 'Toppers') },
+              { id: 'estore', iconUrl: R2_BASE + 'estore-shop.png', fallbackKey: 'estore-shop', label: GPN.t('nav_estore', 'E-Store'), shortLabel: GPN.t('nav_estore', 'E-Store'), href: './estore.html' }
             ];
             drawerExtras = [
-              { id: 'hubs', icon: '🌐', label: GPN.t('menu_hubs', 'Resources Hub') },
-              { id: 'vault', icon: '🧾', label: GPN.t('menu_vault', 'Receipts & Report Vault') }
+              { id: 'hubs', iconUrl: R2_BASE + 'icon-study-files.png', fallbackKey: 'icon-study-files', label: GPN.t('menu_hubs', 'Resources Hub') },
+              { id: 'vault', iconUrl: R2_VAULT_ICO, fallbackKey: 'icon-vault', label: GPN.t('menu_vault', 'Receipts & Report Vault') }
             ];
           } else {
             navItems = [
-              { id: 'home', icon: '🏠', label: GPN.t('nav_home', 'Home'), shortLabel: GPN.t('nav_home', 'Home') },
-              { id: 'academics', icon: isOnlineOnly ? '💻' : '📚', label: isOnlineOnly ? 'Online Exams' : 'Coaching / Exams', shortLabel: isOnlineOnly ? 'Exams' : 'Coaching' },
-              { id: 'toppers', icon: '🏆', label: GPN.t('nav_toppers', 'Toppers'), shortLabel: GPN.t('nav_toppers', 'Toppers') },
-              { id: 'estore', icon: '🛒', label: GPN.t('nav_estore', 'E-Store'), shortLabel: GPN.t('nav_estore', 'E-Store'), href: './estore.html' }
+              { id: 'home', iconUrl: R2_TOP + 'nav-home.png?v=3', fallbackKey: 'nav-home', label: GPN.t('nav_home', 'Home'), shortLabel: GPN.t('nav_home', 'Home') },
+              {
+                id: 'academics',
+                iconUrl: isOnlineOnly ? (R2_BASE + 'icon-online-board.png') : (R2_BASE + 'icon-batches.png'),
+                fallbackKey: isOnlineOnly ? 'icon-online-board' : 'icon-batches',
+                label: isOnlineOnly ? 'Online Exams' : 'Coaching / Exams',
+                shortLabel: isOnlineOnly ? 'Exams' : 'Coaching'
+              },
+              { id: 'toppers', iconUrl: R2_BASE + 'icon-toppers-leaderboard.png', fallbackKey: 'icon-toppers-leaderboard', label: GPN.t('nav_toppers', 'Toppers'), shortLabel: GPN.t('nav_toppers', 'Toppers') },
+              { id: 'estore', iconUrl: R2_BASE + 'estore-shop.png', fallbackKey: 'estore-shop', label: GPN.t('nav_estore', 'E-Store'), shortLabel: GPN.t('nav_estore', 'E-Store'), href: './estore.html' }
             ];
             drawerExtras = [
-              { id: 'hubs', icon: '🌐', label: GPN.t('menu_hubs', 'Resources Hub') },
-              { id: 'vault', icon: '🧾', label: GPN.t('menu_vault', 'Receipts & Report Vault') }
+              { id: 'hubs', iconUrl: R2_BASE + 'icon-study-files.png', fallbackKey: 'icon-study-files', label: GPN.t('menu_hubs', 'Resources Hub') },
+              { id: 'vault', iconUrl: R2_VAULT_ICO, fallbackKey: 'icon-vault', label: GPN.t('menu_vault', 'Receipts & Report Vault') }
             ];
           }
 
@@ -470,7 +510,8 @@
           const legacyMods = manifestCache.filter((m) => m.shell === 'portal' && (!m.roles || m.roles.includes(activeUser.role)));
           const items = legacyMods.map((m) => ({
             id: m.id,
-            icon: m.icon || '•',
+            iconUrl: m.id === 'portal-parent' ? (R2_BASE + 'parent-portal.png') : (R2_BASE + 'student-portal.png'),
+            fallbackKey: m.id === 'portal-parent' ? 'parent-portal' : 'student-portal',
             label: m.label,
             shortLabel: m.label.split(' ')[0]
           }));
@@ -482,8 +523,8 @@
             items: items,
             bottomItems: items.slice(0, 4),
             drawerItems: [
-              { icon: '🛒', label: 'GPN E-Store', href: './estore.html' },
-              { icon: '🏆', label: 'Public Leaderboards', href: './leaderboard.html' }
+              { iconUrl: R2_BASE + 'estore-shop.png', fallbackKey: 'estore-shop', label: 'GPN E-Store', href: './estore.html' },
+              { iconUrl: R2_BASE + 'icon-toppers-leaderboard.png', fallbackKey: 'icon-toppers-leaderboard', label: 'Public Leaderboards', href: './leaderboard.html' }
             ],
             pageName: 'Student / Parent Portal',
             helpTopic: 'home',
@@ -536,15 +577,23 @@
           ? (modes.includes('OFFLINE') && modes.includes('ONLINE') ? 'Offline + Online' : (modes.includes('ONLINE') ? 'Online' : 'Offline'))
           : 'Parent';
 
+        const roleIco = document.getElementById('portalRoleIcon');
+        if (roleIco) {
+          const isPar = activeUser.role === 'PARENT';
+          roleIco.dataset.gpnFbApplied = '0';
+          roleIco.dataset.fallbackKey = isPar ? 'parent-portal' : 'student-portal';
+          roleIco.src = R2_BASE + (isPar ? 'parent-portal.png' : 'student-portal.png');
+        }
+
         document.getElementById('portalNameHeading').innerHTML =
-          '<span>' + (activeUser.role === 'PARENT' ? '👨‍👩‍👧 ' : '🎓 ') + GPN.ui.esc(activeUser.displayName || activeUser.userId) + '</span>' +
+          '<span>' + GPN.ui.esc(activeUser.displayName || activeUser.userId) + '</span>' +
           '<span class="gpn-badge gpn-badge-info">' + GPN.ui.esc(activeUser.userId) + '</span>' +
           '<span class="gpn-badge gpn-badge-gold">' + GPN.ui.esc(modeLabel) + '</span>';
 
         document.getElementById('portalIdentity').textContent =
-          (activeUser.className ? (activeUser.className + ' • ') : '') +
+          (activeUser.className ? (activeUser.className + ' · ') : '') +
           (activeUser.role === 'PARENT' ? 'Parent Executive Portal' : 'Student Master Portal') +
-          ' • Guided Path Noida';
+          ' · Guided Path Noida';
 
         syncTopbarHelpTopic(activeUser.role === 'PARENT' ? 'parent-login' : 'student-login');
 

@@ -18,11 +18,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.1) -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — All Shared 4px Brick, 5px Ledges & Sleek Rows Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
 
     .res-hero {
@@ -42,13 +42,13 @@
     .res-hero-title {
       margin: 0;
       font-family: var(--gpn-font-display);
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 700;
       color: var(--gpn-cyan-bright);
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
     .res-hero-sub {
       margin: 6px 0 0;
@@ -66,10 +66,6 @@
     }
     .res-hero-actions .gpn-btn {
       max-width: 100%;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      text-align: center;
-      line-height: 1.3;
     }
     @media (max-width: 639px) {
       .res-hero { padding: 13px 13px; }
@@ -140,26 +136,21 @@
     }
     .res-card-ext {
       color: var(--gpn-cyan-bright);
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 700;
       flex-shrink: 0;
       transition: transform 0.16s var(--gpn-ease), color 0.16s var(--gpn-ease);
     }
     @media (hover: hover) {
       .gpn-resource-card:hover .res-card-ext {
-        transform: translate(2px, -2px);
+        transform: translateX(3px);
         color: var(--gpn-amber-bright);
       }
     }
 
     .res-empty-card {
       grid-column: 1 / -1;
-      padding: 22px 16px;
-    }
-    .res-empty-card .gpn-btn {
-      max-width: 100%;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      padding: 24px 16px;
     }
 
     .res-next-grid {
@@ -171,31 +162,38 @@
     @media (max-width: 639px) {
       .res-next-grid { grid-template-columns: minmax(0, 1fr); }
     }
+
+    .res-foot-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .res-foot-nav .gpn-btn {
+      width: 100%;
+    }
   </style>
 </head>
 <body id="top">
 
-  <!-- ========================================================================
-       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by core.js) -->
   <div id="gpnTopbarSlot"></div>
 
-  <!-- ========================================================================
-       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
-  <!-- ========================================================================
-       MAIN RESOURCES HUB STAGE (100% Admin-Controlled gpn_hubs — Empty Default)
-       ======================================================================== -->
+  <!-- Main Resources Hub Stage (100% Admin-Controlled gpn_hubs — Strictly Empty Default) -->
   <main class="gpn-home-wrap">
 
     <!-- Page Header Banner -->
     <section class="res-hero gpn-domino gpn-sheen" style="--domino-i:0" aria-label="Resources Hub Overview">
       <div class="res-hero-copy">
         <h1 class="res-hero-title">
-          <span aria-hidden="true">📚</span>
+          <img class="gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-cyan"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-study-files.png"
+               alt=""
+               data-fallback-key="icon-study-files">
           <span data-i18n="resources_title">GPN Free Resources Hub</span>
           <button type="button" class="gpn-help-btn gpn-no-print" data-gpn-help="resources" aria-label="Quick Help" title="Quick Help">!</button>
         </h1>
@@ -204,10 +202,14 @@
         </p>
       </div>
       <div class="res-hero-actions">
-        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer" id="btnAllWebResources">
-          🌐 <span id="lblAllWebResources">Full Library on www.GuidedPathNoida.in ↗</span>
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-wrap" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer" id="btnAllWebResources">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png" alt="" data-fallback-key="nav-website">
+          <span id="lblAllWebResources">Full Library on www.GuidedPathNoida.in</span>
         </a>
-        <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html" data-i18n="back_home">« Back to Home</a>
+        <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3" alt="" data-fallback-key="nav-home">
+          <span data-i18n="back_home">&laquo; Back to Home</span>
+        </a>
       </div>
     </section>
 
@@ -234,9 +236,7 @@
       <div class="gpn-skeleton gpn-skeleton-card"></div>
     </section>
 
-    <!-- ======================================================================
-         ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-         ====================================================================== -->
+    <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden" style="padding:0" role="region" aria-label="Featured Study Highlights"></div>
 
     <!-- Tasteful Cross-Links (Courses & E-Store) -->
@@ -254,9 +254,9 @@
             <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
             <span class="gpn-spotlight-tag">Sector 62</span>
           </div>
-          <div class="gpn-portal-sub" id="resCoursesSub">Small-group Offline Batches (Nursery–Class 12) with Monthly 5-Test discipline</div>
+          <div class="gpn-portal-sub" id="resCoursesSub">Small-group Offline Batches (Nursery&ndash;Class 12) with Monthly 5-Test discipline</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
       <a class="gpn-portal-card is-spotlight" href="./estore.html">
@@ -272,21 +272,37 @@
           </div>
           <div class="gpn-portal-sub" id="resStoreSub">Curated revision booklets, sample test series &amp; instant secure PDF packs</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
     </section>
 
+    <!-- Lower Quick Navigation Bar (Custom R2 Icons — Zero Generic Emojis) -->
+    <div class="res-foot-nav embed-hide">
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./schedule.html">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png" alt="" data-fallback-key="icon-class-schedules">
+        <span>Live Schedule</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./leaderboard.html">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png" alt="" data-fallback-key="icon-toppers-leaderboard">
+        <span>Toppers Board</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#contact">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2" alt="" data-fallback-key="contact-us">
+        <span>Contact Us</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#locate">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2" alt="" data-fallback-key="locate-us">
+        <span>Locate Us</span>
+      </a>
+    </div>
+
   </main>
 
-  <!-- ========================================================================
-       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
 
-  <!-- ========================================================================
-       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
-       ======================================================================== -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
   <script src="./assets/core.js"></script>
@@ -294,7 +310,7 @@
     (function () {
       'use strict';
 
-      const { esc, sweepBrokenImages } = GPN.ui;
+      const { esc, sweepBrokenImages, r2Icon } = GPN.ui;
 
       if (GPN.isEmbedMode()) {
         document.body.classList.add('is-embed');
@@ -413,14 +429,14 @@
 
         let html =
           '<button type="button" class="gpn-cat-btn ' + (activeCategory === 'ALL' ? 'active' : '') + '" data-cat="ALL" role="tab" aria-selected="' + (activeCategory === 'ALL' ? 'true' : 'false') + '">' +
-          (isHi ? 'सभी हब (' + allHubs.length + ')' : 'All Hubs (' + allHubs.length + ')') +
+            (isHi ? 'सभी हब (' + allHubs.length + ')' : 'All Hubs (' + allHubs.length + ')') +
           '</button>';
 
         cats.forEach((c) => {
           const isAct = activeCategory === c;
           html +=
             '<button type="button" class="gpn-cat-btn ' + (isAct ? 'active' : '') + '" data-cat="' + esc(c) + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' +
-            esc(c) +
+              esc(c) +
             '</button>';
         });
 
@@ -442,17 +458,19 @@
           if (!hasResolvedBundle) return;
           gridEl.innerHTML =
             '<div class="gpn-card gpn-center res-empty-card">' +
-              '<div style="font-size:1.6rem;margin-bottom:6px" aria-hidden="true">📚</div>' +
+              '<div style="margin-bottom:8px">' + r2Icon(GPN.URLS.ICON_STUDY_FILES, 'icon-study-files', 'gpn-r2-ico-xl gpn-r2-ico-cyan') + '</div>' +
               '<div style="font-weight:700;font-size:1.04rem;color:var(--gpn-cyan-bright)">' + (isHi ? 'अध्ययन हब जल्द उपलब्ध होंगे' : 'Study Hubs Coming Soon') + '</div>' +
               '<p class="gpn-muted" style="margin:6px auto 14px;max-width:520px">' +
                 (isHi
                   ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा प्रकाशित होते ही निःशुल्क CBSE व NCERT अध्ययन हब यहाँ दिखाई देंगे। तब तक पूरी लाइब्रेरी www.GuidedPathNoida.in पर देखें।'
                   : 'Free CBSE & NCERT study hubs will appear here as soon as they are published by Guided Path Noida faculty. Meanwhile, browse the full library on www.GuidedPathNoida.in.') +
               '</p>' +
-              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">' +
-                '🌐 ' + (isHi ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर ↗' : 'Full Library on www.GuidedPathNoida.in ↗') +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-wrap" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">' +
+                r2Icon(GPN.URLS.NAV_WEBSITE, 'nav-website', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर' : 'Full Library on www.GuidedPathNoida.in') + '</span>' +
               '</a>' +
             '</div>';
+          sweepBrokenImages(gridEl);
           return;
         }
 
@@ -476,11 +494,12 @@
         if (!filtered.length) {
           gridEl.innerHTML =
             '<div class="gpn-card gpn-center res-empty-card">' +
-              '<div style="font-size:1.5rem;margin-bottom:6px" aria-hidden="true">🔎</div>' +
+              '<div style="margin-bottom:8px">' + r2Icon(GPN.URLS.ICON_STUDY_FILES, 'icon-study-files', 'gpn-r2-ico-lg') + '</div>' +
               '<div style="font-weight:700;color:var(--gpn-cyan-bright)">' + (isHi ? 'कोई मिलान हब नहीं मिला' : 'No matching study hubs found') + '</div>' +
               '<p class="gpn-muted" style="margin:6px 0 12px">' + (isHi ? 'कृपया खोज शब्द बदलें या सभी हब देखें।' : 'Try clearing your search or switching back to All Hubs.') + '</p>' +
               '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnResetResFilter">' + (isHi ? 'फ़िल्टर रीसेट करें' : 'Show All Study Hubs') + '</button>' +
             '</div>';
+          sweepBrokenImages(gridEl);
           const rBtn = document.getElementById('btnResetResFilter');
           if (rBtn) {
             rBtn.addEventListener('click', () => {
@@ -517,7 +536,7 @@
                   '<span class="gpn-badge gpn-badge-ok">' + (isHi ? 'निःशुल्क' : 'FREE') + '</span>' +
                 '</div>' +
               '</div>' +
-              '<span class="res-card-ext" aria-hidden="true">↗</span>' +
+              '<span class="res-card-ext" aria-hidden="true">&rsaquo;</span>' +
             '</a>'
           );
         }).join('');
@@ -531,8 +550,8 @@
           ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा तैयार निःशुल्क CBSE व NCERT नोट्स, अध्याय समाधान, अंग्रेज़ी व हिन्दी व्याकरण हब, साहित्य सारांश और अभ्यास वर्कशीट।'
           : 'Free CBSE & NCERT Notes, Chapter Solutions, English & Hindi Grammar Hubs, Literature Summaries, and Practice Worksheets curated by Guided Path Noida faculty.';
         document.getElementById('lblAllWebResources').textContent = isHi
-          ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर ↗'
-          : 'Full Library on www.GuidedPathNoida.in ↗';
+          ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर'
+          : 'Full Library on www.GuidedPathNoida.in';
         searchInput.placeholder = isHi
           ? 'हब खोजें (जैसे: Class 10, गणित, English Grammar, हिन्दी, Worksheets)...'
           : 'Search hubs (e.g., Class 10, Maths, English Grammar, Hindi, Worksheets)...';
@@ -540,7 +559,7 @@
           ? 'नियमित कोचिंग व परीक्षा अभ्यास'
           : 'Structured Coaching & Exam Practice';
         document.getElementById('resCoursesSub').textContent = isHi
-          ? 'सेक्टर 62 ऑफ़लाइन बैच (Nursery–Class 12) • मासिक 5-टेस्ट प्रणाली व व्यक्तिगत मार्गदर्शन'
+          ? 'सेक्टर 62 ऑफ़लाइन बैच (Nursery–Class 12) · मासिक 5-टेस्ट प्रणाली व व्यक्तिगत मार्गदर्शन'
           : 'Small-group Offline Batches (Nursery–Class 12) with Monthly 5-Test discipline';
         document.getElementById('resStoreTag').textContent = isHi ? 'टेस्ट पैक' : 'Exam Packs';
         document.getElementById('resStoreSub').textContent = isHi
@@ -594,6 +613,8 @@
         renderCategoryBar();
         renderHubGrid();
       });
+
+      sweepBrokenImages(document);
     })();
   </script>
 </body>

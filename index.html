@@ -7,14 +7,14 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="index, follow">
   <title>GPN Central HUB — Guided Path Noida (Serving since 2019)</title>
-  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Central HUB for Students, Parents, Courses, Free NCERT Resources, Online Assessments, and the GPN Study E-Store.">
+  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Central HUB for Students, Parents, Courses, Live Class Schedule, Free NCERT Resources, Online Assessments, and the GPN Study E-Store.">
   <link rel="canonical" href="https://my.guidedpathnoida.in/">
 
   <!-- OpenGraph & WhatsApp Share Preview -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Guided Path Noida">
   <meta property="og:title" content="GPN Central HUB — Guided Path Noida">
-  <meta property="og:description" content="Student &amp; Parent Portal, Courses, Free NCERT Resources Hub, Online Assessments, and GPN Study E-Store — Sector 62, Noida.">
+  <meta property="og:description" content="Student &amp; Parent Portal, Courses, Live Class Schedule, Free NCERT Resources Hub, Online Assessments, and GPN Study E-Store — Sector 62, Noida.">
   <meta property="og:url" content="https://my.guidedpathnoida.in/">
   <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
   <meta name="twitter:card" content="summary">
@@ -30,7 +30,7 @@
   <!-- Preload Already-Cached Circular Logo for Instant Splash Frame 1 -->
   <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
 
-  <!-- Centralized Master Locked UI System (v2026.5.1) + 4.3s Cinematic Splash -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) + 4.3s Cinematic Splash -->
   <link rel="stylesheet" href="./assets/app.css">
   <link rel="stylesheet" href="./assets/gpn-splash.css">
 
@@ -55,7 +55,7 @@
   </script>
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — All Shared 4px Brick, 5px Ledges & Domino Press Physics Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
 
     .home-ann-list {
@@ -68,11 +68,13 @@
       padding: 14px 16px;
       border-radius: var(--gpn-radius);
       border: 1px solid var(--gpn-rim);
+      border-left: 3px solid var(--gpn-cyan);
       background: linear-gradient(160deg, #102444 0%, #09172B 100%);
       box-shadow: var(--gpn-card-3d);
     }
     .home-ann-card.is-pinned {
       border-color: var(--gpn-rim-strong);
+      border-left-color: var(--gpn-amber-bright);
       background: linear-gradient(160deg, #102C4E 0%, #081A31 100%);
       box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 12px 26px rgba(2, 8, 20, 0.58), var(--gpn-rim-glow), var(--gpn-spec-top);
     }
@@ -88,6 +90,9 @@
       font-size: 0.96rem;
       font-weight: 700;
       color: var(--gpn-cyan-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
     .home-ann-body {
       font-size: 0.88rem;
@@ -124,16 +129,16 @@
         </div>
       </div>
 
-      <div class="gpn-splash-eyebrow">LEARN • PRACTICE • GROW</div>
+      <div class="gpn-splash-eyebrow">LEARN &bull; PRACTICE &bull; GROW</div>
       <div class="gpn-splash-title">GPN Central HUB</div>
 
       <div class="gpn-splash-pill">
         <span class="gpn-splash-word">Portals</span>
-        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span class="gpn-splash-dot" aria-hidden="true">&bull;</span>
         <span class="gpn-splash-word">Tests</span>
-        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span class="gpn-splash-dot" aria-hidden="true">&bull;</span>
         <span class="gpn-splash-word">Resources</span>
-        <span class="gpn-splash-dot" aria-hidden="true">•</span>
+        <span class="gpn-splash-dot" aria-hidden="true">&bull;</span>
         <span class="gpn-splash-word">E-Store</span>
       </div>
 
@@ -229,14 +234,10 @@
     })();
   </script>
 
-  <!-- ========================================================================
-       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by core.js) -->
   <div id="gpnTopbarSlot"></div>
 
-  <!-- ========================================================================
-       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
@@ -248,7 +249,7 @@
     <!-- Active Session Resume Strip (Visible ONLY if Logged In) -->
     <a id="homeResumeBanner" class="gpn-resume-pill gpn-hidden" href="./portal.html">
       <span id="homeResumeText">Continue</span>
-      <span>»</span>
+      <span>&raquo;</span>
     </a>
 
     <!-- SECTION 1: PORTALS -->
@@ -266,7 +267,7 @@
           <div class="gpn-portal-title" data-i18n="card_student">Student Portal</div>
           <div class="gpn-portal-sub" data-i18n="card_student_sub">Classes, Attendance, Online Tests &amp; Notes</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
       <!-- Card 2: Parent Portal -->
@@ -280,7 +281,7 @@
           <div class="gpn-portal-title" data-i18n="card_parent">Parent Portal</div>
           <div class="gpn-portal-sub" data-i18n="card_parent_sub">Progress, GPN Center Fees &amp; Child Cart</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
     </section>
@@ -292,9 +293,9 @@
       <!-- Card 3: In-App Admin-Controlled Resources Hub -->
       <a id="cardResources" class="gpn-portal-card gpn-domino gpn-domino-left gpn-sheen" style="--domino-i:2" href="./resources.html">
         <img class="gpn-portal-icon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-study-files.png"
              alt="Resources Hub"
-             data-fallback-key="resources-hub"
+             data-fallback-key="icon-study-files"
              decoding="async">
         <div class="gpn-portal-copy">
           <div class="gpn-portal-title">
@@ -302,7 +303,7 @@
           </div>
           <div class="gpn-portal-sub" data-i18n="card_resources_sub">Free NCERT Notes, Grammar &amp; Worksheets</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
       <!-- Card 4: GPN E-Store (Business-Smart Spotlight Accent) -->
@@ -319,7 +320,7 @@
           </div>
           <div class="gpn-portal-sub" data-i18n="card_estore_sub">Booklets, Test Packs &amp; Study Materials</div>
         </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">›</span>
+        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
       </a>
 
     </section>
@@ -333,7 +334,7 @@
         <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
       </span>
       <span class="gpn-yt-text">
-        GPNPathshala <span class="gpn-yt-watch">• Watch »</span>
+        GPNPathshala <span class="gpn-yt-watch">&bull; Watch &raquo;</span>
       </span>
       <img class="gpn-yt-avatar"
            src="https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg"
@@ -342,25 +343,26 @@
            loading="lazy" decoding="async">
     </a>
 
-    <!-- ======================================================================
-         ZONE 2 — MIDDLE ADMIN WIDGET ZONE (Directly Below YouTube Bar)
-         STRICT EMPTY = 0px HIDDEN
-         ====================================================================== -->
+    <!-- Zone 2: Middle Admin Widget Zone (Directly Below YouTube Bar • Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden" style="padding:0" role="region" aria-label="Featured Content"></div>
 
-    <!-- ADMIN HOME ANNOUNCEMENTS (Non-Marquee; Strict Empty = 0px Hidden) -->
+    <!-- Admin Home Announcements (Non-Marquee; Strict Empty = 0px Hidden) -->
     <section id="homeAnnSection" class="gpn-hidden" aria-label="Latest Announcements">
       <h2 class="gpn-sec-label" data-i18n="announcements">Latest Announcements</h2>
       <div id="homeAnnList" class="home-ann-list"></div>
     </section>
 
-    <!-- GUIDED PATH NOIDA AT A GLANCE (Equal-Width 2-Button Pair + 2x2/4-Col Counters) -->
+    <!-- Guided Path Noida at a Glance (Equal-Width 2-Button Pair + Custom R2 Icons + Counters) -->
     <section id="homeGlanceSection" class="gpn-glance-card" aria-label="Guided Path Noida at a Glance">
       <div class="gpn-glance-head">
         <h2 class="gpn-glance-title" data-i18n="highlights">Guided Path Noida at a Glance</h2>
         <div class="gpn-glance-actions">
           <a id="pillToppers" class="gpn-glance-pill" href="./leaderboard.html">
-            <span aria-hidden="true">🏆</span>
+            <img class="gpn-btn-ico-img"
+                 src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png"
+                 alt=""
+                 data-fallback-key="icon-toppers-leaderboard"
+                 loading="lazy" decoding="async">
             <span data-i18n="toppers_board">Toppers Board</span>
           </a>
           <a id="pillReviews" class="gpn-glance-pill"
@@ -371,7 +373,7 @@
                  alt=""
                  data-fallback-key="google-reviews"
                  loading="lazy" decoding="async">
-            <span data-i18n="google_reviews">Google Reviews ↗</span>
+            <span data-i18n="google_reviews">Google Reviews</span>
           </a>
         </div>
       </div>
@@ -380,11 +382,11 @@
       <div id="homeStatGrid" class="gpn-stat-grid gpn-hidden"></div>
     </section>
 
-    <!-- SECTION 3: QUICK LINKS (Balanced 6-Row / 3x2 Grid on Desktop — Courses Spotlighted) -->
+    <!-- SECTION 3: QUICK LINKS (Balanced 8-Row / 4x2 Grid on Desktop — All Custom R2 Icons) -->
     <h2 class="gpn-sec-label" data-i18n="sec_quick_links">Quick Links</h2>
     <section class="gpn-qlink-list" aria-label="Quick Links">
 
-      <!-- 1. Courses & Fee Structure (Business-Smart Spotlight) -->
+      <!-- 1. Courses & Fee Structure (Spotlight) -->
       <a id="qlinkCourses" class="gpn-qlink-card is-spotlight" href="./digital/#courses">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png"
@@ -394,28 +396,59 @@
         <div class="gpn-qlink-copy">
           <div class="gpn-qlink-title">
             <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
-            <span class="gpn-spotlight-tag" id="tagCourses">Nursery–12</span>
+            <span class="gpn-spotlight-tag" id="tagCourses">Nursery&ndash;12</span>
           </div>
-          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">Offline Batches (Nursery–Class 12), Subjects &amp; Fee Overview</div>
+          <div class="gpn-qlink-sub" data-i18n="qlink_courses_sub">Offline Batches (Nursery&ndash;Class 12), Subjects &amp; Fee Overview</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
-      <!-- 2. About Us -->
+      <!-- 2. Live Class Schedule (Today IST + 1-Tap Google Calendar Subscribe) -->
+      <a id="qlinkSchedule" class="gpn-qlink-card is-spotlight" href="./schedule.html">
+        <img class="gpn-qlink-icon"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png"
+             alt="Live Class Schedule"
+             data-fallback-key="icon-class-schedules"
+             loading="lazy" decoding="async">
+        <div class="gpn-qlink-copy">
+          <div class="gpn-qlink-title">
+            <span id="lblQlinkSchedule">Live Class Schedule</span>
+            <span class="gpn-spotlight-tag" id="tagSchedule">Today IST</span>
+          </div>
+          <div class="gpn-qlink-sub" id="subQlinkSchedule">Today's Live Batch Timings &amp; 1-Tap Google Calendar Reminders</div>
+        </div>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
+      </a>
+
+      <!-- 3. Offline Admission Form -->
+      <a id="qlinkAdmission" class="gpn-qlink-card" href="./admission.html">
+        <img class="gpn-qlink-icon"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png"
+             alt="Offline Admission Form"
+             data-fallback-key="icon-admission-form"
+             loading="lazy" decoding="async">
+        <div class="gpn-qlink-copy">
+          <div class="gpn-qlink-title" id="lblQlinkAdmission">Offline Admission Form</div>
+          <div class="gpn-qlink-sub" id="subQlinkAdmission">Enroll for Sector 62 Offline Center Batches (Nursery&ndash;Class 12)</div>
+        </div>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
+      </a>
+
+      <!-- 4. About Us -->
       <a id="qlinkAbout" class="gpn-qlink-card" href="./digital/#about">
         <img class="gpn-qlink-icon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2"
              alt="About Us"
-             data-fallback-key="info-about"
+             data-fallback-key="about-us"
              loading="lazy" decoding="async">
         <div class="gpn-qlink-copy">
           <div class="gpn-qlink-title" data-i18n="qlink_about">About Us</div>
           <div class="gpn-qlink-sub" data-i18n="qlink_about_sub">Faculty, Mission &amp; Sector 62 Center</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
-      <!-- 3. Contact Us -->
+      <!-- 5. Contact Us -->
       <a id="qlinkContact" class="gpn-qlink-card" href="./digital/#contact">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2"
@@ -426,10 +459,10 @@
           <div class="gpn-qlink-title" data-i18n="qlink_contact">Contact Us</div>
           <div class="gpn-qlink-sub" data-i18n="qlink_contact_sub">Enquiry Form, Office Hours &amp; WhatsApp Helpdesk</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
-      <!-- 4. Locate Us -->
+      <!-- 6. Locate Us -->
       <a id="qlinkLocate" class="gpn-qlink-card" href="./digital/#locate">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2"
@@ -440,10 +473,10 @@
           <div class="gpn-qlink-title" data-i18n="qlink_locate">Locate Us</div>
           <div class="gpn-qlink-sub" data-i18n="qlink_locate_sub">Sector 62 Address, Landmarks &amp; Google Maps</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
-      <!-- 5. Online Channels -->
+      <!-- 7. Online Channels -->
       <a id="qlinkChannels" class="gpn-qlink-card" href="./digital/#online-channels">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png"
@@ -454,10 +487,10 @@
           <div class="gpn-qlink-title" data-i18n="qlink_channels">Online Channels</div>
           <div class="gpn-qlink-sub" data-i18n="qlink_channels_sub">YouTube, WhatsApp Channel, Instagram &amp; Official Links</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
-      <!-- 6. Staff / Admin Login (Hidden automatically inside ?embed=1 Blogger iframe) -->
+      <!-- 8. Staff / Admin Login (Hidden automatically inside ?embed=1 Blogger iframe) -->
       <a id="qlinkAdmin" class="gpn-qlink-card embed-hide" href="./staff.html">
         <img class="gpn-qlink-icon"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png"
@@ -468,21 +501,17 @@
           <div class="gpn-qlink-title" data-i18n="card_admin">Staff / Admin Login</div>
           <div class="gpn-qlink-sub" data-i18n="card_admin_sub">Faculty &amp; Management Command Center</div>
         </div>
-        <span class="gpn-qlink-chev" aria-hidden="true">›</span>
+        <span class="gpn-qlink-chev" aria-hidden="true">&rsaquo;</span>
       </a>
 
     </section>
 
   </main>
 
-  <!-- ========================================================================
-       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
 
-  <!-- ========================================================================
-       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
-       ======================================================================== -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
   <script src="./assets/core.js"></script>
@@ -490,8 +519,9 @@
     (function () {
       'use strict';
 
-      const { esc, sanitizeRichHtml, resolveCounterValue } = GPN.ui;
+      const { esc, sanitizeRichHtml, resolveCounterValue, r2Icon } = GPN.ui;
       const isEmb = GPN.isEmbedMode();
+      const R2_ANN_ICO = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-announcements.png';
 
       /* 1. Embed Mode (?embed=1 inside Blogger /gpn-hub) Adjustments */
       if (isEmb) {
@@ -501,7 +531,7 @@
         if (stCard) stCard.href = './login.html?role=student&embed=1';
         if (prCard) prCard.href = './login.html?role=parent&embed=1';
 
-        ['cardResources', 'cardEstore', 'pillToppers', 'qlinkCourses', 'qlinkAbout', 'qlinkContact', 'qlinkLocate', 'qlinkChannels'].forEach((id) => {
+        ['cardResources', 'cardEstore', 'pillToppers', 'qlinkCourses', 'qlinkSchedule', 'qlinkAdmission', 'qlinkAbout', 'qlinkContact', 'qlinkLocate', 'qlinkChannels'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) {
             el.setAttribute('target', '_blank');
@@ -517,8 +547,19 @@
         const isHi = GPN.i18n.getLang() === 'hi';
         const tagEs = document.getElementById('tagEstore');
         const tagCr = document.getElementById('tagCourses');
+        const tagSc = document.getElementById('tagSchedule');
+        const lblSc = document.getElementById('lblQlinkSchedule');
+        const subSc = document.getElementById('subQlinkSchedule');
+        const lblAd = document.getElementById('lblQlinkAdmission');
+        const subAd = document.getElementById('subQlinkAdmission');
+
         if (tagEs) tagEs.textContent = isHi ? 'बुकलेट व पैक' : 'Packs';
-        if (tagCr) tagCr.textContent = isHi ? 'Nursery–12' : 'Nursery–12';
+        if (tagCr) tagCr.textContent = 'Nursery–12';
+        if (tagSc) tagSc.textContent = isHi ? 'आज IST' : 'Today IST';
+        if (lblSc) lblSc.textContent = isHi ? 'लाइव क्लास शेड्यूल' : 'Live Class Schedule';
+        if (subSc) subSc.textContent = isHi ? 'आज की लाइव बैच टाइमिंग व 1-टैप Google Calendar रिमाइंडर' : "Today's Live Batch Timings & 1-Tap Google Calendar Reminders";
+        if (lblAd) lblAd.textContent = isHi ? 'ऑफ़लाइन प्रवेश फॉर्म' : 'Offline Admission Form';
+        if (subAd) subAd.textContent = isHi ? 'सेक्टर 62 ऑफ़लाइन केंद्र बैच (Nursery–Class 12) प्रवेश' : 'Enroll for Sector 62 Offline Center Batches (Nursery–Class 12)';
       }
 
       /* 3. Active Session Resume Banner (SessionStorage Only) */
@@ -570,15 +611,21 @@
             ? (c.Label_HI || c.Label_Hi || c.Label_EN || c.Label || c.Title || c.Key || '')
             : (c.Label_EN || c.Label || c.Title || c.Key || '');
           const ico = String(c.Icon || '').trim();
+          const icoHtml = ico
+            ? (/^https:\/\//i.test(ico)
+                ? '<div class="gpn-stat-ico" aria-hidden="true">' + r2Icon(ico, 'logo', 'gpn-r2-ico-md') + '</div>'
+                : '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>')
+            : '';
           return (
             '<div class="gpn-stat-box">' +
-            (ico ? '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>' : '') +
-            '<div class="gpn-stat-val">' + esc(val) + '</div>' +
-            '<div class="gpn-stat-lbl">' + esc(lbl) + '</div>' +
+              icoHtml +
+              '<div class="gpn-stat-val">' + esc(val) + '</div>' +
+              '<div class="gpn-stat-lbl">' + esc(lbl) + '</div>' +
             '</div>'
           );
         }).join('');
         grid.classList.remove('gpn-hidden');
+        GPN.ui.sweepBrokenImages(grid);
       }
 
       /* 5. Render Non-Marquee APP_HOME Announcements (Strict Empty = 0px Hidden) */
@@ -614,16 +661,16 @@
           const ctaUrl = String(a.CTA_URL || '').trim();
           const ctaLabel = String(a.CTA_Label || '').trim();
           const badge = pinned
-            ? '<span class="gpn-badge gpn-badge-info">PINNED</span>'
+            ? '<span class="gpn-badge gpn-badge-gold">PINNED</span>'
             : ((prio === 'URGENT' || prio === 'HIGH') ? '<span class="gpn-badge gpn-badge-warn">' + esc(prio) + '</span>' : '');
           const ctaHtml = (ctaUrl && /^https:\/\//i.test(ctaUrl) && ctaLabel)
-            ? '<div class="home-ann-cta"><a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(ctaUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ctaLabel) + ' ↗</a></div>'
+            ? '<div class="home-ann-cta"><a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(ctaUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ctaLabel) + ' &raquo;</a></div>'
             : '';
 
           return (
             '<article class="home-ann-card' + (pinned ? ' is-pinned' : '') + '">' +
               '<div class="home-ann-head">' +
-                '<div class="home-ann-title">' + esc(a.Title || 'Notice') + '</div>' +
+                '<div class="home-ann-title">' + r2Icon(R2_ANN_ICO, 'icon-announcements', 'gpn-r2-ico-xs') + '<span>' + esc(a.Title || 'Notice') + '</span></div>' +
                 badge +
               '</div>' +
               '<div class="home-ann-body">' + sanitizeRichHtml(a.Message || '') + '</div>' +

@@ -1,17 +1,19 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.3 — Domino Tactile Press Fix)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Step E-6 Cache Bump)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.5.3';
+const CACHE_NAME = 'gpn-hub-v3.5.5';
 
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/login.html',
   '/resources.html',
+  '/schedule.html',
+  '/admission.html',
   '/estore.html',
   '/leaderboard.html',
   '/staff.html',
@@ -58,7 +60,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
     <div class="badge">GPN</div>
     <h1>You Are Offline</h1>
     <p>GPN Central HUB needs an active internet connection to load live portal data. Please reconnect and try again.</p>
-    <button type="button" onclick="window.location.reload()">↻ Retry Connection</button>
+    <button type="button" onclick="window.location.reload()">Retry Connection</button>
   </div>
 </body>
 </html>`;

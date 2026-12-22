@@ -16,11 +16,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — All Shared 4px Brick, 5px Ledges & Sleek Rows Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
 
     .login-card-logo {
@@ -49,6 +49,12 @@
       text-align: center;
       margin: 0 0 16px;
       font-size: 0.84rem;
+    }
+
+    .gpn-info-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .reg-step-badge {
@@ -80,6 +86,10 @@
       gap: 8px;
       margin: 12px 0;
     }
+    .claim-method-tabs .gpn-tab-btn {
+      width: 100%;
+      justify-content: center;
+    }
 
     .claim-badge-box {
       padding: 12px 14px;
@@ -89,37 +99,44 @@
       margin-bottom: 12px;
       box-shadow: var(--gpn-amber-glow);
     }
+
+    .login-foot-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .login-foot-nav .gpn-btn {
+      width: 100%;
+    }
   </style>
 </head>
 <body id="top">
 
-  <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core.js) -->
   <div id="gpnTopbarSlot"></div>
 
-  <!-- ========================================================================
-       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
-  <!-- ========================================================================
-       MAIN LOGIN & SELF-REGISTRATION STAGE (Zero Google Sign-In on login.html)
-       ======================================================================== -->
+  <!-- Main Login & Self-Registration Stage (Zero Google Sign-In on login.html) -->
   <main class="gpn-login-wrap">
 
-    <!-- OPTION A (LOCKED): Priority Orange-Gold Free Registration Promo Strip ABOVE Login Card (Student Tab Only) -->
+    <!-- Priority Orange-Gold Free Registration Promo Strip ABOVE Login Card (Student Tab Only) -->
     <button type="button"
             class="gpn-promo-strip gpn-domino gpn-sheen gpn-hidden"
             style="--domino-i:0"
             id="btnOpenSelfReg">
-      <span aria-hidden="true">✨</span>
-      <span id="promoRegText" data-i18n="new_online_student">Register Now for Free • No Credit Card Required »</span>
+      <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold"
+           src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png"
+           alt=""
+           data-fallback-key="icon-admission-form">
+      <span id="promoRegText" data-i18n="new_online_student">Register Now for Free &bull; No Credit Card Required &raquo;</span>
     </button>
 
     <!-- ====================================================================
-         CARD 1: STUDENT / PARENT LOGIN CARD (4px Brick Obsidian + 1px Glowing Cyan)
+         CARD 1: STUDENT / PARENT LOGIN CARD
          ==================================================================== -->
     <section class="gpn-card gpn-domino gpn-sheen" style="--domino-i:1" id="loginCard">
       <img class="login-card-logo"
@@ -131,14 +148,20 @@
       <h1 class="gpn-card-title login-heading" id="loginHeading" data-i18n="student_login_title">Student Portal Login</h1>
       <p class="gpn-muted login-sub" id="loginSubtext">Enter your official Guided Path Noida credentials</p>
 
-      <!-- Student / Parent Segmented Obsidian-Cyan Switcher -->
+      <!-- Student / Parent Segmented Obsidian-Cyan Switcher (Custom R2 Icons) -->
       <div class="gpn-role-toggle" role="tablist" aria-label="Select Portal">
         <button type="button" class="gpn-role-tab active" id="tabStudent" role="tab" aria-selected="true" data-role="STUDENT">
-          <span aria-hidden="true">🎓</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png"
+               alt=""
+               data-fallback-key="student-portal">
           <span id="tabStudentLbl">Student</span>
         </button>
         <button type="button" class="gpn-role-tab" id="tabParent" role="tab" aria-selected="false" data-role="PARENT">
-          <span aria-hidden="true">👨‍👩‍👧</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png"
+               alt=""
+               data-fallback-key="parent-portal">
           <span id="tabParentLbl">Parent</span>
         </button>
       </div>
@@ -177,7 +200,7 @@
         <div id="loginStatusBox" class="gpn-mt gpn-hidden" role="alert"></div>
 
         <button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-lg gpn-btn-block gpn-mt" id="loginSubmitBtn">
-          <span data-i18n="sign_in">Sign In »</span>
+          <span data-i18n="sign_in">Sign In &raquo;</span>
         </button>
       </form>
 
@@ -185,23 +208,26 @@
       <div id="loginPolicyLinks"></div>
     </section>
 
-    <!-- ====================================================================
-         ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-         ==================================================================== -->
+    <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden" style="padding:0" role="region" aria-label="Login Highlights"></div>
 
     <!-- ====================================================================
          LOCKED 2 OBSIDIAN-CYAN INFO CARDS BELOW LOGIN CARD (Student Tab)
-         Styled with » Chevron Arrows + Clickable Links + Non-Misleading Free Copy
          ==================================================================== -->
     <section class="gpn-info-stack gpn-domino" style="--domino-i:2" id="studentInfoCards" aria-label="Student Account Information">
       <article class="gpn-info-card">
-        <h2 class="gpn-info-card-title" id="infoOnlineTitle">✨ Online Students (Free Account Registration)</h2>
+        <h2 class="gpn-info-card-title" id="infoOnlineTitle">
+          <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png" alt="" data-fallback-key="icon-online-board">
+          <span id="infoOnlineTitleTxt">Online Students (Free Account Registration)</span>
+        </h2>
         <ul class="gpn-arrow-list" id="infoOnlineList"></ul>
       </article>
 
       <article class="gpn-info-card">
-        <h2 class="gpn-info-card-title" id="infoOfflineTitle">🏫 Offline Center Students (Sector 62, Noida)</h2>
+        <h2 class="gpn-info-card-title" id="infoOfflineTitle">
+          <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png" alt="" data-fallback-key="icon-batches">
+          <span id="infoOfflineTitleTxt">Offline Center Students (Sector 62, Noida)</span>
+        </h2>
         <ul class="gpn-arrow-list" id="infoOfflineList"></ul>
       </article>
     </section>
@@ -209,10 +235,33 @@
     <!-- Parent Tab Compact Guidance Card -->
     <section class="gpn-info-stack gpn-hidden" id="parentInfoCard" aria-label="Parent Portal Information">
       <article class="gpn-info-card">
-        <h2 class="gpn-info-card-title" id="infoParentTitle">👨‍👩‍👧 Parent Portal Access</h2>
+        <h2 class="gpn-info-card-title" id="infoParentTitle">
+          <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png" alt="" data-fallback-key="parent-portal">
+          <span id="infoParentTitleTxt">Parent Portal Access</span>
+        </h2>
         <ul class="gpn-arrow-list" id="infoParentList"></ul>
       </article>
     </section>
+
+    <!-- Lower Quick Navigation With Custom R2 Icons (Hidden in ?embed=1) -->
+    <div class="login-foot-nav embed-hide" id="loginQuickNav">
+      <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3" alt="" data-fallback-key="nav-home">
+        <span data-i18n="back_home">&laquo; Back to Home</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./schedule.html">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png" alt="" data-fallback-key="icon-class-schedules">
+        <span>Live Schedule</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#contact">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2" alt="" data-fallback-key="contact-us">
+        <span>Contact Us</span>
+      </a>
+      <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#locate">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2" alt="" data-fallback-key="locate-us">
+        <span>Locate Us</span>
+      </a>
+    </div>
 
     <!-- ====================================================================
          CARD 2: ONLINE STUDENT FREE SELF-REGISTRATION (?register=online)
@@ -221,8 +270,11 @@
          ==================================================================== -->
     <section class="gpn-card gpn-hidden" id="registerCard" aria-label="Online Student Free Registration">
       <div class="gpn-between gpn-mb">
-        <h2 class="gpn-card-title" id="regHeading">✨ Online Student Registration</h2>
-        <button type="button" class="gpn-btn gpn-btn-back gpn-btn-sm" id="btnBackToLogin" data-i18n="back_login">« Back to Login</button>
+        <h2 class="gpn-card-title" id="regHeading">
+          <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png" alt="" data-fallback-key="icon-admission-form">
+          <span id="regHeadingTxt">Online Student Registration</span>
+        </h2>
+        <button type="button" class="gpn-btn gpn-btn-back gpn-btn-sm" id="btnBackToLogin" data-i18n="back_login">&laquo; Back to Login</button>
       </div>
 
       <p class="gpn-muted" id="regIntroText" style="margin-top:0">
@@ -234,8 +286,8 @@
       </div>
 
       <div id="regFormWrap">
-        <!-- STEP 1: Identity Check + WhatsApp OTP (Enables Instant Flow 4b Detection BEFORE Sending OTP) -->
-        <div class="reg-step-badge" id="regStep1Badge">Step 1 • Identity &amp; WhatsApp Verification</div>
+        <!-- STEP 1: Identity Check + WhatsApp OTP -->
+        <div class="reg-step-badge" id="regStep1Badge">Step 1 &bull; Identity &amp; WhatsApp Verification</div>
 
         <div class="gpn-field">
           <label for="regName" id="lblRegName">Student Full Name</label>
@@ -260,7 +312,7 @@
         <!-- STEP 2: Remaining Profile & Password (Shown After OTP Sent for New Online Students) -->
         <form id="selfRegForm" class="gpn-mt gpn-hidden">
           <hr class="gpn-divider">
-          <div class="reg-step-badge" id="regStep2Badge">Step 2 • Complete Profile &amp; Password</div>
+          <div class="reg-step-badge" id="regStep2Badge">Step 2 &bull; Complete Profile &amp; Password</div>
 
           <div class="gpn-field">
             <label for="regOtp" id="lblRegOtp">6-Digit WhatsApp OTP</label>
@@ -312,7 +364,7 @@
           <div id="regErrBox" class="gpn-mt-sm gpn-hidden" role="alert"></div>
 
           <button type="submit" class="gpn-btn gpn-btn-special gpn-btn-lg gpn-btn-block gpn-mt" id="btnRegSubmit">
-            Complete Free Registration »
+            Complete Free Registration &raquo;
           </button>
         </form>
 
@@ -322,14 +374,10 @@
 
   </main>
 
-  <!-- ========================================================================
-       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
 
-  <!-- ========================================================================
-       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
-       ======================================================================== -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
   <script src="./assets/core.js"></script>
@@ -337,7 +385,7 @@
     (function () {
       'use strict';
 
-      const { esc, cleanPhone10, toast, openModal, closeModal } = GPN.ui;
+      const { esc, cleanPhone10, toast, openModal, closeModal, r2Icon, sweepBrokenImages } = GPN.ui;
       const params = new URLSearchParams(window.location.search);
       const isEmbed = GPN.isEmbedMode();
       const initialRole = String(params.get('role') || 'student').toUpperCase() === 'PARENT' ? 'PARENT' : 'STUDENT';
@@ -347,7 +395,7 @@
         document.body.classList.add('is-embed');
       }
 
-      /* 1. Mount Unified Framed Sticky Topbar, Widgets, Marquee & Fixed 2-Line Footer */
+      /* 1. Mount Unified Sticky Topbar, Widgets, Marquee & Fixed 2-Line Footer */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: initialRole === 'PARENT' ? 'parent-login' : 'student-login' });
       GPN.initWidgets('LOGIN');
       GPN.initMarquee('gpnMarqueeBar');
@@ -372,6 +420,7 @@
       const registerCard = document.getElementById('registerCard');
       const studentInfoCards = document.getElementById('studentInfoCards');
       const parentInfoCard = document.getElementById('parentInfoCard');
+      const loginQuickNav = document.getElementById('loginQuickNav');
       const idLabel = document.getElementById('idLabel');
       const loginId = document.getElementById('loginId');
       const loginPw = document.getElementById('loginPw');
@@ -390,13 +439,13 @@
         });
       }
 
-      /* Bilingual Page Copy Sync (EN | हिन्दी) — Arrow Lists + Clickable Links + Accurate Free Copy */
+      /* Bilingual Page Copy Sync (EN | हिन्दी) */
       function applyLoginLanguageCopy() {
         const isHi = GPN.i18n.getLang() === 'hi';
 
         document.getElementById('tabStudentLbl').textContent = isHi ? 'छात्र (Student)' : 'Student';
         document.getElementById('tabParentLbl').textContent = isHi ? 'अभिभावक (Parent)' : 'Parent';
-        document.getElementById('promoRegText').textContent = GPN.t('new_online_student', 'Register Now for Free • No Credit Card Required »');
+        document.getElementById('promoRegText').textContent = GPN.t('new_online_student', 'Register Now for Free · No Credit Card Required »');
         document.getElementById('loginPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['courses', 'privacy', 'exam-rules', 'contact']);
 
         if (currentRole === 'STUDENT') {
@@ -418,36 +467,36 @@
         document.getElementById('loginSubmitBtn').innerHTML = '<span>' + esc(GPN.t('sign_in', 'Sign In »')) + '</span>';
 
         /* Locked Info Cards — Non-Misleading Free Registration Wording + Clickable Links */
-        document.getElementById('infoOnlineTitle').textContent = isHi
-          ? '✨ ऑनलाइन छात्र (निःशुल्क खाता रजिस्ट्रेशन)'
-          : '✨ Online Students (Free Account Registration)';
+        document.getElementById('infoOnlineTitleTxt').textContent = isHi
+          ? 'ऑनलाइन छात्र (निःशुल्क खाता रजिस्ट्रेशन)'
+          : 'Online Students (Free Account Registration)';
         document.getElementById('infoOnlineList').innerHTML = isHi
           ? '<li><strong>100% निःशुल्क रजिस्ट्रेशन:</strong> ऑनलाइन छात्र खाता बनाने के लिए कोई क्रेडिट या डेबिट कार्ड आवश्यक नहीं है — इससे आपका Online Dashboard और <a href="./resources.html">Resources Hub</a> खुलता है।</li>' +
             '<li><strong>वैकल्पिक सशुल्क सेवाएँ:</strong> पेड ऑनलाइन टेस्ट, टेस्ट पैक और <a href="./estore.html">GPN E-Store</a> की बुकलेट वैकल्पिक सशुल्क खरीदारी हैं जिन्हें आप कभी भी चुन सकते हैं।</li>' +
-            '<li><strong>त्वरित सत्यापन:</strong> गाइडेड पाथ नोएडा टीम 24 घंटे के भीतर आपका खाता सक्रिय कर देती है। <a href="#register" id="inlineOpenRegLink">अभी निःशुल्क रजिस्टर करें »</a></li>'
+            '<li><strong>त्वरित सत्यापन:</strong> गाइडेड पाथ नोएडा टीम 24 घंटे के भीतर आपका खाता सक्रिय कर देती है। <a href="#register" id="inlineOpenRegLink">अभी निःशुल्क रजिस्टर करें &raquo;</a></li>'
           : '<li><strong>100% Free Registration:</strong> Creating your Online Student account is completely free (no credit/debit card required) and unlocks your Online Dashboard &amp; <a href="./resources.html">Resources Hub</a>.</li>' +
             '<li><strong>Optional Paid Upgrades:</strong> Paid Online Exams, Test Packs, and <a href="./estore.html">GPN E-Store</a> study booklets are optional paid purchases you can choose anytime.</li>' +
-            '<li><strong>Quick Activation:</strong> Verified &amp; activated by the Guided Path Noida team within 24 hours. <a href="#register" id="inlineOpenRegLink">Register Now for Free »</a></li>';
+            '<li><strong>Quick Activation:</strong> Verified &amp; activated by the Guided Path Noida team within 24 hours. <a href="#register" id="inlineOpenRegLink">Register Now for Free &raquo;</a></li>';
 
-        document.getElementById('infoOfflineTitle').textContent = isHi
-          ? '🏫 ऑफ़लाइन केंद्र के छात्र (सेक्टर 62, नोएडा)'
-          : '🏫 Offline Center Students (Sector 62, Noida)';
+        document.getElementById('infoOfflineTitleTxt').textContent = isHi
+          ? 'ऑफ़लाइन केंद्र के छात्र (सेक्टर 62, नोएडा)'
+          : 'Offline Center Students (Sector 62, Noida)';
         document.getElementById('infoOfflineList').innerHTML = isHi
           ? '<li><strong>केंद्र द्वारा जारी लॉगिन:</strong> एडमिशन फॉर्म व अभिभावक सहमति के बाद आपकी ID व पासवर्ड सेक्टर 62 केंद्र पर दिए जाते हैं — ऑफ़लाइन डैशबोर्ड के लिए अलग रजिस्ट्रेशन की ज़रूरत नहीं है। नए प्रवेश हेतु <a href="./digital/#courses">कोर्स व फीस</a> या <a href="./digital/#contact">संपर्क करें</a> देखें।</li>' +
             '<li><strong>ऑनलाइन सुविधा भी चाहिए?</strong> मौजूदा ऑफ़लाइन छात्र ऊपर <a href="#register" id="inlineUpgradeLink">निःशुल्क रजिस्टर करें</a> पर अपना वही <strong>नाम, 10 अंकों का मोबाइल व ईमेल</strong> दर्ज करें — एक बार सत्यापन करते ही एकीकृत <strong>Offline + Online मास्टर डैशबोर्ड तुरंत सक्रिय</strong> हो जाएगा।</li>'
           : '<li><strong>Center-Issued Login:</strong> Your Student ID &amp; Password are issued at the Sector 62 center after admission &amp; parent consent — no self-registration is needed for your Offline dashboard. See <a href="./digital/#courses">Courses &amp; Fees</a> or <a href="./digital/#locate">Locate Us</a> for center admissions.</li>' +
             '<li><strong>Want Online Access Too?</strong> Existing Offline students can open <a href="#register" id="inlineUpgradeLink">Register Now for Free</a> and enter their same <strong>Name, 10-Digit Mobile &amp; Email</strong> to verify once and <strong>instantly activate</strong> one unified <strong>Offline + Online Master Dashboard</strong>.</li>';
 
-        document.getElementById('infoParentTitle').textContent = isHi
-          ? '👨‍👩‍👧 अभिभावक पोर्टल (Parent Portal)'
-          : '👨‍👩‍👧 Parent Portal Access';
+        document.getElementById('infoParentTitleTxt').textContent = isHi
+          ? 'अभिभावक पोर्टल (Parent Portal)'
+          : 'Parent Portal Access';
         document.getElementById('infoParentList').innerHTML = isHi
           ? '<li>अपनी आधिकारिक <strong>Parent ID</strong> या पंजीकृत <strong>10 अंकों के मोबाइल नंबर</strong> व पासवर्ड से लॉगिन करें।</li>' +
             '<li>एक ही खाते से अपने सभी बच्चों की उपस्थिति, लाइव शेड्यूल, मासिक 5-टेस्ट प्रगति, ऑनलाइन टेस्ट परिणाम, <a href="./digital/#fees">GPN Center Fees</a> (Razorpay भुगतान) और <a href="./estore.html">E-Store</a> कार्ट देखें।</li>' +
             '<li>सहायता हेतु <a href="./digital/#contact">संपर्क करें</a> (कार्यालय समय: सोम–शनि 8:00 AM–10:00 PM | रवि 10:00 AM–8:00 PM)।</li>'
           : '<li>Sign in with your official <strong>Parent ID</strong> or registered <strong>10-digit mobile number</strong> and password.</li>' +
             '<li>Track all linked children from one account — daily attendance, live schedules, Monthly 5-Test progress, online test results, <a href="./digital/#fees">GPN Center Fees</a> (secure Razorpay payment), and child <a href="./estore.html">E-Store</a> cart approvals.</li>' +
-            '<li>Need help? Visit <a href="./digital/#contact">Contact Us</a> (Office Hours: Mon–Sat 8:00 AM–10:00 PM | Sun 10:00 AM–8:00 PM).</li>';
+            '<li>Need help? Visit <a href="./digital/#contact">Contact Us</a> (Office Hours: Mon&ndash;Sat 8:00 AM&ndash;10:00 PM | Sun 10:00 AM&ndash;8:00 PM).</li>';
 
         ['inlineOpenRegLink', 'inlineUpgradeLink'].forEach((lid) => {
           const el = document.getElementById(lid);
@@ -460,7 +509,7 @@
         });
 
         /* Registration Card Copy */
-        document.getElementById('regHeading').textContent = isHi ? '✨ ऑनलाइन छात्र रजिस्ट्रेशन' : '✨ Online Student Registration';
+        document.getElementById('regHeadingTxt').textContent = isHi ? 'ऑनलाइन छात्र रजिस्ट्रेशन' : 'Online Student Registration';
         document.getElementById('btnBackToLogin').textContent = GPN.t('back_login', '« Back to Login');
         document.getElementById('regIntroText').textContent = isHi
           ? 'खाता रजिस्ट्रेशन 100% निःशुल्क है — कोई कार्ड आवश्यक नहीं। पहले अपना नाम, ईमेल और 10 अंकों का WhatsApp मोबाइल दर्ज करें (मौजूदा ऑफ़लाइन छात्र तुरंत पहचान लिए जाएंगे)।'
@@ -481,6 +530,7 @@
           promoBtn.classList.toggle('gpn-hidden', !(isStu && selfRegEnabled));
           studentInfoCards.classList.toggle('gpn-hidden', !isStu);
           parentInfoCard.classList.toggle('gpn-hidden', isStu);
+          if (loginQuickNav && !isEmbed) loginQuickNav.classList.remove('gpn-hidden');
         }
       }
 
@@ -502,6 +552,7 @@
         loginCard.classList.add('gpn-hidden');
         studentInfoCards.classList.add('gpn-hidden');
         parentInfoCard.classList.add('gpn-hidden');
+        if (loginQuickNav) loginQuickNav.classList.add('gpn-hidden');
         if (zoneMiddle) zoneMiddle.classList.add('gpn-hidden');
         registerCard.classList.remove('gpn-hidden');
         document.getElementById('regDisabledBox').classList.toggle('gpn-hidden', selfRegEnabled);
@@ -544,8 +595,6 @@
 
       /* ======================================================================
        * 2. STUDENT / PARENT SIGN-IN SUBMIT
-       * Student: Student ID + Password strictly
-       * Parent: Parent ID or 10-Digit Mobile + Password
        * ====================================================================== */
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -570,7 +619,7 @@
         if (!res.ok) {
           if (res.code === 'PENDING_APPROVAL') {
             showStatus(
-              '<strong>⏳ Verification Pending:</strong> ' + esc(res.error || 'Your online registration is awaiting Guided Path Noida Admin approval (typically within 24 hours).'),
+              '<strong>Verification Pending:</strong> ' + esc(res.error || 'Your online registration is awaiting Guided Path Noida Admin approval (typically within 24 hours).'),
               'warn'
             );
             return;
@@ -579,10 +628,10 @@
             const sid = (res.extra && res.extra.studentId) || identifier.toUpperCase();
             const already = Boolean(res.extra && res.extra.reactivationRequestedAt);
             showStatus(
-              '<div><strong>⏸ Account Paused (90-Day Inactivity):</strong> ' + esc(res.error) + '</div>' +
+              '<div><strong>Account Paused (90-Day Inactivity):</strong> ' + esc(res.error) + '</div>' +
               (already
-                ? '<div class="gpn-mt-sm">✅ Reactivation request already logged on ' + esc(res.extra.reactivationRequestedAt) + '.</div>'
-                : '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnReqReactivate">🔄 ' + esc(GPN.t('request_reactivation', 'Request Reactivation')) + '</button></div>'),
+                ? '<div class="gpn-mt-sm">Reactivation request already logged on ' + esc(res.extra.reactivationRequestedAt) + '.</div>'
+                : '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnReqReactivate">' + esc(GPN.t('request_reactivation', 'Request Reactivation')) + '</button></div>'),
               'warn'
             );
             const rBtn = document.getElementById('btnReqReactivate');
@@ -592,7 +641,7 @@
                 rBtn.textContent = 'Sending request...';
                 const rr = await GPN.api('auth.requestReactivation', { studentId: sid }, { silentAuthRedirect: true });
                 if (rr.ok) {
-                  showStatus('✅ ' + esc(rr.data.message || 'Reactivation request sent to Guided Path Noida Admin.'), 'ok');
+                  showStatus(esc(rr.data.message || 'Reactivation request sent to Guided Path Noida Admin.'), 'ok');
                 } else {
                   rBtn.disabled = false;
                   rBtn.textContent = GPN.t('request_reactivation', 'Request Reactivation');
@@ -626,99 +675,105 @@
 
       /* ======================================================================
        * 3. SINGLE-ID ELEVATION ENGINE — FLOW 4b MODAL (PRESERVED VERBATIM)
-       * Detects existing active OFFLINE Sxxxx -> "Account Already Exists
-       * (Sxxxx • Offline) — Is this you?" -> Yes, This Is Me -> Verify via
-       * existing Offline Password OR WhatsApp OTP -> Instant OFFLINE->BOTH
-       * (zero 24-hr wait) -> Clean Logout + Prefilled Re-Login
        * ====================================================================== */
       function openOfflineClaimModal(match, enteredPhone, enteredEmail) {
         const isHi = GPN.i18n.getLang() === 'hi';
         const sid = String(match.studentId || '').toUpperCase();
         const maskedName = String(match.maskedName || 'Student');
-        const clsBadge = match.className ? (' • <span class="gpn-badge gpn-badge-gold">' + esc(match.className) + '</span>') : '';
+        const clsBadge = match.className ? (' &middot; <span class="gpn-badge gpn-badge-gold">' + esc(match.className) + '</span>') : '';
         const canPw = match.hasPassword !== false;
         const canOtp = match.canVerifyByOtp !== false;
         const defaultMethod = canPw ? 'PASSWORD' : 'OTP';
 
         const title = isHi
-          ? '🔍 आपका ऑफ़लाइन खाता पहले से मौजूद है'
-          : '🔍 Account Already Exists';
+          ? 'आपका ऑफ़लाइन खाता पहले से मौजूद है'
+          : 'Account Already Exists';
 
         const bodyHtml =
           '<div class="claim-badge-box">' +
-          '<div style="font-weight:800;color:var(--gpn-amber-bright);font-size:1rem">' +
-          esc(sid) + ' • Offline' + clsBadge +
-          '</div>' +
-          '<div style="font-size:0.9rem;color:#FFFFFF;margin-top:4px">' +
-          (isHi ? 'नाम: ' : 'Name: ') + '<strong>' + esc(maskedName) + '</strong>' +
-          (match.maskedPhone ? (' &nbsp;|&nbsp; 📱 ' + esc(match.maskedPhone)) : '') +
-          '</div>' +
+            '<div style="font-weight:800;color:var(--gpn-amber-bright);font-size:1rem">' +
+              esc(sid) + ' &middot; Offline' + clsBadge +
+            '</div>' +
+            '<div style="font-size:0.9rem;color:#FFFFFF;margin-top:4px">' +
+              (isHi ? 'नाम: ' : 'Name: ') + '<strong>' + esc(maskedName) + '</strong>' +
+              (match.maskedPhone ? (' &nbsp;|&nbsp; Mobile: ' + esc(match.maskedPhone)) : '') +
+            '</div>' +
           '</div>' +
 
           /* Step A: "Is this you?" confirmation */
           '<div id="claimStepConfirm">' +
-          '<p style="margin:0 0 12px;color:#DCE8FA;font-size:0.88rem;line-height:1.5">' +
-          (isHi
-            ? '<strong>क्या यह आपका खाता है?</strong> आपका ऑफ़लाइन खाता सेक्टर 62 केंद्र पर पहले से सत्यापित है। एक बार पहचान सत्यापित करते ही इसी ID पर <strong>ऑनलाइन टेस्ट व ई-स्टोर तुरंत सक्रिय</strong> हो जाएंगे (24 घंटे प्रतीक्षा नहीं करनी होगी)।'
-            : '<strong>Is this you?</strong> Your Offline Center account is already verified at Sector 62, Noida. Confirm ownership once to <strong>instantly activate</strong> Online Exams &amp; E-Store on this same Student ID (zero 24-hour wait).') +
-          '</p>' +
-          '<div class="gpn-flex" style="flex-direction:column;align-items:stretch">' +
-          '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-block" id="btnClaimYes">' +
-          (isHi ? '✅ हाँ, यह मेरा खाता है — सत्यापित करें' : '✅ Yes, This Is Me — Verify &amp; Activate') +
-          '</button>' +
-          '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" id="btnClaimNotMe">' +
-          (isHi ? 'नहीं, यह मैं नहीं हूँ — नया रजिस्ट्रेशन जारी रखें' : 'No, Not Me — Continue New Registration') +
-          '</button>' +
-          '</div>' +
+            '<p style="margin:0 0 12px;color:#DCE8FA;font-size:0.88rem;line-height:1.5">' +
+              (isHi
+                ? '<strong>क्या यह आपका खाता है?</strong> आपका ऑफ़लाइन खाता सेक्टर 62 केंद्र पर पहले से सत्यापित है। एक बार पहचान सत्यापित करते ही इसी ID पर <strong>ऑनलाइन टेस्ट व ई-स्टोर तुरंत सक्रिय</strong> हो जाएंगे (24 घंटे प्रतीक्षा नहीं करनी होगी)।'
+                : '<strong>Is this you?</strong> Your Offline Center account is already verified at Sector 62, Noida. Confirm ownership once to <strong>instantly activate</strong> Online Exams &amp; E-Store on this same Student ID (zero 24-hour wait).') +
+            '</p>' +
+            '<div class="gpn-flex" style="flex-direction:column;align-items:stretch">' +
+              '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-block" id="btnClaimYes">' +
+                (isHi ? 'हाँ, यह मेरा खाता है — सत्यापित करें' : 'Yes, This Is Me — Verify &amp; Activate') +
+              '</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" id="btnClaimNotMe">' +
+                (isHi ? 'नहीं, यह मैं नहीं हूँ — नया रजिस्ट्रेशन जारी रखें' : 'No, Not Me — Continue New Registration') +
+              '</button>' +
+            '</div>' +
           '</div>' +
 
           /* Step B: Mandatory Ownership Verification (Existing Password OR WhatsApp OTP) */
           '<div id="claimStepVerify" class="gpn-hidden">' +
-          '<p class="gpn-muted" style="margin:0 0 8px;font-size:0.83rem">' +
-          (isHi
-            ? 'खाते की सुरक्षा के लिए अपना मौजूदा ऑफ़लाइन पासवर्ड या WhatsApp OTP दर्ज करें:'
-            : 'To protect your account, verify ownership with your existing Offline Password or a WhatsApp OTP:') +
-          '</p>' +
+            '<p class="gpn-muted" style="margin:0 0 8px;font-size:0.83rem">' +
+              (isHi
+                ? 'खाते की सुरक्षा के लिए अपना मौजूदा ऑफ़लाइन पासवर्ड या WhatsApp OTP दर्ज करें:'
+                : 'To protect your account, verify ownership with your existing Offline Password or a WhatsApp OTP:') +
+            '</p>' +
 
-          '<div class="claim-method-tabs">' +
-          '<button type="button" class="gpn-tab-btn ' + (defaultMethod === 'PASSWORD' ? 'active' : '') + '" id="tabClaimPw"' + (canPw ? '' : ' disabled') + '>🔑 ' + (isHi ? 'ऑफ़लाइन पासवर्ड' : 'Offline Password') + '</button>' +
-          '<button type="button" class="gpn-tab-btn ' + (defaultMethod === 'OTP' ? 'active' : '') + '" id="tabClaimOtp"' + (canOtp ? '' : ' disabled') + '>💬 WhatsApp OTP</button>' +
-          '</div>' +
+            '<div class="claim-method-tabs">' +
+              '<button type="button" class="gpn-tab-btn ' + (defaultMethod === 'PASSWORD' ? 'active' : '') + '" id="tabClaimPw"' + (canPw ? '' : ' disabled') + '>' +
+                r2Icon(GPN.URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'ऑफ़लाइन पासवर्ड' : 'Offline Password') + '</span>' +
+              '</button>' +
+              '<button type="button" class="gpn-tab-btn ' + (defaultMethod === 'OTP' ? 'active' : '') + '" id="tabClaimOtp"' + (canOtp ? '' : ' disabled') + '>' +
+                r2Icon(GPN.URLS.SOCIAL_ICON_BASE + 'whatsapp.png', 'whatsapp', 'gpn-r2-ico-xs') +
+                '<span>WhatsApp OTP</span>' +
+              '</button>' +
+            '</div>' +
 
-          /* Method 1: Existing Offline Password */
-          '<form id="claimPwForm" class="' + (defaultMethod === 'PASSWORD' ? '' : 'gpn-hidden') + '">' +
-          GPN.ui.pwFieldHtml('claimPwInput', isHi ? ('मौजूदा पासवर्ड (' + sid + ')') : ('Existing Offline Password (' + sid + ')'), isHi ? 'अपना ऑफ़लाइन पासवर्ड दर्ज करें' : 'Enter your existing Offline password', { autocomplete: 'current-password' }) +
-          '<div id="claimPwErr" class="gpn-mt-sm gpn-hidden"></div>' +
-          '<button type="submit" class="gpn-btn gpn-btn-special gpn-btn-block gpn-mt" id="btnClaimPwSubmit">' +
-          (isHi ? '⚡ सत्यापित करें व ऑनलाइन सक्रिय करें' : '⚡ Verify &amp; Activate Online Access Instantly') +
-          '</button>' +
-          '</form>' +
+            /* Method 1: Existing Offline Password */
+            '<form id="claimPwForm" class="' + (defaultMethod === 'PASSWORD' ? '' : 'gpn-hidden') + '">' +
+              GPN.ui.pwFieldHtml('claimPwInput', isHi ? ('मौजूदा पासवर्ड (' + sid + ')') : ('Existing Offline Password (' + sid + ')'), isHi ? 'अपना ऑफ़लाइन पासवर्ड दर्ज करें' : 'Enter your existing Offline password', { autocomplete: 'current-password' }) +
+              '<div id="claimPwErr" class="gpn-mt-sm gpn-hidden"></div>' +
+              '<button type="submit" class="gpn-btn gpn-btn-special gpn-btn-block gpn-mt" id="btnClaimPwSubmit">' +
+                (isHi ? 'सत्यापित करें व ऑनलाइन सक्रिय करें' : 'Verify &amp; Activate Online Access Instantly') +
+              '</button>' +
+            '</form>' +
 
-          /* Method 2: WhatsApp OTP (sent strictly to registered mobile on file) */
-          '<div id="claimOtpPane" class="' + (defaultMethod === 'OTP' ? '' : 'gpn-hidden') + '">' +
-          '<div class="gpn-between gpn-mb" style="gap:8px">' +
-          '<span class="gpn-muted" style="font-size:0.8rem">' +
-          (isHi ? 'पंजीकृत WhatsApp: ' : 'Registered WhatsApp: ') + '<strong>' + esc(match.maskedPhone || 'On file') + '</strong>' +
-          '</span>' +
-          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendClaimOtp">' +
-          (isHi ? 'OTP भेजें' : 'Send WhatsApp OTP') +
-          '</button>' +
-          '</div>' +
-          '<div id="claimOtpInfo" class="gpn-mt-sm gpn-hidden"></div>' +
-          '<form id="claimOtpForm" class="gpn-mt-sm">' +
-          '<div class="gpn-field">' +
-          '<label for="claimOtpInput">' + (isHi ? '6-अंकों का WhatsApp OTP' : '6-Digit WhatsApp OTP') + '</label>' +
-          '<input class="gpn-input" id="claimOtpInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required>' +
-          '</div>' +
-          '<div id="claimOtpErr" class="gpn-mt-sm gpn-hidden"></div>' +
-          '<button type="submit" class="gpn-btn gpn-btn-special gpn-btn-block gpn-mt" id="btnClaimOtpSubmit">' +
-          (isHi ? '⚡ OTP सत्यापित करें व सक्रिय करें' : '⚡ Verify OTP &amp; Activate Instantly') +
-          '</button>' +
-          '</form>' +
-          '</div>' +
+            /* Method 2: WhatsApp OTP (sent strictly to registered mobile on file) */
+            '<div id="claimOtpPane" class="' + (defaultMethod === 'OTP' ? '' : 'gpn-hidden') + '">' +
+              '<div class="gpn-between gpn-mb" style="gap:8px">' +
+                '<span class="gpn-muted" style="font-size:0.8rem">' +
+                  (isHi ? 'पंजीकृत WhatsApp: ' : 'Registered WhatsApp: ') + '<strong>' + esc(match.maskedPhone || 'On file') + '</strong>' +
+                '</span>' +
+                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendClaimOtp">' +
+                  (isHi ? 'OTP भेजें' : 'Send WhatsApp OTP') +
+                '</button>' +
+              '</div>' +
+              '<div id="claimOtpInfo" class="gpn-mt-sm gpn-hidden"></div>' +
+              '<form id="claimOtpForm" class="gpn-mt-sm">' +
+                '<div class="gpn-field">' +
+                  '<label for="claimOtpInput">' + (isHi ? '6-अंकों का WhatsApp OTP' : '6-Digit WhatsApp OTP') + '</label>' +
+                  '<input class="gpn-input" id="claimOtpInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required>' +
+                '</div>' +
+                '<div id="claimOtpErr" class="gpn-mt-sm gpn-hidden"></div>' +
+                '<button type="submit" class="gpn-btn gpn-btn-special gpn-btn-block gpn-mt" id="btnClaimOtpSubmit">' +
+                  (isHi ? 'OTP सत्यापित करें व सक्रिय करें' : 'Verify OTP &amp; Activate Instantly') +
+                '</button>' +
+              '</form>' +
+            '</div>' +
           '</div>';
 
-        openModal(title, bodyHtml, { size: 'sm', centeredZoom: true });
+        openModal(title, bodyHtml, {
+          titleHtml: r2Icon(GPN.URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span>',
+          size: 'sm',
+          centeredZoom: true
+        });
 
         const stepConfirm = document.getElementById('claimStepConfirm');
         const stepVerify = document.getElementById('claimStepVerify');
@@ -737,13 +792,13 @@
           showLoginMode(true);
 
           showStatus(
-            '<div style="font-weight:800;margin-bottom:4px">✅ ' +
-            (isHi
-              ? ('ऑनलाइन सुविधा तुरंत सक्रिय हो गई (' + esc(loginId.value) + ' • BOTH)!')
-              : ('Online Access Activated Instantly (' + esc(loginId.value) + ' • Mode: BOTH)!')) +
+            '<div style="font-weight:800;margin-bottom:4px">' +
+              (isHi
+                ? ('ऑनलाइन सुविधा तुरंत सक्रिय हो गई (' + esc(loginId.value) + ' · BOTH)!')
+                : ('Online Access Activated Instantly (' + esc(loginId.value) + ' · Mode: BOTH)!')) +
             '</div>' +
             '<div style="font-size:0.84rem">' +
-            esc((data && data.message) || 'Please sign in below with your Student ID and existing password to open your unified Offline + Online Master Dashboard.') +
+              esc((data && data.message) || 'Please sign in below with your Student ID and existing password to open your unified Offline + Online Master Dashboard.') +
             '</div>',
             'ok'
           );
@@ -805,7 +860,7 @@
           }, { silentAuthRedirect: true });
 
           btn.disabled = false;
-          btn.textContent = isHi ? '⚡ सत्यापित करें व ऑनलाइन सक्रिय करें' : '⚡ Verify & Activate Online Access Instantly';
+          btn.textContent = isHi ? 'सत्यापित करें व ऑनलाइन सक्रिय करें' : 'Verify & Activate Online Access Instantly';
 
           if (!res.ok) {
             errEl.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
@@ -887,7 +942,7 @@
           }, { silentAuthRedirect: true });
 
           btn.disabled = false;
-          btn.textContent = isHi ? '⚡ OTP सत्यापित करें व सक्रिय करें' : '⚡ Verify OTP & Activate Instantly';
+          btn.textContent = isHi ? 'OTP सत्यापित करें व सक्रिय करें' : 'Verify OTP & Activate Instantly';
 
           if (!res.ok) {
             errEl.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
@@ -944,7 +999,7 @@
         }
         if (!phone) {
           otpStatusBox.className = 'gpn-mt-sm gpn-alert gpn-alert-err';
-          otpStatusBox.textContent = 'Please enter a valid 10-digit Indian mobile number (starts with 6–9).';
+          otpStatusBox.textContent = 'Please enter a valid 10-digit Indian mobile number (starts with 6-9).';
           document.getElementById('regPhone').focus();
           return;
         }
@@ -983,7 +1038,7 @@
           otpStatusBox.className = 'gpn-mt-sm gpn-alert gpn-alert-warn';
           otpStatusBox.innerHTML =
             '<div>' + esc(res.data.message || ('Account ' + res.data.studentId + ' already has Online access active.')) + '</div>' +
-            '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnGoExistingLogin">Go to Student Login (' + esc(res.data.studentId || '') + ') »</button></div>';
+            '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnGoExistingLogin">Go to Student Login (' + esc(res.data.studentId || '') + ') &raquo;</button></div>';
           const goBtn = document.getElementById('btnGoExistingLogin');
           if (goBtn) {
             goBtn.addEventListener('click', () => {
@@ -1069,11 +1124,11 @@
         otpStatusBox.classList.add('gpn-hidden');
         regSuccessBox.className = 'gpn-mt gpn-alert gpn-alert-ok';
         regSuccessBox.innerHTML =
-          '<div style="font-size:1.05rem;font-weight:800;margin-bottom:6px">✅ Registration Submitted!</div>' +
+          '<div style="font-size:1.05rem;font-weight:800;margin-bottom:6px">Registration Submitted!</div>' +
           '<p style="margin:0 0 8px">' + esc(res.data.message || '') + '</p>' +
           '<div style="font-weight:800;color:var(--gpn-amber-bright);margin-bottom:10px">Assigned Student ID: ' + esc(res.data.Student_ID) + '</div>' +
           '<p class="gpn-muted" style="margin:0 0 12px">Please note down your Student ID. Once Guided Path Noida verifies and activates your account (within 24 hours), sign in with this ID and the password you created.</p>' +
-          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnGoLoginAfterReg">Go to Student Login »</button>';
+          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnGoLoginAfterReg">Go to Student Login &raquo;</button>';
 
         document.getElementById('btnGoLoginAfterReg').addEventListener('click', () => {
           currentRole = 'STUDENT';
@@ -1082,6 +1137,8 @@
           loginPw.focus();
         });
       });
+
+      sweepBrokenImages(document);
     })();
   </script>
 </body>

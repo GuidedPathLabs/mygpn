@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
@@ -37,7 +37,7 @@
     .staff-heading {
       justify-content: center;
       width: 100%;
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       margin-bottom: 4px;
       text-align: center;
     }
@@ -72,20 +72,18 @@
     .staff-foot-nav {
       display: flex;
       justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-top: 16px;
     }
   </style>
 </head>
 <body id="top">
 
-  <!-- ========================================================================
-       UNIFIED 4-SIDED FRAMED STICKY TOPBAR (Rendered Centrally by assets/core.js)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core.js) -->
   <div id="gpnTopbarSlot"></div>
 
-  <!-- ========================================================================
-       MAIN STAFF & FACULTY SIGN-IN STAGE (Strict RBAC + Intent-Gated Google)
-       ======================================================================== -->
+  <!-- Main Staff & Faculty Sign-In Stage (Strict RBAC + Intent-Gated Google) -->
   <main class="gpn-login-wrap">
     <section class="gpn-card gpn-domino gpn-sheen" style="--domino-i:0" aria-label="Staff and Faculty Sign In">
       <img class="staff-logo"
@@ -95,7 +93,10 @@
            data-fallback-key="logo">
 
       <h1 class="gpn-card-title staff-heading">
-        <span aria-hidden="true">🛡️</span>
+        <img class="gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png"
+             alt=""
+             data-fallback-key="admin-staff">
         <span data-i18n="staff_login_title">Staff &amp; Faculty Login</span>
       </h1>
       <p class="gpn-muted staff-sub" id="staffSubtext">
@@ -135,7 +136,7 @@
         <div id="staffErrBox" class="gpn-mt gpn-hidden" role="alert"></div>
 
         <button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-lg gpn-btn-block gpn-mt" id="btnStaffSubmit">
-          <span data-i18n="sign_in">Sign In »</span>
+          <span data-i18n="sign_in">Sign In &raquo;</span>
         </button>
       </form>
 
@@ -150,12 +151,15 @@
 
       <hr class="gpn-divider">
       <div class="staff-foot-nav">
-        <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html" data-i18n="back_home">« Back to Home</a>
+        <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3" alt="" data-fallback-key="nav-home">
+          <span data-i18n="back_home">&laquo; Back to Home</span>
+        </a>
       </div>
     </section>
   </main>
 
-  <!-- FIXED BOTTOM ANCHOR -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="./assets/core.js"></script>
@@ -165,7 +169,7 @@
 
       const { esc } = GPN.ui;
 
-      /* 1. Mount Unified Framed Sticky Topbar & Fixed Anchor Footer */
+      /* 1. Mount Unified Sticky Topbar & Fixed Anchor Footer */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'staff-login' });
       GPN.initFooter('gpnFooter', { hideReport: true });
       GPN.registerSW();
