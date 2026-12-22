@@ -1,14 +1,23 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.2 — Step E Final)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Step E-3 Dedicated R2 Icons & Sleek Overhaul)
  * Module: admin-offline (gpn-hub/modules/mod-admin-offline.js)
- * Offline Coaching:
- *   1. Batches & Roster (Locked Batch 01–20, Bright Tagline, Quick Switch,
- *      Bulk Assign OFFLINE+BOTH, Decoupled Archive, Delete)
- *   2. Daily Attendance (IST Default-Present 1-Tap, Delete Date+Batch, Leaves)
- *   3. Monthly 5-Tests (4 Minor + 1 Major, Roster + 3-Value Bulk Paste Scores)
- *   4. Badges & Board 1 Pure-Mark Offline Leaderboard
- *   5. Public R2 Study Files + View vs. Download Tracking (file_views)
- *   6. Live Calendars (Plug-and-Play Google Calendar ID -> Today-Only IST Cards)
+ *
+ * UPDATES v2026.5.4 (Step E-3):
+ * - All 6 Offline Coaching tabs refactored to "All Students" sleek full-width
+ *   mobile-first rows (.gpn-row-list / .gpn-row.is-clickable) + tap-to-open
+ *   action popups (zero cramped tables, zero clunky card grids, zero rainbow
+ *   button clutter, strict Obsidian-Navy / Cyan / Gold hierarchy).
+ * - Custom 512x512 transparent R2 icons with automatic SVG fallback only if
+ *   an R2 icon fails to load.
+ * - Tab 6 (Live Calendars): Fixed premature paste/blur/Enter auto-save bug so
+ *   calendar form ONLY saves on explicit Save Calendar button tap; added 1-tap
+ *   Share Schedule Page (Web Share API + WhatsApp / Copy Link fallback).
+ * - Tab 5 (Study Files R2): Added bare-domain R2 path strip (files./download./
+ *   assets. without https://) + real-time dual-URL preview (View + Download).
+ * - Tab 4 (Badges & Board 1): Wired live Patch 3J routes (offline.badges.catalog,
+ *   liveBoard, override, rewards.list, rewards.save) with all 16 R2 3D badge &
+ *   podium PNGs, Teacher Override modal (mandatory >= 5 char reason), and
+ *   Super-Rare Reward Coupons config UI.
  * ============================================================================ */
 
 (function () {
@@ -16,15 +25,61 @@
 
   const {
     esc, todayISTStr, classOptionsHtml, statusBadge, toast,
-    openModal, closeModal, confirm: confirmDialog, loading, empty, skeletonCards
+    openModal, closeModal, confirm: confirmDialog, imgWithFallback,
+    sweepBrokenImages, loading, empty, skeletonCards, skeletonRows
   } = GPN.ui;
 
   const DAYS_LIST = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const LOCKED_BATCH_SLOTS = Array.from({ length: 20 }, (_, i) => 'Batch ' + String(i + 1).padStart(2, '0'));
+  const SCHEDULE_PUBLIC_URL = 'https://my.guidedpathnoida.in/schedule.html';
   const SCHEDULE_EMBED_URL = 'https://my.guidedpathnoida.in/schedule.html?embed=1';
 
+  const R2_CORE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
+  const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
+
+  const ICONS = {
+    batches: R2_CORE + 'icon-batches.png',
+    attendance: R2_CORE + 'icon-attendance.png',
+    tests: R2_CORE + 'icon-monthly-tests.png',
+    badges: R2_CORE + 'icon-toppers-leaderboard.png',
+    files: R2_CORE + 'icon-study-files.png',
+    calendars: R2_CORE + 'icon-class-schedules.png',
+    profile: R2_CORE + 'icon-profile.png',
+    facultyStar: R2_BADGE + 'badge-faculty-star.png',
+    podium1: R2_BADGE + 'podium-rank-1.png',
+    podium2: R2_BADGE + 'podium-rank-2.png',
+    podium3: R2_BADGE + 'podium-rank-3.png'
+  };
+
+  /* Fallback 13-badge catalog (auto-hydrated/overridden by live offline.badges.catalog) */
+  const DEFAULT_BADGE_CATALOG = [
+    { badge_key: 'consistent_learner', title: 'Consistent Learner', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-consistent.png', description: 'High regular attendance & steady monthly performance.' },
+    { badge_key: 'streak_10_days', title: '10-Day Attendance Streak', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-streak10.png', description: '10 consecutive present offline classes.' },
+    { badge_key: 'comeback_champ', title: 'Comeback Champion', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-comeback.png', description: 'Strong score jump compared to previous test.' },
+    { badge_key: 'notes_explorer', title: 'Active Notes Explorer', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-notes.png', description: 'Consistently opens & downloads GPN Study Files.' },
+    { badge_key: 'top3_streak_2', title: 'Double Podium Streak', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-streak2.png', description: 'Top 3 finish across 2 consecutive tests.' },
+    { badge_key: 'udaan_achiever', title: 'Udaan High Flyer', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-udaan.png', description: 'Outstanding 85%+ sustained monthly average.' },
+    { badge_key: 'warrior_5_tests', title: '5-Test Monthly Warrior', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-warrior5.png', description: 'Completed all 5 monthly tests (4 Minor + 1 Major).' },
+    { badge_key: 'senior_mentor', title: 'Class Leader', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-senior.png', description: 'Consistent top-tier discipline & class leadership.' },
+    { badge_key: 'hattrick_rank1', title: 'Rank 1 Hat-Trick', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-hattrick.png', description: '3 consecutive Rank 1 finishes — Coupon Eligible.', reward_eligible: true },
+    { badge_key: 'major_topper', title: 'Major Test Champion', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-major.png', description: 'Top scorer in Comprehensive Major Test — Coupon Eligible.', reward_eligible: true },
+    { badge_key: 'centurion_100', title: 'Perfect Centurion (100%)', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-centurion.png', description: 'Scored a flawless 100% in an official test — Coupon Eligible.', reward_eligible: true },
+    { badge_key: 'session_veteran', title: 'Session Gold Veteran', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-veteran.png', description: 'Elite session-long attendance & merit record — Coupon Eligible.', reward_eligible: true },
+    { badge_key: 'faculty_star', title: 'Faculty Star Pick', tier: 'FACULTY', icon_url: R2_BADGE + 'badge-faculty-star.png', description: 'Special commendation awarded by Guided Path Noida faculty.' }
+  ];
+
+  function r2Ico(url, key, sizeCls, alt) {
+    const cls = 'gpn-r2-ico ' + (sizeCls || 'gpn-r2-ico-sm');
+    return imgWithFallback(url, key || 'logo', alt || '', cls);
+  }
+
+  /* Mirrors Step E-1 VPS regex: strips https://host/, http://host/, //host/,
+     and bare files./download./assets.guidedpathnoida.in/ prefixes */
   function cleanR2Client(val) {
-    return String(val || '').trim().replace(/^https?:\/\/[^/]+\//i, '').replace(/^\/+/, '');
+    return String(val || '')
+      .trim()
+      .replace(/^(?:(?:https?:)?\/\/[^/]+\/+|(?:files|download|assets)\.guidedpathnoida\.in\/+)/i, '')
+      .replace(/^\/+/, '');
   }
 
   function format12h(hhmm) {
@@ -39,6 +94,62 @@
   function isOfflineEligibleMode(mode) {
     const u = String(mode || '').trim().toUpperCase();
     return u === 'OFFLINE' || u === 'BOTH';
+  }
+
+  function tierClass(tier) {
+    const t = String(tier || 'RARE').toUpperCase();
+    if (t === 'LEGENDARY') return 'tier-legendary';
+    if (t === 'MYTHIC') return 'tier-mythic';
+    if (t === 'FACULTY' || t === 'SPECIAL') return 'tier-faculty';
+    return 'tier-rare';
+  }
+
+  function podiumIconUrl(rank, podiumMap) {
+    const r = Number(rank);
+    if (podiumMap && podiumMap[r]) return podiumMap[r];
+    if (r === 1) return ICONS.podium1;
+    if (r === 2) return ICONS.podium2;
+    if (r === 3) return ICONS.podium3;
+    return '';
+  }
+
+  function buildGoogleSubscribeUrl(calIdOrEmail) {
+    const raw = String(calIdOrEmail || '').trim();
+    if (!raw || /^https?:\/\//i.test(raw)) return '';
+    return 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(raw);
+  }
+
+  function buildGoogleIcsUrl(cal) {
+    if (cal && cal.icsUrl) return cal.icsUrl;
+    if (cal && cal.ICS_URL && /^https?:\/\//i.test(cal.ICS_URL)) return cal.ICS_URL;
+    const raw = String((cal && (cal.Calendar_Email_Or_ID || cal.calendar_email_or_id)) || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return 'https://calendar.google.com/calendar/ical/' + encodeURIComponent(raw) + '/public/basic.ics';
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(successMsg || 'Copied to clipboard.', 'ok');
+      return true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(successMsg || 'Copied to clipboard.', 'ok');
+        return true;
+      } catch {
+        toast(text, 'info');
+        return false;
+      }
+    }
   }
 
   async function loadSharedLookups() {
@@ -68,15 +179,16 @@
 
     container.innerHTML =
       '<div class="gpn-tabs">' +
-        '<button type="button" class="gpn-tab-btn active" data-tab="batches">🏫 Batches &amp; Roster</button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="attendance">✅ Attendance &amp; Leaves</button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="tests">📝 Monthly 5-Tests</button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="badges">🏆 Badges &amp; Board 1</button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="files">📚 Study Files (R2)</button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="calendars">📅 Live Calendars</button>' +
+        '<button type="button" class="gpn-tab-btn active" data-tab="batches">' + r2Ico(ICONS.batches, 'icon-batches', 'gpn-r2-ico-xs') + ' Batches &amp; Roster</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="attendance">' + r2Ico(ICONS.attendance, 'icon-attendance', 'gpn-r2-ico-xs') + ' Attendance &amp; Leaves</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="tests">' + r2Ico(ICONS.tests, 'icon-monthly-tests', 'gpn-r2-ico-xs') + ' Monthly 5-Tests</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="badges">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-xs') + ' Badges &amp; Board 1</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="files">' + r2Ico(ICONS.files, 'icon-study-files', 'gpn-r2-ico-xs') + ' Study Files (R2)</button>' +
+        '<button type="button" class="gpn-tab-btn" data-tab="calendars">' + r2Ico(ICONS.calendars, 'icon-class-schedules', 'gpn-r2-ico-xs') + ' Live Calendars</button>' +
       '</div>' +
-      '<div id="offBody">' + skeletonCards(3) + '</div>';
+      '<div id="offBody">' + skeletonRows(4) + '</div>';
 
+    sweepBrokenImages(container);
     const bodyEl = container.querySelector('#offBody');
 
     container.querySelectorAll('.gpn-tab-btn').forEach((btn) => {
@@ -91,7 +203,7 @@
       if (activeTab === 'batches') return renderBatchesTab(bodyEl, isAdmin, isStaff);
       if (activeTab === 'attendance') return renderAttendanceTab(bodyEl, isAdmin);
       if (activeTab === 'tests') return renderOfflineTestsTab(bodyEl, isAdmin);
-      if (activeTab === 'badges') return renderBadgesAndBoardTab(bodyEl);
+      if (activeTab === 'badges') return renderBadgesAndBoardTab(bodyEl, isAdmin, isStaff);
       if (activeTab === 'files') return renderStudyFilesTab(bodyEl, isAdmin);
       if (activeTab === 'calendars') return renderCalendarsTab(bodyEl, isAdmin);
     }
@@ -100,35 +212,42 @@
   }
 
   /* ==========================================================================
-   * TAB 1: BATCHES & ROSTER (LOCKED BATCH 01–20 + BRIGHT TAGLINE + QUICK SWITCH)
+   * TAB 1: BATCHES & ROSTER (SLEEK FULL-WIDTH ROWS + TAP-TO-OPEN ACTION POPUP)
    * ========================================================================== */
   async function renderBatchesTab(el, isAdmin, isStaff) {
-    el.innerHTML = skeletonCards(3);
+    el.innerHTML = skeletonRows(4);
     const { admins, batches } = await loadSharedLookups();
     const tMap = {};
     admins.forEach((a) => { tMap[a.Admin_ID] = a.Display_Name; });
     const usedSlots = new Set(batches.map((b) => String(b.Batch_Name || '').trim()));
+    const activeCount = batches.filter((b) => String(b.Status).toUpperCase() === 'ACTIVE').length;
 
     el.innerHTML =
       '<div class="gpn-card">' +
         '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">🏫 Offline Batches (' + batches.length + ' / 20)</h3>' +
-          '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
-            '<select class="gpn-select" id="fBatSt" style="max-width:125px">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.batches, 'icon-batches', 'gpn-r2-ico-sm') + ' Offline Batches (' + batches.length + ' / 20)</h3>' +
+          '<div class="gpn-flex">' +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnQuickSwitch">Quick Switch</button>' : '') +
+            (isStaff ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewBatch">+ Add Batch</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="gpn-strip-bar">' +
+          '<span>Active: <strong>' + activeCount + '</strong> &middot; Archived: <strong>' + (batches.length - activeCount) + '</strong> &middot; Tap any batch row for actions</span>' +
+          '<div class="gpn-strip-bar-right">' +
+            '<select class="gpn-select" id="fBatSt" style="min-height:34px;padding:4px 8px;width:auto;min-width:112px;font-size:0.82rem">' +
               '<option value="ACTIVE">Active</option>' +
               '<option value="ARCHIVED">Archived</option>' +
               '<option value="ALL">All Status</option>' +
             '</select>' +
-            '<select class="gpn-select" id="fBatCls" style="max-width:135px">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
-            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnQuickSwitch">🔁 Quick Switch</button>' : '') +
-            (isStaff ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewBatch">+ Add Batch</button>' : '') +
+            '<select class="gpn-select" id="fBatCls" style="min-height:34px;padding:4px 8px;width:auto;min-width:120px;font-size:0.82rem">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
           '</div>' +
         '</div>' +
-        '<p class="gpn-muted" style="margin-top:0;font-size:0.8rem">Standardized slots <strong>Batch 01 – Batch 20</strong>. Add a clear, bright <strong>Tagline</strong> so students immediately recognize their batch on the Student Dashboard.</p>' +
-        '<div id="batCardsWrap"></div>' +
+        '<div id="batRowsWrap"></div>' +
       '</div>';
 
-    function drawCards() {
+    sweepBrokenImages(el);
+
+    function drawRows() {
       const stF = el.querySelector('#fBatSt').value;
       const clsF = el.querySelector('#fBatCls').value;
       const list = batches.filter((b) => {
@@ -136,96 +255,63 @@
         if (clsF !== 'ALL' && String(b.Class) !== clsF) return false;
         return true;
       });
-      const wrap = el.querySelector('#batCardsWrap');
+      const wrap = el.querySelector('#batRowsWrap');
       if (!list.length) {
         wrap.innerHTML = empty('No offline batches match your filter.');
         return;
       }
 
       wrap.innerHTML =
-        '<div class="gpn-grid gpn-grid-2">' +
+        '<div class="gpn-row-list">' +
         list.map((b) => {
           const isArch = String(b.Status).toUpperCase() !== 'ACTIVE';
           const teacherLabel = tMap[b.Teacher_ID] || b.Teacher_Name || b.Teacher_ID || 'Unassigned';
           return (
-            '<div class="gpn-card" style="padding:14px;margin:0">' +
-              '<div class="gpn-between" style="align-items:flex-start">' +
-                '<div>' +
-                  '<div style="font-weight:800;font-size:1.02rem;color:#FFF">' + esc(b.Batch_Name) + ' <span class="gpn-badge gpn-badge-gold">' + esc(b.Batch_ID) + '</span></div>' +
+            '<div class="gpn-row is-clickable ' + (isArch ? 'is-muted' : 'is-cyan') + '" data-bid="' + esc(b.Batch_ID) + '" role="button" tabindex="0">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(b.Batch_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(b.Batch_Name) + '</span>' +
+                    statusBadge(b.Status) +
+                  '</div>' +
                   (b.Tagline
-                    ? '<div style="margin:5px 0 4px;font-weight:700;font-size:0.9rem;color:#38BDF8;letter-spacing:0.01em">✦ ' + esc(b.Tagline) + '</div>'
-                    : '<div style="margin:4px 0;font-size:0.78rem;color:#FBBF24">No tagline set — edit batch to add student-facing identifier</div>') +
-                  '<div class="gpn-muted" style="font-size:0.8rem">' + esc(b.Class) + ' • ' + esc(b.Subject || 'All Subjects') + ' • ' + esc(teacherLabel) + '</div>' +
+                    ? '<div class="gpn-row-sub">' + esc(b.Tagline) + '</div>'
+                    : '<div class="gpn-row-sub" style="color:var(--gpn-amber-bright)">No tagline set — tap to edit</div>') +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(b.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Subject || 'All Subjects') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(teacherLabel) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Days_Schedule || '-') + (b.Timing ? ' (' + esc(b.Timing) + ')' : '') + '</span>' +
+                  '</div>' +
                 '</div>' +
-                '<div style="text-align:right">' + statusBadge(b.Status) +
-                  '<div style="margin-top:4px"><span class="gpn-badge gpn-badge-info">' + esc(b.Student_Count || 0) + ' Students</span></div>' +
+                '<div class="gpn-row-right">' +
+                  '<span class="gpn-badge gpn-badge-info">' + esc(b.Student_Count || 0) + ' Stu</span>' +
+                  '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
                 '</div>' +
-              '</div>' +
-              '<div style="margin:8px 0;font-size:0.85rem;color:#E2E8F0">' +
-                '<div>🗓 ' + esc(b.Days_Schedule || '-') + (b.Timing ? ' • ⏰ <strong>' + esc(b.Timing) + '</strong>' : '') + '</div>' +
-                (b.Description ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:3px">' + esc(b.Description) + '</div>' : '') +
-              '</div>' +
-              '<div class="gpn-flex" style="margin-top:8px">' +
-                '<select class="gpn-select batActSel" data-id="' + esc(b.Batch_ID) + '" style="flex:1;min-width:150px">' +
-                  '<option value="roster">👥 View Roster' + (isAdmin ? ' &amp; Remove' : '') + '</option>' +
-                  (isAdmin && !isArch ? '<option value="assign">➕ Bulk Assign Students</option>' : '') +
-                  (isStaff ? '<option value="edit">✏️ Edit Batch &amp; Tagline</option>' : '') +
-                  (isAdmin ? '<option value="toggle">' + (isArch ? '♻️ Restore Active' : '📦 Archive Batch (Decoupled)') + '</option>' : '') +
-                  (isAdmin ? '<option value="delete">🗑 Delete Batch</option>' : '') +
-                '</select>' +
-                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm btnBatGo" data-id="' + esc(b.Batch_ID) + '">Go</button>' +
               '</div>' +
             '</div>'
           );
         }).join('') +
         '</div>';
 
-      wrap.querySelectorAll('.btnBatGo').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const bid = btn.dataset.id;
-          const b = batches.find((x) => x.Batch_ID === bid);
-          const act = wrap.querySelector('.batActSel[data-id="' + bid + '"]').value;
-          if (!b) return;
-          if (act === 'roster') return openBatchRosterModal(b, isAdmin, () => renderBatchesTab(el, isAdmin, isStaff));
-          if (act === 'assign') return openBulkAssignModal(b, () => renderBatchesTab(el, isAdmin, isStaff));
-          if (act === 'edit') return openBatchModal(b, admins, usedSlots, () => renderBatchesTab(el, isAdmin, isStaff));
-          if (act === 'toggle') {
-            const nextSt = String(b.Status).toUpperCase() === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
-            const r = await GPN.api('offline.batches.update', { batchId: bid, patch: { Status: nextSt } });
-            if (r.ok) {
-              toast(b.Batch_Name + ' set to ' + nextSt + ' (student profiles & fees untouched).', 'ok');
-              renderBatchesTab(el, isAdmin, isStaff);
-            } else {
-              toast(r.error || 'Update failed.', 'err');
-            }
-            return;
-          }
-          if (act === 'delete') {
-            const ok = await confirmDialog(
-              'Delete ' + b.Batch_Name + '?',
-              'Removes this batch slot and unlinks students from it. Student profiles, GPN Center Fees, and test scores stay completely safe.',
-              { requireText: 'DELETE', danger: true }
-            );
-            if (!ok) return;
-            const r = await GPN.api('offline.batches.delete', { batchId: bid });
-            if (r.ok) {
-              toast('Batch deleted.', 'ok');
-              renderBatchesTab(el, isAdmin, isStaff);
-            } else {
-              toast(r.error || 'Delete failed.', 'err');
-            }
-          }
-        });
+      wrap.querySelectorAll('.gpn-row[data-bid]').forEach((row) => {
+        const trigger = () => {
+          const b = batches.find((x) => x.Batch_ID === row.dataset.bid);
+          if (b) openBatchActionsPopup(b, tMap, admins, usedSlots, isAdmin, isStaff, () => renderBatchesTab(el, isAdmin, isStaff));
+        };
+        row.addEventListener('click', trigger);
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
       });
     }
 
-    el.querySelector('#fBatSt').addEventListener('change', drawCards);
-    el.querySelector('#fBatCls').addEventListener('change', drawCards);
+    el.querySelector('#fBatSt').addEventListener('change', drawRows);
+    el.querySelector('#fBatCls').addEventListener('change', drawRows);
     const newBtn = el.querySelector('#btnNewBatch');
     if (newBtn) {
       newBtn.addEventListener('click', () => {
         if (usedSlots.size >= LOCKED_BATCH_SLOTS.length) {
-          toast('All 20 batch slots (Batch 01 – Batch 20) are configured. Edit or archive an existing slot.', 'warn');
+          toast('All 20 batch slots (Batch 01 - Batch 20) are configured. Edit or archive an existing slot.', 'warn');
           return;
         }
         openBatchModal(null, admins, usedSlots, () => renderBatchesTab(el, isAdmin, isStaff));
@@ -233,7 +319,81 @@
     }
     const swBtn = el.querySelector('#btnQuickSwitch');
     if (swBtn) swBtn.addEventListener('click', () => openQuickSwitchModal(batches, () => renderBatchesTab(el, isAdmin, isStaff)));
-    drawCards();
+    drawRows();
+  }
+
+  function openBatchActionsPopup(b, tMap, admins, usedSlots, isAdmin, isStaff, onChanged) {
+    const isArch = String(b.Status).toUpperCase() !== 'ACTIVE';
+    const teacherLabel = tMap[b.Teacher_ID] || b.Teacher_Name || b.Teacher_ID || 'Unassigned';
+    const html =
+      '<div class="gpn-act-summary">' +
+        '<div class="gpn-row-head">' +
+          '<span class="gpn-row-id">' + esc(b.Batch_ID) + '</span>' +
+          '<span class="gpn-row-title">' + esc(b.Batch_Name) + '</span>' +
+          statusBadge(b.Status) +
+        '</div>' +
+        (b.Tagline ? '<div class="gpn-row-sub">' + esc(b.Tagline) + '</div>' : '') +
+        '<div class="gpn-row-meta">' +
+          '<span>' + esc(b.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+          '<span>' + esc(b.Subject || 'All Subjects') + '</span><span class="gpn-row-dot">&middot;</span>' +
+          '<span>' + esc(teacherLabel) + '</span><span class="gpn-row-dot">&middot;</span>' +
+          '<span>' + esc(b.Student_Count || 0) + ' Students</span>' +
+        '</div>' +
+        '<div class="gpn-row-meta">' + esc(b.Days_Schedule || '-') + (b.Timing ? ' &middot; ' + esc(b.Timing) : '') + '</div>' +
+        (b.Description ? '<div class="gpn-muted gpn-mt-sm" style="font-size:0.78rem">' + esc(b.Description) + '</div>' : '') +
+      '</div>' +
+      '<div class="gpn-act-grid">' +
+        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="actBatRoster">View Roster</button>' +
+        (isAdmin && !isArch ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="actBatAssign">Bulk Assign</button>' : '') +
+        (isStaff ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actBatEdit">Edit Batch</button>' : '') +
+        (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-warn gpn-btn-sm" id="actBatToggle">' + (isArch ? 'Restore Active' : 'Archive Batch') + '</button>' : '') +
+        (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm gpn-act-full" id="actBatDel">Delete Batch Slot</button>' : '') +
+      '</div>';
+
+    openModal(b.Batch_Name + ' Actions', html, { size: 'sm', centeredZoom: true });
+
+    document.getElementById('actBatRoster').addEventListener('click', () => {
+      openBatchRosterModal(b, isAdmin, onChanged);
+    });
+    const assignBtn = document.getElementById('actBatAssign');
+    if (assignBtn) assignBtn.addEventListener('click', () => openBulkAssignModal(b, onChanged));
+    const editBtn = document.getElementById('actBatEdit');
+    if (editBtn) editBtn.addEventListener('click', () => openBatchModal(b, admins, usedSlots, onChanged));
+    const togBtn = document.getElementById('actBatToggle');
+    if (togBtn) {
+      togBtn.addEventListener('click', async () => {
+        const nextSt = isArch ? 'ACTIVE' : 'ARCHIVED';
+        togBtn.disabled = true;
+        const r = await GPN.api('offline.batches.update', { batchId: b.Batch_ID, patch: { Status: nextSt } });
+        togBtn.disabled = false;
+        if (r.ok) {
+          closeModal(true);
+          toast(b.Batch_Name + ' set to ' + nextSt + ' (student profiles & fees untouched).', 'ok');
+          if (onChanged) onChanged();
+        } else {
+          toast(r.error || 'Update failed.', 'err');
+        }
+      });
+    }
+    const delBtn = document.getElementById('actBatDel');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        const ok = await confirmDialog(
+          'Delete ' + b.Batch_Name + '?',
+          'Removes this batch slot and unlinks students from it. Student profiles, GPN Center Fees, and test scores stay completely safe.',
+          { requireText: 'DELETE', danger: true }
+        );
+        if (!ok) return;
+        const r = await GPN.api('offline.batches.delete', { batchId: b.Batch_ID });
+        if (r.ok) {
+          closeModal(true);
+          toast('Batch deleted.', 'ok');
+          if (onChanged) onChanged();
+        } else {
+          toast(r.error || 'Delete failed.', 'err');
+        }
+      });
+    }
   }
 
   function openBatchModal(batch, admins, usedSlots, onSaved) {
@@ -250,11 +410,11 @@
         (slot === defaultSlot ? ' selected' : '') +
         (takenByOther ? ' disabled' : '') + '>' +
         esc(slot) + (takenByOther ? ' (In Use)' : '') +
-      '</option>';
+        '</option>';
     }).join('');
 
     openModal(
-      isEdit ? 'Edit ' + b.Batch_Name + ' (' + b.Batch_ID + ')' : 'Configure Batch Slot (Batch 01 – Batch 20)',
+      isEdit ? 'Edit ' + b.Batch_Name + ' (' + b.Batch_ID + ')' : 'Configure Batch Slot (Batch 01 - Batch 20)',
       '<form id="frmBat">' +
         '<div class="gpn-form-row">' +
           '<div class="gpn-field"><label>Batch Slot (Locked) *</label><select class="gpn-select" id="btName" required>' + slotOptionsHtml + '</select></div>' +
@@ -271,10 +431,10 @@
           '</select></div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Class Days (Tap to Toggle)</label>' +
-          '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
+          '<div class="gpn-day-pills">' +
             DAYS_LIST.map((d) => {
               const checked = curDays.some((x) => x.startsWith(d.toLowerCase()));
-              return '<label style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid var(--gpn-border-soft);cursor:pointer;font-size:0.84rem"><input type="checkbox" class="btDayChk" value="' + d + '"' + (checked ? ' checked' : '') + '> ' + d + '</label>';
+              return '<label class="gpn-day-pill' + (checked ? ' checked' : '') + '"><input type="checkbox" class="btDayChk" value="' + d + '"' + (checked ? ' checked' : '') + '> ' + d + '</label>';
             }).join('') +
           '</div>' +
         '</div>' +
@@ -284,10 +444,16 @@
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Timing Display Label (Shown on Student Dashboard)</label><input class="gpn-input" id="btTiming" value="' + esc(b.Timing || '') + '" placeholder="e.g. 5:00 PM - 6:00 PM"></div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Internal Room / Syllabus Note (Optional)</label><textarea class="gpn-textarea" id="btDesc" rows="2" placeholder="Optional internal note">' + esc(b.Description || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnBtSave">' + (isEdit ? 'Save Batch Changes' : 'Create Batch Slot') + '</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnBtSave">' + (isEdit ? 'Save Batch Changes' : 'Create Batch Slot') + '</button>' +
       '</form>',
       { size: 'md' }
     );
+
+    document.querySelectorAll('.btDayChk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        if (chk.parentElement) chk.parentElement.classList.toggle('checked', chk.checked);
+      });
+    });
 
     const syncTiming = () => {
       const s = document.getElementById('btStartT').value;
@@ -331,7 +497,7 @@
 
   async function openQuickSwitchModal(batches, onChanged) {
     const activeBatches = batches.filter((b) => String(b.Status).toUpperCase() === 'ACTIVE');
-    openModal('🔁 Quick Switch Student Batch', loading('Loading active offline students...'), { size: 'sm' });
+    openModal('Quick Switch Student Batch', loading('Loading active offline students...'), { size: 'sm' });
     const allStu = await loadActiveOfflineStudents();
     const body = document.getElementById('gpnModalBody');
     if (!body) return;
@@ -344,7 +510,7 @@
       '<form id="frmQuickSw">' +
         '<div class="gpn-field"><label>Select Student *</label>' +
           '<select class="gpn-select" id="qswSid" required>' +
-            allStu.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' • ' + esc(s.Class) + (s.Batch_Name ? ' • Now: ' + esc(s.Batch_Name) : '') + ')</option>').join('') +
+            allStu.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + (s.Batch_Name ? ' &middot; Now: ' + esc(s.Batch_Name) : '') + ')</option>').join('') +
           '</select>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Target Active Batch</label>' +
@@ -353,7 +519,7 @@
             activeBatches.map((b) => '<option value="' + esc(b.Batch_ID) + '">' + esc(b.Batch_Name) + (b.Tagline ? ' — ' + esc(b.Tagline) : '') + ' (' + esc(b.Class) + ')</option>').join('') +
           '</select>' +
         '</div>' +
-        '<p class="gpn-muted" style="font-size:0.78rem;margin-top:6px">Replaces the student\'s current batch mapping immediately without altering fees, attendance history, or scores.</p>' +
+        '<p class="gpn-muted" style="font-size:0.78rem;margin-top:6px">Replaces the student\'s current batch mapping immediately without altering GPN Center Fees, attendance history, or test scores.</p>' +
         '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnRunQsw">Switch Batch Now</button>' +
       '</form>';
 
@@ -377,7 +543,7 @@
   }
 
   async function openBatchRosterModal(batch, isAdmin, onChanged) {
-    openModal('👥 Batch Roster — ' + batch.Batch_Name, loading('Loading batch roster...'), { size: 'md' });
+    openModal('Batch Roster — ' + batch.Batch_Name, loading('Loading batch roster...'), { size: 'md' });
     const r = await GPN.api('offline.batches.roster', { batchId: batch.Batch_ID });
     const body = document.getElementById('gpnModalBody');
     if (!body) return;
@@ -392,20 +558,38 @@
     }
 
     body.innerHTML =
-      '<div class="gpn-between gpn-mb">' +
+      '<div class="gpn-strip-bar">' +
         '<div><strong>' + roster.length + '</strong> student(s) in ' + esc(batch.Batch_Name) +
-          (batch.Tagline ? '<div style="font-size:0.82rem;color:#38BDF8;font-weight:700">' + esc(batch.Tagline) + '</div>' : '') +
+          (batch.Tagline ? '<div style="font-size:0.78rem;color:var(--gpn-muted)">' + esc(batch.Tagline) + '</div>' : '') +
         '</div>' +
-        (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnRemBulk">Remove Selected</button>' : '') +
+        (isAdmin
+          ? '<div class="gpn-strip-bar-right">' +
+              '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;cursor:pointer"><input type="checkbox" id="rosAll"> All</label>' +
+              '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs" id="btnRemBulk">Remove Selected</button>' +
+            '</div>'
+          : '') +
       '</div>' +
-      '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr>' +
-        (isAdmin ? '<th><input type="checkbox" id="rosAll"></th>' : '') +
-        '<th>Student ID</th><th>Name</th><th>Class</th><th>Joined</th></tr></thead><tbody>' +
-        roster.map((s) =>
-          '<tr>' + (isAdmin ? '<td><input type="checkbox" class="rosChk" value="' + esc(s.Student_ID) + '"></td>' : '') +
-          '<td><strong>' + esc(s.Student_ID) + '</strong></td><td>' + esc(s.Student_Name) + '</td><td>' + esc(s.Class || '-') + '</td><td>' + esc(s.Joined_On || '-') + '</td></tr>'
-        ).join('') +
-      '</tbody></table></div>';
+      '<div class="gpn-row-list">' +
+      roster.map((s) =>
+        '<label class="gpn-row is-cyan" style="display:block;cursor:' + (isAdmin ? 'pointer' : 'default') + '">' +
+          '<div class="gpn-row-main">' +
+            '<div class="gpn-row-left">' +
+              (isAdmin ? '<input type="checkbox" class="rosChk" value="' + esc(s.Student_ID) + '" style="margin-top:3px">' : '') +
+              '<div class="gpn-row-body">' +
+                '<div class="gpn-row-head">' +
+                  '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
+                  '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
+                '</div>' +
+                '<div class="gpn-row-meta">' +
+                  '<span>' + esc(s.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                  '<span>Joined: ' + esc(s.Joined_On || '-') + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</label>'
+      ).join('') +
+      '</div>';
 
     if (isAdmin) {
       body.querySelector('#rosAll').addEventListener('change', (e) => {
@@ -427,19 +611,19 @@
   }
 
   async function openBulkAssignModal(batch, onChanged) {
-    openModal('➕ Bulk Assign — ' + batch.Batch_Name, loading('Loading offline-eligible students...'), { size: 'md' });
+    openModal('Bulk Assign — ' + batch.Batch_Name, loading('Loading offline-eligible students...'), { size: 'md' });
     const allStu = await loadActiveOfflineStudents();
     const body = document.getElementById('gpnModalBody');
     if (!body) return;
 
     body.innerHTML =
-      (batch.Tagline ? '<div style="margin-bottom:8px;font-weight:700;color:#38BDF8;font-size:0.86rem">✦ ' + esc(batch.Tagline) + '</div>' : '') +
+      (batch.Tagline ? '<div class="gpn-row-sub gpn-mb">' + esc(batch.Tagline) + '</div>' : '') +
       '<div class="gpn-filter-bar gpn-mb">' +
-        '<input class="gpn-input" id="baSearch" placeholder="Search name or ID..." style="max-width:190px">' +
-        '<select class="gpn-select" id="baClass" style="max-width:140px">' + classOptionsHtml(batch.Class || 'ALL', { includeAll: true }) + '</select>' +
-        '<label class="gpn-flex" style="font-size:0.8rem"><input type="checkbox" id="baReplace"> Replace old batch</label>' +
+        '<input class="gpn-input" id="baSearch" placeholder="Search name or ID...">' +
+        '<select class="gpn-select" id="baClass">' + classOptionsHtml(batch.Class || 'ALL', { includeAll: true }) + '</select>' +
+        '<label class="gpn-flex gpn-filter-full" style="font-size:0.8rem;cursor:pointer"><input type="checkbox" id="baReplace"> Replace student\'s existing batch</label>' +
       '</div>' +
-      '<div id="baListWrap" style="max-height:300px;overflow:auto"></div>' +
+      '<div id="baListWrap" style="max-height:320px;overflow-y:auto"></div>' +
       '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnRunBa">Assign Selected Students</button>';
 
     const chosen = new Set();
@@ -458,13 +642,28 @@
       }
 
       wrap.innerHTML =
-        '<table class="gpn-table"><thead><tr><th style="width:40px">Pick</th><th>Student</th><th>Current Batch</th></tr></thead><tbody>' +
+        '<div class="gpn-row-list">' +
         list.map((s) =>
-          '<tr><td><input type="checkbox" class="baChk" value="' + esc(s.Student_ID) + '"' + (chosen.has(s.Student_ID) ? ' checked' : '') + '></td>' +
-          '<td><strong>' + esc(s.Student_Name) + '</strong><div class="gpn-muted" style="font-size:0.75rem">' + esc(s.Student_ID) + ' • ' + esc(s.Class) + ' • ' + esc(s.Mode) + '</div></td>' +
-          '<td class="gpn-muted" style="font-size:0.8rem">' + esc(s.Batch_Name || 'None') + '</td></tr>'
+          '<label class="gpn-row is-cyan" style="display:block;cursor:pointer">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                '<input type="checkbox" class="baChk" value="' + esc(s.Student_ID) + '"' + (chosen.has(s.Student_ID) ? ' checked' : '') + ' style="margin-top:3px">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(s.Mode) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Current: ' + esc(s.Batch_Name || 'None') + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</label>'
         ).join('') +
-        '</tbody></table>';
+        '</div>';
 
       wrap.querySelectorAll('.baChk').forEach((c) => {
         c.addEventListener('change', () => {
@@ -499,10 +698,10 @@
   }
 
   /* ==========================================================================
-   * TAB 2: DAILY ATTENDANCE (IST DEFAULT-PRESENT + DELETE DATE+BATCH) & LEAVES
+   * TAB 2: DAILY ATTENDANCE (IST DEFAULT-PRESENT + FULL-WIDTH ROWS) & LEAVES
    * ========================================================================== */
   async function renderAttendanceTab(el, isAdmin) {
-    el.innerHTML = skeletonCards(2);
+    el.innerHTML = skeletonRows(4);
     const [bRes, lvRes] = await Promise.all([
       GPN.api('offline.batches.list', { status: 'ACTIVE' }),
       GPN.api('offline.leaves.list', { status: 'ALL' })
@@ -512,38 +711,56 @@
 
     el.innerHTML =
       '<div class="gpn-card gpn-mb">' +
-        '<div class="gpn-card-header"><h3 class="gpn-card-title">✅ Daily Attendance Marker (IST)</h3><span class="gpn-badge gpn-badge-info">Default-Present 1-Tap</span></div>' +
+        '<div class="gpn-card-header">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.attendance, 'icon-attendance', 'gpn-r2-ico-sm') + ' Daily Attendance Marker (IST)</h3>' +
+          '<span class="gpn-badge gpn-badge-info">Default-Present 1-Tap</span>' +
+        '</div>' +
         '<div class="gpn-filter-bar gpn-mb">' +
-          '<select class="gpn-select" id="attBatch" style="max-width:280px">' +
+          '<select class="gpn-select gpn-filter-full" id="attBatch">' +
             (batches.length ? batches.map((b) => '<option value="' + esc(b.Batch_ID) + '">' + esc(b.Batch_Name) + (b.Tagline ? ' — ' + esc(b.Tagline) : '') + ' (' + esc(b.Class) + ')</option>').join('') : '<option value="">No active batches</option>') +
           '</select>' +
-          '<input class="gpn-input" id="attDate" value="' + esc(todayISTStr()) + '" placeholder="dd-MMM-yyyy" style="max-width:150px">' +
+          '<input class="gpn-input" id="attDate" value="' + esc(todayISTStr()) + '" placeholder="dd-MMM-yyyy">' +
           '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLoadAtt">Load Roster</button>' +
-          '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnDelAtt">🗑 Delete Date+Batch</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm gpn-filter-full" id="btnDelAtt">Delete Date+Batch</button>' +
         '</div>' +
-        '<div id="attWorkWrap">' + empty('Choose a batch & date, then click "Load Roster".') + '</div>' +
+        '<div id="attWorkWrap">' + empty('Choose a batch & date, then tap "Load Roster".') + '</div>' +
       '</div>' +
 
       '<div class="gpn-card">' +
-        '<div class="gpn-card-header"><h3 class="gpn-card-title">📨 Student / Parent Leave Notices (' + leaves.length + ')</h3></div>' +
-        '<div class="gpn-table-wrap">' +
-          (leaves.length
-            ? '<table class="gpn-table"><thead><tr><th>Leave ID</th><th>Student</th><th>Dates</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
-              leaves.slice(0, 50).map((lv) =>
-                '<tr><td><strong>' + esc(lv.Leave_ID) + '</strong></td>' +
-                '<td><strong>' + esc(lv.Student_Name) + '</strong><div class="gpn-muted" style="font-size:0.75rem">' + esc(lv.Student_ID) + ' • ' + esc(lv.Class) + '</div></td>' +
-                '<td style="white-space:nowrap">' + esc(lv.From_Date) + (lv.To_Date && lv.To_Date !== lv.From_Date ? ' → ' + esc(lv.To_Date) : '') + '</td>' +
-                '<td>' + esc(lv.Reason) + '</td>' +
-                '<td>' + statusBadge(lv.Status) + '</td>' +
-                '<td><div class="gpn-flex">' +
-                  (String(lv.Status).toUpperCase() === 'PENDING' ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm btnAckLv" data-id="' + esc(lv.Leave_ID) + '">✓ Ack</button>' : '') +
-                  (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelLv" data-id="' + esc(lv.Leave_ID) + '">🗑</button>' : '') +
-                '</div></td></tr>'
-              ).join('') +
-              '</tbody></table>'
-            : empty('No leave requests submitted yet.')) +
+        '<div class="gpn-card-header">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.profile, 'icon-profile', 'gpn-r2-ico-sm') + ' Student / Parent Leave Notices (' + leaves.length + ')</h3>' +
         '</div>' +
+        (leaves.length
+          ? '<div class="gpn-row-list">' +
+            leaves.slice(0, 60).map((lv) => {
+              const st = String(lv.Status || '').toUpperCase();
+              const accent = st === 'PENDING' ? 'is-warn' : (st === 'ACKNOWLEDGED' || st === 'APPROVED' ? 'is-ok' : 'is-cyan');
+              return (
+                '<div class="gpn-row is-clickable ' + accent + '" data-lvid="' + esc(lv.Leave_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(lv.Leave_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(lv.Student_Name) + '</span>' +
+                        statusBadge(lv.Status) +
+                      '</div>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(lv.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(lv.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(lv.From_Date) + (lv.To_Date && lv.To_Date !== lv.From_Date ? ' to ' + esc(lv.To_Date) : '') + '</span>' +
+                      '</div>' +
+                      '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem">' + esc(lv.Reason || '-') + '</div>' +
+                    '</div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+            '</div>'
+          : empty('No leave requests submitted yet.')) +
       '</div>';
+
+    sweepBrokenImages(el);
 
     async function loadRosterForAttendance() {
       const bid = el.querySelector('#attBatch').value;
@@ -574,26 +791,34 @@
 
       const cycle = ['PRESENT', 'ABSENT', 'LATE', 'LEAVE'];
       const btnCls = { PRESENT: 'gpn-btn-ok', ABSENT: 'gpn-btn-danger', LATE: 'gpn-btn-warn', LEAVE: 'gpn-btn-primary' };
+      const rowAcc = { PRESENT: 'is-ok', ABSENT: 'is-err', LATE: 'is-warn', LEAVE: 'is-cyan' };
 
       function drawAttList() {
         wrap.innerHTML =
-          (existing.length ? '<div class="gpn-alert">Showing saved attendance for <strong>' + esc(dt) + '</strong> (' + existing.length + ' entries). Tap any status pill to edit.</div>' : '') +
-          '<div class="gpn-grid gpn-grid-2">' +
+          (existing.length ? '<div class="gpn-alert">Showing saved attendance for <strong>' + esc(dt) + '</strong> (' + existing.length + ' entries). Tap any status pill to cycle.</div>' : '') +
+          '<div class="gpn-row-list">' +
           roster.map((s) => {
             const st = states[s.Student_ID];
             return (
-              '<div class="gpn-card" style="padding:10px 12px;margin:0">' +
-                '<div class="gpn-between">' +
-                  '<div><strong>' + esc(s.Student_Name) + '</strong> <span class="gpn-muted">(' + esc(s.Student_ID) + ')</span></div>' +
-                  '<button type="button" class="gpn-btn gpn-btn-sm ' + (btnCls[st.status] || 'gpn-btn-ok') + ' btnAttTog" data-sid="' + esc(s.Student_ID) + '">' + esc(st.status) + '</button>' +
+              '<div class="gpn-row ' + (rowAcc[st.status] || 'is-ok') + '">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-head">' +
+                      '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
+                      '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
+                    '</div>' +
+                    '<input class="gpn-input attRemInp gpn-mt-sm" data-sid="' + esc(s.Student_ID) + '" value="' + esc(st.remarks) + '" placeholder="Optional remark" style="padding:6px 9px;min-height:34px;font-size:0.82rem">' +
+                  '</div>' +
+                  '<div class="gpn-row-right">' +
+                    '<button type="button" class="gpn-btn gpn-btn-sm ' + (btnCls[st.status] || 'gpn-btn-ok') + ' btnAttTog" data-sid="' + esc(s.Student_ID) + '">' + esc(st.status) + '</button>' +
+                  '</div>' +
                 '</div>' +
-                '<input class="gpn-input attRemInp gpn-mt-sm" data-sid="' + esc(s.Student_ID) + '" value="' + esc(st.remarks) + '" placeholder="Optional remark" style="padding:6px 8px;min-height:34px;font-size:0.82rem">' +
               '</div>'
             );
           }).join('') +
           '</div>' +
-          '<div class="gpn-flex gpn-mt">' +
-            '<button type="button" class="gpn-btn gpn-btn-gold" id="btnSaveAtt">💾 Save Attendance (' + roster.length + ')</button>' +
+          '<div class="gpn-mt">' +
+            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block" id="btnSaveAtt">Save Attendance (' + roster.length + ' Students)</button>' +
           '</div>';
 
         wrap.querySelectorAll('.btnAttTog').forEach((b) => {
@@ -622,10 +847,10 @@
           const aCnt = entries.filter((x) => x.status === 'ABSENT').length;
           wrap.innerHTML =
             '<div class="gpn-alert gpn-alert-ok">' +
-              '<strong>✅ Attendance Saved for ' + esc(r.data.date) + '</strong> — Present: ' + pCnt + ' • Absent: ' + aCnt + ' • Other: ' + (entries.length - pCnt - aCnt) +
+              '<strong>Attendance Saved for ' + esc(r.data.date) + '</strong> — Present: ' + pCnt + ' &middot; Absent: ' + aCnt + ' &middot; Other: ' + (entries.length - pCnt - aCnt) +
               '<div class="gpn-flex gpn-mt-sm">' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnReEditAtt">✏ Edit Attendance</button>' +
-                '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnPostDelAtt">🗑 Delete Attendance (Date + Batch)</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnReEditAtt">Edit Attendance</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnPostDelAtt">Delete Date + Batch</button>' +
               '</div>' +
             '</div>';
           wrap.querySelector('#btnReEditAtt').addEventListener('click', loadRosterForAttendance);
@@ -651,29 +876,55 @@
     el.querySelector('#btnLoadAtt').addEventListener('click', loadRosterForAttendance);
     el.querySelector('#btnDelAtt').addEventListener('click', () => deleteAtt(el.querySelector('#attBatch').value, el.querySelector('#attDate').value.trim()));
 
-    el.querySelectorAll('.btnAckLv').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('offline.leaves.acknowledge', { leaveId: b.dataset.id });
-        if (r.ok) { toast('Leave acknowledged.', 'ok'); renderAttendanceTab(el, isAdmin); }
-        else toast(r.error || 'Failed.', 'err');
-      });
-    });
-    el.querySelectorAll('.btnDelLv').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const ok = await confirmDialog('Delete Leave Request?', 'Delete ' + b.dataset.id + '?', { danger: true });
-        if (!ok) return;
-        const r = await GPN.api('offline.leaves.delete', { leaveId: b.dataset.id });
-        if (r.ok) { toast('Leave deleted.', 'ok'); renderAttendanceTab(el, isAdmin); }
-        else toast(r.error || 'Delete failed.', 'err');
-      });
+    el.querySelectorAll('.gpn-row[data-lvid]').forEach((row) => {
+      const openLv = () => {
+        const lv = leaves.find((x) => x.Leave_ID === row.dataset.lvid);
+        if (!lv) return;
+        const isPend = String(lv.Status || '').toUpperCase() === 'PENDING';
+        const html =
+          '<div class="gpn-act-summary">' +
+            '<div class="gpn-row-head">' +
+              '<span class="gpn-row-id">' + esc(lv.Leave_ID) + '</span>' +
+              '<span class="gpn-row-title">' + esc(lv.Student_Name) + '</span>' +
+              statusBadge(lv.Status) +
+            '</div>' +
+            '<div class="gpn-row-meta">' + esc(lv.Student_ID) + ' &middot; ' + esc(lv.Class || '-') + ' &middot; ' + esc(lv.From_Date) + (lv.To_Date && lv.To_Date !== lv.From_Date ? ' to ' + esc(lv.To_Date) : '') + '</div>' +
+            '<div class="gpn-mt-sm" style="font-size:0.86rem">' + esc(lv.Reason || '-') + '</div>' +
+          '</div>' +
+          '<div class="gpn-act-grid">' +
+            (isPend ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm' + (!isAdmin ? ' gpn-act-full' : '') + '" id="actAckLv">Acknowledge Leave</button>' : '') +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm' + (!isPend ? ' gpn-act-full' : '') + '" id="actDelLv">Delete Leave</button>' : '') +
+          '</div>';
+        openModal('Leave Notice — ' + lv.Leave_ID, html, { size: 'sm', centeredZoom: true });
+        const ackBtn = document.getElementById('actAckLv');
+        if (ackBtn) {
+          ackBtn.addEventListener('click', async () => {
+            const r = await GPN.api('offline.leaves.acknowledge', { leaveId: lv.Leave_ID });
+            if (r.ok) { closeModal(true); toast('Leave acknowledged.', 'ok'); renderAttendanceTab(el, isAdmin); }
+            else toast(r.error || 'Failed.', 'err');
+          });
+        }
+        const delBtn = document.getElementById('actDelLv');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            const ok = await confirmDialog('Delete Leave Request?', 'Delete ' + lv.Leave_ID + '?', { danger: true });
+            if (!ok) return;
+            const r = await GPN.api('offline.leaves.delete', { leaveId: lv.Leave_ID });
+            if (r.ok) { closeModal(true); toast('Leave deleted.', 'ok'); renderAttendanceTab(el, isAdmin); }
+            else toast(r.error || 'Delete failed.', 'err');
+          });
+        }
+      };
+      row.addEventListener('click', openLv);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLv(); } });
     });
   }
 
   /* ==========================================================================
-   * TAB 3: OFFLINE MONTHLY 5-TEST ENGINE (4 MINOR + 1 MAJOR, BULK SCORES)
+   * TAB 3: OFFLINE MONTHLY 5-TEST ENGINE (SLEEK FULL-WIDTH ROWS + POPUP)
    * ========================================================================== */
   async function renderOfflineTestsTab(el, isAdmin) {
-    el.innerHTML = skeletonCards(3);
+    el.innerHTML = skeletonRows(4);
     const [bRes, tRes] = await Promise.all([
       GPN.api('offline.batches.list', { status: 'ACTIVE' }),
       GPN.api('offline.tests.list', {})
@@ -686,71 +937,98 @@
     el.innerHTML =
       '<div class="gpn-card">' +
         '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">📝 Offline Monthly 5-Test Engine (' + tests.length + ')</h3>' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + ' Offline Monthly 5-Test Engine (' + tests.length + ')</h3>' +
           '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewOffTest">+ Create Test Slot</button>' +
         '</div>' +
-        '<p class="gpn-muted" style="margin-top:0">4 Minor Tests (Slots 1–4) + 1 Major Test (Slot 5). Feeds Board 1 Offline Center Leaderboard automatically.</p>' +
+        '<div class="gpn-strip-bar">' +
+          '<span>4 Minor Tests (Slots 1-4) + 1 Major Test (Slot 5) &middot; Tap any test row for scores or actions</span>' +
+        '</div>' +
         (tests.length
-          ? '<div class="gpn-grid gpn-grid-2">' +
-            tests.map((t) =>
-              '<div class="gpn-card" style="padding:13px;margin:0">' +
-                '<div class="gpn-between" style="align-items:flex-start">' +
-                  '<div>' +
-                    '<div style="font-weight:800;color:#FFF">' + esc(t.Title) + ' <span class="gpn-badge gpn-badge-gold">' + esc(t.Test_ID) + '</span></div>' +
-                    '<div class="gpn-muted" style="font-size:0.8rem">' + esc(t.Class) + ' • ' + esc(t.Subject || 'All') + ' • ' + esc(t.Month_Label) + ' (Slot ' + esc(t.Slot_Number) + ')</div>' +
+          ? '<div class="gpn-row-list">' +
+            tests.map((t) => {
+              const isMajor = String(t.Test_Type || '').toUpperCase() === 'MAJOR';
+              const isSkip = String(t.Status || '').toUpperCase() === 'CARRIED_FORWARD';
+              const accent = isSkip ? 'is-muted' : (isMajor ? 'is-gold' : 'is-cyan');
+              return (
+                '<div class="gpn-row is-clickable ' + accent + '" data-tid="' + esc(t.Test_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
+                        '<span class="gpn-badge ' + (isMajor ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(t.Test_Type || 'MINOR') + '</span>' +
+                        (isSkip ? statusBadge(t.Status) : '') +
+                      '</div>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(t.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Subject || 'All') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Month_Label) + ' (Slot ' + esc(t.Slot_Number) + ')</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Test_Date) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>Max ' + esc(t.Max_Marks) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(bMap[t.Batch_ID] || t.Batch_Name || t.Batch_ID || 'Class-Wide') + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="gpn-row-right">' +
+                      '<span class="gpn-badge gpn-badge-ok">' + esc(t.Score_Count || 0) + ' Scores</span>' +
+                      '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                    '</div>' +
                   '</div>' +
-                  '<div style="text-align:right">' + statusBadge(t.Test_Type) + ' ' + statusBadge(t.Status) + '</div>' +
-                '</div>' +
-                '<div class="gpn-muted" style="font-size:0.82rem;margin:6px 0">🗓 ' + esc(t.Test_Date) + ' • Max: <strong>' + esc(t.Max_Marks) + '</strong> • Batch: ' + esc(bMap[t.Batch_ID] || t.Batch_Name || t.Batch_ID || 'Class-Wide') + ' • Scores: <strong>' + esc(t.Score_Count || 0) + '</strong></div>' +
-                '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
-                  '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnEnterSc" data-id="' + esc(t.Test_ID) + '">✍ Enter / Edit Scores</button>' +
-                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnEdSlot" data-id="' + esc(t.Test_ID) + '">✏ Edit</button>' +
-                  (String(t.Status).toUpperCase() !== 'CARRIED_FORWARD'
-                    ? '<button type="button" class="gpn-btn gpn-btn-warn gpn-btn-sm btnSkipSlot" data-id="' + esc(t.Test_ID) + '">⏭ Skip / Carry Fwd</button>'
-                    : '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm btnRestoreSlot" data-id="' + esc(t.Test_ID) + '">♻ Restore Active</button>') +
-                  (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelSlot" data-id="' + esc(t.Test_ID) + '">🗑</button>' : '') +
-                '</div>' +
-              '</div>'
-            ).join('') +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No offline monthly test slots created yet.')) +
       '</div>';
 
+    sweepBrokenImages(el);
+
     el.querySelector('#btnNewOffTest').addEventListener('click', () => openOfflineTestModal(null, batches, () => renderOfflineTestsTab(el, isAdmin)));
-    el.querySelectorAll('.btnEdSlot').forEach((b) => {
-      b.addEventListener('click', () => {
-        const t = tests.find((x) => x.Test_ID === b.dataset.id);
-        if (t) openOfflineTestModal(t, batches, () => renderOfflineTestsTab(el, isAdmin));
-      });
-    });
-    el.querySelectorAll('.btnSkipSlot').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('offline.tests.update', { testId: b.dataset.id, patch: { Status: 'CARRIED_FORWARD' } });
-        if (r.ok) { toast('Slot marked CARRIED_FORWARD.', 'ok'); renderOfflineTestsTab(el, isAdmin); }
-        else toast(r.error || 'Failed.', 'err');
-      });
-    });
-    el.querySelectorAll('.btnRestoreSlot').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('offline.tests.update', { testId: b.dataset.id, patch: { Status: 'ACTIVE' } });
-        if (r.ok) { toast('Slot restored to ACTIVE.', 'ok'); renderOfflineTestsTab(el, isAdmin); }
-        else toast(r.error || 'Failed.', 'err');
-      });
-    });
-    el.querySelectorAll('.btnDelSlot').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const ok = await confirmDialog('Delete Offline Test Slot?', 'Deletes test ' + b.dataset.id + ' AND all its saved scores, then refreshes Board 1 leaderboard.', { requireText: 'DELETE', danger: true });
-        if (!ok) return;
-        const r = await GPN.api('offline.tests.delete', { testId: b.dataset.id });
-        if (r.ok) { toast('Deleted test slot & ' + r.data.deletedScores + ' score(s).', 'ok'); renderOfflineTestsTab(el, isAdmin); }
-        else toast(r.error || 'Delete failed.', 'err');
-      });
-    });
-    el.querySelectorAll('.btnEnterSc').forEach((b) => {
-      b.addEventListener('click', () => {
-        const t = tests.find((x) => x.Test_ID === b.dataset.id);
-        if (t) openOfflineScoresModal(t, () => renderOfflineTestsTab(el, isAdmin));
-      });
+
+    el.querySelectorAll('.gpn-row[data-tid]').forEach((row) => {
+      const openAct = () => {
+        const t = tests.find((x) => x.Test_ID === row.dataset.tid);
+        if (!t) return;
+        const isSkip = String(t.Status || '').toUpperCase() === 'CARRIED_FORWARD';
+        const html =
+          '<div class="gpn-act-summary ' + (String(t.Test_Type).toUpperCase() === 'MAJOR' ? 'is-gold' : '') + '">' +
+            '<div class="gpn-row-head">' +
+              '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
+              '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
+              statusBadge(t.Status) +
+            '</div>' +
+            '<div class="gpn-row-meta">' +
+              esc(t.Class) + ' &middot; ' + esc(t.Subject || 'All') + ' &middot; ' + esc(t.Month_Label) + ' (Slot ' + esc(t.Slot_Number) + ') &middot; Max ' + esc(t.Max_Marks) + ' &middot; ' + esc(t.Score_Count || 0) + ' Scores' +
+            '</div>' +
+          '</div>' +
+          '<div class="gpn-act-grid">' +
+            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm gpn-act-full" id="actTestScores">Enter / Edit Scores</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actTestEdit">Edit Slot</button>' +
+            '<button type="button" class="gpn-btn ' + (isSkip ? 'gpn-btn-ok' : 'gpn-btn-warn') + ' gpn-btn-sm" id="actTestToggle">' + (isSkip ? 'Restore Active' : 'Skip / Carry Fwd') + '</button>' +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm gpn-act-full" id="actTestDel">Delete Test Slot &amp; Scores</button>' : '') +
+          '</div>';
+        openModal('Test Slot — ' + t.Test_ID, html, { size: 'sm', centeredZoom: true });
+
+        document.getElementById('actTestScores').addEventListener('click', () => openOfflineScoresModal(t, () => renderOfflineTestsTab(el, isAdmin)));
+        document.getElementById('actTestEdit').addEventListener('click', () => openOfflineTestModal(t, batches, () => renderOfflineTestsTab(el, isAdmin)));
+        document.getElementById('actTestToggle').addEventListener('click', async () => {
+          const next = isSkip ? 'ACTIVE' : 'CARRIED_FORWARD';
+          const r = await GPN.api('offline.tests.update', { testId: t.Test_ID, patch: { Status: next } });
+          if (r.ok) { closeModal(true); toast('Slot updated to ' + next + '.', 'ok'); renderOfflineTestsTab(el, isAdmin); }
+          else toast(r.error || 'Failed.', 'err');
+        });
+        const delBtn = document.getElementById('actTestDel');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            const ok = await confirmDialog('Delete Offline Test Slot?', 'Deletes test ' + t.Test_ID + ' AND all its saved scores, then refreshes Board 1 leaderboard.', { requireText: 'DELETE', danger: true });
+            if (!ok) return;
+            const r = await GPN.api('offline.tests.delete', { testId: t.Test_ID });
+            if (r.ok) { closeModal(true); toast('Deleted test slot & ' + r.data.deletedScores + ' score(s).', 'ok'); renderOfflineTestsTab(el, isAdmin); }
+            else toast(r.error || 'Delete failed.', 'err');
+          });
+        }
+      };
+      row.addEventListener('click', openAct);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAct(); } });
     });
   }
 
@@ -769,7 +1047,7 @@
           '</select></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Slot Number (1–4 Minor, 5 Major)</label><select class="gpn-select" id="otSlot">' +
+          '<div class="gpn-field"><label>Slot Number (1-4 Minor, 5 Major)</label><select class="gpn-select" id="otSlot">' +
             [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (Number(t.Slot_Number || 1) === n ? ' selected' : '') + '>Slot ' + n + (n === 5 ? ' (Major)' : ' (Minor)') + '</option>').join('') +
           '</select></div>' +
           '<div class="gpn-field"><label>Test Type</label><select class="gpn-select" id="otType">' +
@@ -785,7 +1063,7 @@
           '<div class="gpn-field"><label>Test Date (dd-MMM-yyyy)</label><input class="gpn-input" id="otDate" value="' + esc(t.Test_Date || todayISTStr()) + '"></div>' +
           '<div class="gpn-field"><label>Month Label</label><input class="gpn-input" id="otMonth" value="' + esc(t.Month_Label || curMonth) + '" placeholder="Dec 2026"></div>' +
         '</div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnSaveOffT">Save Test Slot</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveOffT">Save Test Slot</button>' +
       '</form>',
       { size: 'md' }
     );
@@ -819,7 +1097,7 @@
   }
 
   async function openOfflineScoresModal(test, onSaved) {
-    openModal('✍ Scores — ' + test.Title + ' (Max ' + test.Max_Marks + ')', loading('Loading roster & saved scores...'), { size: 'lg' });
+    openModal('Scores — ' + test.Title + ' (Max ' + test.Max_Marks + ')', loading('Loading roster & saved scores...'), { size: 'lg' });
     const [scRes, stuRes] = await Promise.all([
       GPN.api('offline.scores.list', { testId: test.Test_ID }),
       test.Batch_ID
@@ -837,29 +1115,38 @@
     saved.forEach((s) => { scBySid[s.Student_ID] = s; });
 
     body.innerHTML =
-      '<div class="gpn-alert">Default Max Marks: <strong>' + esc(test.Max_Marks) + '</strong>. Fill the roster below OR paste 3-value bulk lines (<code>Student_ID, Obtained, Total</code>).</div>' +
+      '<div class="gpn-alert">Default Max Marks: <strong>' + esc(test.Max_Marks) + '</strong>. Fill student rows below OR use Quick 3-Value Bulk Paste (<code>Student_ID, Obtained, Total</code>).</div>' +
 
       (roster.length
-        ? '<div class="gpn-table-wrap gpn-mb"><table class="gpn-table"><thead><tr><th>Student</th><th>Obtained</th><th>Total</th><th>Absent</th><th>Remark</th><th>Del</th></tr></thead><tbody>' +
+        ? '<div class="gpn-row-list gpn-mb">' +
           roster.map((st) => {
             const ex = scBySid[st.Student_ID];
             const isAbs = ex && String(ex.Absent_Flag).toUpperCase() === 'TRUE';
             return (
-              '<tr data-sid="' + esc(st.Student_ID) + '">' +
-                '<td><strong>' + esc(st.Student_Name) + '</strong><div class="gpn-muted" style="font-size:0.74rem">' + esc(st.Student_ID) + '</div></td>' +
-                '<td><input class="gpn-input scObt" type="number" step="0.5" min="0" value="' + esc(ex ? ex.Marks_Obtained : '') + '" style="width:78px;padding:5px"></td>' +
-                '<td><input class="gpn-input scTot" type="number" step="0.5" min="1" value="' + esc(ex ? ex.Max_Marks : test.Max_Marks) + '" style="width:78px;padding:5px"></td>' +
-                '<td><input type="checkbox" class="scAbs"' + (isAbs ? ' checked' : '') + '></td>' +
-                '<td><input class="gpn-input scRem" value="' + esc(ex ? (ex.Remarks || '') : '') + '" style="min-width:110px;padding:5px"></td>' +
-                '<td>' + (ex ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelOneSc" data-scid="' + esc(ex.Score_ID) + '">🗑</button>' : '<span class="gpn-muted">—</span>') + '</td>' +
-              '</tr>'
+              '<div class="gpn-row ' + (isAbs ? 'is-err' : (ex ? 'is-ok' : 'is-cyan')) + '" data-sid="' + esc(st.Student_ID) + '">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(st.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(st.Student_Name) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-row-right">' +
+                    '<label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;white-space:nowrap"><input type="checkbox" class="scAbs"' + (isAbs ? ' checked' : '') + '> Absent</label>' +
+                    (ex ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelOneSc" data-scid="' + esc(ex.Score_ID) + '">Del</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="gpn-flex gpn-mt-sm" style="flex-wrap:wrap">' +
+                  '<input class="gpn-input scObt" type="number" step="0.5" min="0" value="' + esc(ex ? ex.Marks_Obtained : '') + '" placeholder="Obtained" style="flex:1 1 82px;min-height:36px;padding:6px 8px">' +
+                  '<input class="gpn-input scTot" type="number" step="0.5" min="1" value="' + esc(ex ? ex.Max_Marks : test.Max_Marks) + '" placeholder="Total" style="flex:1 1 78px;min-height:36px;padding:6px 8px">' +
+                  '<input class="gpn-input scRem" value="' + esc(ex ? (ex.Remarks || '') : '') + '" placeholder="Optional remark" style="flex:2 1 140px;min-height:36px;padding:6px 8px">' +
+                '</div>' +
+              '</div>'
             );
           }).join('') +
-          '</tbody></table></div>' +
-          '<button type="button" class="gpn-btn gpn-btn-gold gpn-mb" id="btnSaveRosterSc">💾 Save Roster Scores</button>'
+          '</div>' +
+          '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mb" id="btnSaveRosterSc">Save Roster Scores</button>'
         : empty('No eligible students found in this batch/class. Use Bulk Paste below if needed.')) +
 
-      '<details class="gpn-mt-sm"><summary style="cursor:pointer;font-weight:700;color:var(--gpn-cyan)">📋 Quick 3-Value Bulk Paste (Student_ID, Obtained, Total)</summary>' +
+      '<details class="gpn-mt-sm"><summary style="cursor:pointer;font-weight:700;color:var(--gpn-cyan-bright)">Quick 3-Value Bulk Paste (Student_ID, Obtained, Total)</summary>' +
         '<textarea class="gpn-textarea gpn-mt-sm" id="scBulkPaste" rows="4" placeholder="S0001, 18, 20&#10;S0002, 15.5, 20"></textarea>' +
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-mt-sm" id="btnSavePasteSc">Save Pasted Scores</button>' +
       '</details>';
@@ -868,16 +1155,16 @@
     if (btnRoster) {
       btnRoster.addEventListener('click', async () => {
         const entries = [];
-        body.querySelectorAll('tr[data-sid]').forEach((tr) => {
-          const obt = tr.querySelector('.scObt').value;
-          const abs = tr.querySelector('.scAbs').checked;
+        body.querySelectorAll('.gpn-row[data-sid]').forEach((row) => {
+          const obt = row.querySelector('.scObt').value;
+          const abs = row.querySelector('.scAbs').checked;
           if (obt === '' && !abs) return;
           entries.push({
-            studentId: tr.dataset.sid,
+            studentId: row.dataset.sid,
             obtained: abs ? 0 : Number(obt),
-            total: Number(tr.querySelector('.scTot').value || test.Max_Marks),
+            total: Number(row.querySelector('.scTot').value || test.Max_Marks),
             absent: abs,
-            remarks: tr.querySelector('.scRem').value.trim()
+            remarks: row.querySelector('.scRem').value.trim()
           });
         });
         if (!entries.length) { toast('Enter marks (or Absent) for at least one student.', 'warn'); return; }
@@ -924,49 +1211,216 @@
   }
 
   /* ==========================================================================
-   * TAB 4: BADGES & REMARKS CRUD + BOARD 1 PURE-MARK OFFLINE LEADERBOARD
+   * TAB 4: 3-TIER 3D BADGES, PATCH 3J LIVE BOARD, TEACHER OVERRIDE & REWARD COUPONS
    * ========================================================================== */
-  async function renderBadgesAndBoardTab(el) {
+  async function renderBadgesAndBoardTab(el, isAdmin, isStaff) {
     el.innerHTML =
       '<div class="gpn-card gpn-card-gold gpn-mb">' +
-        '<div class="gpn-card-header"><h3 class="gpn-card-title">🏆 Board 1 — Offline Center Leaderboard (Pure Marks)</h3></div>' +
+        '<div class="gpn-card-header">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-sm') + ' Board 1 — Live 3D Badge &amp; Merit Board</h3>' +
+          '<div class="gpn-flex">' +
+            (isStaff ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnManualOverride">Teacher Override</button>' : '') +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnRewardCoupons">Reward Coupons</button>' : '') +
+          '</div>' +
+        '</div>' +
         '<div class="gpn-filter-bar gpn-mb">' +
-          '<select class="gpn-select" id="lbOffView" style="max-width:160px"><option value="CURRENT_TEST">Current Test</option><option value="MONTHLY">Monthly Avg</option><option value="GROSS">Gross Session</option><option value="CLASS_WISE">Class-Wise</option></select>' +
-          '<select class="gpn-select" id="lbOffCls" style="max-width:140px">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
-          '<select class="gpn-select" id="lbOffType" style="max-width:130px"><option value="ALL">Minor &amp; Major</option><option value="MINOR">Minor Only</option><option value="MAJOR">Major Only</option></select>' +
+          '<select class="gpn-select" id="lbOffView"><option value="MONTHLY">Monthly Avg</option><option value="CURRENT_TEST">Current Test</option><option value="GROSS">Gross Session</option><option value="CLASS_WISE">Class-Wise</option></select>' +
+          '<select class="gpn-select" id="lbOffCls">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
+          '<select class="gpn-select" id="lbOffType"><option value="ALL">Minor &amp; Major</option><option value="MINOR">Minor Only</option><option value="MAJOR">Major Only</option></select>' +
           '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLbOffLoad">Refresh Board</button>' +
         '</div>' +
-        '<div id="lbOffWrap">' + loading('Loading Offline Center Board...') + '</div>' +
+        '<div id="lbOffWrap">' + skeletonRows(4) + '</div>' +
       '</div>' +
 
       '<div class="gpn-card">' +
-        '<div class="gpn-card-header"><h3 class="gpn-card-title">🎖️ Faculty Badges &amp; Remarks</h3>' +
-        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewBadge">+ Award Badge / Remark</button></div>' +
-        '<div id="bdgWrap">' + loading('Loading badges...') + '</div>' +
+        '<div class="gpn-card-header">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.facultyStar, 'badge-faculty-star', 'gpn-r2-ico-sm') + ' Faculty Badges &amp; Remarks</h3>' +
+          '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewBadge">+ Award Badge / Remark</button>' +
+        '</div>' +
+        '<div id="bdgWrap">' + skeletonRows(3) + '</div>' +
       '</div>';
+
+    sweepBrokenImages(el);
+
+    let catalogList = DEFAULT_BADGE_CATALOG.slice();
+    let catalogByKey = {};
+    let podiumMap = { 1: ICONS.podium1, 2: ICONS.podium2, 3: ICONS.podium3 };
+
+    function indexCatalog(list) {
+      catalogByKey = {};
+      (list || []).forEach((b) => {
+        const k = String(b.badge_key || b.key || b.id || '').trim();
+        if (k) catalogByKey[k] = b;
+      });
+    }
+    indexCatalog(catalogList);
+
+    /* Hydrate live catalog from Patch 3J */
+    GPN.api('offline.badges.catalog', {}).then((cRes) => {
+      if (cRes && cRes.ok && cRes.data) {
+        const rawCat = cRes.data.catalog || cRes.data.badges || [];
+        if (Array.isArray(rawCat) && rawCat.length) {
+          catalogList = rawCat.map((item) => ({
+            badge_key: item.badge_key || item.key || item.id,
+            title: item.title || item.name || item.label || item.badge_key,
+            tier: String(item.tier || 'RARE').toUpperCase(),
+            icon_url: item.icon_url || item.iconUrl || item.icon || ICONS.facultyStar,
+            description: item.description || item.criteria || '',
+            reward_eligible: Boolean(item.reward_eligible || item.rewardEligible || String(item.tier || '').toUpperCase() === 'LEGENDARY'),
+            reward_label: item.reward_label || item.rewardLabel || ''
+          }));
+          indexCatalog(catalogList);
+        }
+        const pod = cRes.data.podium || cRes.data.podiumIcons || {};
+        if (pod[1] || pod.rank1) podiumMap[1] = pod[1] || pod.rank1;
+        if (pod[2] || pod.rank2) podiumMap[2] = pod[2] || pod.rank2;
+        if (pod[3] || pod.rank3) podiumMap[3] = pod[3] || pod.rank3;
+      }
+    }).catch(() => {});
+
+    function normalizeBoardRows(data) {
+      const raw = (data && (data.leaderboard || data.board || data.rows || data.students)) || [];
+      return raw.map((x) => {
+        const badgesRaw = x.badges || x.earned_badges || x.earnedBadges || x.Auto_Badges || [];
+        const badges = (Array.isArray(badgesRaw) ? badgesRaw : []).map((b) => {
+          if (typeof b === 'string') {
+            const cat = catalogByKey[b];
+            return cat || { badge_key: b, title: b, tier: 'RARE', icon_url: ICONS.facultyStar };
+          }
+          const k = b.badge_key || b.key || b.id || '';
+          const cat = catalogByKey[k] || {};
+          return {
+            badge_key: k || b.title,
+            title: b.title || b.name || b.label || cat.title || k,
+            tier: String(b.tier || cat.tier || 'RARE').toUpperCase(),
+            icon_url: b.icon_url || b.iconUrl || b.icon || cat.icon_url || ICONS.facultyStar,
+            reward_label: b.reward_label || b.rewardLabel || cat.reward_label || '',
+            coupon_code: b.coupon_code || b.couponCode || ''
+          };
+        });
+        return {
+          rank: Number(x.rank ?? x.Rank ?? 0),
+          studentId: x.student_id || x.studentId || x.Student_ID || '',
+          name: x.display_name || x.displayName || x.Student_Name || x.student_name || 'Student',
+          className: x.class_name || x.className || x.Class || '',
+          batchName: x.batch_name || x.batchName || x.Batch_Name || '',
+          testsCount: Number(x.tests_count ?? x.testsCount ?? x.Tests_Count ?? x.tests_taken ?? 0),
+          avgPct: Number(x.score_percent ?? x.avg_percentage ?? x.Avg_Percentage ?? 0),
+          badges,
+          rewards: Array.isArray(x.rewards || x.claimable_rewards || x.claimableRewards) ? (x.rewards || x.claimable_rewards || x.claimableRewards) : [],
+          overrides: Array.isArray(x.overrides) ? x.overrides : []
+        };
+      });
+    }
+
+    let latestBoardRows = [];
 
     async function loadBoard() {
       const wrap = el.querySelector('#lbOffWrap');
-      const r = await GPN.api('offline.leaderboard', {
+      wrap.innerHTML = loading('Calculating live badges & pure-mark ranks...');
+      const params = {
         view: el.querySelector('#lbOffView').value,
         className: el.querySelector('#lbOffCls').value,
         testType: el.querySelector('#lbOffType').value
-      });
-      if (!r.ok) { wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error) + '</div>'; return; }
-      const rows = (r.data && r.data.leaderboard) || [];
-      if (!rows.length) { wrap.innerHTML = empty((r.data && r.data.emptyMessage) || 'Upcoming Test Results'); return; }
+      };
+      let r = await GPN.api('offline.badges.liveBoard', params);
+      if (!r.ok) {
+        r = await GPN.api('offline.leaderboard', params);
+      }
+      if (!r.ok) {
+        wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error) + '</div>';
+        return;
+      }
+      const rows = normalizeBoardRows(r.data);
+      latestBoardRows = rows;
+      if (!rows.length) {
+        wrap.innerHTML = empty((r.data && r.data.emptyMessage) || 'Upcoming Test Results — enter offline test marks to populate Board 1.');
+        return;
+      }
+
+      const top3 = rows.filter((x) => x.rank >= 1 && x.rank <= 3).slice(0, 3);
+      const podiumHtml = top3.length
+        ? '<div class="gpn-podium">' +
+          top3.map((x) =>
+            '<div class="gpn-podium-slot rank-' + esc(x.rank) + '">' +
+              imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-podium-ico') +
+              '<div class="gpn-podium-name">' + esc(x.name) + '</div>' +
+              '<div class="gpn-muted" style="font-size:0.74rem">' + esc(x.className) + '</div>' +
+              '<div class="gpn-podium-score">' + esc(x.avgPct) + '%</div>' +
+            '</div>'
+          ).join('') +
+          '</div>'
+        : '';
 
       wrap.innerHTML =
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Rank</th><th>Student</th><th>Class / Batch</th><th>Tests</th><th>Avg %</th><th>Auto-Badges</th></tr></thead><tbody>' +
-        rows.map((x) =>
-          '<tr><td><span class="gpn-badge gpn-badge-gold">Rank ' + esc(x.Rank) + '</span></td>' +
-          '<td><strong>' + esc(x.Student_Name) + '</strong> <span class="gpn-muted">(' + esc(x.Student_ID) + ')</span></td>' +
-          '<td>' + esc(x.Class) + (x.Batch_Name ? ' • ' + esc(x.Batch_Name) : '') + '</td>' +
-          '<td>' + esc(x.Tests_Count) + '</td>' +
-          '<td><strong style="color:var(--gpn-gold)">' + esc(x.Avg_Percentage) + '%</strong></td>' +
-          '<td>' + (x.Auto_Badges || []).map((b) => '<span class="gpn-badge gpn-badge-info" style="margin:2px">' + esc(b) + '</span>').join('') + '</td></tr>'
-        ).join('') +
-        '</tbody></table></div>';
+        podiumHtml +
+        '<div class="gpn-strip-bar">' +
+          '<span>Pure-Mark Dense Tie Ranking (1, 1, 2, 3) &middot; Badges never distort mark ranks &middot; Tap any student row to Grant/Revoke override</span>' +
+        '</div>' +
+        '<div class="gpn-row-list">' +
+        rows.map((x, idx) => {
+          const isTop3 = x.rank >= 1 && x.rank <= 3;
+          const accent = x.rank === 1 ? 'is-gold' : (isTop3 ? 'is-cyan' : 'is-cyan');
+          const rankHtml = isTop3
+            ? imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-r2-ico gpn-r2-ico-md')
+            : '<span class="gpn-badge gpn-badge-info">#' + esc(x.rank) + '</span>';
+          const badgeStrip = x.badges.length
+            ? '<div class="gpn-badge-strip">' +
+              x.badges.map((b) =>
+                '<span class="gpn-badge-chip ' + tierClass(b.tier) + '" title="' + esc(b.title + ' (' + b.tier + ')') + '">' +
+                  imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-xs') +
+                  '<span>' + esc(b.title) + '</span>' +
+                '</span>'
+              ).join('') +
+              '</div>'
+            : '';
+          const rewardStrip = x.rewards.length
+            ? '<div class="gpn-badge-strip">' +
+              x.rewards.map((rw) =>
+                '<span class="gpn-coupon-chip">' + esc(rw.reward_label || rw.label || 'Coupon Reward') + (rw.coupon_code ? ': ' + esc(rw.coupon_code) : '') + '</span>'
+              ).join('') +
+              '</div>'
+            : '';
+
+          return (
+            '<div class="gpn-row is-clickable ' + accent + '" data-lbidx="' + idx + '" role="button" tabindex="0">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-left">' +
+                  '<div style="flex-shrink:0;padding-top:2px">' + rankHtml + '</div>' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-head">' +
+                      '<span class="gpn-row-title">' + esc(x.name) + '</span>' +
+                      (x.studentId ? '<span class="gpn-row-id">' + esc(x.studentId) + '</span>' : '') +
+                    '</div>' +
+                    '<div class="gpn-row-meta">' +
+                      '<span>Rank ' + esc(x.rank) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                      '<span>' + esc(x.className || '-') + (x.batchName ? ' (' + esc(x.batchName) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                      '<span>' + esc(x.testsCount) + ' Test(s)</span>' +
+                    '</div>' +
+                    badgeStrip +
+                    rewardStrip +
+                  '</div>' +
+                '</div>' +
+                '<div class="gpn-row-right">' +
+                  '<span class="gpn-row-metric">' + esc(x.avgPct) + '%</span>' +
+                  '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
+        '</div>';
+
+      sweepBrokenImages(wrap);
+
+      wrap.querySelectorAll('.gpn-row[data-lbidx]').forEach((row) => {
+        const trigger = () => {
+          const stu = latestBoardRows[Number(row.dataset.lbidx)];
+          if (stu && isStaff) openTeacherOverrideModal(stu, catalogList, loadBoard);
+        };
+        row.addEventListener('click', trigger);
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
+      });
     }
 
     async function loadBadges() {
@@ -974,45 +1428,276 @@
       const r = await GPN.api('offline.badges.list', {});
       if (!r.ok) { wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error) + '</div>'; return; }
       const list = (r.data && r.data.badges) || [];
-      if (!list.length) { wrap.innerHTML = empty('No badges or remarks awarded yet.'); return; }
+      if (!list.length) { wrap.innerHTML = empty('No faculty badges or remarks awarded yet.'); return; }
 
       wrap.innerHTML =
-        '<div class="gpn-grid gpn-grid-2">' +
+        '<div class="gpn-row-list">' +
         list.slice(0, 60).map((b) =>
-          '<div class="gpn-card" style="padding:12px;margin:0">' +
-            '<div class="gpn-between"><div><strong>' + esc(b.Title) + '</strong> ' + statusBadge(b.Type) + '</div><span class="gpn-muted" style="font-size:0.76rem">' + esc(b.Student_Name ? (b.Student_Name + ' (' + b.Student_ID + ')') : b.Student_ID) + '</span></div>' +
-            '<p style="margin:6px 0;font-size:0.85rem">' + esc(b.Message || '-') + '</p>' +
-            '<div class="gpn-between"><span class="gpn-muted" style="font-size:0.75rem">' + esc(b.Awarded_By) + ' • ' + esc(b.Awarded_At) + '</span>' +
-              '<div class="gpn-flex">' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnEdBdg" data-id="' + esc(b.Entry_ID) + '">Edit</button>' +
-                '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelBdg" data-id="' + esc(b.Entry_ID) + '">🗑</button>' +
+          '<div class="gpn-row is-clickable is-gold" data-eid="' + esc(b.Entry_ID) + '" role="button" tabindex="0">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                r2Ico(ICONS.facultyStar, 'badge-faculty-star', 'gpn-r2-ico-md gpn-r2-ico-gold') +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-title">' + esc(b.Title) + '</span>' +
+                    statusBadge(b.Type) +
+                  '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(b.Student_Name ? (b.Student_Name + ' (' + b.Student_ID + ')') : b.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>By ' + esc(b.Awarded_By || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Awarded_At || '-') + '</span>' +
+                  '</div>' +
+                  (b.Message ? '<div class="gpn-muted gpn-mt-sm" style="font-size:0.82rem">' + esc(b.Message) + '</div>' : '') +
+                '</div>' +
               '</div>' +
+              '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
             '</div>' +
           '</div>'
         ).join('') +
         '</div>';
 
-      wrap.querySelectorAll('.btnEdBdg').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = list.find((x) => x.Entry_ID === btn.dataset.id);
-          if (item) openBadgeModal(item, loadBadges);
-        });
-      });
-      wrap.querySelectorAll('.btnDelBdg').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const ok = await confirmDialog('Delete Badge / Remark?', 'Delete entry ' + btn.dataset.id + '?', { danger: true });
-          if (!ok) return;
-          const dr = await GPN.api('offline.badges.delete', { entryId: btn.dataset.id });
-          if (dr.ok) { toast('Deleted.', 'ok'); loadBadges(); }
-          else toast(dr.error || 'Delete failed.', 'err');
-        });
+      sweepBrokenImages(wrap);
+
+      wrap.querySelectorAll('.gpn-row[data-eid]').forEach((row) => {
+        const trigger = () => {
+          const item = list.find((x) => x.Entry_ID === row.dataset.eid);
+          if (!item) return;
+          const html =
+            '<div class="gpn-act-summary is-gold">' +
+              '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(item.Title) + '</span> ' + statusBadge(item.Type) + '</div>' +
+              '<div class="gpn-row-meta">' + esc(item.Student_Name ? (item.Student_Name + ' (' + item.Student_ID + ')') : item.Student_ID) + ' &middot; ' + esc(item.Awarded_At || '-') + '</div>' +
+              (item.Message ? '<div class="gpn-mt-sm" style="font-size:0.86rem">' + esc(item.Message) + '</div>' : '') +
+            '</div>' +
+            '<div class="gpn-act-grid">' +
+              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actEdBdg">Edit Entry</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="actDelBdg">Delete Entry</button>' +
+            '</div>';
+          openModal('Faculty Badge / Remark', html, { size: 'sm', centeredZoom: true });
+          document.getElementById('actEdBdg').addEventListener('click', () => openBadgeModal(item, loadBadges));
+          document.getElementById('actDelBdg').addEventListener('click', async () => {
+            const ok = await confirmDialog('Delete Badge / Remark?', 'Delete entry ' + item.Entry_ID + '?', { danger: true });
+            if (!ok) return;
+            const dr = await GPN.api('offline.badges.delete', { entryId: item.Entry_ID });
+            if (dr.ok) { closeModal(true); toast('Deleted.', 'ok'); loadBadges(); }
+            else toast(dr.error || 'Delete failed.', 'err');
+          });
+        };
+        row.addEventListener('click', trigger);
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
       });
     }
 
     el.querySelector('#btnLbOffLoad').addEventListener('click', loadBoard);
+    el.querySelector('#lbOffView').addEventListener('change', loadBoard);
+    el.querySelector('#lbOffCls').addEventListener('change', loadBoard);
+    el.querySelector('#lbOffType').addEventListener('change', loadBoard);
     el.querySelector('#btnNewBadge').addEventListener('click', () => openBadgeModal(null, loadBadges));
+
+    const ovBtn = el.querySelector('#btnManualOverride');
+    if (ovBtn) ovBtn.addEventListener('click', () => openTeacherOverrideModal(null, catalogList, loadBoard));
+    const rwBtn = el.querySelector('#btnRewardCoupons');
+    if (rwBtn) rwBtn.addEventListener('click', () => openRewardCouponsModal(catalogList, loadBoard));
+
     loadBoard();
     loadBadges();
+  }
+
+  async function openTeacherOverrideModal(studentRow, catalogList, onSaved) {
+    openModal(
+      studentRow ? 'Badge Override — ' + studentRow.name : 'Teacher Badge Override (Grant / Revoke)',
+      loading('Preparing override controls...'),
+      { size: 'md' }
+    );
+    let stuOptionsHtml = '';
+    if (studentRow && studentRow.studentId) {
+      stuOptionsHtml =
+        '<div class="gpn-act-summary">' +
+          '<div class="gpn-row-head">' +
+            '<span class="gpn-row-id">' + esc(studentRow.studentId) + '</span>' +
+            '<span class="gpn-row-title">' + esc(studentRow.name) + '</span>' +
+          '</div>' +
+          '<div class="gpn-row-meta">Rank ' + esc(studentRow.rank) + ' &middot; ' + esc(studentRow.className) + ' &middot; Avg ' + esc(studentRow.avgPct) + '%</div>' +
+          (studentRow.badges && studentRow.badges.length
+            ? '<div class="gpn-badge-strip">' +
+              studentRow.badges.map((b) =>
+                '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
+                  imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-xs') +
+                  '<span>' + esc(b.title) + '</span>' +
+                '</span>'
+              ).join('') +
+              '</div>'
+            : '<div class="gpn-muted gpn-mt-sm" style="font-size:0.78rem">No badges earned yet.</div>') +
+        '</div>' +
+        '<input type="hidden" id="ovSid" value="' + esc(studentRow.studentId) + '">';
+    } else {
+      const stuList = await loadActiveOfflineStudents();
+      stuOptionsHtml = stuList.length
+        ? '<div class="gpn-field"><label>Select Student *</label><select class="gpn-select" id="ovSid" required>' +
+            stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
+          '</select></div>'
+        : '<div class="gpn-field"><label>Student ID *</label><input class="gpn-input" id="ovSid" placeholder="S0001" required></div>';
+    }
+
+    const body = document.getElementById('gpnModalBody');
+    if (!body) return;
+    body.innerHTML =
+      '<form id="frmOv">' +
+        stuOptionsHtml +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label>Badge *</label><select class="gpn-select" id="ovBadgeKey" required>' +
+            catalogList.map((b) => '<option value="' + esc(b.badge_key) + '">[' + esc(b.tier) + '] ' + esc(b.title) + '</option>').join('') +
+          '</select></div>' +
+          '<div class="gpn-field"><label>Override Action *</label><select class="gpn-select" id="ovAction" required>' +
+            '<option value="GRANT">GRANT (Award Badge)</option>' +
+            '<option value="REVOKE">REVOKE (Hide / Remove Badge)</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div class="gpn-field gpn-mt-sm">' +
+          '<label>Mandatory Reason (min 5 characters, audit-logged) *</label>' +
+          '<textarea class="gpn-textarea" id="ovReason" rows="2" minlength="5" required placeholder="e.g. Verified discipline & consistent improvement in weekly maths sheets"></textarea>' +
+        '</div>' +
+        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveOv">Apply Teacher Override</button>' +
+      '</form>';
+
+    sweepBrokenImages(body);
+
+    body.querySelector('#frmOv').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sid = body.querySelector('#ovSid').value.trim().toUpperCase();
+      const badgeKey = body.querySelector('#ovBadgeKey').value;
+      const action = body.querySelector('#ovAction').value;
+      const reason = body.querySelector('#ovReason').value.trim();
+      if (reason.length < 5) {
+        toast('Reason must be at least 5 characters.', 'warn');
+        return;
+      }
+      const btn = body.querySelector('#btnSaveOv');
+      btn.disabled = true;
+      const r = await GPN.api('offline.badges.override', {
+        studentId: sid,
+        student_id: sid,
+        badgeKey: badgeKey,
+        badge_key: badgeKey,
+        action: action,
+        reason: reason
+      });
+      btn.disabled = false;
+      if (r.ok) {
+        closeModal(true);
+        toast('Override applied (' + action + ' ' + badgeKey + ' for ' + sid + ').', 'ok');
+        if (onSaved) onSaved();
+      } else {
+        toast(r.error || 'Override failed.', 'err');
+      }
+    });
+  }
+
+  async function openRewardCouponsModal(catalogList, onSaved) {
+    openModal('Super-Rare Reward Coupons (Legendary Badges)', loading('Loading reward coupon bindings...'), { size: 'lg' });
+    const r = await GPN.api('offline.badges.rewards.list', {});
+    const body = document.getElementById('gpnModalBody');
+    if (!body) return;
+    if (!r.ok) {
+      body.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error || 'Could not load reward coupons.') + '</div>';
+      return;
+    }
+
+    const existingList = (r.data && (r.data.rewards || r.data.items)) || [];
+    const rwMap = {};
+    existingList.forEach((x) => {
+      const k = x.badge_key || x.badgeKey;
+      if (k) rwMap[k] = x;
+    });
+
+    const eligibleRaw = (r.data && (r.data.eligibleBadges || r.data.eligible_badges)) || [];
+    const eligible = eligibleRaw.length
+      ? eligibleRaw.map((b) => ({
+          badge_key: b.badge_key || b.key,
+          title: b.title || b.name || b.badge_key,
+          tier: String(b.tier || 'LEGENDARY').toUpperCase(),
+          icon_url: b.icon_url || b.iconUrl || ICONS.facultyStar,
+          description: b.description || ''
+        }))
+      : catalogList.filter((b) => b.reward_eligible || b.tier === 'LEGENDARY');
+
+    body.innerHTML =
+      '<div class="gpn-alert">Attach optional E-Store or Fee Discount coupons to Super-Rare Legendary badges. Public leaderboards show only the teaser label — actual coupon codes are visible strictly to logged-in staff, the winning student, and their linked parent.</div>' +
+      '<div class="gpn-row-list">' +
+      eligible.map((b) => {
+        const cur = rwMap[b.badge_key] || {};
+        const enabled = Boolean(cur.reward_enabled ?? cur.rewardEnabled);
+        const rType = String(cur.reward_type || cur.rewardType || 'ESTORE_COUPON').toUpperCase();
+        const code = cur.coupon_code || cur.couponCode || '';
+        const lbl = cur.reward_label || cur.rewardLabel || '';
+        return (
+          '<div class="gpn-row is-gold" data-rwkey="' + esc(b.badge_key) + '">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-gold') +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-title">' + esc(b.title) + '</span>' +
+                    '<span class="gpn-badge gpn-badge-gold">' + esc(b.tier) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-muted" style="font-size:0.78rem">' + esc(b.description || b.badge_key) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap">' +
+                '<input type="checkbox" class="rwEn"' + (enabled ? ' checked' : '') + '> Active' +
+              '</label>' +
+            '</div>' +
+            '<div class="gpn-form-row gpn-mt-sm">' +
+              '<div class="gpn-field"><label>Reward Type</label><select class="gpn-select rwType" style="min-height:38px;padding:6px 9px">' +
+                ['ESTORE_COUPON', 'FEE_DISCOUNT', 'CUSTOM_REWARD'].map((tp) => '<option value="' + tp + '"' + (rType === tp ? ' selected' : '') + '>' + tp + '</option>').join('') +
+              '</select></div>' +
+              '<div class="gpn-field"><label>Coupon Code (Private to Winner)</label><input class="gpn-input rwCode" value="' + esc(code) + '" placeholder="e.g. GPNLEGEND15" style="min-height:38px;padding:6px 9px"></div>' +
+            '</div>' +
+            '<div class="gpn-flex gpn-mt-sm" style="align-items:end">' +
+              '<div class="gpn-field" style="flex:1 1 200px"><label>Public Teaser Label</label><input class="gpn-input rwLbl" value="' + esc(lbl) + '" placeholder="e.g. Unlocks 15% Off E-Store Coupon" style="min-height:38px;padding:6px 9px"></div>' +
+              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnSaveRw">Save Reward</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') +
+      '</div>';
+
+    sweepBrokenImages(body);
+
+    body.querySelectorAll('.btnSaveRw').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const row = btn.closest('.gpn-row[data-rwkey]');
+        const bKey = row.dataset.rwkey;
+        const rewardEnabled = row.querySelector('.rwEn').checked;
+        const rewardType = row.querySelector('.rwType').value;
+        const couponCode = row.querySelector('.rwCode').value.trim().toUpperCase();
+        const rewardLabel = row.querySelector('.rwLbl').value.trim();
+
+        if (rewardEnabled && !rewardLabel && !couponCode) {
+          toast('Enter a Reward Label or Coupon Code before enabling.', 'warn');
+          return;
+        }
+        btn.disabled = true;
+        const sr = await GPN.api('offline.badges.rewards.save', {
+          badgeKey: bKey,
+          badge_key: bKey,
+          rewardEnabled: rewardEnabled,
+          reward_enabled: rewardEnabled,
+          rewardType: rewardType,
+          reward_type: rewardType,
+          couponCode: couponCode,
+          coupon_code: couponCode,
+          rewardLabel: rewardLabel,
+          reward_label: rewardLabel
+        });
+        btn.disabled = false;
+        if (sr.ok) {
+          toast('Reward configuration saved for ' + bKey + '.', 'ok');
+          if (onSaved) onSaved();
+        } else {
+          toast(sr.error || 'Could not save reward.', 'err');
+        }
+      });
+    });
   }
 
   async function openBadgeModal(item, onSaved) {
@@ -1024,7 +1709,7 @@
       const stuList = await loadActiveOfflineStudents();
       stuHtml = stuList.length
         ? '<div class="gpn-field"><label>Student *</label><select class="gpn-select" id="bgSid" required>' +
-            stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' • ' + esc(s.Class) + ')</option>').join('') +
+            stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
           '</select></div>'
         : '<div class="gpn-field"><label>Student ID *</label><input class="gpn-input" id="bgSid" placeholder="S0001" required></div>';
     } else {
@@ -1043,7 +1728,7 @@
           '<div class="gpn-field"><label>Title *</label><input class="gpn-input" id="bgTitle" value="' + esc(b.Title || '') + '" placeholder="Star Performer" required></div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Message</label><textarea class="gpn-textarea" id="bgMsg" rows="3">' + esc(b.Message || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnSaveBdg">Save</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveBdg">Save</button>' +
       '</form>';
 
     document.getElementById('frmBdg').addEventListener('submit', async (e) => {
@@ -1069,74 +1754,118 @@
   }
 
   /* ==========================================================================
-   * TAB 5: PUBLIC R2 STUDY FILES + VIEW VS. DOWNLOAD TRACKING (file_views)
+   * TAB 5: PUBLIC R2 STUDY FILES (SLEEK FULL-WIDTH ROWS + LIVE DUAL-URL PREVIEW)
    * ========================================================================== */
   async function renderStudyFilesTab(el, isAdmin) {
-    el.innerHTML = skeletonCards(2);
+    el.innerHTML = skeletonRows(4);
     const r = await GPN.api('offline.files.list', {});
     const list = (r.ok && r.data && r.data.files) || [];
 
     el.innerHTML =
       '<div class="gpn-card">' +
         '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">📚 GPN Public Study Files (' + list.length + ')</h3>' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.files, 'icon-study-files', 'gpn-r2-ico-sm') + ' GPN Public Study Files (' + list.length + ')</h3>' +
           '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnAddFile">+ Add Study File</button>' +
         '</div>' +
-        '<p class="gpn-muted" style="margin-top:0">Public R2 files open via <code>files.guidedpathnoida.in</code> and force-download via <code>download.guidedpathnoida.in</code>. Tap <strong>Stats</strong> to inspect student View vs. Download engagement.</p>' +
-        '<div class="gpn-table-wrap">' +
-          (list.length
-            ? '<table class="gpn-table"><thead><tr><th>ID</th><th>Title &amp; Subject</th><th>Class / Category</th><th>R2 Path &amp; Links</th><th>Student Tracking</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
-              list.map((f) =>
-                '<tr><td><strong>' + esc(f.File_ID) + '</strong></td>' +
-                '<td><strong>' + esc(f.Title) + '</strong><div class="gpn-muted" style="font-size:0.75rem">' + esc(f.Subject || '') + '</div></td>' +
-                '<td>' + esc(f.Class || 'All Classes') + ' • ' + esc(f.Category) + '</td>' +
-                '<td><code style="font-size:0.78rem">' + esc(f.R2_Path) + '</code>' +
-                  '<div class="gpn-flex gpn-mt-sm" style="gap:10px">' +
-                    '<a href="' + esc(f.View_URL) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--gpn-cyan)">Open</a>' +
-                    '<a href="' + esc(f.Download_URL) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--gpn-gold)">Download ⬇</a>' +
-                  '</div>' +
-                '</td>' +
-                '<td>' +
-                  '<div class="gpn-flex" style="flex-wrap:wrap;gap:4px">' +
-                    '<span class="gpn-badge gpn-badge-info">👁 ' + esc(f.View_Students || 0) + ' Viewed</span>' +
-                    '<span class="gpn-badge gpn-badge-gold">⬇ ' + esc(f.Download_Students || 0) + ' Downloaded</span>' +
-                  '</div>' +
-                '</td>' +
-                '<td>' + statusBadge(f.Status) + '</td>' +
-                '<td><div class="gpn-flex" style="gap:5px">' +
-                  '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm btnSfStats" data-id="' + esc(f.File_ID) + '">📊 Stats</button>' +
-                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnEdSf" data-id="' + esc(f.File_ID) + '">Edit</button>' +
-                  (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelSf" data-id="' + esc(f.File_ID) + '">🗑</button>' : '') +
-                '</div></td></tr>'
-              ).join('') +
-              '</tbody></table>'
-            : empty('No public study files added yet.')) +
+        '<div class="gpn-strip-bar">' +
+          '<span>View via <code>files.guidedpathnoida.in</code> &middot; Force-Download via <code>download.guidedpathnoida.in</code> &middot; Tap any row for Stats, Edit or Delete</span>' +
         '</div>' +
+        (list.length
+          ? '<div class="gpn-row-list">' +
+            list.map((f) => {
+              const cleanKey = cleanR2Client(f.R2_Path);
+              const viewUrl = f.View_URL || ('https://files.guidedpathnoida.in/' + cleanKey);
+              const dlUrl = f.Download_URL || ('https://download.guidedpathnoida.in/' + cleanKey);
+              const isAct = String(f.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+              return (
+                '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" data-fid="' + esc(f.File_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(f.File_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(f.Title) + '</span>' +
+                        statusBadge(f.Status) +
+                      '</div>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(f.Class || 'All Classes') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(f.Subject || 'General') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(f.Category || 'NOTES') + '</span>' +
+                      '</div>' +
+                      '<div class="gpn-muted gpn-mt-sm" style="font-size:0.76rem;word-break:break-all"><code>' + esc(cleanKey) + '</code></div>' +
+                    '</div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                  '<div class="gpn-row-foot">' +
+                    '<div class="gpn-flex" style="gap:6px">' +
+                      '<span class="gpn-badge gpn-badge-info">' + esc(f.View_Students || 0) + ' Viewed</span>' +
+                      '<span class="gpn-badge gpn-badge-gold">' + esc(f.Download_Students || 0) + ' Downloaded</span>' +
+                    '</div>' +
+                    '<div class="gpn-row-links">' +
+                      '<a class="sfDirectLink" href="' + esc(viewUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-cyan-bright)">View (files.)</a>' +
+                      '<a class="sfDirectLink" href="' + esc(dlUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-amber-bright)">Download</a>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+            '</div>'
+          : empty('No public study files added yet.')) +
       '</div>';
 
+    sweepBrokenImages(el);
+
     el.querySelector('#btnAddFile').addEventListener('click', () => openStudyFileModal(null, () => renderStudyFilesTab(el, isAdmin)));
-    el.querySelectorAll('.btnSfStats').forEach((b) => {
-      b.addEventListener('click', () => openFileStatsModal(b.dataset.id));
+
+    el.querySelectorAll('.sfDirectLink').forEach((a) => {
+      a.addEventListener('click', (e) => e.stopPropagation());
     });
-    el.querySelectorAll('.btnEdSf').forEach((b) => {
-      b.addEventListener('click', () => {
-        const f = list.find((x) => x.File_ID === b.dataset.id);
-        if (f) openStudyFileModal(f, () => renderStudyFilesTab(el, isAdmin));
-      });
-    });
-    el.querySelectorAll('.btnDelSf').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const ok = await confirmDialog('Delete Study File?', 'Remove ' + b.dataset.id + ' from portal list?', { danger: true });
-        if (!ok) return;
-        const dr = await GPN.api('offline.files.delete', { fileId: b.dataset.id });
-        if (dr.ok) { toast('Deleted.', 'ok'); renderStudyFilesTab(el, isAdmin); }
-        else toast(dr.error || 'Delete failed.', 'err');
-      });
+
+    el.querySelectorAll('.gpn-row[data-fid]').forEach((row) => {
+      const openAct = () => {
+        const f = list.find((x) => x.File_ID === row.dataset.fid);
+        if (!f) return;
+        const cleanKey = cleanR2Client(f.R2_Path);
+        const viewUrl = f.View_URL || ('https://files.guidedpathnoida.in/' + cleanKey);
+        const dlUrl = f.Download_URL || ('https://download.guidedpathnoida.in/' + cleanKey);
+        const html =
+          '<div class="gpn-act-summary">' +
+            '<div class="gpn-row-head">' +
+              '<span class="gpn-row-id">' + esc(f.File_ID) + '</span>' +
+              '<span class="gpn-row-title">' + esc(f.Title) + '</span>' +
+              statusBadge(f.Status) +
+            '</div>' +
+            '<div class="gpn-row-meta">' + esc(f.Class || 'All Classes') + ' &middot; ' + esc(f.Subject || 'General') + ' &middot; ' + esc(f.Category || 'NOTES') + '</div>' +
+            '<div class="gpn-muted gpn-mt-sm" style="font-size:0.76rem;word-break:break-all"><code>' + esc(cleanKey) + '</code></div>' +
+          '</div>' +
+          '<div class="gpn-act-grid">' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-act-full" id="actSfStats">View Student Engagement Stats</button>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(viewUrl) + '" target="_blank" rel="noopener noreferrer">Open (View)</a>' +
+            '<a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="' + esc(dlUrl) + '" target="_blank" rel="noopener noreferrer">Force Download</a>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm' + (!isAdmin ? ' gpn-act-full' : '') + '" id="actSfEdit">Edit Study File</button>' +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="actSfDel">Delete File</button>' : '') +
+          '</div>';
+        openModal('Study File — ' + f.File_ID, html, { size: 'sm', centeredZoom: true });
+
+        document.getElementById('actSfStats').addEventListener('click', () => openFileStatsModal(f.File_ID));
+        document.getElementById('actSfEdit').addEventListener('click', () => openStudyFileModal(f, () => renderStudyFilesTab(el, isAdmin)));
+        const delBtn = document.getElementById('actSfDel');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            const ok = await confirmDialog('Delete Study File?', 'Remove ' + f.File_ID + ' from portal list?', { danger: true });
+            if (!ok) return;
+            const dr = await GPN.api('offline.files.delete', { fileId: f.File_ID });
+            if (dr.ok) { closeModal(true); toast('Deleted.', 'ok'); renderStudyFilesTab(el, isAdmin); }
+            else toast(dr.error || 'Delete failed.', 'err');
+          });
+        }
+      };
+      row.addEventListener('click', openAct);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAct(); } });
     });
   }
 
   async function openFileStatsModal(fileId) {
-    openModal('📊 Student View vs. Download Tracking — ' + fileId, loading('Loading student engagement...'), { size: 'lg' });
+    openModal('Student Engagement — ' + fileId, loading('Loading student View vs. Download stats...'), { size: 'lg' });
     const r = await GPN.api('offline.files.stats', { fileId });
     const body = document.getElementById('gpnModalBody');
     if (!body) return;
@@ -1146,34 +1875,43 @@
     }
     const { file, activity, notOpened, summary } = r.data;
     body.innerHTML =
-      '<div class="gpn-mb">' +
-        '<div style="font-weight:800;font-size:1rem;color:#FFF">' + esc(file.Title) + '</div>' +
-        '<div class="gpn-muted" style="font-size:0.8rem">' + esc(file.Class || 'All Classes') + ' • ' + esc(file.Subject || 'General') + ' • <code>' + esc(file.R2_Path) + '</code></div>' +
-      '</div>' +
-      '<div class="gpn-flex gpn-mb" style="flex-wrap:wrap;gap:8px">' +
-        '<span class="gpn-badge gpn-badge-info">👁 Opened by ' + esc(summary.openedCount) + '</span>' +
-        '<span class="gpn-badge gpn-badge-gold">⬇ Downloaded by ' + esc(summary.downloadedCount) + '</span>' +
-        '<span class="gpn-badge gpn-badge-warn">⏳ Not Yet Opened: ' + esc(summary.notOpenedCount) + '</span>' +
+      '<div class="gpn-act-summary">' +
+        '<div class="gpn-row-title">' + esc(file.Title) + '</div>' +
+        '<div class="gpn-row-meta">' + esc(file.Class || 'All Classes') + ' &middot; ' + esc(file.Subject || 'General') + ' &middot; <code>' + esc(cleanR2Client(file.R2_Path)) + '</code></div>' +
+        '<div class="gpn-flex gpn-mt-sm">' +
+          '<span class="gpn-badge gpn-badge-info">Opened: ' + esc(summary.openedCount) + '</span>' +
+          '<span class="gpn-badge gpn-badge-gold">Downloaded: ' + esc(summary.downloadedCount) + '</span>' +
+          '<span class="gpn-badge gpn-badge-warn">Not Yet Opened: ' + esc(summary.notOpenedCount) + '</span>' +
+        '</div>' +
       '</div>' +
 
-      '<h4 style="margin:12px 0 6px;color:var(--gpn-cyan)">Engaged Students (' + activity.length + ')</h4>' +
+      '<h4 style="margin:12px 0 7px;color:var(--gpn-cyan-bright)">Engaged Students (' + activity.length + ')</h4>' +
       (activity.length
-        ? '<div class="gpn-table-wrap gpn-mb"><table class="gpn-table"><thead><tr><th>Student</th><th>Class</th><th>Views</th><th>Last Viewed (IST)</th><th>Downloads</th><th>Last Downloaded (IST)</th></tr></thead><tbody>' +
+        ? '<div class="gpn-row-list gpn-mb">' +
           activity.map((a) =>
-            '<tr><td><strong>' + esc(a.Student_Name) + '</strong> <span class="gpn-muted">(' + esc(a.Student_ID) + ')</span></td>' +
-            '<td>' + esc(a.Class) + '</td>' +
-            '<td><span class="gpn-badge gpn-badge-info">' + esc(a.View_Count) + '</span></td>' +
-            '<td style="font-size:0.78rem">' + esc(a.Viewed_At || '—') + '</td>' +
-            '<td><span class="gpn-badge gpn-badge-gold">' + esc(a.Download_Count) + '</span></td>' +
-            '<td style="font-size:0.78rem">' + esc(a.Downloaded_At || '—') + '</td></tr>'
+            '<div class="gpn-row is-ok">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(a.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(a.Student_Name) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(a.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Viewed: ' + esc(a.View_Count) + (a.Viewed_At ? ' (' + esc(a.Viewed_At) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Downloaded: ' + esc(a.Download_Count) + (a.Downloaded_At ? ' (' + esc(a.Downloaded_At) + ')' : '') + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
           ).join('') +
-          '</tbody></table></div>'
+          '</div>'
         : empty('No student has opened or downloaded this file yet.')) +
 
-      '<h4 style="margin:12px 0 6px;color:var(--gpn-gold)">Not Yet Opened (' + notOpened.length + ')</h4>' +
+      '<h4 style="margin:12px 0 7px;color:var(--gpn-amber-bright)">Not Yet Opened (' + notOpened.length + ')</h4>' +
       (notOpened.length
-        ? '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
-          notOpened.map((s) => '<span class="gpn-badge" style="background:rgba(255,255,255,0.08)">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' • ' + esc(s.Class) + ')</span>').join('') +
+        ? '<div class="gpn-flex" style="gap:6px">' +
+          notOpened.map((s) => '<span class="gpn-badge gpn-badge-info">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</span>').join('') +
           '</div>'
         : '<div class="gpn-alert gpn-alert-ok">Every eligible student has accessed this file.</div>');
   }
@@ -1181,6 +1919,7 @@
   function openStudyFileModal(file, onSaved) {
     const isEdit = Boolean(file);
     const f = file || {};
+    const initialClean = cleanR2Client(f.R2_Path || '');
     openModal(
       isEdit ? 'Edit Study File — ' + f.File_ID : 'Add Public Study File (R2)',
       '<form id="frmSf">' +
@@ -1192,24 +1931,49 @@
           '</select></div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Subject</label><input class="gpn-input" id="sfSub" value="' + esc(f.Subject || '') + '" placeholder="Mathematics"></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Relative R2 Path * (domain auto-stripped)</label><input class="gpn-input" id="sfPath" value="' + esc(f.R2_Path || '') + '" placeholder="class-10/maths/ch1-notes.pdf" required></div>' +
+        '<div class="gpn-field gpn-mt-sm">' +
+          '<label>Relative R2 Path * (full URL or bare domain auto-stripped)</label>' +
+          '<input class="gpn-input" id="sfPath" value="' + esc(initialClean) + '" placeholder="class-10/maths/ch1-notes.pdf" required>' +
+        '</div>' +
+        '<div id="sfDualPreview" class="gpn-act-summary gpn-mt-sm" style="margin-bottom:0;font-size:0.78rem"></div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Description</label><textarea class="gpn-textarea" id="sfDesc" rows="2">' + esc(f.Description || '') + '</textarea></div>' +
         (isEdit
           ? '<div class="gpn-field gpn-mt-sm"><label>Status</label><select class="gpn-select" id="sfSt"><option value="ACTIVE"' + (f.Status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (f.Status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></div>'
           : '') +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnSaveSf">Save Study File</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveSf">Save Study File</button>' +
       '</form>',
-      { size: 'sm' }
+      { size: 'md' }
     );
+
+    const pathInp = document.getElementById('sfPath');
+    const prevBox = document.getElementById('sfDualPreview');
+
+    function updateDualPreview() {
+      const key = cleanR2Client(pathInp.value);
+      if (!key) {
+        prevBox.innerHTML = '<div class="gpn-muted">Paste any R2 key, <code>files.guidedpathnoida.in/...</code>, or <code>download.guidedpathnoida.in/...</code> link to preview both live endpoints.</div>';
+        return;
+      }
+      const vUrl = 'https://files.guidedpathnoida.in/' + key;
+      const dUrl = 'https://download.guidedpathnoida.in/' + key;
+      prevBox.innerHTML =
+        '<div style="font-weight:700;color:var(--gpn-cyan-bright);margin-bottom:4px">Saved Relative Key: <code>' + esc(key) + '</code></div>' +
+        '<div style="word-break:break-all;margin-bottom:3px"><strong style="color:var(--gpn-cyan-bright)">View:</strong> <a href="' + esc(vUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(vUrl) + '</a></div>' +
+        '<div style="word-break:break-all"><strong style="color:var(--gpn-amber-bright)">Download:</strong> <a href="' + esc(dUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(dUrl) + '</a></div>';
+    }
+    pathInp.addEventListener('input', updateDualPreview);
+    updateDualPreview();
 
     document.getElementById('frmSf').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const cleaned = cleanR2Client(pathInp.value);
+      if (!cleaned) { toast('Enter a valid R2 object key.', 'warn'); return; }
       const data = {
         Title: document.getElementById('sfTitle').value.trim(),
         Class: document.getElementById('sfCls').value,
         Category: document.getElementById('sfCat').value,
         Subject: document.getElementById('sfSub').value.trim(),
-        R2_Path: cleanR2Client(document.getElementById('sfPath').value),
+        R2_Path: cleaned,
         Description: document.getElementById('sfDesc').value.trim()
       };
       if (isEdit) data.Status = document.getElementById('sfSt').value;
@@ -1225,10 +1989,30 @@
   }
 
   /* ==========================================================================
-   * TAB 6: PLUG-AND-PLAY LIVE GOOGLE CALENDARS (TODAY-ONLY IST CARDS)
+   * TAB 6: LIVE CALENDARS (SLEEK ROWS, SHARE SCHEDULE PAGE & AUTO-SAVE FIX)
    * ========================================================================== */
+  function openShareSchedulePopup() {
+    const waText = 'Check Guided Path Noida Today\'s Live Class Schedule (IST) & Add to Your Google Calendar: ' + SCHEDULE_PUBLIC_URL;
+    const waHref = 'https://wa.me/?text=' + encodeURIComponent(waText);
+    const html =
+      '<div class="gpn-act-summary is-gold">' +
+        '<div class="gpn-row-title">Public Live Schedule Page</div>' +
+        '<div class="gpn-muted gpn-mt-sm" style="word-break:break-all;font-size:0.8rem"><code>' + esc(SCHEDULE_PUBLIC_URL) + '</code></div>' +
+        '<div class="gpn-muted gpn-mt-sm" style="font-size:0.78rem">Students &amp; parents can check today\'s live IST classes and tap "Add to My Google Calendar" for automatic class reminders.</div>' +
+      '</div>' +
+      '<div class="gpn-act-grid">' +
+        '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="' + esc(waHref) + '" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>' +
+        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="actCopyPubSched">Copy Public Link</button>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actCopyEmbSched">Copy Embed URL</button>' +
+        '<a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="' + esc(SCHEDULE_PUBLIC_URL) + '" target="_blank" rel="noopener noreferrer">Open Schedule</a>' +
+      '</div>';
+    openModal('Share Live Schedule Page', html, { size: 'sm', centeredZoom: true });
+    document.getElementById('actCopyPubSched').addEventListener('click', () => copyText(SCHEDULE_PUBLIC_URL, 'Public schedule URL copied.'));
+    document.getElementById('actCopyEmbSched').addEventListener('click', () => copyText(SCHEDULE_EMBED_URL, 'Blogger embed URL copied.'));
+  }
+
   async function renderCalendarsTab(el, isAdmin) {
-    el.innerHTML = skeletonCards(2);
+    el.innerHTML = skeletonRows(4);
     const [calRes, todayRes, admRes] = await Promise.all([
       GPN.api('offline.calendars.list', {}),
       GPN.api('offline.calendars.today', {}),
@@ -1244,70 +2028,86 @@
       '<div class="gpn-card gpn-card-gold gpn-mb">' +
         '<div class="gpn-card-header">' +
           '<div>' +
-            '<div style="font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gpn-muted)">📅 TODAY\'S LIVE SCHEDULE (IST)</div>' +
-            '<h3 class="gpn-card-title" style="margin:2px 0 0;color:#38BDF8">' + esc(todayFullLabel) + '</h3>' +
+            '<div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gpn-muted)">Today\'s Live Schedule (IST)</div>' +
+            '<h3 class="gpn-card-title" style="margin:2px 0 0">' + r2Ico(ICONS.calendars, 'icon-class-schedules', 'gpn-r2-ico-sm') + ' ' + esc(todayFullLabel) + '</h3>' +
           '</div>' +
-          '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
-            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnCalRefresh">↻ Refresh Live</button>' +
-            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnCopyCalEmbed">📋 Copy Embed URL</button>' +
-            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnAddCal">+ Connect Calendar ID</button>' : '') +
+          '<div class="gpn-flex">' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnCalRefresh">Refresh Live</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnShareSched">Share Schedule Page</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnCopyCalEmbed">Copy Embed URL</button>' +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnAddCal">+ Connect Calendar</button>' : '') +
           '</div>' +
         '</div>' +
-        '<p class="gpn-muted" style="margin-top:0;font-size:0.8rem">Enter any public Google Calendar ID (or .ics link) and teacher display title. Events remain managed directly inside Google Calendar — strictly current-day IST classes appear live here and on the Blogger embed page (<code>schedule.html</code>).</p>' +
+        '<p class="gpn-muted" style="margin-top:0;font-size:0.8rem">Manage events directly inside Google Calendar — strictly current-day IST classes appear live here and on <code>schedule.html</code> with 1-tap student calendar subscription.</p>' +
         (liveCards.length
           ? '<div class="gpn-grid gpn-grid-2">' +
             liveCards.map((card) => {
-              const accent = card.Embed_Color || '#0891B2';
+              const accent = card.Embed_Color || '#38BDF8';
               return (
-                '<div class="gpn-card" style="padding:14px;margin:0;border-top:3px solid ' + esc(accent) + '">' +
+                '<div class="gpn-card" style="padding:13px;margin:0;border-top:3px solid ' + esc(accent) + '">' +
                   '<div class="gpn-between" style="align-items:center;margin-bottom:10px">' +
-                    '<div>' +
-                      '<div style="font-weight:800;font-size:1rem;color:#FFF">' + esc(card.Title) + '</div>' +
-                      '<div class="gpn-muted" style="font-size:0.76rem">' + esc(card.Subtitle || 'Today\'s schedule — live from calendar') + '</div>' +
+                    '<div style="min-width:0">' +
+                      '<div style="font-weight:800;font-size:0.98rem;color:#FFFFFF">' + esc(card.Title) + '</div>' +
+                      '<div class="gpn-muted" style="font-size:0.76rem">' + esc(card.Subtitle || "Today's schedule — live from calendar") + '</div>' +
                     '</div>' +
-                    '<span style="width:10px;height:10px;border-radius:50%;display:inline-block;background:' + esc(accent) + '"></span>' +
+                    '<span class="gpn-live-dot" style="--dot-clr:' + esc(accent) + '"></span>' +
                   '</div>' +
                   (card.error
                     ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.8rem;margin:0">' + esc(card.error) + '</div>'
                     : (card.events && card.events.length
-                        ? '<div style="display:flex;flex-direction:column;gap:8px">' +
-                          card.events.map((ev) =>
-                            '<div style="padding:9px 11px;border-radius:8px;background:rgba(255,255,255,0.05);border-left:3px solid ' + esc(accent) + '">' +
-                              '<div style="font-weight:700;color:#FFF;font-size:0.9rem">' + esc(ev.title) + '</div>' +
-                              '<div style="font-size:0.8rem;color:#38BDF8;font-weight:600;margin-top:2px">⏰ ' + esc(ev.timeLabel) + '</div>' +
-                              (ev.location ? '<div class="gpn-muted" style="font-size:0.76rem;margin-top:2px">📍 ' + esc(ev.location) + '</div>' : '') +
-                            '</div>'
-                          ).join('') +
+                      ? '<div class="gpn-row-list">' +
+                        card.events.map((ev) =>
+                          '<div class="gpn-cal-slot" style="--slot-clr:' + esc(accent) + '">' +
+                            '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
+                            '<div class="gpn-cal-slot-time">' + esc(ev.timeLabel) + '</div>' +
+                            (ev.location ? '<div class="gpn-muted" style="font-size:0.76rem;margin-top:2px">' + esc(ev.location) + '</div>' : '') +
                           '</div>'
-                        : '<div style="padding:18px 10px;text-align:center;border-radius:8px;background:rgba(255,255,255,0.03);color:#94A3B8;font-size:0.88rem">🎉 No classes scheduled today</div>')) +
+                        ).join('') +
+                        '</div>'
+                      : '<div class="gpn-center gpn-muted" style="padding:16px 8px;border-radius:4px;background:rgba(255,255,255,0.03)">No classes scheduled today</div>')) +
                 '</div>'
               );
             }).join('') +
             '</div>'
-          : empty('No Google Calendars connected yet. Click "+ Connect Calendar ID" to add faculty calendars.')) +
+          : empty('No Google Calendars connected yet. Tap "+ Connect Calendar" to add faculty calendars.')) +
       '</div>' +
 
       '<div class="gpn-card">' +
-        '<div class="gpn-card-header"><h3 class="gpn-card-title">🔗 Connected Faculty Calendars (' + cals.length + ')</h3></div>' +
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>ID</th><th>Card Title</th><th>Google Calendar ID / ICS</th><th>Order</th><th>Status</th>' + (isAdmin ? '<th>Actions</th>' : '') + '</tr></thead><tbody>' +
-          (cals.length
-            ? cals.map((c) =>
-                '<tr><td><span class="gpn-badge" style="background:' + esc(c.Embed_Color || '#0891B2') + ';color:#FFF">' + esc(c.Calendar_ID) + '</span></td>' +
-                '<td><strong>' + esc(c.Title) + '</strong><div class="gpn-muted" style="font-size:0.75rem">' + esc(c.Subtitle || '') + '</div></td>' +
-                '<td style="font-size:0.78rem;word-break:break-all">' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '-') + '</td>' +
-                '<td>' + esc(c.Display_Order || 10) + '</td>' +
-                '<td>' + statusBadge(c.Status) + '</td>' +
-                (isAdmin
-                  ? '<td><div class="gpn-flex">' +
-                      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnEdCal" data-id="' + esc(c.Calendar_ID) + '">Edit</button>' +
-                      '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm btnDelCal" data-id="' + esc(c.Calendar_ID) + '">🗑</button>' +
-                    '</div></td>'
-                  : '') +
-                '</tr>'
-              ).join('')
-            : '<tr><td colspan="' + (isAdmin ? 6 : 5) + '">' + empty('No connected calendars yet.') + '</td></tr>') +
-        '</tbody></table></div>' +
+        '<div class="gpn-card-header">' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.calendars, 'icon-class-schedules', 'gpn-r2-ico-sm') + ' Connected Faculty Calendars (' + cals.length + ')</h3>' +
+        '</div>' +
+        '<div class="gpn-strip-bar"><span>Tap any faculty calendar row to Edit, Copy 1-Tap Subscribe Link, or Disconnect</span></div>' +
+        (cals.length
+          ? '<div class="gpn-row-list">' +
+            cals.map((c) => {
+              const isAct = String(c.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+              const clr = c.Embed_Color || '#38BDF8';
+              return (
+                '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" style="border-left-color:' + esc(clr) + '" data-cid="' + esc(c.Calendar_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(c.Calendar_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(c.Title) + '</span>' +
+                        statusBadge(c.Status) +
+                      '</div>' +
+                      (c.Subtitle ? '<div class="gpn-row-sub">' + esc(c.Subtitle) + '</div>' : '') +
+                      '<div class="gpn-row-meta">' +
+                        '<span>Order: ' + esc(c.Display_Order || 10) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        (c.Teacher_Name ? '<span>' + esc(c.Teacher_Name) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                        '<span style="word-break:break-all">' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '-') + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+            '</div>'
+          : empty('No connected calendars yet.')) +
       '</div>';
+
+    sweepBrokenImages(el);
 
     el.querySelector('#btnCalRefresh').addEventListener('click', async () => {
       const btn = el.querySelector('#btnCalRefresh');
@@ -1318,78 +2118,148 @@
       renderCalendarsTab(el, isAdmin);
     });
 
-    el.querySelector('#btnCopyCalEmbed').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(SCHEDULE_EMBED_URL);
-        toast('Copied Blogger embed URL: ' + SCHEDULE_EMBED_URL, 'ok');
-      } catch {
-        toast('Embed URL: ' + SCHEDULE_EMBED_URL, 'info');
+    el.querySelector('#btnShareSched').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Guided Path Noida — Live Class Schedule',
+            text: "Check today's live IST class timings at Guided Path Noida & subscribe to your teacher's calendar:",
+            url: SCHEDULE_PUBLIC_URL
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
       }
+      openShareSchedulePopup();
     });
 
-    if (!isAdmin) return;
-    el.querySelector('#btnAddCal').addEventListener('click', () => openCalModal(null, admins, () => renderCalendarsTab(el, isAdmin)));
-    el.querySelectorAll('.btnEdCal').forEach((b) => {
-      b.addEventListener('click', () => {
-        const c = cals.find((x) => x.Calendar_ID === b.dataset.id);
-        if (c) openCalModal(c, admins, () => renderCalendarsTab(el, isAdmin));
-      });
+    el.querySelector('#btnCopyCalEmbed').addEventListener('click', () => {
+      copyText(SCHEDULE_EMBED_URL, 'Copied Blogger embed URL: ' + SCHEDULE_EMBED_URL);
     });
-    el.querySelectorAll('.btnDelCal').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const ok = await confirmDialog('Remove Calendar?', 'Disconnect ' + b.dataset.id + ' from live schedule?', { danger: true });
-        if (!ok) return;
-        const r = await GPN.api('offline.calendars.delete', { calendarId: b.dataset.id });
-        if (r.ok) { toast('Calendar removed.', 'ok'); renderCalendarsTab(el, isAdmin); }
-        else toast(r.error || 'Delete failed.', 'err');
-      });
+
+    const addBtn = el.querySelector('#btnAddCal');
+    if (addBtn) addBtn.addEventListener('click', () => openCalModal(null, admins, () => renderCalendarsTab(el, isAdmin)));
+
+    el.querySelectorAll('.gpn-row[data-cid]').forEach((row) => {
+      const openAct = () => {
+        const c = cals.find((x) => x.Calendar_ID === row.dataset.cid);
+        if (!c) return;
+        const gSub = buildGoogleSubscribeUrl(c.Calendar_Email_Or_ID);
+        const icsUrl = buildGoogleIcsUrl(c);
+        const html =
+          '<div class="gpn-act-summary" style="border-left-color:' + esc(c.Embed_Color || '#38BDF8') + '">' +
+            '<div class="gpn-row-head">' +
+              '<span class="gpn-row-id">' + esc(c.Calendar_ID) + '</span>' +
+              '<span class="gpn-row-title">' + esc(c.Title) + '</span>' +
+              statusBadge(c.Status) +
+            '</div>' +
+            (c.Subtitle ? '<div class="gpn-row-sub">' + esc(c.Subtitle) + '</div>' : '') +
+            '<div class="gpn-muted gpn-mt-sm" style="font-size:0.76rem;word-break:break-all">' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '-') + '</div>' +
+          '</div>' +
+          '<div class="gpn-act-grid">' +
+            (gSub ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="actCopyGSub">Copy Google Sub Link</button>' : '') +
+            (icsUrl ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actCopyIcs">Copy .ics Feed</button>' : '') +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="actEdCal">Edit Calendar</button>' : '') +
+            (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="actDelCal">Remove Calendar</button>' : '') +
+          '</div>';
+        openModal('Calendar — ' + c.Calendar_ID, html, { size: 'sm', centeredZoom: true });
+
+        const gBtn = document.getElementById('actCopyGSub');
+        if (gBtn) gBtn.addEventListener('click', () => copyText(gSub, 'Google Calendar 1-tap subscribe URL copied.'));
+        const iBtn = document.getElementById('actCopyIcs');
+        if (iBtn) iBtn.addEventListener('click', () => copyText(icsUrl, 'Public .ics link copied.'));
+        const eBtn = document.getElementById('actEdCal');
+        if (eBtn) eBtn.addEventListener('click', () => openCalModal(c, admins, () => renderCalendarsTab(el, isAdmin)));
+        const dBtn = document.getElementById('actDelCal');
+        if (dBtn) {
+          dBtn.addEventListener('click', async () => {
+            const ok = await confirmDialog('Remove Calendar?', 'Disconnect ' + c.Calendar_ID + ' from live schedule?', { danger: true });
+            if (!ok) return;
+            const r = await GPN.api('offline.calendars.delete', { calendarId: c.Calendar_ID });
+            if (r.ok) { closeModal(true); toast('Calendar removed.', 'ok'); renderCalendarsTab(el, isAdmin); }
+            else toast(r.error || 'Delete failed.', 'err');
+          });
+        }
+      };
+      row.addEventListener('click', openAct);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAct(); } });
     });
   }
 
+  /* TAB 6 PREMATURE AUTO-SAVE FIX:
+     - Zero blur / change / paste submit triggers
+     - Enter key inside inputs never auto-submits prematurely on Android soft keyboard
+     - Saves STRICTLY on explicit Save Calendar button click */
   function openCalModal(cal, admins, onSaved) {
     const isEdit = Boolean(cal);
     const c = cal || {};
     openModal(
       isEdit ? 'Edit Connected Calendar — ' + c.Calendar_ID : 'Connect Faculty Google Calendar',
-      '<form id="frmCal">' +
+      '<form id="frmCal" novalidate>' +
         '<div class="gpn-field">' +
-          '<label>Teacher / Card Display Title *</label>' +
-          '<input class="gpn-input" id="clTitle" value="' + esc(c.Title || '') + '" placeholder="e.g. Rishu Mam Classes or Dr. Abhishek Tripathi Sir Classes" required>' +
+          '<label for="clTitle">Teacher / Card Display Title *</label>' +
+          '<input class="gpn-input" id="clTitle" value="' + esc(c.Title || '') + '" placeholder="e.g. Rishu Mam Batch Timings (Live)" autocomplete="off">' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm">' +
-          '<label>Google Calendar ID (or Public .ics URL) *</label>' +
-          '<input class="gpn-input" id="clEmail" value="' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '') + '" placeholder="e.g. abc123@group.calendar.google.com or email@gmail.com" required>' +
-          '<div class="gpn-muted" style="font-size:0.74rem;margin-top:4px">Ensure "Make available to public" is checked in Google Calendar settings. Current-day IST events will go live automatically.</div>' +
+          '<label for="clEmail">Google Calendar ID (or Public .ics URL) *</label>' +
+          '<input class="gpn-input" id="clEmail" value="' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '') + '" placeholder="e.g. abc123@group.calendar.google.com" autocomplete="off">' +
+          '<div class="gpn-muted" style="font-size:0.74rem;margin-top:4px">Ensure "Make available to public" is enabled in Google Calendar settings. Nothing is saved until you tap Save Calendar below.</div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm">' +
-          '<label>Card Subtitle</label>' +
-          '<input class="gpn-input" id="clSub" value="' + esc(c.Subtitle || "Today's schedule — live from calendar") + '">' +
+          '<label for="clSub">Card Subtitle</label>' +
+          '<input class="gpn-input" id="clSub" value="' + esc(c.Subtitle || "Today's schedule — live from calendar") + '" autocomplete="off">' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Linked Faculty (Optional)</label><select class="gpn-select" id="clTid"><option value="">-- Optional --</option>' +
+          '<div class="gpn-field"><label for="clTid">Linked Faculty (Optional)</label><select class="gpn-select" id="clTid"><option value="">-- Optional --</option>' +
             admins.map((a) => '<option value="' + esc(a.Admin_ID) + '"' + (c.Teacher_ID === a.Admin_ID ? ' selected' : '') + '>' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</option>').join('') +
           '</select></div>' +
-          '<div class="gpn-field"><label>Accent Color</label><input class="gpn-input" type="color" id="clClr" value="' + esc(c.Embed_Color || '#0891B2') + '" style="height:40px;padding:4px"></div>' +
+          '<div class="gpn-field"><label for="clClr">Accent Color</label><input class="gpn-input" type="color" id="clClr" value="' + esc(c.Embed_Color || '#0891B2') + '" style="height:44px;padding:4px"></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Display Order</label><input class="gpn-input" type="number" id="clOrd" value="' + esc(c.Display_Order || 10) + '"></div>' +
-          (isEdit ? '<div class="gpn-field"><label>Status</label><select class="gpn-select" id="clSt"><option value="ACTIVE"' + (c.Status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (c.Status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></div>' : '') +
+          '<div class="gpn-field"><label for="clOrd">Display Order</label><input class="gpn-input" type="number" id="clOrd" value="' + esc(c.Display_Order || 10) + '"></div>' +
+          (isEdit ? '<div class="gpn-field"><label for="clSt">Status</label><select class="gpn-select" id="clSt"><option value="ACTIVE"' + (c.Status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (c.Status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></div>' : '') +
         '</div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveCal">' + (isEdit ? 'Save & Sync Live' : 'Submit & Go Live') + '</button>' +
+        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveCal">' + (isEdit ? 'Save Calendar Changes' : 'Save Calendar & Go Live') + '</button>' +
       '</form>',
-      { size: 'sm' }
+      { size: 'md' }
     );
 
-    document.getElementById('frmCal').addEventListener('submit', async (e) => {
+    const form = document.getElementById('frmCal');
+    const saveBtn = document.getElementById('btnSaveCal');
+
+    /* Block accidental native form submit (Enter key / paste / tablet keyboard Next) */
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
+      e.stopPropagation();
+    });
+    form.querySelectorAll('input').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inp.blur();
+        }
+      });
+    });
+
+    /* Explicit Save Calendar tap ONLY */
+    let saving = false;
+    saveBtn.addEventListener('click', async () => {
+      if (saving) return;
+      const title = document.getElementById('clTitle').value.trim();
+      const rawIdOrUrl = document.getElementById('clEmail').value.trim();
+      if (!title) { toast('Please enter a Teacher / Card Display Title.', 'warn'); return; }
+      if (!rawIdOrUrl) { toast('Please enter the Google Calendar ID or Public .ics URL.', 'warn'); return; }
+
       const tid = document.getElementById('clTid').value;
       const admObj = admins.find((a) => a.Admin_ID === tid);
-      const rawIdOrUrl = document.getElementById('clEmail').value.trim();
-      const btn = document.getElementById('btnSaveCal');
-      btn.disabled = true;
+      saving = true;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
       const r = await GPN.api('offline.calendars.save', {
         Calendar_ID: isEdit ? c.Calendar_ID : '',
-        Title: document.getElementById('clTitle').value.trim(),
+        Title: title,
         Subtitle: document.getElementById('clSub').value.trim(),
         Teacher_ID: tid,
         Teacher_Name: admObj ? admObj.Display_Name : '',
@@ -1398,7 +2268,11 @@
         Display_Order: Number(document.getElementById('clOrd').value || 10),
         Status: isEdit ? document.getElementById('clSt').value : 'ACTIVE'
       });
-      btn.disabled = false;
+
+      saving = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = isEdit ? 'Save Calendar Changes' : 'Save Calendar & Go Live';
+
       if (r.ok) {
         closeModal(true);
         if (r.data && r.data.feedError) {
@@ -1413,6 +2287,9 @@
     });
   }
 
+  /* ==========================================================================
+   * REGISTER MODULE
+   * ========================================================================== */
   window.GPN_MODULES = window.GPN_MODULES || {};
   window.GPN_MODULES['admin-offline'] = { render };
 })();
