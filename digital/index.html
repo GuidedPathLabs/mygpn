@@ -16,11 +16,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.1) -->
+  <!-- Centralized Master Locked UI System (v2026.5.4) -->
   <link rel="stylesheet" href="../assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — Sticky Rail, 3D Cards & Typography Live in assets/app.css */
+    /* Page-Scoped Helpers Only — Sticky Rail, 3D Cards, Sleek Rows & R2 Icons Live in assets/app.css */
     .dh-main {
       max-width: 1180px;
       padding-top: 2px;
@@ -74,24 +74,30 @@
       color: var(--gpn-muted);
       margin-top: 2px;
     }
+
+    .dh-stage-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--gpn-rim-soft);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .dh-stage-foot .gpn-btn {
+      width: 100%;
+    }
   </style>
 </head>
 <body id="top">
 
-  <!-- ========================================================================
-       UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (Rendered Centrally by core.js)
-       ======================================================================== -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by core.js) -->
   <div id="gpnTopbarSlot"></div>
 
-  <!-- ========================================================================
-       ZONE 1 — TOP ADMIN WIDGET ZONE & MARQUEE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneTop" class="gpn-widget-zone gpn-zone-top gpn-no-print gpn-hidden" role="region" aria-label="Top Announcements"></div>
   <div id="gpnMarqueeBar" class="gpn-marquee-bar gpn-no-print gpn-hidden" role="region" aria-label="Scrolling Announcements"></div>
 
-  <!-- ========================================================================
-       OPTION 1 DIGITAL INFO HUB STAGE (Zero Top Dead Space + Sticky Channel Strip)
-       ======================================================================== -->
+  <!-- Option 1 Digital Info Hub Stage (Zero Top Dead Space + Sticky Channel Strip) -->
   <main class="gpn-main dh-main">
 
     <div class="gpn-digital-shell">
@@ -111,19 +117,15 @@
       </section>
     </div>
 
-    <!-- ZONE 2 — MIDDLE ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN) -->
+    <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-no-print gpn-hidden" style="padding:0" role="region" aria-label="Info Hub Highlights"></div>
 
   </main>
 
-  <!-- ========================================================================
-       ZONE 3 — BOTTOM ADMIN WIDGET ZONE (STRICT EMPTY = 0px HIDDEN)
-       ======================================================================== -->
+  <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden" role="region" aria-label="Footer Widgets"></div>
 
-  <!-- ========================================================================
-       FIXED 2-LINE BOTTOM ANCHOR (ZERO LEGACY FOOTER LINKS)
-       ======================================================================== -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
   <script src="../assets/core.js"></script>
@@ -131,12 +133,18 @@
     (function () {
       'use strict';
 
-      const { esc, toast, cleanPhone10 } = GPN.ui;
+      const { esc, toast, cleanPhone10, r2Icon } = GPN.ui;
       let pages = [];
       let activeId = 'about';
       const htmlCache = {};
 
-      /* Locked Official Website Redirects for "View on Official Website ↗" */
+      const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
+      const R2_TOP = 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/';
+      const R2_PRINT_ICO = R2_BASE + 'icon-print.png';
+      const R2_WEB_ICO = R2_TOP + 'nav-website.png';
+      const R2_HOME_ICO = R2_TOP + 'nav-home.png?v=3';
+
+      /* Locked Official Website Redirects for "View on Website" */
       const OFFICIAL_WEBSITE_MAP = {
         about: GPN.URLS.WEBSITE_ABOUT || 'https://www.guidedpathnoida.in/about',
         courses: GPN.URLS.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
@@ -150,6 +158,46 @@
         'online-channels': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social',
         'online-presence': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social'
       };
+
+      /* Smart inline R2 icon normalizer for buttons inside loaded digital/*.html channels */
+      const INLINE_EMOJI_TO_R2 = [
+        { re: /^\s*(?:📞|☎️|✉️|📧)\s*/u, url: R2_BASE + 'contact-us.png?v=2', key: 'contact-us' },
+        { re: /^\s*(?:📍|🗺️?)\s*/u, url: R2_BASE + 'locate-us.png?v=2', key: 'locate-us' },
+        { re: /^\s*(?:ℹ️?|🏛️?)\s*/u, url: R2_BASE + 'about-us.png?v=2', key: 'about-us' },
+        { re: /^\s*(?:🏠)\s*/u, url: R2_HOME_ICO, key: 'nav-home' },
+        { re: /^\s*(?:🌐)\s*/u, url: R2_WEB_ICO, key: 'nav-website' },
+        { re: /^\s*(?:📚|📖)\s*/u, url: R2_BASE + 'icon-study-files.png', key: 'icon-study-files' },
+        { re: /^\s*(?:🛒)\s*/u, url: R2_BASE + 'estore-shop.png', key: 'estore-shop' },
+        { re: /^\s*(?:🏆)\s*/u, url: R2_BASE + 'icon-toppers-leaderboard.png', key: 'icon-toppers-leaderboard' },
+        { re: /^\s*(?:📅|🗓️?)\s*/u, url: R2_BASE + 'icon-class-schedules.png', key: 'icon-class-schedules' },
+        { re: /^\s*(?:🎓)\s*/u, url: R2_BASE + 'student-portal.png', key: 'student-portal' },
+        { re: /^\s*(?:👨‍👩‍👧|👪)\s*/u, url: R2_BASE + 'parent-portal.png', key: 'parent-portal' },
+        { re: /^\s*(?:💰|💳)\s*/u, url: R2_BASE + 'icon-finance.png', key: 'icon-finance' },
+        { re: /^\s*(?:🖨️?)\s*/u, url: R2_PRINT_ICO, key: 'icon-print' },
+        { re: /^\s*(?:⚠️?)\s*/u, url: R2_BASE + 'icon-error-reports.png', key: 'icon-error-reports' }
+      ];
+
+      function upgradeInlineChannelIcons(root) {
+        if (!root) return;
+        root.querySelectorAll('.gpn-btn, h2, h3, h4').forEach((el) => {
+          if (el.querySelector('img')) return;
+          /* Only inspect leading text node so child links/spans remain untouched */
+          const first = el.firstChild;
+          if (!first || first.nodeType !== 3) return;
+          const txt = first.nodeValue || '';
+          for (let i = 0; i < INLINE_EMOJI_TO_R2.length; i++) {
+            const rule = INLINE_EMOJI_TO_R2[i];
+            if (rule.re.test(txt)) {
+              first.nodeValue = txt.replace(rule.re, '');
+              const tmp = document.createElement('span');
+              tmp.innerHTML = r2Icon(rule.url, rule.key, el.classList.contains('gpn-btn') ? 'gpn-r2-ico-xs' : 'gpn-r2-ico-sm');
+              const imgNode = tmp.firstChild;
+              if (imgNode) el.insertBefore(imgNode, first);
+              break;
+            }
+          }
+        });
+      }
 
       /* 1. Mount Unified 2-Row Frameless Sticky Topbar, 3-Zone Widgets, Marquee, Footer & SW */
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
@@ -237,8 +285,8 @@
           const isAct = String(p.id || '').toLowerCase() === String(activeId || '').toLowerCase();
           html +=
             '<button type="button" class="gpn-channel-btn' + (isAct ? ' active' : '') + '" data-ch-id="' + esc(p.id) + '">' +
-            '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" data-fallback-key="' + esc(p.id) + '" loading="lazy" decoding="async">' +
-            '<span>' + esc(title) + '</span>' +
+              '<img src="' + esc(iconSrc) + '" alt="' + esc(title) + '" data-fallback-key="' + esc(p.id) + '" loading="lazy" decoding="async">' +
+              '<span>' + esc(title) + '</span>' +
             '</button>';
         });
 
@@ -343,7 +391,7 @@
               contactForm.reset();
               statusEl.className = 'gpn-alert gpn-alert-ok gpn-mt-sm';
               statusEl.innerHTML =
-                '<strong>✅ Enquiry Sent!</strong> ' +
+                '<strong>Enquiry Sent!</strong> ' +
                 esc((res.data && res.data.message) || ('Routed directly to ' + dept + '. We will respond during Office Hours (Mon–Sat 8:00 AM–10:00 PM | Sun 10:00 AM–8:00 PM).'));
               toast('Enquiry sent to ' + dept + '!', 'ok');
             } else {
@@ -353,7 +401,7 @@
               statusEl.className = 'gpn-alert gpn-alert-warn gpn-mt-sm';
               statusEl.innerHTML =
                 esc(res.error || 'Could not send directly right now.') +
-                ' <a href="' + esc(mailHref) + '" style="margin-left:6px">Open in Email App ↗</a>';
+                ' <a href="' + esc(mailHref) + '" style="margin-left:6px">Open in Email App &raquo;</a>';
             }
           });
         }
@@ -375,7 +423,7 @@
         const body =
           '<div class="hdr"><div class="hdr-left">' +
           '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
-          '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' • Sector 62, Noida</div></div>' +
+          '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' &middot; Sector 62, Noida</div></div>' +
           '</div><div class="meta">Official GPN Central HUB Declaration<br>www.GuidedPathNoida.in</div></div>' +
           article.innerHTML;
         GPN.ui.printPureWhitePdf(title + ' — Guided Path Noida', body);
@@ -424,22 +472,46 @@
           const iconSrc = resolveChannelIcon(page);
           const websiteUrl = resolveOfficialWebsiteUrl(page);
 
-          /* Uniform Sibling Buttons in Stage Header */
+          /* Uniform Sibling Buttons in Stage Header + Bottom Custom-R2 Quick Nav */
           stage.innerHTML =
             '<div class="dh-stage-head">' +
               '<div class="dh-stage-title-wrap">' +
                 '<img class="dh-stage-icon" src="' + esc(iconSrc) + '" alt="' + esc(displayTitle) + '" data-fallback-key="' + esc(page.id) + '">' +
                 '<div>' +
                   '<h1 class="gpn-card-title" style="font-size:1.14rem">' + esc(displayTitle) + '</h1>' +
-                  '<div class="dh-stage-meta">' + esc(displayGroup) + ' • Guided Path Noida</div>' +
+                  '<div class="dh-stage-meta">' + esc(displayGroup) + ' &middot; Guided Path Noida</div>' +
                 '</div>' +
               '</div>' +
               '<div class="dh-stage-actions gpn-no-print">' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnPrintChannel">🖨️ ' + (isHi ? 'प्रिंट / PDF' : 'Print / Save PDF') + '</button>' +
-                '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">🌐 ' + (isHi ? 'वेबसाइट पर देखें ↗' : 'View on Website ↗') + '</a>' +
+                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnPrintChannel">' +
+                  r2Icon(R2_PRINT_ICO, 'icon-print', 'gpn-r2-ico-xs') +
+                  '<span>' + (isHi ? 'प्रिंट / PDF' : 'Print / Save PDF') + '</span>' +
+                '</button>' +
+                '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                  r2Icon(R2_WEB_ICO, 'nav-website', 'gpn-r2-ico-xs') +
+                  '<span>' + (isHi ? 'वेबसाइट पर देखें' : 'View on Website') + '</span>' +
+                '</a>' +
               '</div>' +
             '</div>' +
-            '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>';
+            '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>' +
+            '<div class="dh-stage-foot gpn-no-print">' +
+              '<a class="gpn-btn gpn-btn-back gpn-btn-sm" href="../index.html">' +
+                r2Icon(R2_HOME_ICO, 'nav-home', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'होम' : 'App Home') + '</span>' +
+              '</a>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../schedule.html">' +
+                r2Icon(R2_BASE + 'icon-class-schedules.png', 'icon-class-schedules', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'लाइव शेड्यूल' : 'Live Schedule') + '</span>' +
+              '</a>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">' +
+                r2Icon(R2_BASE + 'contact-us.png?v=2', 'contact-us', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'संपर्क करें' : 'Contact Us') + '</span>' +
+              '</a>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate">' +
+                r2Icon(R2_BASE + 'locate-us.png?v=2', 'locate-us', 'gpn-r2-ico-xs') +
+                '<span>' + (isHi ? 'लोकेशन' : 'Locate Us') + '</span>' +
+              '</a>' +
+            '</div>';
 
           const printBtn = document.getElementById('btnPrintChannel');
           if (printBtn) {
@@ -468,6 +540,7 @@
           }
 
           wireChannelInteractiveElements(stage);
+          upgradeInlineChannelIcons(articleEl);
           GPN.ui.sweepBrokenImages(stage);
           applyArticleLang();
           if (typeof GPN.syncTopbarHeightVar === 'function') GPN.syncTopbarHeightVar();
