@@ -1,14 +1,27 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.3 — PWA Back-to-Exit Guard)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Drawer Dedupe, Back-Guard Fix & R2 Icons)
  * File: gpn-hub/assets/core.js
  *
- * UPDATES v2026.5.3:
- * - Added Section 17: Global PWA & Mobile Back-Button Exit Confirmation Guard
- *   (closes open popovers/modals/drawers first, protects active Online Exams,
- *   preserves normal hash navigation, and prompts "Exit GPN Central HUB?" with
- *   Stay Here / App Home / Exit App so accidental Back taps never drop users out)
- * - Preserves all v2026.5.2 Option A Topbar, 3-Zone Widgets, 0ms Bundle Cache,
- *   iOS/Android Install Bar, R2 cache-busting, and diagonal arrow guard.
+ * UPDATES v2026.5.4:
+ * - Fixed Section 17 (GPN.backGuard):
+ *   1) Arms sentinel immediately on init() AND binds Chromium user-activation
+ *      on the very first touch/pointerdown/keydown (not only after visiting a
+ *      second page).
+ *   2) Fixed "Exit App" button doing nothing at history index 0 in standalone
+ *      Android PWA: tries history.back() + window.close(), and if Android WebAPK
+ *      blocks JS-initiated exit at stack bottom, keeps sentinel disarmed for 5s
+ *      and prompts "Press Back once more to close GPN Central HUB" so the next
+ *      hardware Back tap closes the app cleanly.
+ * - Expanded URLS & SVG_META with full verified 44+ Custom R2 Icon & 3D Badge
+ *   Registry (including newly uploaded icon-batches, icon-attendance,
+ *   icon-monthly-tests, icon-study-files, icon-share, icon-offline-board,
+ *   icon-online-board); added GPN.ui.r2Icon() helper.
+ * - Replaced generic emojis in Footer Report button, Slide-Out Drawer, Legacy
+ *   Topbar Home button, Profile Modal, Report Modal, and Exit Guard popup with
+ *   custom R2 PNGs (fallback SVG only if R2 PNG fails).
+ * - Extended PRESS_SELECTOR to include .gpn-row.is-clickable, .board-btn,
+ *   .dh-dept-card, .gpn-report-link, .gpn-launcher-card while preserving 100%
+ *   of Homepage 4 Portal/Resources card & YouTube bar press physics.
  *
  * ARCHITECTURE & MAINTENANCE MAP:
  * 01. Live VPS Backend Endpoint (api.guidedpathnoida.in), Official URLs & R2
@@ -39,7 +52,7 @@
    * ========================================================================== */
   const API_URL = 'https://api.guidedpathnoida.in/api';
 
-  const VERSION = '2026.5.3';
+  const VERSION = '2026.5.5';
 
   const URLS = {
     WEBSITE: 'https://www.guidedpathnoida.in',
@@ -58,6 +71,8 @@
     WEBSITE_REFUNDS: 'https://www.guidedpathnoida.in/refunds',
 
     RESOURCES_HUB: 'https://my.guidedpathnoida.in/resources.html',
+    SCHEDULE_PAGE: 'https://my.guidedpathnoida.in/schedule.html',
+    LEADERBOARD_PAGE: 'https://my.guidedpathnoida.in/leaderboard.html',
     YOUTUBE: 'https://youtube.com/@GPNPathshala',
     PORTAL: 'https://my.guidedpathnoida.in/',
     DIGITAL_HUB: 'https://my.guidedpathnoida.in/digital/',
@@ -87,14 +102,48 @@
     LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
     ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/',
     TOPBAR_ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/',
+    BADGE_ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/app-badges/',
     SOCIAL_ICON_BASE: 'https://assets.guidedpathnoida.in/social/',
+
+    /* Top Bar Icons (app-top-bar-icons/) */
     NAV_HELP: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-help.png',
     NAV_WEBSITE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png',
     NAV_HOME: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3',
+
+    /* Core Hub, Portal, Info & Command Icons (gpn-big-merge/) */
     NAV_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2',
     NAV_CONTACT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2',
     NAV_LOCATE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2',
     NAV_INSTALL: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/instal.png?v=2',
+    ICON_STUDENT_PORTAL: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png',
+    ICON_PARENT_PORTAL: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png',
+    ICON_ESTORE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png',
+    ICON_ADMIN_STAFF: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png',
+    ICON_SUPER_ADMIN: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-super-admin.png',
+    ICON_ACADEMIC_HEAD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-academic-head.png',
+    ICON_ADMISSION_FORM: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png',
+    ICON_CLASS_SCHEDULES: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png',
+    ICON_ERROR_REPORTS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-error-reports.png',
+    ICON_FINANCE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png',
+    ICON_PROFILE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png',
+    ICON_TOPPERS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png',
+    ICON_BATCHES: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png',
+    ICON_ATTENDANCE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-attendance.png',
+    ICON_MONTHLY_TESTS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-monthly-tests.png',
+    ICON_STUDY_FILES: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-study-files.png',
+    ICON_SHARE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-share.png',
+    ICON_OFFLINE_BOARD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-offline-board.png',
+    ICON_ONLINE_BOARD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png',
+    ICON_LOGOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-logout.png',
+    ICON_INFO_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png',
+    ICON_INFO_CHANNELS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png',
+    ICON_INFO_CONTACT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-contact.png',
+    ICON_INFO_DISCLAIMER: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-disclaimer.png',
+    ICON_INFO_EXAM_RULES: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png',
+    ICON_INFO_FEES: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png',
+    ICON_INFO_PRIVACY: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png',
+    ICON_INFO_REFUNDS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png',
+
     PHOTO_ADMIN: 'https://assets.guidedpathnoida.in/admin/admin.webp',
     PHOTO_ACADEMIC_HEAD: 'https://assets.guidedpathnoida.in/admin/academic_head.webp',
     ESTORE_DEFAULT_IMG: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-default.png',
@@ -304,7 +353,7 @@
           homeBtn.className = 'gpn-btn gpn-btn-special gpn-btn-sm';
           homeBtn.href = targetHome;
           homeBtn.title = 'Back to GPN App Home';
-          homeBtn.innerHTML = '🏠 <span class="gpn-hide-xs">Home</span>';
+          homeBtn.innerHTML = r2Icon(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + ' <span class="gpn-hide-xs">Home</span>';
           actions.insertBefore(homeBtn, actions.firstChild);
         }
       }
@@ -312,7 +361,7 @@
   }
 
   /* ==========================================================================
-   * 04. RACE-PROOF VECTOR SVG FALLBACKS (Zero Broken Thumbnails Anywhere)
+   * 04. RACE-PROOF VECTOR SVG FALLBACKS (Fallback ONLY if Custom R2 PNG Missing)
    * ========================================================================== */
   const SVG_META = {
     student: { bg: '#0E7490', fg: '#FBBF24', label: 'ST' },
@@ -326,6 +375,26 @@
     admin: { bg: '#1E3A5F', fg: '#FBBF24', label: 'AD' },
     'admin-staff': { bg: '#1E3A5F', fg: '#FBBF24', label: 'AD' },
     academic_head: { bg: '#1E3A5F', fg: '#67E8F9', label: 'AH' },
+    'icon-academic-head': { bg: '#1E3A5F', fg: '#67E8F9', label: 'AH' },
+    'icon-super-admin': { bg: '#1E3A5F', fg: '#FBBF24', label: 'SA' },
+    'icon-admission-form': { bg: '#0E7490', fg: '#FDE047', label: 'ADM' },
+    'icon-class-schedules': { bg: '#0E4A6F', fg: '#67E8F9', label: 'CAL' },
+    'icon-error-reports': { bg: '#7F1D1D', fg: '#FCA5A5', label: '!' },
+    'icon-finance': { bg: '#065F46', fg: '#FBBF24', label: '₹' },
+    'icon-profile': { bg: '#0E4A6F', fg: '#67E8F9', label: 'ME' },
+    'icon-toppers-leaderboard': { bg: '#92400E', fg: '#FDE047', label: 'TOP' },
+    'icon-batches': { bg: '#0E4A6F', fg: '#67E8F9', label: 'BAT' },
+    'icon-attendance': { bg: '#065F46', fg: '#6EE7B7', label: 'ATT' },
+    'icon-monthly-tests': { bg: '#1E3A5F', fg: '#FBBF24', label: 'TST' },
+    'icon-study-files': { bg: '#0369A1', fg: '#BAE6FD', label: 'PDF' },
+    'icon-share': { bg: '#0E4A6F', fg: '#FBBF24', label: 'SHR' },
+    'icon-offline-board': { bg: '#0E4A6F', fg: '#FBBF24', label: 'OFF' },
+    'icon-online-board': { bg: '#0369A1', fg: '#67E8F9', label: 'ONL' },
+    'icon-logout': { bg: '#7F1D1D', fg: '#FCA5A5', label: 'OUT' },
+    'podium-rank-1': { bg: '#92400E', fg: '#FDE047', label: '#1' },
+    'podium-rank-2': { bg: '#334155', fg: '#F8FAFC', label: '#2' },
+    'podium-rank-3': { bg: '#7C2D12', fg: '#FDBA74', label: '#3' },
+    'badge-faculty-star': { bg: '#1E3A5F', fg: '#FBBF24', label: '★' },
     'nav-help': { bg: '#0E4A6F', fg: '#67E8F9', label: '?' },
     'nav-website': { bg: '#0E4A6F', fg: '#67E8F9', label: 'WEB' },
     'nav-home': { bg: '#163056', fg: '#FBBF24', label: 'HM' },
@@ -445,10 +514,15 @@
       ' onerror="this.onerror=null;this.dataset.gpnFbApplied=\'1\';this.src=\'' + fb + '\'">';
   }
 
+  function r2Icon(url, fallbackKey, sizeCls, alt) {
+    const cls = 'gpn-r2-ico ' + (sizeCls || 'gpn-r2-ico-sm');
+    return imgWithFallback(url, fallbackKey || 'logo', alt || '', cls);
+  }
+
   /* ==========================================================================
    * 05. BILINGUAL EN | हिन्दी DICTIONARY & 12 ARROW-LIST HELP TOPICS (»)
-   * Permanent Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM
-   * Strictly ZERO personal staff phone numbers or IDs in public Help popups.
+   *     Permanent Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM
+   *     Strictly ZERO personal staff phone numbers or IDs in public Help popups.
    * ========================================================================== */
   const I18N_DICT = {
     en: {
@@ -673,14 +747,14 @@
         titleHi: 'GPN Central HUB का उपयोग कैसे करें',
         en: [
           'Open ' + hLink('login.html?role=student', 'Student Portal') + ' or ' + hLink('login.html?role=parent', 'Parent Portal') + ' for classes, attendance, live schedules, online exams, reports, and GPN Center Fees.',
-          'Browse free CBSE/NCERT chapter notes and grammar guides in ' + hLink('resources.html', 'Resources Hub') + ', explore ' + hLink('digital/#courses', 'Courses & Fee Structure') + ', or shop booklets and test packs in ' + hLink('estore.html', 'GPN E-Store') + '.',
+          'Browse free CBSE/NCERT chapter notes and grammar guides in ' + hLink('resources.html', 'Resources Hub') + ', explore ' + hLink('digital/#courses', 'Courses & Fee Structure') + ', check ' + hLink('schedule.html', 'Live Class Schedule') + ', or shop booklets and test packs in ' + hLink('estore.html', 'GPN E-Store') + '.',
           'Install GPN Central HUB on your home screen for a fast full-screen app experience — tap Install App on Android/Desktop, or Share (□↑) → More → Add to Home Screen on iPhone/iPad.',
           'Office Hours (Sector 62, Noida): Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM. Need directions? Open ' + hLink('digital/#locate', 'Locate Us') + ' or ' + hLink('digital/#contact', 'Contact Us') + '.',
           'Switch seamlessly between English and हिन्दी anytime using the top bar toggle.'
         ],
         hi: [
           'क्लास, उपस्थिति, लाइव टाइमटेबल, ऑनलाइन टेस्ट, रिपोर्ट और GPN Center Fees के लिए ' + hLink('login.html?role=student', 'Student Portal') + ' या ' + hLink('login.html?role=parent', 'Parent Portal') + ' खोलें।',
-          hLink('resources.html', 'Resources Hub') + ' में निःशुल्क NCERT नोट्स व व्याकरण पढ़ें, ' + hLink('digital/#courses', 'कोर्स व फीस विवरण') + ' देखें, या ' + hLink('estore.html', 'GPN E-Store') + ' से बुकलेट व टेस्ट पैक लें।',
+          hLink('resources.html', 'Resources Hub') + ' में निःशुल्क NCERT नोट्स व व्याकरण पढ़ें, ' + hLink('digital/#courses', 'कोर्स व फीस विवरण') + ' या ' + hLink('schedule.html', 'लाइव शेड्यूल') + ' देखें, या ' + hLink('estore.html', 'GPN E-Store') + ' से बुकलेट व टेस्ट पैक लें।',
           'फुल-स्क्रीन ऐप अनुभव के लिए Android/Desktop पर Install App दबाएं, या iPhone/iPad पर Share (□↑) → More → Add to Home Screen चुनें।',
           'कार्यालय समय (सेक्टर 62, नोएडा): सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00। अधिक जानकारी के लिए ' + hLink('digital/#contact', 'संपर्क करें') + ' या ' + hLink('digital/#locate', 'लोकेशन') + ' देखें।',
           'ऊपर दिए गए EN | हिन्दी बटन से कभी भी भाषा बदलें।'
@@ -782,14 +856,14 @@
         titleEn: 'Two Independent Merit Leaderboards',
         titleHi: 'दो स्वतंत्र मेरिट लीडरबोर्ड',
         en: [
-          '<strong>Offline Center Board:</strong> Ranks Sector 62 center students purely on Monthly 5-Test percentages.',
+          '<strong>Offline Center Board:</strong> Ranks Sector 62 center students purely on Monthly 5-Test percentages with live 3D Achievement Badges.',
           '<strong>Online Exams Board:</strong> Ranks online students who complete at least the minimum qualifying tests.',
-          'Dense ranking applies on ties (1, 1, 2) and zero phone numbers, IDs, or private details are ever displayed.'
+          'Dense ranking applies on ties (1, 1, 2) — badges never distort mark ranks, and zero phone numbers, IDs, or private details are ever displayed.'
         ],
         hi: [
-          '<strong>ऑफ़लाइन सेंटर बोर्ड:</strong> सेक्टर 62 केंद्र के छात्रों की रैंकिंग शुद्ध मासिक 5-टेस्ट प्रतिशत पर आधारित है।',
+          '<strong>ऑफ़लाइन सेंटर बोर्ड:</strong> सेक्टर 62 केंद्र के छात्रों की रैंकिंग शुद्ध मासिक 5-टेस्ट प्रतिशत पर आधारित है और 3D बैज अलग से प्रदर्शित होते हैं।',
           '<strong>ऑनलाइन परीक्षा बोर्ड:</strong> न्यूनतम ऑनलाइन टेस्ट पूरे करने वाले छात्रों की शुद्ध मेरिट प्रदर्शित होती है।',
-          'समान अंकों पर समान रैंक (1, 1, 2) मिलती है और कोई निजी जानकारी प्रदर्शित नहीं होती।'
+          'समान अंकों पर समान रैंक (1, 1, 2) मिलती है, बैज रैंक नहीं बदलते और कोई निजी जानकारी प्रदर्शित नहीं होती।'
         ]
       },
       'digital-hub': {
@@ -908,8 +982,8 @@
   function renderLangSwitchHtml() {
     return (
       '<div class="gpn-lang-switch" role="group" aria-label="Language">' +
-        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'en' ? 'active' : '') + '" data-lang="en">EN</button>' +
-        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'hi' ? 'active' : '') + '" data-lang="hi">हिन्दी</button>' +
+      '<button type="button" class="gpn-lang-btn ' + (currentLang === 'en' ? 'active' : '') + '" data-lang="en">EN</button>' +
+      '<button type="button" class="gpn-lang-btn ' + (currentLang === 'hi' ? 'active' : '') + '" data-lang="hi">हिन्दी</button>' +
       '</div>'
     );
   }
@@ -1234,8 +1308,8 @@
           '</div>' +
         '</div>' +
         '<div class="dh-faculty-creds">' +
-          '<span class="gpn-badge gpn-badge-info">🎓 ' + esc(prof.qualification) + '</span>' +
-          '<span class="gpn-badge gpn-badge-ok">🏆 ' + esc(exp) + '</span>' +
+          '<span class="gpn-badge gpn-badge-info">' + esc(prof.qualification) + '</span>' +
+          '<span class="gpn-badge gpn-badge-ok">' + esc(exp) + '</span>' +
         '</div>' +
         '<p style="margin:0 0 12px;font-size:0.86rem;line-height:1.58;color:var(--gpn-text)">' + esc(intro) + '</p>' +
         '<div class="gpn-flex" style="justify-content:space-between">' +
@@ -1271,11 +1345,12 @@
 
     const sizeCls = opts.size === 'lg' ? ' gpn-modal-lg' : opts.size === 'sm' ? ' gpn-modal-sm' : '';
     const footHtml = opts.footerHtml ? '<div class="gpn-modal-foot">' + opts.footerHtml + '</div>' : '';
+    const titleHtml = opts.titleHtml ? opts.titleHtml : esc(title);
 
     bd.innerHTML =
       '<div class="gpn-modal' + sizeCls + '" role="dialog" aria-modal="true">' +
         '<div class="gpn-modal-head">' +
-          '<h3 class="gpn-card-title">' + esc(title) + '</h3>' +
+          '<h3 class="gpn-card-title">' + titleHtml + '</h3>' +
           (opts.locked ? '' : '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnModalCloseBtn" aria-label="Close">✕</button>') +
         '</div>' +
         '<div class="gpn-modal-body" id="gpnModalBody">' + bodyHtml + '</div>' +
@@ -1283,6 +1358,7 @@
       '</div>';
 
     document.body.appendChild(bd);
+    sweepBrokenImages(bd);
     syncBodyScrollLock();
 
     if (!opts.locked) {
@@ -1362,7 +1438,7 @@
     const items = isHi ? (topic.hi || topic.en) : topic.en;
     const html =
       '<ul class="gpn-arrow-list" style="font-size:0.88rem">' +
-        items.map((line) => '<li>' + line + '</li>').join('') +
+      items.map((line) => '<li>' + line + '</li>').join('') +
       '</ul>' +
       '<div class="gpn-policy-inline gpn-mt" style="padding-top:11px;border-top:1px solid rgba(56,189,248,0.2)">' +
         '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a>' +
@@ -1375,7 +1451,8 @@
         '<span>•</span>' +
         '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + esc(URLS.WEBSITE_LABEL) + '</a>' +
       '</div>';
-    const bd = openModal('💡 ' + title, html, {
+    const bd = openModal(title, html, {
+      titleHtml: r2Icon(URLS.NAV_HELP, 'nav-help', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span>',
       size: 'sm',
       centeredZoom: true,
       footerHtml: '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'बंद करें' : 'Got It') + '</button>'
@@ -1533,7 +1610,7 @@
 
   /* ==========================================================================
    * 09. CORS-SAFE VPS API CLIENT & 0ms PUBLIC BUNDLE CACHE
-   * LOCKED RULE: STRICT ZERO HARDCODED FALLBACK CONTENT (EMPTY = 0px HIDDEN)
+   *     LOCKED RULE: STRICT ZERO HARDCODED FALLBACK CONTENT (EMPTY = 0px HIDDEN)
    * ========================================================================== */
   async function api(action, payload, opts) {
     opts = opts || {};
@@ -1658,10 +1735,10 @@
 
   /* ==========================================================================
    * 10. UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR ENGINE
-   * - Row 1: Circular GPN Logo + Brand Title (Left) & Help Icon (Right)
-   * - Row 2: [EN | हिन्दी] + 5 Frameless 3D Icons + Visible Labels on ALL Screens
-   * - Live --gpn-topbar-h via ResizeObserver (Zero Sticky Sub-Nav Overlap)
-   * - Clean Long Sticky Install Bar with custom instal.png
+   *     - Row 1: Circular GPN Logo + Brand Title (Left) & Help Icon (Right)
+   *     - Row 2: [EN | हिन्दी] + 5 Frameless 3D Icons + Visible Labels on ALL Screens
+   *     - Live --gpn-topbar-h via ResizeObserver (Zero Sticky Sub-Nav Overlap)
+   *     - Clean Long Sticky Install Bar with custom instal.png
    * ========================================================================== */
   let _topbarResizeObserver = null;
 
@@ -2154,15 +2231,17 @@
       '<div class="gpn-fixed-footer-anchor">' +
         (showReport
           ? '<div class="gpn-report-strip">' +
-              '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">⚠ <span data-i18n="menu_report">' +
-                esc(t('menu_report', 'Having trouble? Report an issue')) +
-              '</span></button>' +
+              '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">' +
+                r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-xs') +
+                '<span data-i18n="menu_report">' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</span>' +
+              '</button>' +
             '</div>'
           : '') +
         '<div class="gpn-serving-line">' +
           '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">Guided Path Noida</a>, serving since 2019' +
         '</div>' +
       '</div>';
+    sweepBrokenImages(el);
   }
 
   function initFooter(targetId, opts) {
@@ -2358,16 +2437,16 @@
     opts = opts || {};
     return (
       '<div class="gpn-field' + (opts.mt ? ' gpn-mt' : '') + '">' +
-        '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
-        '<div class="gpn-pw-wrap">' +
-          '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
-            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
-            (opts.required !== false ? ' required' : '') +
-            (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
-            (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
-          '>' +
-          '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">👁</button>' +
-        '</div>' +
+      '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
+      '<div class="gpn-pw-wrap">' +
+      '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
+      (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+      (opts.required !== false ? ' required' : '') +
+      (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
+      (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
+      '>' +
+      '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">👁</button>' +
+      '</div>' +
       '</div>'
     );
   }
@@ -2384,14 +2463,14 @@
     const html =
       note +
       '<form id="gpnChangePwForm">' +
-        (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
-        pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
-        pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-        '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-        '<div class="gpn-flex gpn-mt">' +
-          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-          (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
-        '</div>' +
+      (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
+      pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
+      pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+      '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+      '<div class="gpn-flex gpn-mt">' +
+      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+      (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
+      '</div>' +
       '</form>';
 
     openModal(forced ? 'Set New Password Required' : 'Change Password', html, { locked: Boolean(forced), size: 'sm' });
@@ -2451,60 +2530,64 @@
 
     const contactFields =
       '<div class="gpn-alert" style="margin-bottom:12px">' +
-        '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') • ' + statusBadge(role) +
-        (user.className ? ' • <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
+      '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') • ' + statusBadge(role) +
+      (user.className ? ' • <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
       '</div>' +
       (isStudent
         ? '<p class="gpn-muted" style="margin-top:0">You can update your own Student Email. Parent Mobile stays protected and can be changed only via the Parent Portal or GPN Admin.</p>'
         : '') +
       '<form id="gpnProfContactForm">' +
-        (isCustomer || isStaff
-          ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
-          : '') +
-        (isCustomer
-          ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
-              classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
-            '</select></div>'
-          : '') +
-        '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
-          '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
-        ((isParent || isCustomer || isStaff)
-          ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
-            '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
-          : '') +
-        (isParent && !isGoogle
-          ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
-          : '') +
-        '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-        '<div class="gpn-flex gpn-mt">' +
-          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
-        '</div>' +
+      (isCustomer || isStaff
+        ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
+        : '') +
+      (isCustomer
+        ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
+          classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
+          '</select></div>'
+        : '') +
+      '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
+      '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
+      ((isParent || isCustomer || isStaff)
+        ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
+          '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
+        : '') +
+      (isParent && !isGoogle
+        ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
+        : '') +
+      '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+      '<div class="gpn-flex gpn-mt">' +
+      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
+      '</div>' +
       '</form>';
 
     const pwNoCurrent = isGoogle || user.hasDirectPassword === false;
     const pwPanel =
       '<form id="gpnProfPwForm">' +
-        (pwNoCurrent
-          ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
-          : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
-        pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
-        pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-        '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-        '<div class="gpn-flex gpn-mt">' +
-          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-        '</div>' +
+      (pwNoCurrent
+        ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
+        : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
+      pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
+      pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+      '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+      '<div class="gpn-flex gpn-mt">' +
+      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+      '</div>' +
       '</form>';
 
     const body =
       '<div class="gpn-tabs">' +
-        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">👤 ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
-        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">🔑 ' + esc(t('tab_password', 'Change Password')) + '</button>' +
-        helpIcon('profile') +
+      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
+      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">' + r2Icon(URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_password', 'Change Password')) + '</button>' +
+      helpIcon('profile') +
       '</div>' +
       '<div id="gpnProfTabContact" class="' + (activeTab === 'contact' ? '' : 'gpn-hidden') + '">' + contactFields + '</div>' +
       '<div id="gpnProfTabPassword" class="' + (activeTab === 'password' ? '' : 'gpn-hidden') + '">' + pwPanel + '</div>';
 
-    openModal('👤 ' + t('profile_title', 'My Profile & Security'), body, { size: 'sm' });
+    const titleText = t('profile_title', 'My Profile & Security');
+    openModal(titleText, body, {
+      titleHtml: r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(titleText) + '</span>',
+      size: 'sm'
+    });
 
     document.querySelectorAll('[data-proftab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2614,12 +2697,17 @@
     const html =
       '<p class="gpn-muted" style="margin-top:0">Facing a display issue, wrong data, or broken button? Send a quick note directly to Guided Path Noida support.</p>' +
       '<form id="gpnErrRepForm">' +
-        '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
-        '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
+      '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
+      '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
       '</form>';
 
-    openModal('⚠ ' + t('report_issue_title', 'Report an Issue'), html, { size: 'sm', centeredZoom: true });
+    const titleText = t('report_issue_title', 'Report an Issue');
+    openModal(titleText, html, {
+      titleHtml: r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-sm') + '<span>' + esc(titleText) + '</span>',
+      size: 'sm',
+      centeredZoom: true
+    });
 
     document.getElementById('gpnErrRepForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2646,6 +2734,13 @@
     });
   }
 
+  function renderAppShellIcon(it) {
+    if (it && it.iconUrl) {
+      return r2Icon(it.iconUrl, it.fallbackKey || it.id || 'logo', 'gpn-r2-ico-sm');
+    }
+    return '<span>' + esc((it && it.icon) || '•') + '</span>';
+  }
+
   function renderAppShell(cfg) {
     cfg = cfg || {};
     const user = cfg.user || auth.getUser() || {};
@@ -2667,13 +2762,13 @@
         if (it.href) {
           railHtml +=
             '<a class="gpn-nav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-              '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
+            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
             '</a>';
         } else {
           railHtml +=
             '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(it.id) + '">' +
-              '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
-              (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+            (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
             '</button>';
         }
       });
@@ -2683,17 +2778,18 @@
           if (ex.href) {
             railHtml +=
               '<a class="gpn-nav-btn" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-                '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</a>';
           } else if (ex.id) {
             railHtml +=
               '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(ex.id) + '">' +
-                '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</button>';
           }
         });
       }
       railEl.innerHTML = railHtml;
+      sweepBrokenImages(railEl);
     }
 
     const bottomItems = Array.isArray(cfg.bottomItems) && cfg.bottomItems.length
@@ -2706,19 +2802,22 @@
     bnav.setAttribute('aria-label', 'App Navigation');
 
     let bHtml = bottomItems.map((it) => {
+      const icoHtml = it.iconUrl
+        ? r2Icon(it.iconUrl, it.fallbackKey || it.id || 'logo', 'gpn-r2-ico-sm')
+        : '<span class="gpn-bnav-ico">' + esc(it.icon || '•') + '</span>';
       if (it.href) {
         return (
           '<a class="gpn-bnav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-            '<span class="gpn-bnav-ico">' + esc(it.icon || '•') + '</span>' +
-            '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+          icoHtml +
+          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
           '</a>'
         );
       }
       return (
         '<button type="button" class="gpn-bnav-btn" data-shell-id="' + esc(it.id) + '">' +
-          '<span class="gpn-bnav-ico">' + esc(it.icon || '•') + '</span>' +
-          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
-          (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+        icoHtml +
+        '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+        (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
         '</button>'
       );
     }).join('');
@@ -2726,11 +2825,12 @@
     const fifthLabel = cfg.moreLabel || t('nav_menu', 'Menu');
     bHtml +=
       '<button type="button" class="gpn-bnav-btn" id="gpnOpenMenuBtn">' +
-        '<span class="gpn-bnav-ico">☰</span>' +
-        '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
+      '<span class="gpn-bnav-ico">☰</span>' +
+      '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
       '</button>';
     bnav.innerHTML = bHtml;
     document.body.appendChild(bnav);
+    sweepBrokenImages(bnav);
 
     const backdrop = document.createElement('div');
     backdrop.id = 'gpnDrawerBackdrop';
@@ -2748,7 +2848,7 @@
     if (overflowItems.length) {
       dItemsHtml += overflowItems.map((it) =>
         '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(it.id) + '">' +
-          '<span>' + esc(it.icon || '•') + '</span><span>' + esc(it.label) + '</span>' +
+        renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
         '</button>'
       ).join('');
       dItemsHtml += '<hr class="gpn-divider">';
@@ -2758,37 +2858,58 @@
       if (ex.href) {
         dItemsHtml +=
           '<a class="gpn-drawer-item" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-            '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</a>';
       } else if (ex.id) {
         dItemsHtml +=
           '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(ex.id) + '">' +
-            '<span>' + esc(ex.icon || '•') + '</span><span>' + esc(ex.label) + '</span>' +
+          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</button>';
       }
     });
 
-    const hasHomeExtra = drawerExtras.some((ex) => ex && ex.href && String(ex.href).indexOf('index.html') >= 0 && String(ex.href).indexOf('digital') < 0);
+    const existingNavPool = items.concat(drawerExtras).filter(Boolean);
+    const hasDrawerMatch = (hrefNeedle, idSet, labelNeedle) => existingNavPool.some((ex) => {
+      const h = String(ex.href || '').toLowerCase();
+      const id = String(ex.id || '').toLowerCase();
+      const lbl = String(ex.label || '').toLowerCase();
+      if (hrefNeedle && h.indexOf(hrefNeedle) >= 0 && (hrefNeedle !== 'index.html' || h.indexOf('digital') < 0)) return true;
+      if (idSet && idSet.includes(id)) return true;
+      if (labelNeedle && lbl.indexOf(labelNeedle) >= 0) return true;
+      return false;
+    });
+    const hasHomeExtra = hasDrawerMatch('index.html', [], '');
+    const hasResourcesExtra = hasDrawerMatch('resources.html', ['hubs', 'resources'], 'resources hub');
+    const hasScheduleExtra = hasDrawerMatch('schedule.html', ['schedule'], 'class schedule');
+    const hasDigitalExtra = hasDrawerMatch('digital/', ['digital'], 'rules & info');
+
     dItemsHtml +=
       (!hasHomeExtra
-        ? '<a class="gpn-drawer-item" href="' + esc(homeHref()) + '">🏠 ' + esc(t('nav_home', 'App Home')) + '</a>'
+        ? '<a class="gpn-drawer-item" href="' + esc(homeHref()) + '">' + r2Icon(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-sm') + '<span>' + esc(t('nav_home', 'App Home')) + '</span></a>'
         : '') +
-      '<a class="gpn-drawer-item" href="' + esc(resolvePage('resources.html')) + '">📚 ' + esc(t('menu_hubs', 'Resources Hub')) + '</a>' +
-      '<a class="gpn-drawer-item" href="' + esc(resolvePage('digital/index.html')) + '">🏛️ ' + esc(t('menu_digital', 'Rules & Info Hub')) + '</a>' +
-      '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">🌐 ' + esc(URLS.WEBSITE_LABEL) + '</a>' +
+      (!hasResourcesExtra
+        ? '<a class="gpn-drawer-item" href="' + esc(resolvePage('resources.html')) + '">' + r2Icon(URLS.ICON_STUDY_FILES, 'icon-study-files', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_hubs', 'Resources Hub')) + '</span></a>'
+        : '') +
+      (!hasScheduleExtra
+        ? '<a class="gpn-drawer-item" href="' + esc(resolvePage('schedule.html')) + '">' + r2Icon(URLS.ICON_CLASS_SCHEDULES, 'icon-class-schedules', 'gpn-r2-ico-sm') + '<span>Live Class Schedule</span></a>'
+        : '') +
+      (!hasDigitalExtra
+        ? '<a class="gpn-drawer-item" href="' + esc(resolvePage('digital/index.html')) + '">' + r2Icon(URLS.ICON_INFO_ABOUT, 'info-about', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_digital', 'Rules & Info Hub')) + '</span></a>'
+        : '') +
+      '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + r2Icon(URLS.NAV_WEBSITE, 'nav-website', 'gpn-r2-ico-sm') + '<span>' + esc(URLS.WEBSITE_LABEL) + '</span></a>' +
       (user && user.userId
-        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">👤 ' + esc(t('menu_profile', 'My Profile & Password')) + '</button>'
+        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_profile', 'My Profile & Password')) + '</span></button>'
         : '') +
       '<div class="gpn-between" style="padding:6px 2px">' +
         '<span class="gpn-muted" style="font-weight:600">Language / भाषा</span>' +
         renderLangSwitchHtml() +
       '</div>' +
-      '<button type="button" class="gpn-drawer-item" id="gpnDrawerHelpBtn">💡 ' + esc(t('menu_help', 'Quick Help Guide')) + '</button>' +
+      '<button type="button" class="gpn-drawer-item" id="gpnDrawerHelpBtn">' + r2Icon(URLS.NAV_HELP, 'nav-help', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_help', 'Quick Help Guide')) + '</span></button>' +
       (!isStaff
-        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerReportBtn">⚠ ' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</button>'
+        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerReportBtn">' + r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</span></button>'
         : '') +
       (user && user.userId
-        ? '<button type="button" class="gpn-drawer-item danger" id="gpnDrawerLogoutBtn">🚪 ' + esc(t('logout', 'Logout')) + '</button>'
+        ? '<button type="button" class="gpn-drawer-item danger" id="gpnDrawerLogoutBtn">' + r2Icon(URLS.ICON_LOGOUT, 'icon-logout', 'gpn-r2-ico-sm') + '<span>' + esc(t('logout', 'Logout')) + '</span></button>'
         : '');
 
     drawer.innerHTML =
@@ -2942,8 +3063,8 @@
       '<title>' + esc(title || 'Guided Path Noida Document') + '</title>' +
       '<style>' + css + (opts.extraCss || '') + '</style></head><body>' +
       '<div class="no-print">' +
-        '<button class="pbtn pbtn-main" onclick="window.print()">🖨️ Print / Save as PDF</button>' +
-        '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
+      '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
+      '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
       '</div>' +
       '<div class="wrap">' + bodyHtml + '</div>' +
       '</body></html>'
@@ -3002,16 +3123,16 @@
 
     return (
       '<div style="width:100%;overflow:hidden">' +
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
-          grid +
-          '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
-          (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
-          dots + xLabels +
-        '</svg>' +
-        '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
-          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
-          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
-        '</div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
+      grid +
+      '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
+      (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
+      dots + xLabels +
+      '</svg>' +
+      '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
+      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
+      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
+      '</div>' +
       '</div>'
     );
   }
@@ -3071,22 +3192,27 @@
 
   function openIosInstallGuideModal() {
     const isHi = currentLang === 'hi';
-    const title = isHi ? '📲 GPN Central HUB ऐप इंस्टॉल करें' : '📲 Install GPN Central HUB App';
+    const title = isHi ? 'GPN Central HUB ऐप इंस्टॉल करें' : 'Install GPN Central HUB App';
     const html = isHi
       ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। नीचे दिए 3 आसान चरणों से इसे फुल-स्क्रीन ऐप की तरह जोड़ें:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-          '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
-          '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
-          '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
+        '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
+        '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
+        '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
         '</ol>'
       : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Add GPN Central HUB to your Home Screen in 3 quick taps for the full-screen app experience:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-          '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
-          '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
-          '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
+        '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
+        '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
+        '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
         '</ol>';
     const foot = '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
-    openModal(title, html, { size: 'sm', centeredZoom: true, footerHtml: foot });
+    openModal(title, html, {
+      titleHtml: r2Icon(URLS.NAV_INSTALL, 'instal', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span>',
+      size: 'sm',
+      centeredZoom: true,
+      footerHtml: foot
+    });
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -3151,7 +3277,7 @@
             const el = document.createElement('div');
             el.className = 'gpn-toast ok';
             el.style.cursor = 'pointer';
-            el.textContent = '✨ New GPN Central HUB update ready — Tap to refresh';
+            el.textContent = 'New GPN Central HUB update ready — Tap to refresh';
             el.addEventListener('click', () => {
               try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
               window.location.reload();
@@ -3165,6 +3291,7 @@
 
   /* ==========================================================================
    * 16. GLOBAL DELEGATED LISTENERS (140ms .is-pressed, Ripple, Teacher, Lang)
+   *     Preserves Homepage 4 Portal/Resources cards + YouTube bar press physics
    * ========================================================================== */
   const PRESS_SELECTOR = [
     '.gpn-btn', '.gpn-portal-card', '.gpn-qlink-card', '.gpn-resource-card',
@@ -3172,10 +3299,12 @@
     '.gpn-install-btn', '.gpn-glance-pill', '.gpn-tab-btn', '.gpn-cat-btn',
     '.gpn-channel-btn', '.gpn-social-card', '.gpn-social-pill', '.gpn-bnav-btn',
     '.gpn-nav-btn', '.gpn-drawer-item', '.gpn-help-btn', '.gpn-resume-pill',
-    '.gpn-role-tab', '.gpn-day-pill', '.gpn-check-pill', '.gpn-wa-fab', '.gpn-lang-btn'
+    '.gpn-role-tab', '.gpn-day-pill', '.gpn-check-pill', '.gpn-wa-fab',
+    '.gpn-lang-btn', '.gpn-row.is-clickable', '.board-btn', '.dh-dept-card',
+    '.gpn-report-link', '.gpn-launcher-card'
   ].join(', ');
 
-  const RIPPLE_SELECTOR = '.gpn-btn, .gpn-portal-card, .gpn-qlink-card, .gpn-resource-card, .gpn-promo-strip, .gpn-yt-bar, .gpn-install-btn, .gpn-glance-pill, .gpn-channel-btn, .gpn-cat-btn';
+  const RIPPLE_SELECTOR = '.gpn-btn, .gpn-portal-card, .gpn-qlink-card, .gpn-resource-card, .gpn-promo-strip, .gpn-yt-bar, .gpn-install-btn, .gpn-glance-pill, .gpn-channel-btn, .gpn-cat-btn, .board-btn';
 
   function spawnTouchRipple(target, ev) {
     if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3333,29 +3462,45 @@
   });
 
   /* ==========================================================================
-   * 17. GLOBAL PWA & MOBILE BACK-BUTTON EXIT CONFIRMATION GUARD
-   * - Tier 1: Hardware Back closes open Popover / Confirm / Modal / Drawer first
-   * - Tier 2: Protects active Exam Room & unsaved forms
-   * - Tier 3: Shows bilingual "Exit GPN Central HUB?" confirmation popup
-   *   (Stay Here | Go to App Home on sub-pages | Exit App) — never exits silently
-   * - Preserves normal hash navigation (digital/#..., estore.html#...)
+   * 17. GLOBAL PWA & MOBILE BACK-BUTTON EXIT CONFIRMATION GUARD (FIXED v2026.5.4)
+   *     - Arms immediately on init() AND binds Chromium user-activation on the
+   *       first touch/pointerdown/keydown so the prompt works on the very first
+   *       page without requiring navigation to another page.
+   *     - Tier 1: Hardware Back closes open Popover / Confirm / Modal / Drawer first
+   *     - Tier 2: Protects active Exam Room & unsaved forms
+   *     - Tier 3: Shows bilingual "Exit GPN Central HUB?" confirmation popup
+   *     - Reliable Exit Button: Attempts history.back() + window.close(); if
+   *       Android Chrome WebAPK blocks JS exit at history index 0, keeps sentinel
+   *       disarmed for 5 seconds and shows a clear toast "Press Back once more
+   *       to close GPN Central HUB" so the next hardware Back closes cleanly.
    * ========================================================================== */
   const backGuard = (() => {
     let initialized = false;
     let enabled = true;
     let sentinelArmed = false;
+    let gestureActivated = false;
     let allowRealExit = false;
+    let rearmCooldownTimer = null;
     let lastHash = String(window.location.hash || '');
 
-    function armSentinel() {
+    function armSentinel(fromGesture) {
       if (!enabled || isEmbedMode() || allowRealExit) return;
       try {
-        if (window.history.state && window.history.state.gpnBackGuard === true) {
+        const st = window.history.state;
+        if (st && st.gpnBackGuard === true) {
+          /* If already armed before a gesture, upgrade once on first real user gesture
+             so Chromium's History Manipulation Intervention marks this entry trusted */
+          if (fromGesture && !gestureActivated) {
+            gestureActivated = true;
+            window.history.replaceState({ gpnBase: true, activated: true }, document.title, window.location.href);
+            window.history.pushState({ gpnBackGuard: true, activated: true, ts: Date.now() }, document.title, window.location.href);
+          }
           sentinelArmed = true;
           return;
         }
+        if (fromGesture) gestureActivated = true;
         window.history.pushState(
-          { gpnBackGuard: true, ts: Date.now() },
+          { gpnBackGuard: true, activated: Boolean(gestureActivated), ts: Date.now() },
           document.title,
           window.location.href
         );
@@ -3409,7 +3554,7 @@
         : 'Are you sure you want to exit the app?';
       let exitLabel = isHi ? 'ऐप बंद करें' : 'Exit App';
       const stayLabel = isHi ? 'यहीं रहें' : 'Stay in App';
-      const homeLabel = isHi ? '🏠 होम पर जाएं' : '🏠 Go to Home';
+      const homeLabel = isHi ? 'होम पर जाएं' : 'Go to Home';
 
       if (inExam) {
         title = isHi ? 'परीक्षा चल रही है — बाहर निकलें?' : 'Exam in Progress — Leave?';
@@ -3426,9 +3571,9 @@
       } else if (!onHome) {
         title = isHi ? 'ऐप से बाहर निकलें?' : 'Leave This Screen?';
         msg = isHi
-          ? 'क्या आप वाकई GPN Central HUB से बाहर निकलना चाहते हैं, या ऐप के होम पेज पर जाना चाहते हैं?'
-          : 'Are you sure you want to exit GPN Central HUB, or would you like to return to App Home?';
-        exitLabel = isHi ? 'ऐप से बाहर निकलें' : 'Exit / Back';
+          ? 'क्या आप वाकई इस पेज से वापस जाना चाहते हैं, या ऐप के होम पेज पर जाना चाहते हैं?'
+          : 'Would you like to go back, or return to GPN Central HUB Home?';
+        exitLabel = isHi ? 'वापस / बाहर जाएं' : 'Exit / Back';
       }
 
       const bd = document.createElement('div');
@@ -3437,7 +3582,7 @@
       bd.innerHTML =
         '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true" aria-label="' + esc(title) + '">' +
           '<div class="gpn-modal-head">' +
-            '<h3 class="gpn-card-title">⚠ ' + esc(title) + '</h3>' +
+            '<h3 class="gpn-card-title">' + r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span></h3>' +
             '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitCloseX" aria-label="Close">✕</button>' +
           '</div>' +
           '<div class="gpn-modal-body">' +
@@ -3446,24 +3591,63 @@
           '<div class="gpn-modal-foot" style="flex-wrap:wrap;gap:7px">' +
             '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="gpnExitStayBtn">' + esc(stayLabel) + '</button>' +
             (!onHome && !inExam
-              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitHomeBtn">' + esc(homeLabel) + '</button>'
+              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitHomeBtn">' + r2Icon(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + '<span>' + esc(homeLabel) + '</span></button>'
               : '') +
             '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="gpnExitLeaveBtn">' + esc(exitLabel) + '</button>' +
           '</div>' +
         '</div>';
 
       document.body.appendChild(bd);
+      sweepBrokenImages(bd);
       syncBodyScrollLock();
 
       function stayHere() {
         closeExitConfirmPopup();
-        armSentinel();
+        allowRealExit = false;
+        armSentinel(true);
       }
 
       function exitNow() {
         allowRealExit = true;
+        sentinelArmed = false;
         closeExitConfirmPopup();
+
+        const beforeHref = window.location.href;
+        let unloaded = false;
+        const onUnload = () => { unloaded = true; };
+        window.addEventListener('pagehide', onUnload, { once: true });
+        window.addEventListener('beforeunload', onUnload, { once: true });
+
+        /* Step 1: Try navigating back (leaves sub-page or closes browser tab/WebView if allowed) */
         try { window.history.back(); } catch (e) {}
+
+        /* Step 2: Check after 220ms if we are still on the same page (normal at stack index 0 in Chrome Android PWA) */
+        setTimeout(() => {
+          if (unloaded || window.location.href !== beforeHref) return;
+
+          /* Attempt window.close() for standalone PWAs / WebViews that permit self-close */
+          try { window.close(); } catch (e) {}
+
+          setTimeout(() => {
+            if (unloaded || window.location.href !== beforeHref || document.visibilityState === 'hidden') return;
+
+            /* Android Chrome WebAPK blocks JS from killing the root Activity at index 0.
+               Keep sentinel DISARMED for 5s so one hardware Back press exits immediately! */
+            toast(
+              isHi ? 'ऐप बंद करने के लिए एक बार और Back दबाएँ' : 'Press Back once more to close GPN Central HUB',
+              'warn'
+            );
+
+            if (rearmCooldownTimer) clearTimeout(rearmCooldownTimer);
+            rearmCooldownTimer = setTimeout(() => {
+              rearmCooldownTimer = null;
+              if (document.visibilityState === 'visible') {
+                allowRealExit = false;
+                armSentinel(true);
+              }
+            }, 5000);
+          }, 120);
+        }, 220);
       }
 
       document.getElementById('gpnExitStayBtn').addEventListener('click', stayHere);
@@ -3491,13 +3675,17 @@
         }
       } catch (e) {}
 
-      // Arm a Chromium-trusted user-activated history sentinel on the first tap/keypress
+      /* Arm sentinel immediately on page load (handles WebViews/Safari/installed PWAs that allow it) */
+      armSentinel(false);
+
+      /* Also upgrade sentinel with Chromium user-activation on the VERY FIRST touch/tap/key */
       const armOnFirstGesture = () => {
-        if (!sentinelArmed && enabled && !allowRealExit) {
-          armSentinel();
+        if (enabled && !allowRealExit && !gestureActivated) {
+          armSentinel(true);
         }
       };
       window.addEventListener('pointerdown', armOnFirstGesture, { capture: true, passive: true, once: true });
+      window.addEventListener('touchstart', armOnFirstGesture, { capture: true, passive: true, once: true });
       window.addEventListener('keydown', armOnFirstGesture, { capture: true, passive: true, once: true });
 
       window.addEventListener('hashchange', () => {
@@ -3507,7 +3695,7 @@
       window.addEventListener('popstate', () => {
         if (!enabled || allowRealExit || isEmbedMode()) return;
 
-        // Allow normal in-page hash navigation (e.g. digital/#about -> digital/#courses)
+        /* Allow normal in-page hash navigation (e.g. digital/#about -> digital/#courses) */
         const curHash = String(window.location.hash || '');
         if (curHash !== lastHash) {
           lastHash = curHash;
@@ -3516,29 +3704,30 @@
 
         sentinelArmed = false;
 
-        // Tier 1: Close any open modal, popover, confirm dialog, or slide-out menu drawer first
+        /* Tier 1: Close any open modal, popover, confirm dialog, or slide-out menu drawer first */
         if (closeOpenOverlayFirst()) {
-          armSentinel();
+          armSentinel(true);
           return;
         }
 
-        // If the exit confirmation popup is already open and user presses Back a 2nd time, allow clean exit
+        /* If the exit confirmation popup is already open and user presses Back a 2nd time, allow clean exit */
         if (document.getElementById('gpnExitGuardBackdrop')) {
           allowRealExit = true;
           closeExitConfirmPopup();
+          try { window.history.back(); } catch (e) {}
           return;
         }
 
-        // Tier 2/3: Show confirmation popup (sentinel stays popped so 2nd Back or Exit button exits in 1 step)
+        /* Tier 2/3: Show confirmation popup (sentinel stays popped so 2nd Back or Exit exits cleanly) */
         openExitConfirmPopup();
       });
     }
 
     return {
       init,
-      rearm: armSentinel,
+      rearm: () => armSentinel(true),
       disable() { enabled = false; },
-      enable() { enabled = true; armSentinel(); },
+      enable() { enabled = true; allowRealExit = false; armSentinel(true); },
       isArmed: () => sentinelArmed
     };
   })();
@@ -3624,6 +3813,7 @@
       openHelp,
       pwFieldHtml,
       imgWithFallback,
+      r2Icon,
       svgFallback,
       sweepBrokenImages,
       contextualPolicyLinks,
