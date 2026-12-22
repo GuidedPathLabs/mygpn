@@ -1,18 +1,19 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.4 — Step E-2 Sleek Theme Lock)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.12 — Option A 2-Tier Icons)
  * File: gpn-hub/assets/app.css
  *
- * UPDATES v2026.5.4 (Step E-2):
- * - Enforced white-space: nowrap + flex-shrink: 0 on .gpn-btn globally
- *   (eliminates vertical 2-character-per-line button crushing on mobile/tablet)
- * - Added Section 16: Reusable "All Students" Sleek Full-Width List Row System
- *   (.gpn-row-list, .gpn-row, left accent borders, dot-separated inline metadata,
- *   tap-to-open action popup modal classes, compact KPI/search bars)
- * - Added Section 17: Custom 3D R2 Icon & Badge System (.gpn-r2-ico sizes/glows,
- *   3-tier Rare/Mythic/Legendary badge strips, 3D podium icons, live pulse dots)
- * - Preserves 100% of v2026.5.3 Domino backwards fill-mode fix, Option A 2-row
- *   frameless sticky topbar, 4px brick geometry, 5px 3D ledges, maroon YouTube
- *   bar, Digital Info Hub shell, modals, toasts, and Pure-White A4 print rules.
+ * UPDATES v2026.5.12:
+ * - Section 17 upgraded to Option A 2-Tier Icon System:
+ *   * Tier 1: Custom 3D R2 PNGs (.gpn-r2-ico-md/lg/xl, topbar, portal cards,
+ *     role crests, 3D podiums & achievement badges) + bumped xs/sm to 18px/22px
+ *     so legacy R2 icons on secondary pages never crush into unreadable dots.
+ *   * Tier 2: Crisp 2px-stroke inline vector SVG chrome (.gpn-svg-ico +
+ *     bottom-nav, left-rail, drawer, tab & button alignment inheriting theme
+ *     currentColor — Gold active, Ice-Slate inactive, Cyan primary, Crimson logout).
+ * - Preserves 100% of v2026.5.4 Domino backwards fill-mode fix, Homepage 4-card
+ *   & maroon YouTube bar press physics, Option A 2-row frameless sticky topbar,
+ *   4px brick geometry, 5px 3D ledges, nowrap .gpn-btn locks, Section 16 sleek
+ *   row system, Digital Info Hub shell, modals, toasts, and Pure-White A4 print.
  * ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -1255,10 +1256,10 @@ a:hover {
 
 /* ============================================================================
  * 07. PAINT-READY BOLD ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH SYNC)
- *     CRITICAL: Uses `backwards` fill-mode ONLY (never `both`/`forwards`) so
- *     completed animations release `transform` completely, preserving 100%
- *     tactile :hover lift and 5px :active / .is-pressed push-down compression
- *     on the 4 main Portal/Resources cards & YouTube bar.
+ * CRITICAL: Uses `backwards` fill-mode ONLY (never `both`/`forwards`) so
+ * completed animations release `transform` completely, preserving 100%
+ * tactile :hover lift and 5px :active / .is-pressed push-down compression
+ * on the 4 main Portal/Resources cards & YouTube bar.
  * ============================================================================ */
 html:not(.gpn-anim-ready) .gpn-domino,
 html.gpn-splash-active .gpn-domino {
@@ -2076,7 +2077,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-height: 52px;
   padding: 5px 2px;
   border-radius: var(--gpn-radius);
@@ -3981,24 +3982,75 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 /* ============================================================================
- * 17. CUSTOM 3D R2 ICON REGISTRY (.gpn-r2-ico), 3D BADGES & LIVE SCHEDULE UI
+ * 17. OPTION A 2-TIER ICON SYSTEM (.gpn-svg-ico + .gpn-r2-ico), 3D BADGES & LIVE SCHEDULE
+ *     - Tier 1 (Hero / Brand / Topbar / Cards >= 28px): Custom 3D R2 PNGs
+ *     - Tier 2 (Buttons / Tabs / Bottom Nav / Drawer 15–22px): Crisp 2px SVGs
  * ============================================================================ */
+.gpn-svg-ico {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  min-height: 17px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  pointer-events: none;
+  stroke: currentColor;
+  fill: none;
+}
+.gpn-svg-ico-xs { width: 15px; height: 15px; min-width: 15px; min-height: 15px; }
+.gpn-svg-ico-sm { width: 17px; height: 17px; min-width: 17px; min-height: 17px; }
+.gpn-svg-ico-md { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+.gpn-svg-ico-lg { width: 22px; height: 22px; min-width: 22px; min-height: 22px; }
+
+.gpn-bnav-btn .gpn-svg-ico,
+.gpn-bnav-btn .admin-svg-ico {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  min-height: 21px;
+}
+.gpn-bnav-btn.active .gpn-svg-ico,
+.gpn-bnav-btn.active .admin-svg-ico {
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.48));
+}
+.gpn-nav-btn .gpn-svg-ico,
+.gpn-drawer-item .gpn-svg-ico {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+}
+.gpn-tab-btn .gpn-svg-ico,
+.gpn-btn .gpn-svg-ico {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+}
+.gpn-card-title .gpn-svg-ico {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  min-height: 19px;
+}
+
 .gpn-r2-ico {
   display: inline-block;
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   object-fit: contain;
   vertical-align: middle;
   flex-shrink: 0;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65)) drop-shadow(0 0 6px rgba(56, 189, 248, 0.22));
 }
-.gpn-r2-ico-xs { width: 16px; height: 16px; min-width: 16px; min-height: 16px; }
-.gpn-r2-ico-sm { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+.gpn-r2-ico-xs { width: 18px; height: 18px; min-width: 18px; min-height: 18px; }
+.gpn-r2-ico-sm { width: 22px; height: 22px; min-width: 22px; min-height: 22px; }
 .gpn-r2-ico-md { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
-.gpn-r2-ico-lg { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
+.gpn-r2-ico-lg { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
 .gpn-r2-ico-xl { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
 
 .gpn-r2-ico-cyan {
