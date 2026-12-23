@@ -1,11 +1,11 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.15 — Step F Final Sync)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — UI Overhaul & Patch 3P Sync)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.5.7';
+const CACHE_NAME = 'gpn-hub-v3.5.8';
 
 const CORE_ASSETS = [
   '/',

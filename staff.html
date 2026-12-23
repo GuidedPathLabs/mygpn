@@ -16,35 +16,39 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.4) -->
+  <!-- Preload Primary Brand Logo so Topbar & Card Crests Never Render Blank -->
+  <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
+
+  <!-- Centralized Master Locked UI System (v2026.5.16) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — All Shared 4px Brick & 5px 3D Ledge Styles Live in assets/app.css */
+    /* Page-Scoped Helpers Only — Shared 4px Brick, 5px 3D Ledge & Flush R2 Tile Styles Live in assets/app.css */
     .staff-logo {
-      width: 66px;
-      height: 66px;
-      min-width: 66px;
-      min-height: 66px;
+      width: 72px;
+      height: 72px;
+      min-width: 72px;
+      min-height: 72px;
       border-radius: 50%;
       border: 1.5px solid var(--gpn-cyan);
       object-fit: cover;
       display: block;
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
       background: #061325;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
     }
     .staff-heading {
       justify-content: center;
       width: 100%;
-      font-size: 1.18rem;
-      margin-bottom: 4px;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
       text-align: center;
+      gap: 11px;
     }
     .staff-sub {
       text-align: center;
       margin: 0 0 18px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
     .or-sep {
       display: flex;
@@ -90,12 +94,17 @@
            src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg"
            alt="Guided Path Noida"
            id="cardLogo"
+           loading="eager"
+           decoding="sync"
+           fetchpriority="high"
+           onerror="if(!this.dataset.fbLocal){this.dataset.fbLocal='1';this.src='./assets/icons/icon-192.png';}"
            data-fallback-key="logo">
 
       <h1 class="gpn-card-title staff-heading">
         <img class="gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png"
              alt=""
+             loading="eager"
              data-fallback-key="admin-staff">
         <span data-i18n="staff_login_title">Staff &amp; Faculty Login</span>
       </h1>
@@ -129,7 +138,12 @@
                     class="gpn-pw-toggle"
                     data-pw-toggle="staffPw"
                     aria-label="Show or hide password"
-                    title="Show/Hide Password">👁</button>
+                    title="Show/Hide Password">
+              <svg class="gpn-svg-ico gpn-svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -173,6 +187,30 @@
       GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'staff-login' });
       GPN.initFooter('gpnFooter', { hideReport: true });
       GPN.registerSW();
+
+      /* Guarantee topbar circular brand logo always paints immediately with local fallback */
+      (function ensureTopbarBrandLogo() {
+        const tbLogo = document.querySelector('#gpnTopbarSlot .gpn-brand img, #gpnTopbarSlot .gpn-logo-circle');
+        if (!tbLogo) return;
+        const primaryUrl = (GPN.URLS && GPN.URLS.LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+        tbLogo.loading = 'eager';
+        tbLogo.decoding = 'sync';
+        try { tbLogo.setAttribute('fetchpriority', 'high'); } catch (e) {}
+        if (!tbLogo.getAttribute('src')) tbLogo.src = primaryUrl;
+        tbLogo.addEventListener('error', function onLogoErr() {
+          if (!tbLogo.dataset.fbLocal) {
+            tbLogo.dataset.fbLocal = '1';
+            tbLogo.src = './assets/icons/icon-192.png';
+          }
+        });
+        /* If image already failed or stalled with 0 width before listener attached, recover */
+        setTimeout(() => {
+          if (tbLogo.complete && tbLogo.naturalWidth === 0 && !tbLogo.dataset.fbLocal) {
+            tbLogo.dataset.fbLocal = '1';
+            tbLogo.src = './assets/icons/icon-192.png';
+          }
+        }, 400);
+      })();
 
       /* Auto-redirect if an active staff session already exists */
       const existing = GPN.auth.getUser();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050E1D">
   <meta name="format-detection" content="telephone=no">
-  <meta name="robots" content="noindex, follow">
+  <meta name="robots" content="noindex, nofollow">
   <title>Live Class Schedule (Today IST) — GPN Central HUB | Guided Path Noida</title>
   <meta name="description" content="Today's Live Offline Class Schedule (IST) for Guided Path Noida (Sector 62, Noida) with 1-tap Add to My Google Calendar and Apple/Outlook .ics reminders.">
   <link rel="canonical" href="https://my.guidedpathnoida.in/schedule.html">
@@ -27,11 +27,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.4) -->
+  <!-- Centralized Master Locked UI System (v2026.5.16) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
-    /* Page-Scoped Helpers Only — Shared 4px Brick, 5px Ledges & Sleek Rows Live in assets/app.css */
+    /* Page-Scoped Helpers Only — Shared 4px Brick, 5px Ledges & Flush R2 Tile Rules Live in assets/app.css */
     body.is-embed .embed-hide { display: none !important; }
     body.is-embed .gpn-main { padding: 8px 10px 14px; max-width: 1080px; }
 
@@ -53,20 +53,41 @@
     .sch-hero-left {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 14px;
       min-width: 0;
       flex: 1 1 280px;
+    }
+    .sch-hero-ico {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      min-height: 68px;
+      border-radius: 12px;
+      border: none;
+      padding: 0;
+      object-fit: cover;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 12px rgba(56, 189, 248, 0.28));
+    }
+    @media (min-width: 600px) {
+      .sch-hero-ico {
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+        min-height: 78px;
+        border-radius: 13px;
+      }
     }
     .sch-hero-title {
       margin: 0;
       font-family: var(--gpn-font-display);
-      font-size: clamp(1.06rem, 3.2vw, 1.3rem);
+      font-size: clamp(1.08rem, 3.2vw, 1.32rem);
       font-weight: 700;
       color: var(--gpn-cyan-bright);
       line-height: 1.22;
     }
     .sch-hero-date {
-      margin-top: 3px;
+      margin-top: 4px;
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--gpn-text-strong);
@@ -76,16 +97,20 @@
       gap: 7px;
     }
     .sch-hero-sub {
-      margin: 4px 0 0;
-      font-size: 0.8rem;
+      margin: 5px 0 0;
+      font-size: 0.81rem;
       color: var(--gpn-muted);
-      line-height: 1.42;
+      line-height: 1.44;
     }
     .sch-hero-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       flex-wrap: wrap;
+    }
+    .sch-hero-actions .gpn-btn {
+      min-height: 44px;
+      gap: 9px;
     }
 
     .sch-grid {
@@ -124,7 +149,7 @@
     .sch-card-title {
       margin: 0;
       font-family: var(--gpn-font-display);
-      font-size: 1.02rem;
+      font-size: 1.03rem;
       font-weight: 700;
       color: #FFFFFF;
       line-height: 1.25;
@@ -134,18 +159,18 @@
     }
     .sch-card-sub {
       margin-top: 3px;
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       color: var(--gpn-muted);
     }
     .sch-live-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: var(--gpn-radius-xs);
       background: rgba(6, 18, 36, 0.88);
       border: 1px solid rgba(56, 189, 248, 0.34);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--gpn-cyan-bright);
       white-space: nowrap;
@@ -175,31 +200,46 @@
       border-top: 1px solid rgba(56, 189, 248, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .sch-sub-hint {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--gpn-muted);
       line-height: 1.4;
     }
     .sch-sub-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      align-items: stretch;
     }
     .sch-sub-actions .gpn-btn {
-      flex: 1 1 auto;
+      width: 100%;
+      min-height: 44px;
+      padding: 7px 11px;
+      gap: 9px;
+      white-space: normal;
+      line-height: 1.26;
+      justify-content: center;
+    }
+    @media (max-width: 519px) {
+      .sch-sub-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .sch-nav-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
       gap: 9px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
     .sch-nav-strip .gpn-btn {
       width: 100%;
+      min-height: 46px;
+      padding: 7px 12px 7px 9px;
+      gap: 9px;
+      justify-content: center;
     }
     .sch-embed-foot {
       margin-top: 12px;
@@ -210,6 +250,13 @@
       flex-wrap: wrap;
       font-size: 0.78rem;
       color: var(--gpn-muted);
+    }
+    .sch-ico-btn {
+      border: none;
+      padding: 0;
+      background: transparent;
+      object-fit: cover;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -227,9 +274,11 @@
     <!-- Compact Live Schedule Hero -->
     <section class="sch-hero" aria-label="Today's Live Class Schedule">
       <div class="sch-hero-left">
-        <img class="gpn-r2-ico gpn-r2-ico-xl gpn-r2-ico-cyan"
+        <img class="sch-hero-ico"
              src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png"
              alt="Live Class Schedule"
+             loading="eager"
+             decoding="async"
              data-fallback-key="icon-class-schedules">
         <div style="min-width:0">
           <h1 class="sch-hero-title" id="schPageTitle">Today's Live Class Schedule (IST)</h1>
@@ -244,15 +293,22 @@
         </div>
       </div>
       <div class="sch-hero-actions">
-        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnSchRefresh">Refresh Live</button>
+        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnSchRefresh">
+          <svg class="gpn-svg-ico gpn-svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span id="schRefreshLbl">Refresh Live</span>
+        </button>
         <button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnSchShare">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-share.png" alt="" data-fallback-key="icon-share">
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-share.png" alt="" data-fallback-key="icon-share">
           <span id="schShareLbl">Share Schedule</span>
         </button>
       </div>
     </section>
 
-    <!-- Dynamic Today-Only IST Faculty Calendar Cards -->
+    <!-- Dynamic Today-Only IST Faculty Calendar Cards (Strictly 1 Deduplicated Card per Teacher Calendar) -->
     <section id="schCardsWrap" aria-live="polite">
       <div class="sch-grid">
         <div class="gpn-skeleton gpn-skeleton-card" style="height:220px"></div>
@@ -270,7 +326,7 @@
     <section class="gpn-card gpn-mt embed-hide" aria-label="Automatic Class Reminders Guide">
       <div class="gpn-card-header">
         <h2 class="gpn-card-title" id="schGuideTitle">
-          <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png" alt="" data-fallback-key="icon-class-schedules">
+          <img class="gpn-r2-ico gpn-r2-ico-md sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png" alt="" data-fallback-key="icon-class-schedules">
           <span>How 1-Tap Calendar Reminders Work (Free)</span>
         </h2>
         <span class="gpn-badge gpn-badge-ok">Auto-Synced</span>
@@ -282,27 +338,27 @@
         <li><strong>Center Office Hours (Sector 62, Noida):</strong> Mon&ndash;Sat: 8:00 AM &ndash; 10:00 PM | Sun: 10:00 AM &ndash; 8:00 PM.</li>
       </ul>
 
-      <!-- Bottom Quick Navigation With Custom R2 Icons (Zero Generic Emojis) -->
+      <!-- Bottom Quick Navigation With Flush Prominent R2 Icons -->
       <div class="sch-nav-strip">
         <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./login.html?role=student">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png" alt="" data-fallback-key="student-portal">
-          <span>Student Portal</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png" alt="" data-fallback-key="student-portal">
+          <span data-nav-lbl="student">Student Portal</span>
         </a>
         <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./login.html?role=parent">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png" alt="" data-fallback-key="parent-portal">
-          <span>Parent Portal</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png" alt="" data-fallback-key="parent-portal">
+          <span data-nav-lbl="parent">Parent Portal</span>
         </a>
         <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./leaderboard.html">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png" alt="" data-fallback-key="icon-toppers-leaderboard">
-          <span>Toppers Board</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png" alt="" data-fallback-key="icon-toppers-leaderboard">
+          <span data-nav-lbl="board">Toppers Board</span>
         </a>
         <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#contact">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2" alt="" data-fallback-key="contact-us">
-          <span>Contact Us</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2" alt="" data-fallback-key="contact-us">
+          <span data-nav-lbl="contact">Contact Us</span>
         </a>
         <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#locate">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2" alt="" data-fallback-key="locate-us">
-          <span>Locate Us</span>
+          <img class="gpn-r2-ico gpn-r2-ico-sm sch-ico-btn" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2" alt="" data-fallback-key="locate-us">
+          <span data-nav-lbl="locate">Locate Us</span>
         </a>
       </div>
     </section>
@@ -363,7 +419,7 @@
         const hi = isHi();
         const titleEl = document.getElementById('schPageTitle');
         const subEl = document.getElementById('schHeroSub');
-        const refBtn = document.getElementById('btnSchRefresh');
+        const refLbl = document.getElementById('schRefreshLbl');
         const shareLbl = document.getElementById('schShareLbl');
         const guideTitle = document.getElementById('schGuideTitle');
 
@@ -373,12 +429,78 @@
             ? 'गाइडेड पाथ नोएडा के शिक्षकों के Google Calendar से सीधे लाइव समय। अपने फ़ोन पर ऑटोमैटिक रिमाइंडर पाने के लिए 1-टैप में कैलेंडर जोड़ें।'
             : 'Live timings directly from Guided Path Noida faculty calendars. Subscribe once in 1 tap to get automatic reminders on your phone.';
         }
-        if (refBtn) refBtn.textContent = hi ? 'रिफ्रेश करें' : 'Refresh Live';
+        if (refLbl) refLbl.textContent = hi ? 'रिफ्रेश करें' : 'Refresh Live';
         if (shareLbl) shareLbl.textContent = hi ? 'शेड्यूल शेयर करें' : 'Share Schedule';
         if (guideTitle) {
           const span = guideTitle.querySelector('span');
           if (span) span.textContent = hi ? '1-टैप कैलेंडर रिमाइंडर कैसे काम करता है (निःशुल्क)' : 'How 1-Tap Calendar Reminders Work (Free)';
         }
+
+        const navLabels = hi
+          ? { student: 'छात्र पोर्टल', parent: 'अभिभावक पोर्टल', board: 'टॉपर्स बोर्ड', contact: 'संपर्क करें', locate: 'लोकेशन' }
+          : { student: 'Student Portal', parent: 'Parent Portal', board: 'Toppers Board', contact: 'Contact Us', locate: 'Locate Us' };
+        Object.keys(navLabels).forEach((k) => {
+          const node = document.querySelector('[data-nav-lbl="' + k + '"]');
+          if (node) node.textContent = navLabels[k];
+        });
+      }
+
+      function normTitle(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[\u2013\u2014\-_|()]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function extractCalId(obj) {
+        if (!obj) return '';
+        const raw = obj.calendar_id || obj.Calendar_ID || obj.calendarId || obj.cal_id || obj.calId || obj.id || '';
+        return String(raw).trim();
+      }
+
+      function extractEmailFromUrl(url) {
+        const s = String(url || '');
+        const mCid = s.match(/[?&]cid=([^&]+)/i);
+        if (mCid) {
+          try { return decodeURIComponent(mCid[1]).trim(); } catch (e) { return mCid[1].trim(); }
+        }
+        const mIcs = s.match(/\/calendar\/ical\/([^/]+)\//i);
+        if (mIcs) {
+          try { return decodeURIComponent(mIcs[1]).trim(); } catch (e) { return mIcs[1].trim(); }
+        }
+        return '';
+      }
+
+      function extractEmailOrId(obj) {
+        if (!obj) return '';
+        const direct =
+          obj.calendar_email_or_id ||
+          obj.Calendar_Email_Or_ID ||
+          obj.calendarEmailOrId ||
+          obj.googleCalendarId ||
+          obj.google_calendar_id ||
+          obj.calendar_email ||
+          obj.calendarEmail ||
+          obj.email ||
+          '';
+        if (direct) return String(direct).trim();
+        return extractEmailFromUrl(obj.googleSubscribeUrl || obj.google_subscribe_url || obj.Google_Subscribe_URL || obj.icsUrl || obj.ics_url || obj.ICS_URL);
+      }
+
+      function pickNonEmpty() {
+        for (let i = 0; i < arguments.length; i++) {
+          const v = arguments[i];
+          if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+        }
+        return '';
+      }
+
+      function pickOrder(obj, fallback) {
+        if (!obj) return fallback;
+        const v = obj.display_order ?? obj.Display_Order ?? obj.displayOrder ?? obj.sortOrder ?? obj.sort_order;
+        const num = Number(v);
+        return Number.isFinite(num) ? num : fallback;
       }
 
       function isRishuCalendar(card) {
@@ -391,6 +513,12 @@
         const id = String(card.calendarId || '').toUpperCase();
         const hay = (String(card.title || '') + ' ' + String(card.teacherName || '')).toLowerCase();
         return id === 'CL0002' || hay.includes('abhishek');
+      }
+
+      function resolveTeacherKey(card) {
+        if (isRishuCalendar(card)) return 'RISHU';
+        if (isAbhishekCalendar(card)) return 'ABHISHEK';
+        return '';
       }
 
       function resolveAccent(card) {
@@ -415,53 +543,113 @@
         return 'https://calendar.google.com/calendar/ical/' + encodeURIComponent(raw) + '/public/basic.ics';
       }
 
+      function normalizeRawCalendar(src, idx) {
+        const calendarId = extractCalId(src);
+        const emailOrId = extractEmailOrId(src);
+        const rawGoogle = pickNonEmpty(src.googleSubscribeUrl, src.google_subscribe_url, src.Google_Subscribe_URL, src.subscribeUrl);
+        const rawIcs = pickNonEmpty(src.icsUrl, src.ics_url, src.ICS_URL);
+        return {
+          calendarId: calendarId,
+          emailOrId: emailOrId,
+          title: pickNonEmpty(src.title, src.Title, src.name, 'Faculty Class Schedule'),
+          subtitle: pickNonEmpty(src.subtitle, src.Subtitle, src.description, "Today's schedule — live from calendar"),
+          teacherName: pickNonEmpty(src.teacher_name, src.Teacher_Name, src.teacherName, src.facultyName),
+          embedColor: pickNonEmpty(src.embed_color, src.Embed_Color, src.embedColor, src.color),
+          displayOrder: pickOrder(src, (idx + 1) * 10),
+          googleSubscribeUrl: rawGoogle || buildFallbackGoogleSub(emailOrId),
+          icsUrl: rawIcs || buildFallbackIcs(emailOrId, rawIcs),
+          events: Array.isArray(src.events) ? src.events : [],
+          error: src.error ? String(src.error) : ''
+        };
+      }
+
+      function dedupeEvents(listA, listB) {
+        const seen = new Set();
+        const out = [];
+        (Array.isArray(listA) ? listA : []).concat(Array.isArray(listB) ? listB : []).forEach((ev) => {
+          if (!ev) return;
+          const k = normTitle(ev.title) + '|' + normTitle(ev.timeLabel) + '|' + normTitle(ev.location);
+          if (seen.has(k)) return;
+          seen.add(k);
+          out.push(ev);
+        });
+        return out;
+      }
+
+      function mergeEntryInto(target, incoming) {
+        if (!target.calendarId && incoming.calendarId) target.calendarId = incoming.calendarId;
+        if (!target.emailOrId && incoming.emailOrId) target.emailOrId = incoming.emailOrId;
+        if (incoming.title && (incoming.title !== 'Faculty Class Schedule' || !target.title)) {
+          target.title = incoming.title;
+        }
+        if (incoming.subtitle && (incoming.subtitle !== "Today's schedule — live from calendar" || !target.subtitle)) {
+          target.subtitle = incoming.subtitle;
+        }
+        target.teacherName = pickNonEmpty(target.teacherName, incoming.teacherName);
+        target.embedColor = pickNonEmpty(target.embedColor, incoming.embedColor);
+        if (Number.isFinite(incoming.displayOrder) && incoming.displayOrder < target.displayOrder) {
+          target.displayOrder = incoming.displayOrder;
+        }
+        target.googleSubscribeUrl = pickNonEmpty(target.googleSubscribeUrl, incoming.googleSubscribeUrl, buildFallbackGoogleSub(target.emailOrId));
+        target.icsUrl = pickNonEmpty(target.icsUrl, incoming.icsUrl, buildFallbackIcs(target.emailOrId, ''));
+        if (Array.isArray(incoming.events) && incoming.events.length) {
+          target.events = target.events.length ? dedupeEvents(target.events, incoming.events) : incoming.events;
+        }
+        if (!target.error && incoming.error) target.error = incoming.error;
+        if (target.events.length) target.error = '';
+      }
+
+      function findMatch(list, candidate) {
+        const cid = String(candidate.calendarId || '').toUpperCase();
+        if (cid) {
+          const hitId = list.find((item) => item.calendarId && item.calendarId.toUpperCase() === cid);
+          if (hitId) return hitId;
+        }
+        const em = String(candidate.emailOrId || '').toLowerCase();
+        if (em) {
+          const hitEm = list.find((item) => item.emailOrId && item.emailOrId.toLowerCase() === em);
+          if (hitEm) return hitEm;
+        }
+        const nt = normTitle(candidate.title);
+        if (nt && nt !== 'faculty class schedule') {
+          const hitTitle = list.find((item) => normTitle(item.title) === nt);
+          if (hitTitle) return hitTitle;
+        }
+        const tk = resolveTeacherKey(candidate);
+        if (tk) {
+          const matches = list.filter((item) => resolveTeacherKey(item) === tk);
+          if (matches.length === 1) return matches[0];
+        }
+        return null;
+      }
+
+      /* Multi-Key Deduplicating Merge: Guarantees Strictly 1 Card Per Faculty Calendar */
       function mergeCalendars(todayList, publicList) {
-        const byId = new Map();
+        const merged = [];
+        const allSources = []
+          .concat(Array.isArray(publicList) ? publicList : [])
+          .concat(Array.isArray(todayList) ? todayList : []);
 
-        (Array.isArray(publicList) ? publicList : []).forEach((p, idx) => {
-          const cid = String(p.calendar_id || p.Calendar_ID || p.id || ('CAL_' + idx)).trim();
-          const emailOrId = p.calendar_email_or_id || p.Calendar_Email_Or_ID || '';
-          byId.set(cid.toUpperCase(), {
-            calendarId: cid,
-            title: p.title || p.Title || 'Faculty Class Schedule',
-            subtitle: p.subtitle || p.Subtitle || "Today's schedule — live from calendar",
-            teacherName: p.teacher_name || p.Teacher_Name || '',
-            embedColor: p.embed_color || p.Embed_Color || '',
-            displayOrder: Number(p.display_order ?? p.Display_Order ?? (idx + 1) * 10),
-            googleSubscribeUrl: p.googleSubscribeUrl || p.google_subscribe_url || buildFallbackGoogleSub(emailOrId),
-            icsUrl: p.icsUrl || p.ics_url || buildFallbackIcs(emailOrId, p.ICS_URL || p.ics_url),
-            events: [],
-            error: ''
-          });
+        allSources.forEach((raw, idx) => {
+          if (!raw || typeof raw !== 'object') return;
+          const norm = normalizeRawCalendar(raw, idx);
+          const existing = findMatch(merged, norm);
+          if (existing) {
+            mergeEntryInto(existing, norm);
+          } else {
+            merged.push(norm);
+          }
         });
 
-        (Array.isArray(todayList) ? todayList : []).forEach((t, idx) => {
-          const cid = String(t.Calendar_ID || t.calendar_id || t.id || ('TODAY_' + idx)).trim();
-          const key = cid.toUpperCase();
-          const emailOrId = t.Calendar_Email_Or_ID || t.calendar_email_or_id || '';
-          const existing = byId.get(key) || {
-            calendarId: cid,
-            title: t.Title || t.title || 'Faculty Class Schedule',
-            subtitle: t.Subtitle || t.subtitle || "Today's schedule — live from calendar",
-            teacherName: t.Teacher_Name || t.teacher_name || '',
-            embedColor: t.Embed_Color || t.embed_color || '',
-            displayOrder: Number(t.Display_Order ?? t.display_order ?? (idx + 1) * 10),
-            googleSubscribeUrl: t.googleSubscribeUrl || t.google_subscribe_url || buildFallbackGoogleSub(emailOrId),
-            icsUrl: t.icsUrl || t.ics_url || buildFallbackIcs(emailOrId, t.ICS_URL || t.ics_url),
-            events: [],
-            error: ''
-          };
-          if (t.Title || t.title) existing.title = t.Title || t.title;
-          if (t.Subtitle || t.subtitle) existing.subtitle = t.Subtitle || t.subtitle;
-          if (t.Embed_Color || t.embed_color) existing.embedColor = t.Embed_Color || t.embed_color;
-          if (t.googleSubscribeUrl || t.google_subscribe_url) existing.googleSubscribeUrl = t.googleSubscribeUrl || t.google_subscribe_url;
-          if (t.icsUrl || t.ics_url) existing.icsUrl = t.icsUrl || t.ics_url;
-          existing.events = Array.isArray(t.events) ? t.events : [];
-          existing.error = t.error || '';
-          byId.set(key, existing);
+        /* Final Defensive Dedupe Pass */
+        const finalOut = [];
+        merged.forEach((entry) => {
+          const dup = findMatch(finalOut, entry);
+          if (dup) mergeEntryInto(dup, entry);
+          else finalOut.push(entry);
         });
 
-        return Array.from(byId.values()).sort((a, b) => a.displayOrder - b.displayOrder);
+        return finalOut.sort((a, b) => a.displayOrder - b.displayOrder);
       }
 
       function drawCards() {
@@ -478,66 +666,76 @@
           return;
         }
 
+        const icsSvg =
+          '<svg class="gpn-svg-ico gpn-svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
+            '<line x1="16" y1="2" x2="16" y2="6"/>' +
+            '<line x1="8" y1="2" x2="8" y2="6"/>' +
+            '<line x1="3" y1="10" x2="21" y2="10"/>' +
+            '<path d="M12 14v4M10 16l2 2 2-2"/>' +
+          '</svg>';
+
         wrap.innerHTML =
           '<div class="sch-grid">' +
-          cachedCards.map((card) => {
-            const acc = resolveAccent(card);
-            const events = Array.isArray(card.events) ? card.events : [];
-            const gBtnCls = acc.isGold ? 'gpn-btn-gold' : 'gpn-btn-primary';
+            cachedCards.map((card) => {
+              const acc = resolveAccent(card);
+              const events = Array.isArray(card.events) ? card.events : [];
+              const gBtnCls = acc.isGold ? 'gpn-btn-gold' : 'gpn-btn-primary';
 
-            const eventsHtml = card.error
-              ? '<div class="gpn-alert gpn-alert-warn" style="margin:0;font-size:0.82rem">' + esc(card.error) + '</div>'
-              : (events.length
-                ? '<div class="gpn-row-list">' +
-                  events.map((ev) =>
-                    '<div class="gpn-cal-slot" style="--slot-clr:' + esc(acc.color) + '">' +
-                      '<div class="gpn-cal-slot-title">' + esc(ev.title || 'Scheduled Class') + '</div>' +
-                      '<div class="gpn-cal-slot-time" style="color:' + esc(acc.isGold ? '#FBBF24' : '#67E8F9') + '">' + esc(ev.timeLabel || '') + '</div>' +
-                      (ev.location ? '<div class="gpn-muted" style="font-size:0.76rem;margin-top:2px">' + esc(ev.location) + '</div>' : '') +
-                    '</div>'
-                  ).join('') +
-                  '</div>'
-                : '<div class="sch-empty-day">' +
-                    (hi ? 'आज इस कैलेंडर में कोई क्लास शेड्यूल नहीं है।' : 'No classes scheduled for today on this calendar.') +
-                  '</div>');
+              const eventsHtml = card.error
+                ? '<div class="gpn-alert gpn-alert-warn" style="margin:0;font-size:0.82rem">' + esc(card.error) + '</div>'
+                : (events.length
+                    ? '<div class="gpn-row-list">' +
+                        events.map((ev) =>
+                          '<div class="gpn-cal-slot" style="--slot-clr:' + esc(acc.color) + '">' +
+                            '<div class="gpn-cal-slot-title">' + esc(ev.title || 'Scheduled Class') + '</div>' +
+                            '<div class="gpn-cal-slot-time" style="color:' + esc(acc.isGold ? '#FBBF24' : '#67E8F9') + '">' + esc(ev.timeLabel || '') + '</div>' +
+                            (ev.location ? '<div class="gpn-muted" style="font-size:0.77rem;margin-top:2px">' + esc(ev.location) + '</div>' : '') +
+                          '</div>'
+                        ).join('') +
+                      '</div>'
+                    : '<div class="sch-empty-day">' +
+                        (hi ? 'आज इस कैलेंडर में कोई क्लास शेड्यूल नहीं है।' : 'No classes scheduled for today on this calendar.') +
+                      '</div>');
 
-            const subButtons =
-              (card.googleSubscribeUrl
-                ? '<a class="gpn-btn ' + gBtnCls + ' gpn-btn-sm" href="' + esc(card.googleSubscribeUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                    imgWithFallback(R2_CAL_ICO, 'icon-class-schedules', '', 'gpn-r2-ico gpn-r2-ico-xs') +
-                    '<span>' + (hi ? 'Google Calendar में जोड़ें' : 'Add to My Google Calendar') + '</span>' +
-                  '</a>'
-                : '') +
-              (card.icsUrl
-                ? '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(card.icsUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<span>' + (hi ? 'Apple / Outlook (.ics)' : 'Apple / Outlook (.ics)') + '</span>' +
-                  '</a>'
-                : '');
-
-            return (
-              '<article class="sch-card' + (acc.isGold ? ' is-gold-card' : '') + '" style="--card-accent:' + esc(acc.color) + '">' +
-                '<div class="sch-card-head">' +
-                  '<div style="min-width:0">' +
-                    '<h2 class="sch-card-title">' + esc(card.title) + '</h2>' +
-                    '<div class="sch-card-sub">' + esc(card.subtitle) + '</div>' +
-                  '</div>' +
-                  '<span class="sch-live-pill">' +
-                    '<span class="gpn-live-dot" style="--dot-clr:' + esc(acc.color) + ';width:8px;height:8px"></span>' +
-                    '<span>' + esc(events.length) + ' ' + (hi ? 'आज' : 'Today') + '</span>' +
-                  '</span>' +
-                '</div>' +
-                '<div class="sch-events-body">' + eventsHtml + '</div>' +
-                (subButtons
-                  ? '<div class="sch-sub-foot">' +
-                      '<div class="sch-sub-hint">' +
-                        (hi ? '1-टैप में सब्सक्राइब करें और सभी क्लास बदलावों के ऑटो-रिमाइंडर पाएं:' : 'Subscribe once in 1 tap for automatic phone/email class reminders:') +
-                      '</div>' +
-                      '<div class="sch-sub-actions">' + subButtons + '</div>' +
-                    '</div>'
+              const subButtons =
+                (card.googleSubscribeUrl
+                  ? '<a class="gpn-btn ' + gBtnCls + ' gpn-btn-sm" href="' + esc(card.googleSubscribeUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                      imgWithFallback(R2_CAL_ICO, 'icon-class-schedules', '', 'gpn-r2-ico gpn-r2-ico-sm sch-ico-btn') +
+                      '<span>' + (hi ? 'Google Calendar में जोड़ें' : 'Add to My Google Calendar') + '</span>' +
+                    '</a>'
                   : '') +
-              '</article>'
-            );
-          }).join('') +
+                (card.icsUrl
+                  ? '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(card.icsUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                      icsSvg +
+                      '<span>Apple / Outlook (.ics)</span>' +
+                    '</a>'
+                  : '');
+
+              return (
+                '<article class="sch-card' + (acc.isGold ? ' is-gold-card' : '') + '" style="--card-accent:' + esc(acc.color) + '">' +
+                  '<div class="sch-card-head">' +
+                    '<div style="min-width:0">' +
+                      '<h2 class="sch-card-title">' + esc(card.title) + '</h2>' +
+                      '<div class="sch-card-sub">' + esc(card.subtitle) + '</div>' +
+                    '</div>' +
+                    '<span class="sch-live-pill">' +
+                      '<span class="gpn-live-dot" style="--dot-clr:' + esc(acc.color) + ';width:8px;height:8px"></span>' +
+                      '<span>' + esc(events.length) + ' ' + (hi ? 'आज' : 'Today') + '</span>' +
+                    '</span>' +
+                  '</div>' +
+                  '<div class="sch-events-body">' + eventsHtml + '</div>' +
+                  (subButtons
+                    ? '<div class="sch-sub-foot">' +
+                        '<div class="sch-sub-hint">' +
+                          (hi ? '1-टैप में सब्सक्राइब करें और सभी क्लास बदलावों के ऑटो-रिमाइंडर पाएं:' : 'Subscribe once in 1 tap for automatic phone/email class reminders:') +
+                        '</div>' +
+                        '<div class="sch-sub-actions">' + subButtons + '</div>' +
+                      '</div>'
+                    : '') +
+                '</article>'
+              );
+            }).join('') +
           '</div>';
 
         sweepBrokenImages(wrap);
@@ -566,7 +764,9 @@
         const pubData = (pubRes && pubRes.ok && pubRes.data) ? pubRes.data : {};
 
         cachedTodayLabel = todayData.todayFullLabel || todayISTStr();
-        cachedCards = mergeCalendars(todayData.calendars || [], pubData.calendars || []);
+        const todayArr = todayData.calendars || todayData.items || todayData.list || (Array.isArray(todayData) ? todayData : []);
+        const pubArr = pubData.calendars || pubData.items || pubData.list || (Array.isArray(pubData) ? pubData : []);
+        cachedCards = mergeCalendars(todayArr, pubArr);
 
         if (!cachedCards.length && todayRes && !todayRes.ok && pubRes && !pubRes.ok) {
           wrap.innerHTML =
@@ -593,7 +793,7 @@
           '</div>' +
           '<div class="gpn-act-grid">' +
             '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="' + esc(waHref) + '" target="_blank" rel="noopener noreferrer">' +
-              imgWithFallback(R2_WA_ICO, 'whatsapp', '', 'gpn-r2-ico gpn-r2-ico-xs') +
+              imgWithFallback(R2_WA_ICO, 'whatsapp', '', 'gpn-r2-ico gpn-r2-ico-sm sch-ico-btn') +
               '<span>WhatsApp</span>' +
             '</a>' +
             '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnCopySchUrl">' + (hi ? 'लिंक कॉपी करें' : 'Copy Link') + '</button>' +
