@@ -1,13 +1,16 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Step E-7 Parent Portal)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.15 — Step F Parent Portal)
  * File: gpn-hub/modules/mod-portal-parent.js
  * Module: portal-parent
  * Parent Executive Portal:
  * - Named 3D Multi-Child Switcher Tabs (persisted in GPN.auth.setActiveChildId)
  * - 1-Tap "Add to My Google Calendar" (?cid=) & Apple/Outlook (.ics) + Live Slots
  * - Live 3D Child Badges & Claimable Reward Coupons (offline.badges.liveBoard)
- * - Pure-White A4 Welcome Kit PDF with 3-Way Language Selector (EN / HI / Both)
- * - Sleek Full-Width Rows & Verified Custom R2 Icons (Zero Generic Emojis)
+ * - Step B App-Only N-Cycle Fee Discount Code Picker + Live Validator on Pay Fee
+ * - Save-for-Parent E-Store Cart Pay-on-Behalf (Razorpay + Child Exam Wallet)
+ * - Bilingual Encouraging Note Presets (EN/HI) with Live Seen Tracking
+ * - Pure-White A4 Welcome Kit PDF (EN / HI / Both) & Promo-Aware Official Receipt PDF
+ * - Prominent Glossy #0A192F R2 Icon Tiles (24px–54px) & In-Memory SWR Cache (90s TTL)
  * - Sections: home | fees-cart | toppers | hubs | vault
  * ============================================================================ */
 
@@ -17,11 +20,10 @@
   const {
     esc, formatINR, todayISTStr, statusBadge, toast, openModal, closeModal,
     helpIcon, contextualPolicyLinks, renderSvgTrendChart, printPureWhitePdf,
-    imgWithFallback, r2Icon, sweepBrokenImages, loading, empty, skeletonCards, skeletonRows
+    sweepBrokenImages, empty, skeletonCards, skeletonRows
   } = GPN.ui;
 
   const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
-  const R2_TOP = 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/';
   const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
 
   const ICO = {
@@ -42,22 +44,60 @@
     online: R2_BASE + 'icon-online-board.png',
     offline: R2_BASE + 'icon-offline-board.png',
     privacy: R2_BASE + 'info-privacy.png',
-    web: R2_TOP + 'nav-website.png',
     star: R2_BADGE + 'badge-faculty-star.png',
     ann: R2_BASE + 'icon-announcements.png'
   };
 
-  let _childCache = null;
+  /* Prominent Glossy R2 Tile Helper (Sized for Crisp Detail Visibility) */
+  function tileIco(url, key, px, extraCls) {
+    const s = Number(px || 28);
+    const rad = Math.max(5, Math.round(s * 0.22));
+    return (
+      '<img class="gpn-r2-ico' + (extraCls ? ' ' + extraCls : '') + '"' +
+      ' src="' + esc(url) + '"' +
+      ' data-fallback-key="' + esc(key || 'parent-portal') + '"' +
+      ' alt="" loading="lazy"' +
+      ' style="width:' + s + 'px;height:' + s + 'px;min-width:' + s + 'px;border-radius:' + rad + 'px;object-fit:cover;flex-shrink:0;vertical-align:middle">'
+    );
+  }
 
-  async function resolveChildren(user) {
+  /* ==========================================================================
+   * IN-MEMORY STALE-WHILE-REVALIDATE CACHE (90s TTL + Write Invalidation)
+   * ========================================================================== */
+  const CACHE_TTL_MS = 90000;
+  const _cache = Object.create(null);
+  let _childCache = null;
+  let _renderToken = 0;
+
+  function getCached(key) {
+    const item = _cache[key];
+    if (!item || (Date.now() - item.ts) > CACHE_TTL_MS) return null;
+    return item.data;
+  }
+
+  function setCached(key, data) {
+    _cache[key] = { data, ts: Date.now() };
+  }
+
+  function invalidateCache(keys) {
+    if (!keys) {
+      Object.keys(_cache).forEach((k) => { delete _cache[k]; });
+      return;
+    }
+    (Array.isArray(keys) ? keys : [keys]).forEach((k) => { delete _cache[k]; });
+  }
+
+  async function resolveChildren(user, force) {
     const ids = Array.isArray(user && user.linkedStudentIds) ? user.linkedStudentIds : [];
     if (!ids.length) return [];
-    if (_childCache && _childCache.parentId === user.userId) return _childCache.list;
+    if (!force && _childCache && _childCache.parentId === user.userId && (Date.now() - _childCache.ts) <= CACHE_TTL_MS) {
+      return _childCache.list;
+    }
     const results = await Promise.all(ids.map((id) => GPN.api('master.students.get', { studentId: id })));
     const list = results
       .filter((r) => r.ok && r.data && r.data.student)
       .map((r) => r.data.student);
-    _childCache = { parentId: user.userId, list };
+    _childCache = { parentId: user.userId, list, ts: Date.now() };
     return list;
   }
 
@@ -92,7 +132,7 @@
         const isAct = c.Student_ID === activeChild.Student_ID;
         return (
           '<button type="button" class="gpn-btn ' + (isAct ? 'gpn-btn-gold' : 'gpn-btn-outline') + ' gpn-btn-sm btnSwitchKid" data-sid="' + esc(c.Student_ID) + '">' +
-            r2Icon(ICO.student, 'student-portal', 'gpn-r2-ico-xs') +
+            tileIco(ICO.student, 'student-portal', 26) +
             '<span>' + esc(c.Student_Name) + ' &middot; ' + esc(c.Class) + '</span>' +
           '</button>'
         );
@@ -110,17 +150,26 @@
     });
   }
 
+  /* ==========================================================================
+   * PURE-WHITE OFFICIAL FEE RECEIPT (PROMO-AWARE) & REPORT CARD HTML BUILDERS
+   * ========================================================================== */
   function buildReceiptHtml(d) {
     const b = d.brand || {};
     const r = d.receipt || {};
     const s = d.student || {};
+    const discAmt = Number(r.Discount_Amount || 0);
+    const origAmt = Number(r.Original_Amount || r.Amount || 0);
     return (
       '<div class="hdr"><div class="hdr-left"><img src="' + esc(b.logo || GPN.URLS.LOGO) + '" alt="GPN">' +
       '<div><h2>' + esc(b.name || 'Guided Path Noida') + ' — Official Fee Receipt</h2>' +
       '<div class="meta">Receipt: <strong>' + esc(r.Receipt_No) + '</strong> &middot; Paid: ' + esc(r.Paid_At || '') + '</div></div></div></div>' +
       '<div class="box"><table><tbody>' +
       '<tr><th>Student</th><td><strong>' + esc(s.Student_Name || r.Student_Name) + '</strong> (' + esc(s.Student_ID || r.Student_ID) + ')</td><th>Class</th><td>' + esc(s.Class || r.Class || '-') + '</td></tr>' +
-      '<tr><th>Fee Cycle</th><td>' + esc(r.Cycle_Label) + '</td><th>Amount Paid</th><td><strong>' + formatINR(r.Amount) + '</strong> (' + esc(r.Method || '-') + ')</td></tr>' +
+      '<tr><th>Fee Cycle</th><td>' + esc(r.Cycle_Label) + ' (' + esc(r.Cycle_ID || '-') + ')</td><th>Payment Channel</th><td>' + esc(r.Method || '-') + '</td></tr>' +
+      (discAmt > 0
+        ? '<tr><th>Cycle Base Fee</th><td>' + formatINR(origAmt) + '</td><th>Portal Promo (' + esc(r.Promo_Code || 'OFFER') + ')</th><td>-' + formatINR(discAmt) + '</td></tr>'
+        : '') +
+      '<tr><th>Reference</th><td>' + esc(r.Reference || '-') + '</td><th>Net Amount Paid</th><td><strong>' + formatINR(r.Amount) + '</strong> (Full Cycle Paid)</td></tr>' +
       '</tbody></table></div>' +
       '<div class="box"><div class="meta">Official Refund Policy: <a href="' + esc(b.refundsUrl || GPN.URLS.REFUNDS) + '">' + esc(b.refundsUrl || GPN.URLS.REFUNDS) + '</a></div></div>'
     );
@@ -161,7 +210,6 @@
 
   /* ==========================================================================
    * P0 WELCOME KIT PDF BUILDER (Pure-White A4 — EN / HI / BOTH Selector)
-   * Privacy-Safe: Authenticated Portal Print Only, Zero Temp Password Exposure
    * ========================================================================== */
   function buildWelcomeKitSectionEn(stu, parentUser) {
     return (
@@ -231,7 +279,7 @@
       '</div>';
 
     openModal('Print Welcome Kit PDF', html, {
-      titleHtml: r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-sm') + '<span>Print Welcome Kit PDF</span>',
+      titleHtml: tileIco(ICO.print, 'icon-print', 30) + '<span>Print Welcome Kit PDF</span>',
       size: 'sm',
       centeredZoom: true
     });
@@ -258,35 +306,412 @@
   }
 
   /* ==========================================================================
+   * STEP B APP-ONLY FEE CHECKOUT MODAL (Parent Pay-on-Behalf + Promo Picker)
+   * ========================================================================== */
+  async function openFeeCheckoutModal(cycle, child, onPaid) {
+    const sid = child.Student_ID;
+    const baseFee = Number(cycle.Cycle_Fee || cycle.amount || 0);
+    let appliedCode = '';
+    let netFee = baseFee;
+
+    openModal('Pay GPN Center Fee — ' + cycle.Cycle_Label,
+      '<div class="gpn-act-summary gpn-mb">' +
+        '<div style="font-weight:800;color:#FFF">' + esc(child.Student_Name) + ' (' + esc(sid) + ') &middot; ' + esc(cycle.Cycle_Label) + '</div>' +
+        '<div class="gpn-muted" style="font-size:0.8rem;margin-top:3px">Cycle ID: ' + esc(cycle.Cycle_ID) + ' &middot; Due: ' + esc(cycle.Due_Date) + '</div>' +
+        '<div style="margin-top:6px;font-size:0.9rem">Base Fee: <strong style="color:var(--gpn-amber-bright)">' + formatINR(baseFee) + '</strong></div>' +
+      '</div>' +
+
+      '<div id="pfPromoAvailWrap" class="gpn-mb"><div class="gpn-muted" style="font-size:0.78rem">Checking available App-Only Fee Offers...</div></div>' +
+
+      '<div class="gpn-field gpn-mb">' +
+        '<label>App-Only Fee Discount Code (Optional)</label>' +
+        '<div class="gpn-flex">' +
+          '<input class="gpn-input" id="pfPromoInp" placeholder="Enter promo code" style="text-transform:uppercase;flex:1">' +
+          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPfApplyPromo">Apply</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-hidden" id="btnPfClearPromo">Remove</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div id="pfPromoResult" class="gpn-hidden gpn-mb"></div>' +
+      '<div class="gpn-mb">' + contextualPolicyLinks(['fees', 'refunds']) + '</div>' +
+
+      '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-lg gpn-btn-block" id="btnPfPayNow">' +
+        tileIco(ICO.finance, 'icon-finance', 24) + '<span id="pfPayLabel">Pay ' + formatINR(baseFee) + ' via Razorpay</span>' +
+      '</button>',
+      { titleHtml: tileIco(ICO.finance, 'icon-finance', 30) + '<span>Pay GPN Center Fee</span>', size: 'sm', centeredZoom: true }
+    );
+
+    const promoInp = document.getElementById('pfPromoInp');
+    const applyBtn = document.getElementById('btnPfApplyPromo');
+    const clearBtn = document.getElementById('btnPfClearPromo');
+    const resBox = document.getElementById('pfPromoResult');
+    const payBtn = document.getElementById('btnPfPayNow');
+    const payLbl = document.getElementById('pfPayLabel');
+    const availWrap = document.getElementById('pfPromoAvailWrap');
+
+    function resetPromo() {
+      appliedCode = '';
+      netFee = baseFee;
+      if (promoInp) promoInp.value = '';
+      if (clearBtn) clearBtn.classList.add('gpn-hidden');
+      if (resBox) { resBox.className = 'gpn-hidden gpn-mb'; resBox.innerHTML = ''; }
+      if (payLbl) payLbl.textContent = 'Pay ' + formatINR(baseFee) + ' via Razorpay';
+    }
+
+    async function validateCode(code) {
+      const clean = String(code || '').trim().toUpperCase();
+      if (!clean) { resetPromo(); return; }
+      applyBtn.disabled = true;
+      applyBtn.textContent = '...';
+      const vr = await GPN.api('fees.promos.validate', { promoCode: clean, feeCycleId: cycle.Cycle_ID });
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'Apply';
+      if (!vr.ok) {
+        appliedCode = '';
+        netFee = baseFee;
+        resBox.className = 'gpn-alert gpn-alert-err gpn-mb';
+        resBox.textContent = vr.error || 'Promo code is not eligible for this cycle.';
+        payLbl.textContent = 'Pay ' + formatINR(baseFee) + ' via Razorpay';
+        clearBtn.classList.add('gpn-hidden');
+        return;
+      }
+      const d = vr.data || {};
+      appliedCode = d.code || clean;
+      netFee = Number(d.netAmount ?? baseFee);
+      promoInp.value = appliedCode;
+      clearBtn.classList.remove('gpn-hidden');
+      resBox.className = 'gpn-alert gpn-alert-ok gpn-mb';
+      resBox.innerHTML =
+        '<strong>' + esc(appliedCode) + ' Applied!</strong> Saved <strong>' + formatINR(d.discountAmount || 0) + '</strong>' +
+        ' &middot; Net Payable: <strong>' + formatINR(netFee) + '</strong>' +
+        '<div style="font-size:0.76rem;margin-top:3px">Cycle ' + esc(d.cycleUseNo || 1) + ' of ' + esc(d.maxCycles || 1) +
+        (d.perkType && d.perkType !== 'NONE' ? ' &middot; Bonus Perk: ' + esc(d.perkType) + ' (' + esc(d.perkValue) + ')' : '') + '</div>';
+      payLbl.textContent = 'Pay ' + formatINR(netFee) + ' via Razorpay';
+    }
+
+    applyBtn.addEventListener('click', () => validateCode(promoInp.value));
+    clearBtn.addEventListener('click', resetPromo);
+
+    payBtn.addEventListener('click', async () => {
+      closeModal(true);
+      await GPN.payments.startCheckout(
+        {
+          flow: 'FEE',
+          gpnFlow: 'FEE',
+          cycleId: cycle.Cycle_ID,
+          referenceId: cycle.Cycle_ID,
+          beneficiaryStudentId: sid,
+          promoCode: appliedCode || undefined
+        },
+        {
+          onSuccess: () => {
+            invalidateCache();
+            if (onPaid) onPaid();
+          }
+        }
+      );
+    });
+
+    const avRes = await GPN.api('fees.promos.myAvailable', { studentId: sid }, { silentAuthRedirect: true });
+    if (!document.contains(availWrap)) return;
+    const offers = (avRes.ok && avRes.data && (avRes.data.promos || avRes.data.offers)) || [];
+    const eligible = offers.filter((o) => Number(o.remainingCycles ?? o.remaining_cycles ?? 1) > 0);
+    if (!eligible.length) {
+      availWrap.innerHTML = '';
+      return;
+    }
+    availWrap.innerHTML =
+      '<div class="gpn-muted" style="font-size:0.76rem;margin-bottom:5px">Available App-Only Offers (Tap to Apply):</div>' +
+      '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
+        eligible.map((o) => {
+          const code = o.code || o.Code;
+          const lbl = (o.discount_type || o.discountType) === 'PERCENT'
+            ? (Number(o.discount_value ?? o.discountValue) + '% OFF')
+            : (formatINR(o.discount_value ?? o.discountValue) + ' OFF');
+          return '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnPfPickOffer" data-code="' + esc(code) + '"><strong>' + esc(code) + '</strong> &middot; ' + esc(lbl) + '</button>';
+        }).join('') +
+      '</div>';
+    availWrap.querySelectorAll('.btnPfPickOffer').forEach((b) => {
+      b.addEventListener('click', () => validateCode(b.dataset.code));
+    });
+  }
+
+  /* ==========================================================================
    * ENTRY POINT
    * ========================================================================== */
   async function render(container, user, opts) {
     const section = (opts && opts.section) || 'home';
-    container.innerHTML = skeletonCards(3);
+    const forceRefresh = Boolean(opts && opts.forceRefresh);
+    _renderToken++;
+    const tok = _renderToken;
+    const ctx = { tok, getToken: () => _renderToken, forceRefresh };
 
-    const children = await resolveChildren(user);
+    const children = await resolveChildren(user, forceRefresh);
+    if (ctx.tok !== ctx.getToken()) return;
     if (!children.length) {
       container.innerHTML = empty('No student profiles are linked to your Parent account yet. Please contact Guided Path Noida.');
       return;
     }
     const child = getActiveChild(children);
-    const reload = () => render(container, user, opts);
+    const reload = (force) => render(container, user, { ...(opts || {}), forceRefresh: Boolean(force) });
 
-    if (section === 'home') return renderChildOverview(container, user, children, child, reload);
-    if (section === 'fees-cart') return renderFeesAndCart(container, user, children, child, reload);
-    if (section === 'toppers') return renderToppers(container, children, child, reload);
-    if (section === 'hubs') return renderHubs(container, children, child, reload);
-    if (section === 'vault') return renderVault(container, user, children, child, reload);
-    return renderChildOverview(container, user, children, child, reload);
+    if (section === 'home') return renderChildOverview(container, user, children, child, reload, ctx);
+    if (section === 'fees-cart') return renderFeesAndCart(container, user, children, child, reload, ctx);
+    if (section === 'toppers') return renderToppers(container, children, child, reload, ctx);
+    if (section === 'hubs') return renderHubs(container, children, child, reload, ctx);
+    if (section === 'vault') return renderVault(container, user, children, child, reload, ctx);
+    return renderChildOverview(container, user, children, child, reload, ctx);
   }
 
   /* ==========================================================================
    * 1. CHILD OVERVIEW + 3D BADGES + 1-TAP CALENDAR + TREND + BILINGUAL NOTES
    * ========================================================================== */
-  async function renderChildOverview(el, user, children, child, reload) {
+  async function renderChildOverview(el, user, children, child, reload, ctx) {
     const sid = child.Student_ID;
     const modes = childModes(child);
     const isHi = GPN.i18n.getLang() === 'hi';
+    const cacheKey = 'par_home_' + sid;
+    const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
+
+    function paint(b) {
+      const off = b.off || null;
+      const on = b.on || null;
+      const fee = b.fee || { unpaidTotal: 0 };
+      const savedCart = b.savedCart || { items: [], subtotal: 0 };
+      const presets = b.presets || [];
+      const sentNotes = b.sentNotes || [];
+      const pubCals = b.pubCals || [];
+      const calEvents = b.calEvents || [];
+      const lbRows = b.lbRows || [];
+
+      const childLbRow = lbRows.find((r) => String(r.student_id || r.Student_ID || '').toUpperCase() === String(sid).toUpperCase());
+      const childBadges = (childLbRow && Array.isArray(childLbRow.badges)) ? childLbRow.badges : [];
+      const childRewards = (childLbRow && Array.isArray(childLbRow.rewards || childLbRow.claimable_rewards)) ? (childLbRow.rewards || childLbRow.claimable_rewards) : [];
+
+      const trendPts = [];
+      if (off && Array.isArray(off.offlineScores)) {
+        off.offlineScores.filter((x) => String(x.Absent_Flag).toUpperCase() !== 'TRUE').forEach((s) => {
+          trendPts.push({ label: s.Test_Date || s.Month_Label, pct: Number(s.Percentage || 0), type: s.Test_Type || 'MINOR' });
+        });
+      }
+      if (on && Array.isArray(on.results)) {
+        on.results.slice().reverse().forEach((r) => {
+          trendPts.push({ label: r.Test_Date || r.Test_Title, pct: Number(r.Percentage || 0), type: r.Test_Type || 'MINOR' });
+        });
+      }
+
+      const childBadgeHtml = childBadges.length
+        ? '<div class="gpn-badge-strip" style="margin-top:10px">' +
+          childBadges.map((bg) =>
+            '<span class="gpn-badge-chip ' + tierClass(bg.tier) + '">' +
+              tileIco(bg.icon_url || ICO.star, bg.badge_key || 'badge-faculty-star', 24) +
+              '<span>' + esc(bg.title || bg.badge_key) + '</span>' +
+            '</span>'
+          ).join('') +
+          '</div>'
+        : '';
+
+      const childRewardHtml = childRewards.length
+        ? '<div class="gpn-badge-strip" style="margin-top:8px">' +
+          childRewards.map((rw) => {
+            const code = rw.coupon_code || rw.couponCode || '';
+            const lbl = rw.reward_label || rw.label || 'Unlocked Reward Coupon';
+            return '<span class="gpn-coupon-chip">' + esc(lbl) + (code ? ': <strong>' + esc(code) + '</strong>' : '') + '</span>';
+          }).join('') +
+          '</div>'
+        : '';
+
+      const calSubscribeHtml = modes.hasOffline && (pubCals.length || calEvents.length)
+        ? '<div class="gpn-card gpn-mb">' +
+            '<div class="gpn-card-header">' +
+              '<h3 class="gpn-card-title">' + tileIco(ICO.cal, 'icon-class-schedules', 34) + '<span>Live Class Schedule &amp; 1-Tap Calendar Reminders</span></h3>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./schedule.html">Today IST</a>' +
+            '</div>' +
+            (pubCals.length
+              ? '<div class="gpn-row-list">' +
+                pubCals.map((c) => {
+                  const gUrl = c.googleSubscribeUrl || c.google_subscribe_url || '';
+                  const iUrl = c.icsUrl || c.ics_url || '';
+                  const isGold = String(c.calendar_id || c.Calendar_ID || '').toUpperCase() === 'CL0001' || String(c.title || c.Title || '').toLowerCase().includes('rishu');
+                  return (
+                    '<div class="gpn-row ' + (isGold ? 'is-gold' : 'is-cyan') + '">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title">' + esc(c.title || c.Title || 'Faculty Schedule') + '</div>' +
+                        '<div class="gpn-row-meta"><span>' + esc(c.subtitle || c.Subtitle || 'Live IST Class Calendar') + '</span></div>' +
+                        '<div class="gpn-flex gpn-mt-sm" style="gap:7px">' +
+                          (gUrl ? '<a class="gpn-btn ' + (isGold ? 'gpn-btn-gold' : 'gpn-btn-primary') + ' gpn-btn-xs" href="' + esc(gUrl) + '" target="_blank" rel="noopener noreferrer">' + tileIco(ICO.cal, 'icon-class-schedules', 22) + '<span>Add to Google Calendar</span></a>' : '') +
+                          (iUrl ? '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(iUrl) + '" target="_blank" rel="noopener noreferrer">Apple / Outlook (.ics)</a>' : '') +
+                        '</div>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('') +
+                '</div>'
+              : '') +
+            (calEvents.length
+              ? '<div class="gpn-row-list gpn-mt-sm">' +
+                calEvents.slice(0, 6).map((ev) =>
+                  '<div class="gpn-cal-slot" style="--slot-clr:' + esc(ev.color || '#38BDF8') + '">' +
+                    '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
+                    '<div class="gpn-cal-slot-time">' + esc(ev.dateIst) + ' &middot; ' + esc(ev.startTimeIst) + (ev.endTimeIst ? ' &ndash; ' + esc(ev.endTimeIst) : '') + '</div>' +
+                  '</div>'
+                ).join('') +
+                '</div>'
+              : '') +
+          '</div>'
+        : '';
+
+      const attObj = (off && off.attendance) || { percentage: 0, presentDays: 0, totalDays: 0 };
+
+      el.innerHTML =
+        renderChildSwitcherHtml(children, child) +
+
+        '<div class="gpn-card gpn-card-gold gpn-mb">' +
+          '<div class="gpn-between" style="flex-wrap:wrap;gap:10px">' +
+            '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+              tileIco(ICO.student, 'student-portal', 54) +
+              '<div style="min-width:0">' +
+                '<h2 style="margin:0;font-size:1.18rem;color:var(--gpn-amber-bright)">' + esc(child.Student_Name) + ' (' + esc(child.Student_ID) + ')</h2>' +
+                '<div class="gpn-muted" style="font-size:0.83rem;margin-top:3px">' + esc(child.Class) + ' &middot; ' + esc(child.Mode) + (child.Batch_Name && modes.hasOffline ? ' &middot; ' + esc(child.Batch_Name) : '') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="gpn-flex">' +
+              (modes.hasOffline ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnParLeave">' + tileIco(ICO.attendance, 'icon-attendance', 24) + '<span>Leave Notice</span></button>' : '') +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnParWk">' + tileIco(ICO.print, 'icon-print', 24) + '<span>Welcome Kit</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs" id="btnParRc">' + tileIco(ICO.print, 'icon-print', 24) + '<span>Report Card</span></button>' +
+              helpIcon('parent-login') +
+            '</div>' +
+          '</div>' +
+          childBadgeHtml +
+          childRewardHtml +
+        '</div>' +
+
+        (savedCart.items && savedCart.items.length
+          ? '<div class="gpn-alert gpn-between gpn-mb" style="border-color:rgba(250,204,21,0.65)">' +
+              '<span style="display:inline-flex;align-items:center;gap:9px">' + tileIco(ICO.cart, 'icon-cart', 28) + '<span><strong>' + esc(child.Student_Name) + ' saved ' + savedCart.items.length + ' E-Store item(s)</strong> (' + formatINR(savedCart.subtotal) + ') for your approval.</span></span>' +
+              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnJumpCart">Review &amp; Pay &raquo;</button>' +
+            '</div>'
+          : '') +
+
+        '<div class="gpn-grid gpn-grid-3 gpn-mb">' +
+          (modes.hasOffline && off
+            ? '<div class="gpn-kpi"><div class="gpn-kpi-label">Attendance</div><div class="gpn-kpi-value">' + esc(attObj.percentage) + '%</div><div class="gpn-kpi-sub">' + esc(attObj.presentDays) + '/' + esc(attObj.totalDays) + ' classes</div></div>'
+            : '') +
+          (modes.hasOffline
+            ? '<div class="gpn-kpi" style="cursor:pointer" id="kpiParFee"><div class="gpn-kpi-label">Pending Center Fees</div><div class="gpn-kpi-value" style="color:' + (fee.unpaidTotal > 0 ? 'var(--gpn-warn)' : 'var(--gpn-ok)') + '">' + formatINR(fee.unpaidTotal) + '</div><div class="gpn-kpi-sub">Tap to view / pay &raquo;</div></div>'
+            : '') +
+          (modes.hasOnline && on
+            ? '<div class="gpn-kpi" style="cursor:pointer" id="kpiParWal"><div class="gpn-kpi-label">Exam Wallet</div><div class="gpn-kpi-value" style="color:var(--gpn-amber-bright)">' + formatINR(on.walletBalance) + '</div><div class="gpn-kpi-sub">' + esc(on.walletStatus) + ' &middot; Tap to top up</div></div>'
+            : '') +
+        '</div>' +
+
+        calSubscribeHtml +
+
+        '<div class="gpn-card gpn-mb">' +
+          '<h3 class="gpn-card-title" style="margin-bottom:8px">' + tileIco(ICO.tests, 'icon-monthly-tests', 34) + '<span>' + esc(child.Student_Name) + '\'s Academic Trend (Minor vs. Major)</span></h3>' +
+          renderSvgTrendChart(trendPts) +
+        '</div>' +
+
+        '<div class="gpn-card gpn-card-gold">' +
+          '<h3 class="gpn-card-title" style="margin-bottom:6px">' + tileIco(ICO.ann, 'icon-announcements', 34) + '<span>Send an Encouraging Note to ' + esc(child.Student_Name) + '</span></h3>' +
+          '<p class="gpn-muted" style="margin-top:0;font-size:0.83rem">Tap any curated warm note below — it appears right at the top of your child\'s portal home with a Seen confirmation.</p>' +
+          '<div class="gpn-row-list">' +
+            presets.map((p) => {
+              const txt = (isHi && p.Text_HI) ? p.Text_HI : (p.Text_EN || p.body_en || '');
+              const hiTxt = p.Text_HI || p.body_hi || '';
+              return (
+                '<button type="button" class="gpn-row is-gold is-clickable btnSendPreset" data-pid="' + esc(p.Preset_ID || p.preset_id) + '" style="text-align:left;width:100%;font-family:inherit">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-title" style="color:var(--gpn-amber-bright)">' + esc(p.Category || p.label_en || 'Encouragement') + '</div>' +
+                      '<div style="font-size:0.84rem;color:var(--gpn-text);margin-top:2px">' + esc(txt) + '</div>' +
+                      (hiTxt && !isHi ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:2px">' + esc(hiTxt) + '</div>' : '') +
+                    '</div>' +
+                    '<span class="gpn-badge gpn-badge-gold">Send</span>' +
+                  '</div>' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          (sentNotes.length
+            ? '<hr class="gpn-divider"><div style="font-size:0.82rem"><strong>Recent Notes Sent:</strong>' +
+              sentNotes.slice(0, 5).map((n) =>
+                '<div class="gpn-between" style="padding:6px 0;border-bottom:1px solid var(--gpn-rim-soft)">' +
+                  '<span>' + esc(n.Message_Text) + '</span>' +
+                  '<span class="gpn-badge ' + (String(n.Status).toUpperCase() === 'SEEN' ? 'gpn-badge-ok' : 'gpn-badge-info') + '">' + (String(n.Status).toUpperCase() === 'SEEN' ? 'Seen ' + esc(n.Seen_At) : 'Sent ' + esc(n.Sent_At)) + '</span>' +
+                '</div>'
+              ).join('') + '</div>'
+            : '') +
+        '</div>';
+
+      sweepBrokenImages(el);
+      wireChildSwitcher(el, () => reload(false));
+
+      const jCart = el.querySelector('#btnJumpCart');
+      if (jCart) jCart.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
+      const kFee = el.querySelector('#kpiParFee');
+      if (kFee) kFee.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
+      const kWal = el.querySelector('#kpiParWal');
+      if (kWal) kWal.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
+
+      el.querySelector('#btnParWk').addEventListener('click', () => openWelcomeKitModal(child, user));
+
+      el.querySelector('#btnParRc').addEventListener('click', async () => {
+        const r = await GPN.api('reports.studentCard', { studentId: sid, sessionLabel: 'ALL' });
+        if (!r.ok) { toast(r.error || 'Could not load report card.', 'err'); return; }
+        printPureWhitePdf('Report Card — ' + sid, buildReportCardHtml(r.data));
+      });
+
+      const lvBtn = el.querySelector('#btnParLeave');
+      if (lvBtn) {
+        lvBtn.addEventListener('click', () => {
+          openModal('Submit Leave Notice for ' + child.Student_Name,
+            '<form id="frmParLv">' +
+              '<div class="gpn-form-row">' +
+                '<div class="gpn-field"><label>From Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="plFrom" value="' + esc(todayISTStr()) + '" required></div>' +
+                '<div class="gpn-field"><label>To Date (dd-MMM-yyyy)</label><input class="gpn-input" id="plTo" value="' + esc(todayISTStr()) + '"></div>' +
+              '</div>' +
+              '<div class="gpn-field gpn-mt-sm"><label>Reason *</label><textarea class="gpn-textarea" id="plRea" rows="3" required minlength="3"></textarea></div>' +
+              '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Send Leave Notice</button>' +
+            '</form>',
+            { titleHtml: tileIco(ICO.attendance, 'icon-attendance', 30) + '<span>Submit Leave Notice</span>', size: 'sm', centeredZoom: true }
+          );
+          document.getElementById('frmParLv').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const r = await GPN.api('offline.leaves.submit', {
+              studentId: sid,
+              fromDate: document.getElementById('plFrom').value.trim(),
+              toDate: document.getElementById('plTo').value.trim(),
+              reason: document.getElementById('plRea').value.trim()
+            });
+            if (r.ok) { closeModal(true); toast('Leave notice submitted for ' + child.Student_Name + '!', 'ok'); invalidateCache(cacheKey); }
+            else toast(r.error || 'Failed.', 'err');
+          });
+        });
+      }
+
+      el.querySelectorAll('.btnSendPreset').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          const r = await GPN.api('master.parentNotes.send', {
+            studentId: sid,
+            presetId: btn.dataset.pid,
+            lang: isHi ? 'HI' : 'EN'
+          });
+          btn.disabled = false;
+          if (r.ok) {
+            toast('Encouraging note sent to ' + child.Student_Name + '!', 'ok');
+            invalidateCache(cacheKey);
+            reload(true);
+          } else {
+            toast(r.error || 'Could not send note.', 'err');
+          }
+        });
+      });
+    }
+
+    if (cached) paint(cached);
+    else el.innerHTML = skeletonCards(3);
 
     const [offRes, onRes, feeRes, cartRes, presetRes, notesRes, lbRes, pubCalRes, calEvRes] = await Promise.all([
       modes.hasOffline ? GPN.api('offline.portalSummary', { studentId: sid }) : Promise.resolve({ ok: false }),
@@ -299,434 +724,258 @@
       modes.hasOffline ? GPN.api('offline.calendars.publicList', {}, { silentAuthRedirect: true }) : Promise.resolve({ ok: false }),
       modes.hasOffline ? GPN.api('offline.calendars.events', { daysAhead: 7 }, { silentAuthRedirect: true }) : Promise.resolve({ ok: false })
     ]);
+    if (ctx.tok !== ctx.getToken()) return;
 
-    const off = (offRes.ok && offRes.data) || null;
-    const on = (onRes.ok && onRes.data) || null;
-    const fee = (feeRes.ok && feeRes.data) || { unpaidTotal: 0 };
-    const savedCart = (cartRes.ok && cartRes.data) || { items: [], subtotal: 0 };
-    const presets = (presetRes.ok && presetRes.data && presetRes.data.presets) || [];
-    const sentNotes = (notesRes.ok && notesRes.data && notesRes.data.notes) || [];
-    const pubCals = (pubCalRes && pubCalRes.ok && pubCalRes.data && Array.isArray(pubCalRes.data.calendars)) ? pubCalRes.data.calendars : [];
-    const calEvents = (calEvRes && calEvRes.ok && calEvRes.data && Array.isArray(calEvRes.data.events)) ? calEvRes.data.events : [];
-
-    const lbRows = (lbRes && lbRes.ok && lbRes.data && Array.isArray(lbRes.data.leaderboard)) ? lbRes.data.leaderboard : [];
-    const childLbRow = lbRows.find((r) => String(r.student_id || r.Student_ID || '').toUpperCase() === String(sid).toUpperCase());
-    const childBadges = (childLbRow && Array.isArray(childLbRow.badges)) ? childLbRow.badges : [];
-    const childRewards = (childLbRow && Array.isArray(childLbRow.rewards || childLbRow.claimable_rewards)) ? (childLbRow.rewards || childLbRow.claimable_rewards) : [];
-
-    const trendPts = [];
-    if (off && Array.isArray(off.offlineScores)) {
-      off.offlineScores.filter((x) => String(x.Absent_Flag).toUpperCase() !== 'TRUE').forEach((s) => {
-        trendPts.push({ label: s.Test_Date || s.Month_Label, pct: Number(s.Percentage || 0), type: s.Test_Type || 'MINOR' });
-      });
-    }
-    if (on && Array.isArray(on.results)) {
-      on.results.slice().reverse().forEach((r) => {
-        trendPts.push({ label: r.Test_Date || r.Test_Title, pct: Number(r.Percentage || 0), type: r.Test_Type || 'MINOR' });
-      });
-    }
-
-    const childBadgeHtml = childBadges.length
-      ? '<div class="gpn-badge-strip" style="margin-top:10px">' +
-        childBadges.map((b) =>
-          '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
-            imgWithFallback(b.icon_url || ICO.star, b.badge_key || 'badge-faculty-star', b.title || '', 'gpn-r2-ico gpn-r2-ico-xs') +
-            '<span>' + esc(b.title || b.badge_key) + '</span>' +
-          '</span>'
-        ).join('') +
-        '</div>'
-      : '';
-
-    const childRewardHtml = childRewards.length
-      ? '<div class="gpn-badge-strip" style="margin-top:8px">' +
-        childRewards.map((rw) => {
-          const code = rw.coupon_code || rw.couponCode || '';
-          const lbl = rw.reward_label || rw.label || 'Unlocked Reward Coupon';
-          return '<span class="gpn-coupon-chip">' + esc(lbl) + (code ? ': <strong>' + esc(code) + '</strong>' : '') + '</span>';
-        }).join('') +
-        '</div>'
-      : '';
-
-    const calSubscribeHtml = modes.hasOffline && (pubCals.length || calEvents.length)
-      ? '<div class="gpn-card gpn-mb">' +
-          '<div class="gpn-card-header">' +
-            '<h3 class="gpn-card-title">' + r2Icon(ICO.cal, 'icon-class-schedules', 'gpn-r2-ico-sm gpn-r2-ico-gold') + '<span>Live Class Schedule &amp; 1-Tap Calendar Reminders</span></h3>' +
-            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./schedule.html">Today IST</a>' +
-          '</div>' +
-          (pubCals.length
-            ? '<div class="gpn-row-list">' +
-              pubCals.map((c) => {
-                const gUrl = c.googleSubscribeUrl || c.google_subscribe_url || '';
-                const iUrl = c.icsUrl || c.ics_url || '';
-                const isGold = String(c.calendar_id || c.Calendar_ID || '').toUpperCase() === 'CL0001' || String(c.title || c.Title || '').toLowerCase().includes('rishu');
-                return (
-                  '<div class="gpn-row ' + (isGold ? 'is-gold' : 'is-cyan') + '">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-title">' + esc(c.title || c.Title || 'Faculty Schedule') + '</div>' +
-                      '<div class="gpn-row-meta"><span>' + esc(c.subtitle || c.Subtitle || 'Live IST Class Calendar') + '</span></div>' +
-                      '<div class="gpn-flex gpn-mt-sm" style="gap:7px">' +
-                        (gUrl ? '<a class="gpn-btn ' + (isGold ? 'gpn-btn-gold' : 'gpn-btn-primary') + ' gpn-btn-xs" href="' + esc(gUrl) + '" target="_blank" rel="noopener noreferrer">' + r2Icon(ICO.cal, 'icon-class-schedules', 'gpn-r2-ico-xs') + '<span>Add to Google Calendar</span></a>' : '') +
-                        (iUrl ? '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(iUrl) + '" target="_blank" rel="noopener noreferrer">Apple / Outlook (.ics)</a>' : '') +
-                      '</div>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('') +
-              '</div>'
-            : '') +
-          (calEvents.length
-            ? '<div class="gpn-row-list gpn-mt-sm">' +
-              calEvents.slice(0, 6).map((ev) =>
-                '<div class="gpn-cal-slot" style="--slot-clr:' + esc(ev.color || '#38BDF8') + '">' +
-                  '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
-                  '<div class="gpn-cal-slot-time">' + esc(ev.dateIst) + ' &middot; ' + esc(ev.startTimeIst) + (ev.endTimeIst ? ' &ndash; ' + esc(ev.endTimeIst) : '') + '</div>' +
-                '</div>'
-              ).join('') +
-              '</div>'
-            : '') +
-        '</div>'
-      : '';
-
-    el.innerHTML =
-      renderChildSwitcherHtml(children, child) +
-
-      '<div class="gpn-card gpn-card-gold gpn-mb">' +
-        '<div class="gpn-between" style="flex-wrap:wrap;gap:8px">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
-            r2Icon(ICO.student, 'student-portal', 'gpn-r2-ico-lg gpn-r2-ico-gold') +
-            '<div style="min-width:0">' +
-              '<h2 style="margin:0;font-size:1.16rem;color:var(--gpn-amber-bright)">' + esc(child.Student_Name) + ' (' + esc(child.Student_ID) + ')</h2>' +
-              '<div class="gpn-muted" style="font-size:0.82rem;margin-top:2px">' + esc(child.Class) + ' &middot; ' + esc(child.Mode) + (child.Batch_Name && modes.hasOffline ? ' &middot; ' + esc(child.Batch_Name) : '') + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="gpn-flex">' +
-            (modes.hasOffline ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnParLeave">' + r2Icon(ICO.attendance, 'icon-attendance', 'gpn-r2-ico-xs') + '<span>Leave Notice</span></button>' : '') +
-            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnParWk">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Welcome Kit</span></button>' +
-            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs" id="btnParRc">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Report Card</span></button>' +
-            helpIcon('parent-login') +
-          '</div>' +
-        '</div>' +
-        childBadgeHtml +
-        childRewardHtml +
-      '</div>' +
-
-      (savedCart.items && savedCart.items.length
-        ? '<div class="gpn-alert gpn-between gpn-mb" style="border-color:rgba(250,204,21,0.65)">' +
-          '<span style="display:inline-flex;align-items:center;gap:7px">' + r2Icon(ICO.cart, 'estore-shop', 'gpn-r2-ico-xs') + '<span><strong>' + esc(child.Student_Name) + ' saved ' + savedCart.items.length + ' E-Store item(s)</strong> (' + formatINR(savedCart.subtotal) + ') for your approval.</span></span>' +
-          '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnJumpCart">Review &amp; Pay &raquo;</button></div>'
-        : '') +
-
-      '<div class="gpn-grid gpn-grid-3 gpn-mb">' +
-        (modes.hasOffline && off
-          ? '<div class="gpn-kpi"><div class="gpn-kpi-label">Attendance</div><div class="gpn-kpi-value">' + esc(off.attendance.percentage) + '%</div><div class="gpn-kpi-sub">' + esc(off.attendance.presentDays) + '/' + esc(off.attendance.totalDays) + ' classes</div></div>'
-          : '') +
-        (modes.hasOffline
-          ? '<div class="gpn-kpi" style="cursor:pointer" id="kpiParFee"><div class="gpn-kpi-label">Pending Center Fees</div><div class="gpn-kpi-value" style="color:' + (fee.unpaidTotal > 0 ? 'var(--gpn-warn)' : 'var(--gpn-ok)') + '">' + formatINR(fee.unpaidTotal) + '</div><div class="gpn-kpi-sub">Tap to view / pay &raquo;</div></div>'
-          : '') +
-        (modes.hasOnline && on
-          ? '<div class="gpn-kpi" style="cursor:pointer" id="kpiParWal"><div class="gpn-kpi-label">Exam Wallet</div><div class="gpn-kpi-value" style="color:var(--gpn-amber-bright)">' + formatINR(on.walletBalance) + '</div><div class="gpn-kpi-sub">' + esc(on.walletStatus) + ' &middot; Tap to top up</div></div>'
-          : '') +
-      '</div>' +
-
-      calSubscribeHtml +
-
-      '<div class="gpn-card gpn-mb">' +
-        '<h3 class="gpn-card-title" style="margin-bottom:8px">' + r2Icon(ICO.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>' + esc(child.Student_Name) + '\'s Academic Trend (Minor vs. Major)</span></h3>' +
-        renderSvgTrendChart(trendPts) +
-      '</div>' +
-
-      '<div class="gpn-card gpn-card-gold">' +
-        '<h3 class="gpn-card-title" style="margin-bottom:6px">' + r2Icon(ICO.ann, 'icon-announcements', 'gpn-r2-ico-sm gpn-r2-ico-gold') + '<span>Send an Encouraging Note to ' + esc(child.Student_Name) + '</span></h3>' +
-        '<p class="gpn-muted" style="margin-top:0;font-size:0.83rem">Tap any curated warm note below — it appears right at the top of your child\'s portal home with a Seen confirmation.</p>' +
-        '<div class="gpn-row-list">' +
-        presets.map((p) => {
-          const txt = (isHi && p.Text_HI) ? p.Text_HI : p.Text_EN;
-          return (
-            '<button type="button" class="gpn-row is-gold is-clickable btnSendPreset" data-pid="' + esc(p.Preset_ID) + '" style="text-align:left;width:100%;font-family:inherit">' +
-              '<div class="gpn-row-main">' +
-                '<div class="gpn-row-body">' +
-                  '<div class="gpn-row-title" style="color:var(--gpn-amber-bright)">' + esc(p.Category || 'Encouragement') + '</div>' +
-                  '<div style="font-size:0.84rem;color:var(--gpn-text);margin-top:2px">' + esc(txt) + '</div>' +
-                  (p.Text_HI && !isHi ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:2px">' + esc(p.Text_HI) + '</div>' : '') +
-                '</div>' +
-                '<span class="gpn-badge gpn-badge-gold">Send</span>' +
-              '</div>' +
-            '</button>'
-          );
-        }).join('') +
-        '</div>' +
-        (sentNotes.length
-          ? '<hr class="gpn-divider"><div style="font-size:0.82rem"><strong>Recent Notes Sent:</strong>' +
-            sentNotes.slice(0, 5).map((n) =>
-              '<div class="gpn-between" style="padding:6px 0;border-bottom:1px solid var(--gpn-rim-soft)">' +
-                '<span>' + esc(n.Message_Text) + '</span>' +
-                '<span class="gpn-badge ' + (String(n.Status).toUpperCase() === 'SEEN' ? 'gpn-badge-ok' : 'gpn-badge-info') + '">' + (String(n.Status).toUpperCase() === 'SEEN' ? 'Seen ' + esc(n.Seen_At) : 'Sent ' + esc(n.Sent_At)) + '</span>' +
-              '</div>'
-            ).join('') + '</div>'
-          : '') +
-      '</div>';
-
-    sweepBrokenImages(el);
-    wireChildSwitcher(el, reload);
-
-    const jCart = el.querySelector('#btnJumpCart');
-    if (jCart) jCart.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
-    const kFee = el.querySelector('#kpiParFee');
-    if (kFee) kFee.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
-    const kWal = el.querySelector('#kpiParWal');
-    if (kWal) kWal.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
-
-    el.querySelector('#btnParWk').addEventListener('click', () => openWelcomeKitModal(child, user));
-
-    el.querySelector('#btnParRc').addEventListener('click', async () => {
-      const r = await GPN.api('reports.studentCard', { studentId: sid, sessionLabel: 'ALL' });
-      if (!r.ok) { toast(r.error || 'Could not load report card.', 'err'); return; }
-      printPureWhitePdf('Report Card — ' + sid, buildReportCardHtml(r.data));
-    });
-
-    const lvBtn = el.querySelector('#btnParLeave');
-    if (lvBtn) {
-      lvBtn.addEventListener('click', () => {
-        openModal('Submit Leave Notice for ' + child.Student_Name,
-          '<form id="frmParLv">' +
-            '<div class="gpn-form-row">' +
-              '<div class="gpn-field"><label>From Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="plFrom" value="' + esc(todayISTStr()) + '" required></div>' +
-              '<div class="gpn-field"><label>To Date (dd-MMM-yyyy)</label><input class="gpn-input" id="plTo" value="' + esc(todayISTStr()) + '"></div>' +
-            '</div>' +
-            '<div class="gpn-field gpn-mt-sm"><label>Reason *</label><textarea class="gpn-textarea" id="plRea" rows="3" required minlength="3"></textarea></div>' +
-            '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Send Leave Notice</button>' +
-          '</form>',
-          { titleHtml: r2Icon(ICO.attendance, 'icon-attendance', 'gpn-r2-ico-sm') + '<span>Submit Leave Notice</span>', size: 'sm', centeredZoom: true }
-        );
-        document.getElementById('frmParLv').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const r = await GPN.api('offline.leaves.submit', {
-            studentId: sid,
-            fromDate: document.getElementById('plFrom').value.trim(),
-            toDate: document.getElementById('plTo').value.trim(),
-            reason: document.getElementById('plRea').value.trim()
-          });
-          if (r.ok) { closeModal(true); toast('Leave notice submitted for ' + child.Student_Name + '!', 'ok'); }
-          else toast(r.error || 'Failed.', 'err');
-        });
-      });
-    }
-
-    el.querySelectorAll('.btnSendPreset').forEach((b) => {
-      b.addEventListener('click', async () => {
-        b.disabled = true;
-        const r = await GPN.api('master.parentNotes.send', {
-          studentId: sid,
-          presetId: b.dataset.pid,
-          lang: isHi ? 'HI' : 'EN'
-        });
-        b.disabled = false;
-        if (r.ok) { toast('Encouraging note sent to ' + child.Student_Name + '!', 'ok'); reload(); }
-        else toast(r.error || 'Could not send note.', 'err');
-      });
-    });
+    const fresh = {
+      off: (offRes.ok && offRes.data) || null,
+      on: (onRes.ok && onRes.data) || null,
+      fee: (feeRes.ok && feeRes.data) || { unpaidTotal: 0 },
+      savedCart: (cartRes.ok && cartRes.data) || { items: [], subtotal: 0 },
+      presets: (presetRes.ok && presetRes.data && presetRes.data.presets) || [],
+      sentNotes: (notesRes.ok && notesRes.data && notesRes.data.notes) || [],
+      pubCals: (pubCalRes && pubCalRes.ok && pubCalRes.data && Array.isArray(pubCalRes.data.calendars)) ? pubCalRes.data.calendars : [],
+      calEvents: (calEvRes && calEvRes.ok && calEvRes.data && Array.isArray(calEvRes.data.events)) ? calEvRes.data.events : [],
+      lbRows: (lbRes && lbRes.ok && lbRes.data && Array.isArray(lbRes.data.leaderboard)) ? lbRes.data.leaderboard : []
+    };
+    setCached(cacheKey, fresh);
+    paint(fresh);
   }
 
   /* ==========================================================================
-   * 2. FEES, SAVED CHILD CART PAY-ON-BEHALF, WALLET TOP-UP & ONLINE MATERIAL
+   * 2. FEES (WITH STEP B PROMO CHECKOUT), SAVED CHILD CART & EXAM WALLET
    * ========================================================================== */
-  async function renderFeesAndCart(el, user, children, child, reload) {
+  async function renderFeesAndCart(el, user, children, child, reload, ctx) {
     const sid = child.Student_ID;
     const modes = childModes(child);
+    const cacheKey = 'par_fees_' + sid;
+    const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
+
+    function paint(b) {
+      const fee = b.fee || { cycles: [], unpaidTotal: 0 };
+      const savedCart = b.savedCart || { items: [], subtotal: 0, couponCode: '' };
+      const on = b.on || null;
+
+      el.innerHTML =
+        renderChildSwitcherHtml(children, child) +
+
+        '<div class="gpn-card gpn-card-gold gpn-mb">' +
+          '<div class="gpn-card-header">' +
+            '<h3 class="gpn-card-title">' + tileIco(ICO.cart, 'icon-cart', 34) + '<span>' + esc(child.Student_Name) + '\'s Saved E-Store Cart</span></h3>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./estore.html">Browse E-Store &raquo;</a>' +
+          '</div>' +
+          (savedCart.items && savedCart.items.length
+            ? '<div class="gpn-row-list">' +
+              savedCart.items.map((it) =>
+                '<div class="gpn-row is-cyan">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(it.name) + ' &times; ' + esc(it.qty || 1) + '</div></div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-metric">' + formatINR(it.lineTotal || (it.unitPrice * (it.qty || 1))) + '</span></div>' +
+                  '</div>' +
+                '</div>'
+              ).join('') +
+              '</div>' +
+              '<div class="gpn-between gpn-mt" style="flex-wrap:wrap;gap:8px">' +
+                '<strong style="color:var(--gpn-amber-bright)">Cart Total: ' + formatINR(savedCart.subtotal) + '</strong>' +
+                '<div class="gpn-flex">' +
+                  '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnPayCartRzp">' + tileIco(ICO.finance, 'icon-finance', 24) + '<span>Pay via Razorpay</span></button>' +
+                  (modes.hasOnline && on && on.walletBalance >= savedCart.subtotal && on.walletStatus !== 'HELD'
+                    ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPayCartWal">Pay from Child Wallet</button>'
+                    : '') +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnClrCart">Clear</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="gpn-mt-sm">' + contextualPolicyLinks(['privacy', 'refunds']) + '</div>'
+            : empty(child.Student_Name + ' has no saved cart items waiting for payment.')) +
+        '</div>' +
+
+        (modes.hasOffline
+          ? '<div class="gpn-card gpn-mb">' +
+              '<div class="gpn-card-header">' +
+                '<h3 class="gpn-card-title">' + tileIco(ICO.finance, 'icon-finance', 34) + '<span>GPN Center Fees — ' + esc(child.Student_Name) + '</span>' + helpIcon('fees') + '</h3>' +
+                '<span class="gpn-badge ' + (fee.unpaidTotal > 0 ? 'gpn-badge-warn' : 'gpn-badge-ok') + '">Pending: ' + formatINR(fee.unpaidTotal) + '</span>' +
+              '</div>' +
+              '<div class="gpn-mb">' + contextualPolicyLinks(['fees', 'refunds']) + '</div>' +
+              ((fee.cycles || []).length
+                ? '<div class="gpn-row-list">' +
+                  fee.cycles.map((c) => {
+                    const st = String(c.Payment_Status || '').toUpperCase();
+                    const paid = st === 'PAID';
+                    const unpaid = st === 'UNPAID';
+                    return (
+                      '<div class="gpn-row ' + (paid ? 'is-ok' : (unpaid ? 'is-gold' : 'is-cyan')) + '">' +
+                        '<div class="gpn-row-main">' +
+                          '<div class="gpn-row-body">' +
+                            '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(c.Cycle_Label) + '</span>' + statusBadge(st) + (c.Promo_Code ? '<span class="gpn-badge gpn-badge-gold">' + esc(c.Promo_Code) + '</span>' : '') + '</div>' +
+                            '<div class="gpn-row-meta"><span>Due: ' + esc(c.Due_Date) + '</span><span class="gpn-row-dot">&middot;</span><span><strong>' + formatINR(paid ? (c.Paid_Amount || c.Cycle_Fee) : c.Cycle_Fee) + '</strong></span></div>' +
+                          '</div>' +
+                          '<div class="gpn-row-right">' +
+                            (paid && c.Receipt_No
+                              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParRcp" data-rcp="' + esc(c.Receipt_No) + '">' + tileIco(ICO.print, 'icon-print', 22) + '<span>Receipt</span></button>'
+                              : (unpaid ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnParPayFee" data-cid="' + esc(c.Cycle_ID) + '">Pay ' + formatINR(c.Cycle_Fee) + '</button>' : '')) +
+                          '</div>' +
+                        '</div>' +
+                      '</div>'
+                    );
+                  }).join('') + '</div>'
+                : empty('No fee cycles generated yet.')) +
+            '</div>'
+          : '') +
+
+        (modes.hasOnline && on
+          ? '<div class="gpn-card">' +
+              '<div class="gpn-between" style="flex-wrap:wrap;gap:10px">' +
+                '<div style="display:flex;align-items:center;gap:12px">' +
+                  tileIco(ICO.finance, 'icon-finance', 44) +
+                  '<div>' +
+                    '<h3 class="gpn-card-title" style="margin:0">' + esc(child.Student_Name) + '\'s Exam Wallet: ' + formatINR(on.walletBalance) + '</h3>' +
+                    '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">Status: ' + esc(on.walletStatus) + ' &middot; Top up securely via Razorpay</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnParWalTop">Top Up Child Wallet</button>' +
+              '</div>' +
+              ((on.studyMaterials || []).length
+                ? '<hr class="gpn-divider"><div class="gpn-row-list">' +
+                  on.studyMaterials.map((m) =>
+                    '<div class="gpn-row is-cyan">' +
+                      '<div class="gpn-row-main">' +
+                        '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(m.Title) + '</div></div>' +
+                        '<div class="gpn-row-right">' +
+                          (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParMatDl" data-mid="' + esc(m.Material_ID) + '">Download</button>' : '') +
+                        '</div>' +
+                      '</div>' +
+                    '</div>'
+                  ).join('') + '</div>'
+                : '') +
+            '</div>'
+          : '');
+
+      sweepBrokenImages(el);
+      wireChildSwitcher(el, () => reload(false));
+
+      const btnCartRzp = el.querySelector('#btnPayCartRzp');
+      if (btnCartRzp) {
+        btnCartRzp.addEventListener('click', async () => {
+          await GPN.payments.startCheckout(
+            {
+              flow: 'ESTORE',
+              gpnFlow: 'ESTORE',
+              items: savedCart.items.map((x) => ({ productId: x.productId, qty: x.qty || 1, quantity: x.qty || 1 })),
+              couponCode: savedCart.couponCode || '',
+              beneficiaryStudentId: sid
+            },
+            { onSuccess: () => { invalidateCache(); reload(true); } }
+          );
+        });
+      }
+
+      const btnCartWal = el.querySelector('#btnPayCartWal');
+      if (btnCartWal) {
+        btnCartWal.addEventListener('click', async () => {
+          btnCartWal.disabled = true;
+          const r = await GPN.api('estore.cart.checkout', {
+            items: savedCart.items.map((x) => ({ productId: x.productId, qty: x.qty || 1, quantity: x.qty || 1 })),
+            couponCode: savedCart.couponCode || '',
+            paymentMethod: 'WALLET',
+            beneficiaryStudentId: sid
+          });
+          btnCartWal.disabled = false;
+          if (r.ok) {
+            const oid = (r.data && (r.data.Order_ID || (r.data.order && r.data.order.order_id))) || '';
+            toast('Order ' + oid + ' paid from wallet & unlocked!', 'ok');
+            invalidateCache();
+            reload(true);
+          } else {
+            toast(r.error || 'Checkout failed.', 'err');
+          }
+        });
+      }
+
+      const btnClr = el.querySelector('#btnClrCart');
+      if (btnClr) {
+        btnClr.addEventListener('click', async () => {
+          await GPN.api('estore.savedCart.clear', { studentId: sid });
+          toast('Saved cart cleared.', 'ok');
+          invalidateCache();
+          reload(true);
+        });
+      }
+
+      el.querySelectorAll('.btnParPayFee').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cyc = (fee.cycles || []).find((x) => x.Cycle_ID === btn.dataset.cid);
+          if (!cyc) return;
+          openFeeCheckoutModal(cyc, child, () => reload(true));
+        });
+      });
+
+      el.querySelectorAll('.btnParRcp').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const r = await GPN.api('reports.feeReceipt', { receiptNo: btn.dataset.rcp });
+          if (!r.ok) { toast(r.error || 'Receipt not found.', 'err'); return; }
+          printPureWhitePdf('Receipt — ' + btn.dataset.rcp, buildReceiptHtml(r.data));
+        });
+      });
+
+      const btnWal = el.querySelector('#btnParWalTop');
+      if (btnWal) {
+        btnWal.addEventListener('click', () => {
+          openModal('Top Up ' + child.Student_Name + '\'s Wallet',
+            '<form id="frmPWT">' +
+              '<div class="gpn-field"><label>Amount (INR 10 – INR 50,000)</label><input class="gpn-input" type="number" min="10" max="50000" id="pwtAmt" value="200" required></div>' +
+              '<div class="gpn-flex gpn-mt-sm">' +
+                [100, 200, 500, 1000].map((v) => '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParQuickW" data-v="' + v + '">INR ' + v + '</button>').join('') +
+              '</div>' +
+              '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt">Pay via Razorpay</button>' +
+            '</form>',
+            { titleHtml: tileIco(ICO.finance, 'icon-finance', 30) + '<span>Top Up Child Wallet</span>', size: 'sm', centeredZoom: true }
+          );
+          document.querySelectorAll('.btnParQuickW').forEach((x) => x.addEventListener('click', () => { document.getElementById('pwtAmt').value = x.dataset.v; }));
+          document.getElementById('frmPWT').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amt = Number(document.getElementById('pwtAmt').value || 0);
+            closeModal(true);
+            await GPN.payments.startCheckout(
+              { flow: 'WALLET', gpnFlow: 'WALLET', studentId: sid, beneficiaryStudentId: sid, amount: amt },
+              { onSuccess: () => { invalidateCache(); reload(true); } }
+            );
+          });
+        });
+      }
+
+      el.querySelectorAll('.btnParMatDl').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          const sr = await GPN.api('online.material.signUrl', { materialId: btn.dataset.mid, studentId: sid });
+          btn.disabled = false;
+          if (sr.ok && sr.data && sr.data.url) window.open(sr.data.url, '_blank', 'noopener');
+          else toast(sr.error || 'Download failed.', 'err');
+        });
+      });
+    }
+
+    if (cached) paint(cached);
+    else el.innerHTML = skeletonCards(3);
 
     const [feeRes, cartRes, onRes] = await Promise.all([
       modes.hasOffline ? GPN.api('fees.portalSummary', { studentId: sid }) : Promise.resolve({ ok: false }),
       GPN.api('estore.savedCart.get', { studentId: sid }),
       modes.hasOnline ? GPN.api('online.portalSummary', { studentId: sid }) : Promise.resolve({ ok: false })
     ]);
-    const fee = (feeRes.ok && feeRes.data) || { cycles: [], unpaidTotal: 0 };
-    const savedCart = (cartRes.ok && cartRes.data) || { items: [], subtotal: 0, couponCode: '' };
-    const on = (onRes.ok && onRes.data) || null;
+    if (ctx.tok !== ctx.getToken()) return;
 
-    el.innerHTML =
-      renderChildSwitcherHtml(children, child) +
-
-      '<div class="gpn-card gpn-card-gold gpn-mb">' +
-        '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">' + r2Icon(ICO.cart, 'estore-shop', 'gpn-r2-ico-sm gpn-r2-ico-gold') + '<span>' + esc(child.Student_Name) + '\'s Saved E-Store Cart</span></h3>' +
-          '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./estore.html">Browse E-Store &raquo;</a>' +
-        '</div>' +
-        (savedCart.items && savedCart.items.length
-          ? '<div class="gpn-row-list">' +
-            savedCart.items.map((it) =>
-              '<div class="gpn-row is-cyan">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(it.name) + ' &times; ' + esc(it.qty || 1) + '</div></div>' +
-                  '<div class="gpn-row-right"><span class="gpn-row-metric">' + formatINR(it.lineTotal || (it.unitPrice * (it.qty || 1))) + '</span></div>' +
-                '</div>' +
-              '</div>'
-            ).join('') +
-            '</div>' +
-            '<div class="gpn-between gpn-mt" style="flex-wrap:wrap;gap:8px">' +
-              '<strong style="color:var(--gpn-amber-bright)">Cart Total: ' + formatINR(savedCart.subtotal) + '</strong>' +
-              '<div class="gpn-flex">' +
-                '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnPayCartRzp">' + r2Icon(ICO.finance, 'icon-finance', 'gpn-r2-ico-xs') + '<span>Pay via Razorpay</span></button>' +
-                (modes.hasOnline && on && on.walletBalance >= savedCart.subtotal && on.walletStatus !== 'HELD'
-                  ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPayCartWal">Pay from Child Wallet</button>'
-                  : '') +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnClrCart">Clear</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="gpn-mt-sm">' + contextualPolicyLinks(['privacy', 'refunds']) + '</div>'
-          : empty(child.Student_Name + ' has no saved cart items waiting for payment.')) +
-      '</div>' +
-
-      (modes.hasOffline
-        ? '<div class="gpn-card gpn-mb">' +
-            '<div class="gpn-card-header">' +
-              '<h3 class="gpn-card-title">' + r2Icon(ICO.finance, 'icon-finance', 'gpn-r2-ico-sm') + '<span>GPN Center Fees — ' + esc(child.Student_Name) + '</span>' + helpIcon('fees') + '</h3>' +
-              '<span class="gpn-badge ' + (fee.unpaidTotal > 0 ? 'gpn-badge-warn' : 'gpn-badge-ok') + '">Pending: ' + formatINR(fee.unpaidTotal) + '</span>' +
-            '</div>' +
-            '<div class="gpn-mb">' + contextualPolicyLinks(['fees', 'refunds']) + '</div>' +
-            ((fee.cycles || []).length
-              ? '<div class="gpn-row-list">' +
-                fee.cycles.map((c) => {
-                  const paid = String(c.Payment_Status).toUpperCase() === 'PAID';
-                  const unpaid = String(c.Payment_Status).toUpperCase() === 'UNPAID';
-                  return (
-                    '<div class="gpn-row ' + (paid ? 'is-ok' : (unpaid ? 'is-gold' : 'is-cyan')) + '">' +
-                      '<div class="gpn-row-main">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(c.Cycle_Label) + '</span>' + statusBadge(c.Payment_Status) + '</div>' +
-                          '<div class="gpn-row-meta"><span>Due: ' + esc(c.Due_Date) + '</span><span class="gpn-row-dot">&middot;</span><span><strong>' + formatINR(c.Cycle_Fee) + '</strong></span></div>' +
-                        '</div>' +
-                        '<div class="gpn-row-right">' +
-                          (paid && c.Receipt_No
-                            ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParRcp" data-rcp="' + esc(c.Receipt_No) + '">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Receipt</span></button>'
-                            : (unpaid ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnParPayFee" data-cid="' + esc(c.Cycle_ID) + '">Pay ' + formatINR(c.Cycle_Fee) + '</button>' : '')) +
-                        '</div>' +
-                      '</div>' +
-                    '</div>'
-                  );
-                }).join('') + '</div>'
-              : empty('No fee cycles generated yet.')) +
-          '</div>'
-        : '') +
-
-      (modes.hasOnline && on
-        ? '<div class="gpn-card">' +
-            '<div class="gpn-between" style="flex-wrap:wrap;gap:8px">' +
-              '<div>' +
-                '<h3 class="gpn-card-title">' + r2Icon(ICO.finance, 'icon-finance', 'gpn-r2-ico-sm') + '<span>' + esc(child.Student_Name) + '\'s Exam Wallet: ' + formatINR(on.walletBalance) + '</span></h3>' +
-                '<div class="gpn-muted" style="font-size:0.8rem">Status: ' + esc(on.walletStatus) + ' &middot; Top up securely via Razorpay</div>' +
-              '</div>' +
-              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnParWalTop">Top Up Child Wallet</button>' +
-            '</div>' +
-            ((on.studyMaterials || []).length
-              ? '<hr class="gpn-divider"><div class="gpn-row-list">' +
-                on.studyMaterials.map((m) =>
-                  '<div class="gpn-row is-cyan">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(m.Title) + '</div></div>' +
-                      '<div class="gpn-row-right">' +
-                        (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParMatDl" data-mid="' + esc(m.Material_ID) + '">Download</button>' : '') +
-                      '</div>' +
-                    '</div>' +
-                  '</div>'
-                ).join('') + '</div>'
-              : '') +
-          '</div>'
-        : '');
-
-    sweepBrokenImages(el);
-    wireChildSwitcher(el, reload);
-
-    const btnCartRzp = el.querySelector('#btnPayCartRzp');
-    if (btnCartRzp) {
-      btnCartRzp.addEventListener('click', async () => {
-        await GPN.payments.startCheckout(
-          {
-            flow: 'ESTORE',
-            gpnFlow: 'ESTORE',
-            items: savedCart.items.map((x) => ({ productId: x.productId, quantity: x.qty || 1 })),
-            couponCode: savedCart.couponCode || '',
-            beneficiaryStudentId: sid
-          },
-          { onSuccess: () => reload() }
-        );
-      });
-    }
-
-    const btnCartWal = el.querySelector('#btnPayCartWal');
-    if (btnCartWal) {
-      btnCartWal.addEventListener('click', async () => {
-        btnCartWal.disabled = true;
-        const r = await GPN.api('estore.cart.checkout', {
-          items: savedCart.items.map((x) => ({ productId: x.productId, quantity: x.qty || 1 })),
-          couponCode: savedCart.couponCode || '',
-          paymentMethod: 'WALLET',
-          beneficiaryStudentId: sid
-        });
-        btnCartWal.disabled = false;
-        if (r.ok) { toast('Order ' + r.data.Order_ID + ' paid from wallet & unlocked!', 'ok'); reload(); }
-        else toast(r.error || 'Checkout failed.', 'err');
-      });
-    }
-
-    const btnClr = el.querySelector('#btnClrCart');
-    if (btnClr) {
-      btnClr.addEventListener('click', async () => {
-        await GPN.api('estore.savedCart.clear', { studentId: sid });
-        toast('Saved cart cleared.', 'ok');
-        reload();
-      });
-    }
-
-    el.querySelectorAll('.btnParPayFee').forEach((b) => {
-      b.addEventListener('click', async () => {
-        await GPN.payments.startCheckout(
-          { flow: 'FEE', gpnFlow: 'FEE', cycleId: b.dataset.cid },
-          { onSuccess: () => reload() }
-        );
-      });
-    });
-
-    el.querySelectorAll('.btnParRcp').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('reports.feeReceipt', { receiptNo: b.dataset.rcp });
-        if (!r.ok) { toast(r.error || 'Receipt not found.', 'err'); return; }
-        printPureWhitePdf('Receipt — ' + b.dataset.rcp, buildReceiptHtml(r.data));
-      });
-    });
-
-    const btnWal = el.querySelector('#btnParWalTop');
-    if (btnWal) {
-      btnWal.addEventListener('click', () => {
-        openModal('Top Up ' + child.Student_Name + '\'s Wallet',
-          '<form id="frmPWT"><div class="gpn-field"><label>Amount (INR)</label><input class="gpn-input" type="number" min="10" max="50000" id="pwtAmt" value="200" required></div>' +
-          '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt">Pay via Razorpay</button></form>',
-          { titleHtml: r2Icon(ICO.finance, 'icon-finance', 'gpn-r2-ico-sm') + '<span>Top Up Child Wallet</span>', size: 'sm', centeredZoom: true }
-        );
-        document.getElementById('frmPWT').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const amt = Number(document.getElementById('pwtAmt').value || 0);
-          closeModal(true);
-          await GPN.payments.startCheckout(
-            { flow: 'WALLET', gpnFlow: 'WALLET', studentId: sid, beneficiaryStudentId: sid, amount: amt },
-            { onSuccess: () => reload() }
-          );
-        });
-      });
-    }
-
-    el.querySelectorAll('.btnParMatDl').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const sr = await GPN.api('online.material.signUrl', { materialId: b.dataset.mid, studentId: sid });
-        if (sr.ok && sr.data.url) window.open(sr.data.url, '_blank', 'noopener');
-        else toast(sr.error || 'Download failed.', 'err');
-      });
-    });
+    const fresh = {
+      fee: (feeRes.ok && feeRes.data) || { cycles: [], unpaidTotal: 0 },
+      savedCart: (cartRes.ok && cartRes.data) || { items: [], subtotal: 0, couponCode: '' },
+      on: (onRes.ok && onRes.data) || null
+    };
+    setCached(cacheKey, fresh);
+    paint(fresh);
   }
 
   /* ==========================================================================
    * 3. DUAL-BOARD LEADERBOARD (3D BADGES + CHILD COUPONS), HUBS & VAULT
    * ========================================================================== */
-  async function renderToppers(el, children, child, reload) {
+  async function renderToppers(el, children, child, reload, ctx) {
     const modes = childModes(child);
     let board = modes.hasOffline ? 'offline' : 'online';
 
@@ -734,23 +983,24 @@
       renderChildSwitcherHtml(children, child) +
       '<div class="gpn-card gpn-card-gold">' +
         '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">' + r2Icon(ICO.toppers, 'icon-toppers-leaderboard', 'gpn-r2-ico-sm gpn-r2-ico-gold') + '<span>Hall of Excellence — ' + esc(child.Class) + '</span>' + helpIcon('leaderboard') + '</h3>' +
+          '<h3 class="gpn-card-title">' + tileIco(ICO.toppers, 'icon-toppers-leaderboard', 34) + '<span>Hall of Excellence — ' + esc(child.Class) + '</span>' + helpIcon('leaderboard') + '</h3>' +
           '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./leaderboard.html" target="_blank" rel="noopener noreferrer">Full Board</a>' +
         '</div>' +
         (modes.hasOffline && modes.hasOnline
           ? '<div class="gpn-tabs">' +
-            '<button type="button" class="gpn-tab-btn active" data-bd="offline">' + r2Icon(ICO.offline, 'icon-offline-board', 'gpn-r2-ico-xs') + '<span>Offline Center Board</span></button>' +
-            '<button type="button" class="gpn-tab-btn" data-bd="online">' + r2Icon(ICO.online, 'icon-online-board', 'gpn-r2-ico-xs') + '<span>Online Exams Board</span></button>' +
+              '<button type="button" class="gpn-tab-btn active" data-bd="offline">' + tileIco(ICO.offline, 'icon-offline-board', 26) + '<span>Offline Center Board</span></button>' +
+              '<button type="button" class="gpn-tab-btn" data-bd="online">' + tileIco(ICO.online, 'icon-online-board', 26) + '<span>Online Exams Board</span></button>' +
             '</div>'
           : '') +
         '<div id="pTopWrap">' + skeletonRows(4) + '</div>' +
       '</div>';
 
     sweepBrokenImages(el);
-    wireChildSwitcher(el, reload);
+    wireChildSwitcher(el, () => reload(false));
 
     async function load() {
       const wrap = el.querySelector('#pTopWrap');
+      if (!wrap) return;
       wrap.innerHTML = skeletonRows(4);
       let r;
       if (board === 'offline') {
@@ -759,6 +1009,7 @@
       } else {
         r = await GPN.api('online.leaderboard', { className: child.Class || 'ALL', limit: 30 });
       }
+      if (ctx.tok !== ctx.getToken()) return;
       if (!r || !r.ok) { wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc((r && r.error) || 'Could not load leaderboard.') + '</div>'; return; }
       const rows = (r.data && r.data.leaderboard) || [];
       if (!rows.length) { wrap.innerHTML = empty((r.data && r.data.emptyMessage) || 'Upcoming Test Results'); return; }
@@ -788,7 +1039,7 @@
                     ? '<div class="gpn-badge-strip">' +
                       badges.map((b) =>
                         '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
-                          imgWithFallback(b.icon_url || ICO.star, b.badge_key || 'badge-faculty-star', b.title || '', 'gpn-r2-ico gpn-r2-ico-xs') +
+                          tileIco(b.icon_url || ICO.star, b.badge_key || 'badge-faculty-star', 22) +
                           '<span>' + esc(b.title || b) + '</span>' +
                         '</span>'
                       ).join('') +
@@ -812,6 +1063,7 @@
 
     el.querySelectorAll('[data-bd]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (board === b.dataset.bd) return;
         board = b.dataset.bd;
         el.querySelectorAll('[data-bd]').forEach((x) => x.classList.toggle('active', x === b));
         load();
@@ -820,125 +1072,162 @@
     load();
   }
 
-  async function renderHubs(el, children, child, reload) {
-    const r = await GPN.api('promos.hubs.list');
-    const hubs = ((r.ok && r.data && r.data.hubs) || []).filter((h) => String(h.Status || 'ACTIVE').toUpperCase() === 'ACTIVE');
-    el.innerHTML =
-      renderChildSwitcherHtml(children, child) +
-      '<div class="gpn-card">' +
-        '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">' + r2Icon(ICO.files, 'icon-study-files', 'gpn-r2-ico-sm') + '<span>GPN Hubs &amp; Official Resources</span></h3>' +
-          '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./resources.html">Open Full Hub</a>' +
-        '</div>' +
-        (hubs.length
-          ? '<div class="gpn-row-list">' +
-            hubs.map((h) =>
-              '<a class="gpn-row is-cyan is-clickable" href="' + esc(h.URL) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-left">' +
-                    imgWithFallback(h.Icon_URL || ICO.files, h.Platform || 'icon-study-files', h.Title, 'gpn-r2-ico gpn-r2-ico-lg') +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-title">' + esc(h.Title) + '</div>' +
-                      '<div class="gpn-row-meta"><span>' + esc(h.Subtitle || 'Free CBSE/NCERT Study Resource') + '</span></div>' +
+  async function renderHubs(el, children, child, reload, ctx) {
+    const cacheKey = 'par_hubs';
+    const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
+
+    function paint(hubs) {
+      el.innerHTML =
+        renderChildSwitcherHtml(children, child) +
+        '<div class="gpn-card">' +
+          '<div class="gpn-card-header">' +
+            '<h3 class="gpn-card-title">' + tileIco(ICO.files, 'icon-study-files', 34) + '<span>GPN Hubs &amp; Official Resources</span></h3>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="./resources.html">Open Full Hub</a>' +
+          '</div>' +
+          (hubs.length
+            ? '<div class="gpn-row-list">' +
+              hubs.map((h) =>
+                '<a class="gpn-row is-cyan is-clickable" href="' + esc(h.URL) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-left" style="display:flex;align-items:center;gap:12px">' +
+                      tileIco(h.Icon_URL || ICO.files, h.Platform || 'icon-study-files', 44) +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title">' + esc(GPN.i18n.getLang() === 'hi' && h.Title_HI ? h.Title_HI : h.Title) + '</div>' +
+                        '<div class="gpn-row-meta"><span>' + esc(h.Subtitle || 'Free CBSE/NCERT Study Resource') + '</span></div>' +
+                      '</div>' +
                     '</div>' +
+                    '<span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>' +
                   '</div>' +
-                  '<span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>' +
-                '</div>' +
-              '</a>'
-            ).join('') + '</div>'
-          : empty('Official hubs coming soon.')) +
-      '</div>';
-    sweepBrokenImages(el);
-    wireChildSwitcher(el, reload);
+                '</a>'
+              ).join('') + '</div>'
+            : empty('Official hubs coming soon.')) +
+        '</div>';
+      sweepBrokenImages(el);
+      wireChildSwitcher(el, () => reload(false));
+    }
+
+    if (cached) paint(cached);
+    else el.innerHTML = skeletonCards(2);
+
+    const r = await GPN.api('promos.hubs.list');
+    if (ctx.tok !== ctx.getToken()) return;
+    const hubs = ((r.ok && r.data && r.data.hubs) || []).filter((h) => String(h.Status || 'ACTIVE').toUpperCase() === 'ACTIVE');
+    hubs.sort((a, b) => (Number(a.Display_Order) || 99) - (Number(b.Display_Order) || 99));
+    setCached(cacheKey, hubs);
+    paint(hubs);
   }
 
-  async function renderVault(el, user, children, child, reload) {
+  async function renderVault(el, user, children, child, reload, ctx) {
     const sid = child.Student_ID;
+    const cacheKey = 'par_vault_' + sid;
+    const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
+
+    function paint(b) {
+      const receipts = b.receipts || [];
+      const purchases = b.purchases || [];
+
+      el.innerHTML =
+        renderChildSwitcherHtml(children, child) +
+        '<div class="gpn-card gpn-card-gold gpn-mb">' +
+          '<div class="gpn-between" style="flex-wrap:wrap;gap:10px">' +
+            '<div style="display:flex;align-items:center;gap:12px">' +
+              tileIco(ICO.vault, 'icon-vault', 44) +
+              '<div>' +
+                '<h3 class="gpn-card-title" style="margin:0">' + esc(child.Student_Name) + '\'s Receipts &amp; Report Vault</h3>' +
+                '<div class="gpn-muted" style="font-size:0.82rem;margin-top:2px">Print Pure-White A4 Welcome Kits, Report Cards, Official Receipts, and E-Store Downloads.</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="gpn-flex">' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnVltWk">' + tileIco(ICO.print, 'icon-print', 24) + '<span>Welcome Kit PDF</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnVltRc">' + tileIco(ICO.print, 'icon-print', 24) + '<span>Report Card PDF</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="gpn-card gpn-mb">' +
+          '<h4 class="gpn-card-title" style="margin-bottom:10px">' + tileIco(ICO.finance, 'icon-finance', 34) + '<span>Official Fee Receipts (' + receipts.length + ')</span></h4>' +
+          (receipts.length
+            ? '<div class="gpn-row-list">' +
+              receipts.map((rc) =>
+                '<div class="gpn-row is-ok">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(rc.Receipt_No) + '</span><span class="gpn-badge gpn-badge-ok">' + formatINR(rc.Amount) + '</span></div>' +
+                      '<div class="gpn-row-meta"><span>' + esc(rc.Cycle_Label) + '</span><span class="gpn-row-dot">&middot;</span><span>Paid: ' + esc(rc.Paid_At) + '</span></div>' +
+                    '</div>' +
+                    '<div class="gpn-row-right">' +
+                      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnVltRcp" data-rcp="' + esc(rc.Receipt_No) + '">' + tileIco(ICO.print, 'icon-print', 22) + '<span>Print</span></button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              ).join('') + '</div>'
+            : empty('No fee receipts issued yet.')) +
+        '</div>' +
+
+        '<div class="gpn-card">' +
+          '<h4 class="gpn-card-title" style="margin-bottom:10px">' + tileIco(ICO.purchases, 'icon-purchases', 34) + '<span>E-Store Purchases (' + purchases.length + ')</span></h4>' +
+          (purchases.length
+            ? '<div class="gpn-row-list">' +
+              purchases.map((o) =>
+                '<div class="gpn-row is-cyan">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-between"><strong>' + esc(o.Order_ID) + ' &middot; ' + esc(o.Order_Date) + '</strong><strong>' + formatINR(o.Amount_Paid) + '</strong></div>' +
+                    (o.Items || []).map((it) =>
+                      '<div class="gpn-between gpn-mt-sm" style="font-size:0.83rem"><span>' + esc(it.name) + '</span>' +
+                        (it.hasDownload ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnVltDl" data-oid="' + esc(o.Order_ID) + '" data-pid="' + esc(it.productId) + '">Download</button>' : '<span class="gpn-muted">' + esc(it.productType || '') + '</span>') +
+                      '</div>'
+                    ).join('') +
+                  '</div>' +
+                '</div>'
+              ).join('') + '</div>'
+            : empty('No E-Store purchases yet.')) +
+        '</div>';
+
+      sweepBrokenImages(el);
+      wireChildSwitcher(el, () => reload(false));
+
+      el.querySelector('#btnVltWk').addEventListener('click', () => openWelcomeKitModal(child, user));
+
+      el.querySelector('#btnVltRc').addEventListener('click', async () => {
+        const r = await GPN.api('reports.studentCard', { studentId: sid, sessionLabel: 'ALL' });
+        if (r.ok) printPureWhitePdf('Report Card — ' + sid, buildReportCardHtml(r.data));
+        else toast(r.error || 'Failed.', 'err');
+      });
+
+      el.querySelectorAll('.btnVltRcp').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const r = await GPN.api('reports.feeReceipt', { receiptNo: btn.dataset.rcp });
+          if (r.ok) printPureWhitePdf('Receipt — ' + btn.dataset.rcp, buildReceiptHtml(r.data));
+          else toast(r.error || 'Failed.', 'err');
+        });
+      });
+
+      el.querySelectorAll('.btnVltDl').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          const r = await GPN.api('estore.download.signUrl', { orderId: btn.dataset.oid, productId: btn.dataset.pid });
+          btn.disabled = false;
+          if (r.ok && r.data && r.data.url) window.open(r.data.url, '_blank', 'noopener');
+          else toast(r.error || 'Download failed.', 'err');
+        });
+      });
+    }
+
+    if (cached) paint(cached);
+    else el.innerHTML = skeletonCards(3);
+
     const [feeRes, purRes] = await Promise.all([
       GPN.api('fees.portalSummary', { studentId: sid }),
       GPN.api('estore.myPurchases', { studentId: sid })
     ]);
-    const receipts = (feeRes.ok && feeRes.data && feeRes.data.receipts) || [];
-    const purchases = (purRes.ok && purRes.data && purRes.data.purchases) || [];
+    if (ctx.tok !== ctx.getToken()) return;
 
-    el.innerHTML =
-      renderChildSwitcherHtml(children, child) +
-      '<div class="gpn-card gpn-card-gold gpn-mb">' +
-        '<div class="gpn-between" style="flex-wrap:wrap;gap:10px">' +
-          '<div>' +
-            '<h3 class="gpn-card-title">' + r2Icon(ICO.vault, 'icon-vault', 'gpn-r2-ico-sm gpn-r2-ico-gold') + '<span>' + esc(child.Student_Name) + '\'s Receipts &amp; Report Vault</span></h3>' +
-            '<div class="gpn-muted" style="font-size:0.82rem;margin-top:2px">Print Pure-White A4 Welcome Kits, Report Cards, Official Receipts, and E-Store Downloads.</div>' +
-          '</div>' +
-          '<div class="gpn-flex">' +
-            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnVltWk">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Welcome Kit PDF</span></button>' +
-            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnVltRc">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Report Card PDF</span></button>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="gpn-card gpn-mb">' +
-        '<h4 class="gpn-card-title" style="margin-bottom:10px">' + r2Icon(ICO.finance, 'icon-finance', 'gpn-r2-ico-sm') + '<span>Official Fee Receipts (' + receipts.length + ')</span></h4>' +
-        (receipts.length
-          ? '<div class="gpn-row-list">' +
-            receipts.map((rc) =>
-              '<div class="gpn-row is-ok">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(rc.Receipt_No) + '</span><span class="gpn-badge gpn-badge-ok">' + formatINR(rc.Amount) + '</span></div>' +
-                    '<div class="gpn-row-meta"><span>' + esc(rc.Cycle_Label) + '</span><span class="gpn-row-dot">&middot;</span><span>Paid: ' + esc(rc.Paid_At) + '</span></div>' +
-                  '</div>' +
-                  '<div class="gpn-row-right">' +
-                    '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnVltRcp" data-rcp="' + esc(rc.Receipt_No) + '">' + r2Icon(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print</span></button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>'
-            ).join('') + '</div>'
-          : empty('No fee receipts issued yet.')) +
-      '</div>' +
-
-      '<div class="gpn-card">' +
-        '<h4 class="gpn-card-title" style="margin-bottom:10px">' + r2Icon(ICO.purchases, 'icon-purchases', 'gpn-r2-ico-sm') + '<span>E-Store Purchases (' + purchases.length + ')</span></h4>' +
-        (purchases.length
-          ? '<div class="gpn-row-list">' +
-            purchases.map((o) =>
-              '<div class="gpn-row is-cyan">' +
-                '<div class="gpn-row-body">' +
-                  '<div class="gpn-between"><strong>' + esc(o.Order_ID) + ' &middot; ' + esc(o.Order_Date) + '</strong><strong>' + formatINR(o.Amount_Paid) + '</strong></div>' +
-                  (o.Items || []).map((it) =>
-                    '<div class="gpn-between gpn-mt-sm" style="font-size:0.83rem"><span>' + esc(it.name) + '</span>' +
-                    (it.hasDownload ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnVltDl" data-oid="' + esc(o.Order_ID) + '" data-pid="' + esc(it.productId) + '">Download</button>' : '') +
-                    '</div>'
-                  ).join('') +
-                '</div>' +
-              '</div>'
-            ).join('') + '</div>'
-          : empty('No E-Store purchases yet.')) +
-      '</div>';
-
-    sweepBrokenImages(el);
-    wireChildSwitcher(el, reload);
-
-    el.querySelector('#btnVltWk').addEventListener('click', () => openWelcomeKitModal(child, user));
-
-    el.querySelector('#btnVltRc').addEventListener('click', async () => {
-      const r = await GPN.api('reports.studentCard', { studentId: sid, sessionLabel: 'ALL' });
-      if (r.ok) printPureWhitePdf('Report Card — ' + sid, buildReportCardHtml(r.data));
-      else toast(r.error || 'Failed.', 'err');
-    });
-    el.querySelectorAll('.btnVltRcp').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('reports.feeReceipt', { receiptNo: b.dataset.rcp });
-        if (r.ok) printPureWhitePdf('Receipt — ' + b.dataset.rcp, buildReceiptHtml(r.data));
-        else toast(r.error || 'Failed.', 'err');
-      });
-    });
-    el.querySelectorAll('.btnVltDl').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const r = await GPN.api('estore.download.signUrl', { orderId: b.dataset.oid, productId: b.dataset.pid });
-        if (r.ok && r.data.url) window.open(r.data.url, '_blank', 'noopener');
-        else toast(r.error || 'Download failed.', 'err');
-      });
-    });
+    const fresh = {
+      receipts: (feeRes.ok && feeRes.data && feeRes.data.receipts) || [],
+      purchases: (purRes.ok && purRes.data && purRes.data.purchases) || []
+    };
+    setCached(cacheKey, fresh);
+    paint(fresh);
   }
 
   window.GPN_MODULES = window.GPN_MODULES || {};
