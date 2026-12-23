@@ -1,19 +1,26 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.14 — Locked Uniform 3D Icon Tiles)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — Global Icon & Polish Overhaul)
  * File: gpn-hub/assets/app.css
  *
- * UPDATES v2026.5.14:
- * - Unified ALL rectangular card icons (.gpn-portal-icon, .gpn-qlink-icon,
- *   .gpn-resource-icon, .gpn-launcher-icon) to the exact Student Portal
- *   benchmark: 68px x 68px on mobile and 84px x 84px on tablet/PC (>= 768px).
- * - Flush full-bleed #0A192F rounded tiles (padding: 0; overflow: hidden) so
- *   both #0A192F-baked PNGs and transparent PNGs align seamlessly with zero
- *   double-frame gap, ready for drop-in same-filename R2 icon replacements.
- * - Proportional tablet/PC (>= 768px) scaling for .admin-role-crest (50->58px),
- *   .gpn-card-title .gpn-r2-ico (36->44px, nowrap header lock), .gpn-badge-thumb
- *   (44->54px), .gpn-glance-pill / .gpn-tab-btn R2 icons (28->32px), and
- *   .gpn-btn .gpn-r2-ico (24->28px).
- * - Preserves 100% of Option A 2-Tier inline SVGs, Domino backwards fill-mode,
+ * UPDATES v2026.5.16:
+ * - Eliminated double-border gaps & inner-padding suppression on all 39 glossy
+ *   #0A192F 3D R2 PNG tiles (border: none; padding: 0; object-fit: cover; flush
+ *   rounded corners 8px-12px with clean drop-shadow depth).
+ * - Scaled icons boldly across mobile (<600px) and tablet/desktop (>=600px):
+ *   * Home / Quick Link / Resource / Launcher cards: 72px -> 88px
+ *   * Digital Hub Stage Header (.dh-stage-icon): 58px -> 68px
+ *   * Module Card Header (.gpn-card-title .gpn-r2-ico): 48px -> 56px
+ *   * Digital Hub Channel Tabs (.gpn-channel-btn img): 34px -> 40px
+ *   * Admin/Portal Tabs (.gpn-tab-btn .gpn-r2-ico): 34px -> 38px
+ *   * Buttons & Glance Pills (.gpn-btn .gpn-r2-ico): 30px -> 34px
+ *   * Admin Role Crest (.admin-role-crest): 54px -> 62px
+ *   * 3D Badges (.gpn-badge-thumb): 50px -> 60px
+ * - Tightened Row-2 Topbar icon grouping & spacing on tablet/desktop (>=600px)
+ *   so icons sit aligned and prominent (36px -> 44px) without stretched gaps.
+ * - Added bottom-nav/drawer .gpn-r2-ico rules, slim 15-row Attendance scroll
+ *   window styles (.gpn-att-window / .gpn-att-row), Contact Directory note
+ *   spacing (.dh-dept-note), and Leaderboard tap-to-open badge popup styles.
+ * - Preserves 100% of Option A 2-Tier SVGs, Domino backwards fill-mode,
  *   Homepage 4-card & maroon YouTube bar press physics, 2-row sticky topbar,
  *   4px brick geometry, 5px 3D ledges, Section 16 sleek rows & A4 print CSS.
  * ============================================================================ */
@@ -108,7 +115,7 @@
   --gpn-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
 
   /* Live Topbar Height (Updated Dynamically via ResizeObserver in core.js) */
-  --gpn-topbar-h: 136px;
+  --gpn-topbar-h: 140px;
   --gpn-subnav-top: var(--gpn-topbar-h);
 
   /* Standardized Z-Index Layers */
@@ -124,9 +131,9 @@
   --z-toast: 300;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   :root {
-    --gpn-topbar-h: 146px;
+    --gpn-topbar-h: 152px;
   }
 }
 
@@ -290,7 +297,7 @@ a:hover {
 }
 
 /* ============================================================================
- * 03. UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (MOBILE, iPAD & DESKTOP)
+ * 03. UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR (MOBILE, TABLET & DESKTOP)
  *     + LONG STICKY INSTALL BAR (instal.png)
  * ============================================================================ */
 .gpn-topbar-wrap {
@@ -337,7 +344,7 @@ a:hover {
   box-shadow: none;
 }
 
-/* Single-Row Topbars (admin.html / legacy) */
+/* Single-Row Topbars (legacy) */
 .gpn-topbar:not(.gpn-topbar-2row) {
   flex-direction: row;
   align-items: center;
@@ -388,10 +395,10 @@ a:hover {
 /* Strictly Circular Brand Logo (Never Squished Oval) */
 .gpn-brand img,
 .gpn-logo-circle {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   max-width: none;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -440,27 +447,29 @@ a:hover {
 /* Row 1 Right Compact Frameless Help Icon */
 .gpn-nav-ico-btn.is-r1-help {
   flex: 0 0 auto;
-  min-width: 38px;
-  min-height: 42px;
+  min-width: 42px;
+  min-height: 46px;
   padding: 2px 4px;
   gap: 3px;
 }
 .gpn-nav-ico-btn.is-r1-help img {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
 }
 
-/* --- ROW 2: [EN | हिन्दी] (Left) + Evenly Spaced Frameless 3D Icons (Right) --- */
+/* --- ROW 2: [EN | हिन्दी] (Left) + Cleanly Grouped 3D Nav Icons (Right) --- */
 .gpn-tb-row2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  padding: 6px 8px 7px;
+  padding: 6px 10px 7px;
   border-top: 1px solid rgba(56, 189, 248, 0.16);
   background: rgba(4, 12, 25, 0.62);
   border-radius: 0 0 3px 3px;
@@ -477,23 +486,23 @@ a:hover {
 .gpn-topbar-actions {
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
   gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 720px;
+  max-width: 420px;
 }
 
 /* Subtle Vertical Divider */
 .gpn-tb-divider {
   width: 1px;
-  height: 30px;
+  height: 32px;
   background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.55), transparent);
   margin: 0 2px;
   flex-shrink: 0;
 }
 
-/* Frameless 3D Topbar Icons — Zero Boxy Tile Borders, Crisp Labels Everywhere */
+/* Flush 3D Topbar Icons — Zero Boxy Double Borders, Bold Prominent Sizing */
 .gpn-nav-ico-btn,
 .gpn-nav-ico-btn.with-lbl {
   position: relative;
@@ -505,8 +514,8 @@ a:hover {
   gap: 4px;
   flex: 1 1 0;
   min-width: 0;
-  min-height: 48px;
-  padding: 3px 3px 4px;
+  min-height: 52px;
+  padding: 2px 3px 4px;
   border-radius: var(--gpn-radius);
   border: none;
   background: transparent;
@@ -519,11 +528,14 @@ a:hover {
 
 .gpn-nav-ico-btn img,
 .gpn-nav-ico-btn.with-lbl img {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
-  object-fit: contain;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  object-fit: cover;
+  border-radius: 9px;
+  padding: 0;
+  border: none;
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 5px 8px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.24));
@@ -533,7 +545,7 @@ a:hover {
 .gpn-nav-ico-lbl {
   display: block;
   font-family: var(--gpn-font-display);
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   font-weight: 600;
   line-height: 1.05;
   color: #C7DCF6;
@@ -551,7 +563,7 @@ a:hover {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 24px;
+  width: 26px;
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--gpn-amber-bright), transparent);
@@ -577,7 +589,7 @@ a:hover {
     transform: translateY(-3px);
   }
   .gpn-nav-ico-btn:hover img {
-    transform: scale(1.1);
+    transform: scale(1.08);
     filter: drop-shadow(0 8px 12px rgba(2, 8, 20, 0.78)) drop-shadow(0 0 14px rgba(103, 232, 249, 0.48));
   }
   .gpn-nav-ico-btn:hover .gpn-nav-ico-lbl {
@@ -640,11 +652,12 @@ a:hover {
   transition: transform 0.14s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease), border-color 0.18s var(--gpn-ease);
 }
 .gpn-install-ico {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
-  object-fit: contain;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  object-fit: cover;
+  border-radius: 8px;
   flex-shrink: 0;
   filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65));
 }
@@ -700,71 +713,74 @@ a:hover {
   box-shadow: 0 0 0 var(--gpn-ledge-amber), var(--gpn-press-inset);
 }
 
-/* Tablet & Desktop (>= 768px) — Option A 2-Row Topbar with Larger Frameless 3D Icons */
-@media (min-width: 768px) {
+/* Tablet & Desktop (>= 600px) — Tightly Aligned Grouped Nav Icons (Zero Wide Gaps) */
+@media (min-width: 600px) {
   .gpn-topbar-wrap,
   .gpn-topbar {
-    width: calc(100% - 24px);
+    width: calc(100% - 20px);
     margin: 8px auto 12px;
   }
   .gpn-tb-row1 {
-    padding: 10px 18px 8px;
+    padding: 9px 16px 8px;
   }
   .gpn-tb-row2 {
-    justify-content: center;
-    gap: 16px;
-    padding: 7px 18px 9px;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 16px 8px;
   }
   .gpn-tb-r2-right,
   .gpn-topbar-actions {
     flex: 0 1 auto;
-    justify-content: center;
-    gap: 18px;
-    max-width: 760px;
+    justify-content: flex-end;
+    gap: 12px;
+    max-width: none;
   }
   .gpn-brand img,
   .gpn-logo-circle {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
   }
-  .gpn-brand-title { font-size: 1.24rem; }
+  .gpn-brand-title { font-size: 1.22rem; }
   .gpn-brand-sub { font-size: 0.78rem; }
 
   .gpn-nav-ico-btn.is-r1-help {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: 50px;
+    min-height: 50px;
   }
   .gpn-nav-ico-btn.is-r1-help img {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
   }
 
   .gpn-tb-divider {
-    height: 36px;
-    margin: 0 6px;
+    height: 38px;
+    margin: 0 4px;
   }
 
   .gpn-nav-ico-btn,
   .gpn-nav-ico-btn.with-lbl {
-    flex: 0 1 88px;
-    min-height: 58px;
+    flex: 0 0 auto;
+    min-width: 64px;
+    min-height: 60px;
     gap: 5px;
-    padding: 3px 6px 5px;
+    padding: 2px 6px 5px;
   }
   .gpn-nav-ico-btn img,
   .gpn-nav-ico-btn.with-lbl img {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
   }
   .gpn-nav-ico-lbl {
     display: block !important;
-    font-size: 0.72rem;
+    font-size: 0.73rem;
   }
 }
 
@@ -775,7 +791,7 @@ a:hover {
     gap: 6px;
   }
   .gpn-tb-row1 { padding: 7px 10px 6px; gap: 6px; }
-  .gpn-tb-row2 { padding: 5px 6px 6px; gap: 4px; }
+  .gpn-tb-row2 { padding: 5px 7px 6px; gap: 5px; }
   .gpn-brand { gap: 9px; }
   .gpn-brand-title { font-size: 1.04rem; }
   .gpn-brand-sub { font-size: 0.71rem; }
@@ -795,19 +811,20 @@ a:hover {
 @media (max-width: 390px) {
   .gpn-install-title { font-size: 0.85rem; }
   .gpn-install-sub { font-size: 0.65rem; }
-  .gpn-nav-ico-lbl { font-size: 0.59rem; }
+  .gpn-nav-ico-lbl { font-size: 0.6rem; }
   .gpn-nav-ico-btn img,
   .gpn-nav-ico-btn.with-lbl img {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 8px;
   }
   .gpn-nav-ico-btn.is-r1-help img {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
   }
 }
 
@@ -965,9 +982,9 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 9px;
   padding: 9px 14px;
-  min-height: 40px;
+  min-height: 42px;
   max-width: 100%;
   flex-shrink: 0;
   border-radius: var(--gpn-radius);
@@ -1001,13 +1018,17 @@ a:hover {
 }
 
 .gpn-btn-ico-img {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
-  object-fit: contain;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  margin: -4px 0;
+  object-fit: cover;
+  border-radius: 7px;
+  padding: 0;
+  border: none;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgba(2, 8, 20, 0.55));
+  filter: drop-shadow(0 2px 5px rgba(2, 8, 20, 0.6));
 }
 
 .gpn-btn:disabled,
@@ -1017,7 +1038,7 @@ a:hover {
   transform: none !important;
 }
 
-/* Primary Standard Obsidian-Cyan Action (Harmonious With Outline & Back) */
+/* Primary Standard Obsidian-Cyan Action */
 .gpn-btn-primary {
   background: linear-gradient(180deg, #103556 0%, #081F37 100%);
   color: #FFFFFF;
@@ -1035,7 +1056,7 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 8px 18px rgba(2, 8, 20, 0.54), 0 0 18px rgba(245, 158, 11, 0.22), var(--gpn-spec-amber);
 }
 
-/* Subtle Warning / Archive Action (Restrained Obsidian-Amber Rim, Zero Bright Fill) */
+/* Subtle Warning / Archive Action */
 .gpn-btn-warn {
   background: linear-gradient(180deg, #27221B 0%, #15141A 100%);
   color: #FCD34D;
@@ -1043,7 +1064,7 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 6px 14px rgba(2, 8, 20, 0.48), var(--gpn-spec-amber);
 }
 
-/* Back Navigation — Unified Obsidian-Navy + Cyan Rim (Zero Purple/Indigo Clash) */
+/* Back Navigation — Unified Obsidian-Navy + Cyan Rim */
 .gpn-btn-back {
   background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
   color: #DCE7F7;
@@ -1180,14 +1201,14 @@ a:hover {
 
 .gpn-btn-sm {
   padding: 7px 12px;
-  min-height: 36px;
-  font-size: 0.81rem;
+  min-height: 38px;
+  font-size: 0.82rem;
   border-radius: var(--gpn-radius);
 }
 .gpn-btn-xs {
-  padding: 5px 10px;
-  min-height: 30px;
-  font-size: 0.75rem;
+  padding: 6px 11px;
+  min-height: 36px;
+  font-size: 0.79rem;
   border-radius: var(--gpn-radius-xs);
 }
 .gpn-btn-lg {
@@ -1205,18 +1226,18 @@ a:hover {
 @media (max-width: 480px) {
   .gpn-btn {
     padding: 8px 12px;
-    min-height: 38px;
+    min-height: 40px;
     font-size: 0.83rem;
   }
   .gpn-btn-sm {
     padding: 6px 10px;
-    min-height: 34px;
+    min-height: 36px;
     font-size: 0.79rem;
   }
   .gpn-btn-xs {
-    padding: 5px 8px;
-    min-height: 29px;
-    font-size: 0.73rem;
+    padding: 6px 9px;
+    min-height: 34px;
+    font-size: 0.76rem;
   }
 }
 
@@ -1258,10 +1279,8 @@ a:hover {
 
 /* ============================================================================
  * 07. PAINT-READY BOLD ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH SYNC)
- * CRITICAL: Uses `backwards` fill-mode ONLY (never `both`/`forwards`) so
- * completed animations release `transform` completely, preserving 100%
- * tactile :hover lift and 5px :active / .is-pressed push-down compression
- * on the 4 main Portal/Resources cards & YouTube bar.
+ *     Uses `backwards` fill-mode ONLY so completed animations release
+ *     `transform`, preserving 100% tactile :hover lift & 5px press compression.
  * ============================================================================ */
 html:not(.gpn-anim-ready) .gpn-domino,
 html.gpn-splash-active .gpn-domino {
@@ -1270,7 +1289,6 @@ html.gpn-splash-active .gpn-domino {
   transform: perspective(900px) translate3d(0, 72px, 0) rotateX(8deg) scale(0.92);
 }
 
-/* Pause Entrance Animations While 4.3s Cinematic Splash Is Playing */
 html.gpn-splash-active .gpn-domino {
   opacity: 0 !important;
   animation: none !important;
@@ -1437,8 +1455,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: flex;
   align-items: center;
   gap: 15px;
-  min-height: 92px;
-  padding: 14px 16px;
+  min-height: 96px;
+  padding: 13px 15px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
   background: linear-gradient(155deg, #132A4E 0%, #09172B 100%);
@@ -1474,22 +1492,23 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   margin-left: 6px;
 }
 
+/* Flush Full-Bleed Glossy #0A192F Tile — Zero Double-Border Gap */
 .gpn-portal-icon {
-  width: 68px;
-  height: 68px;
-  min-width: 68px;
-  min-height: 68px;
-  object-fit: contain;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  object-fit: cover;
   flex-shrink: 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
   padding: 0;
   overflow: hidden;
   display: block;
-  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
-  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
-  transition: transform 0.2s var(--gpn-ease), filter 0.2s var(--gpn-ease), border-color 0.2s var(--gpn-ease);
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.22));
+  transition: transform 0.2s var(--gpn-ease), filter 0.2s var(--gpn-ease);
 }
 
 .gpn-portal-copy {
@@ -1528,8 +1547,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     box-shadow: 0 8px 0 var(--gpn-ledge-cyan), 0 16px 32px rgba(2, 8, 20, 0.64), var(--gpn-rim-glow-hover), var(--gpn-spec-top);
   }
   .gpn-portal-card:hover .gpn-portal-icon {
-    transform: scale(1.07);
-    filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.5));
+    transform: scale(1.06);
+    filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.48));
   }
   .gpn-portal-card:hover .gpn-portal-arrow {
     transform: translateX(4px);
@@ -1663,7 +1682,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset), 0 0 22px rgba(225, 29, 72, 0.48);
 }
 
-/* Guided Path Noida at a Glance (Equal-Width 2-Button Mobile Pair + 2x2/4-Col Counters) */
+/* Guided Path Noida at a Glance */
 .gpn-glance-card {
   background: linear-gradient(180deg, #0E203C 0%, #09162B 100%);
   border: 1px solid var(--gpn-rim);
@@ -1710,14 +1729,15 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 6px;
+  gap: 8px;
   padding: 8px 12px;
+  min-height: 42px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
   background: linear-gradient(180deg, #132A4D 0%, #0A182E 100%);
   color: #EDF4FF;
   font-family: var(--gpn-font-display);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -1806,7 +1826,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 16px;
+  padding: 12px 15px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
   background: linear-gradient(160deg, #112647 0%, #09162A 100%);
@@ -1816,21 +1836,21 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.14s var(--gpn-ease), border-color 0.18s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease);
 }
 .gpn-qlink-icon {
-  width: 68px;
-  height: 68px;
-  min-width: 68px;
-  min-height: 68px;
-  object-fit: contain;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  object-fit: cover;
   flex-shrink: 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
   padding: 0;
   overflow: hidden;
   display: block;
-  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
-  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
-  transition: transform 0.18s var(--gpn-ease), border-color 0.18s var(--gpn-ease);
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.22));
+  transition: transform 0.18s var(--gpn-ease);
 }
 .gpn-qlink-copy { min-width: 0; flex: 1 1 auto; }
 .gpn-qlink-title {
@@ -1859,7 +1879,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     border-color: var(--gpn-rim-strong);
     box-shadow: 0 7px 0 var(--gpn-ledge-cyan), 0 12px 26px rgba(2, 8, 20, 0.58), var(--gpn-rim-glow-hover), var(--gpn-spec-top);
   }
-  .gpn-qlink-card:hover .gpn-qlink-icon { transform: scale(1.07); }
+  .gpn-qlink-card:hover .gpn-qlink-icon { transform: scale(1.06); }
   .gpn-qlink-card:hover .gpn-qlink-chev { transform: translateX(4px); color: var(--gpn-amber-bright); }
 }
 .gpn-qlink-card:active,
@@ -1871,22 +1891,23 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .gpn-home-wrap { padding: 6px 18px 30px; }
   .gpn-sec-label { font-size: 0.82rem; margin: 22px 0 12px; }
   .gpn-portal-card {
     min-height: 114px;
-    padding: 18px 22px;
+    padding: 16px 20px;
     gap: 18px;
   }
   .gpn-portal-icon {
-    width: 84px;
-    height: 84px;
-    min-width: 84px;
-    min-height: 84px;
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    border-radius: 13px;
   }
-  .gpn-portal-title { font-size: 1.18rem; }
-  .gpn-portal-sub { font-size: 0.88rem; }
+  .gpn-portal-title { font-size: 1.16rem; }
+  .gpn-portal-sub { font-size: 0.87rem; }
   .gpn-yt-bar {
     padding: 14px 22px;
     margin: 20px 0 8px;
@@ -1898,7 +1919,13 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-stat-val { font-size: 1.66rem; }
   .gpn-stat-lbl { font-size: 0.82rem; }
   .gpn-qlink-card { padding: 14px 18px; gap: 16px; }
-  .gpn-qlink-icon { width: 84px; height: 84px; min-width: 84px; min-height: 84px; }
+  .gpn-qlink-icon {
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    border-radius: 13px;
+  }
   .gpn-qlink-title { font-size: 1.04rem; }
   .gpn-qlink-sub { font-size: 0.85rem; }
 }
@@ -1945,7 +1972,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   padding: 13px 16px;
   margin-bottom: 15px;
@@ -1991,8 +2018,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
+  gap: 8px;
+  min-height: 44px;
   padding: 8px 10px;
   border-radius: var(--gpn-radius-xs);
   border: 1px solid transparent;
@@ -2032,10 +2059,13 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 .gpn-info-card-title {
   font-family: var(--gpn-font-display);
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--gpn-cyan-bright);
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .gpn-info-card p,
 .gpn-info-card li {
@@ -2088,7 +2118,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 52px;
+  min-height: 54px;
   padding: 5px 2px;
   border-radius: var(--gpn-radius);
   border: 1px solid rgba(56, 189, 248, 0.26);
@@ -2153,8 +2183,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     flex-direction: column;
     gap: 8px;
     position: sticky;
-    top: calc(var(--gpn-topbar-h, 146px) + 8px);
-    max-height: calc(100dvh - var(--gpn-topbar-h, 146px) - 20px);
+    top: calc(var(--gpn-topbar-h, 152px) + 8px);
+    max-height: calc(100dvh - var(--gpn-topbar-h, 152px) - 20px);
     overflow-y: auto;
     padding: 14px 12px 24px;
     margin-left: 12px;
@@ -2183,7 +2213,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  min-height: 44px;
+  min-height: 46px;
   border-radius: var(--gpn-radius);
   border: 1px solid rgba(56, 189, 248, 0.28);
   background: linear-gradient(180deg, #112647 0%, #0A182E 100%);
@@ -2323,7 +2353,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   margin-bottom: 16px;
   box-shadow: var(--gpn-card-3d);
 }
-/* Convert Legacy Gold Card to Harmonious Dark-Cyan 3D Elevation (Zero Amber Box) */
 .gpn-card-gold {
   border-color: rgba(103, 232, 249, 0.56);
   background: linear-gradient(160deg, #102B4D 0%, #09182E 100%);
@@ -2341,14 +2370,14 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-card-title {
   margin: 0;
   font-family: var(--gpn-font-display);
-  font-size: 1.06rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.26;
   color: var(--gpn-cyan-bright);
   display: inline-flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -2406,26 +2435,28 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 .gpn-launcher-icon {
-  width: 68px;
-  height: 68px;
-  min-width: 68px;
-  min-height: 68px;
-  object-fit: contain;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  object-fit: cover;
   flex-shrink: 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
   padding: 0;
   overflow: hidden;
   display: block;
-  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72));
 }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .gpn-launcher-icon {
-    width: 84px;
-    height: 84px;
-    min-width: 84px;
-    min-height: 84px;
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    border-radius: 13px;
   }
 }
 .gpn-launcher-title { font-size: 1.02rem; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
@@ -2587,7 +2618,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-tabs,
 .gpn-cat-bar {
   position: sticky;
-  top: var(--gpn-topbar-h, 136px);
+  top: var(--gpn-topbar-h, 140px);
   z-index: var(--z-subnav, 44);
   display: flex;
   flex-wrap: nowrap;
@@ -2649,15 +2680,15 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   width: max-content;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  min-height: 38px;
+  gap: 9px;
+  padding: 7px 14px 7px 9px;
+  min-height: 44px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
   background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
   color: var(--gpn-text);
   font-family: var(--gpn-font-display);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -2672,7 +2703,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     box-shadow: 0 6px 0 var(--gpn-ledge-cyan), var(--gpn-rim-glow), var(--gpn-spec-top);
   }
 }
-/* Active Tab = Gold Rim + Gold Label (Consistent Active-State Semantics) */
+/* Active Tab = Gold Rim + Gold Label */
 .gpn-tab-btn.active,
 .gpn-cat-btn.active {
   background: linear-gradient(180deg, #163052 0%, #0B1B34 100%);
@@ -2796,7 +2827,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   color: var(--gpn-cyan-bright);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .gpn-progress-track {
   width: 100%;
@@ -2941,7 +2972,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 15px 16px;
+  padding: 14px 16px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
   background: linear-gradient(155deg, #12284A 0%, #09172B 100%);
@@ -2951,27 +2982,28 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.14s var(--gpn-ease), border-color 0.18s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease);
 }
 .gpn-resource-icon {
-  width: 68px;
-  height: 68px;
-  min-width: 68px;
-  min-height: 68px;
-  object-fit: contain;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  object-fit: cover;
   flex-shrink: 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
   padding: 0;
   overflow: hidden;
   display: block;
-  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
-  filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.24));
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.22));
 }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .gpn-resource-icon {
-    width: 84px;
-    height: 84px;
-    min-width: 84px;
-    min-height: 84px;
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    border-radius: 13px;
   }
 }
 @media (hover: hover) {
@@ -3018,10 +3050,76 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-podium-name { font-weight: 700; font-size: 0.92rem; color: #FFFFFF; margin-top: 6px; word-break: break-word; }
 .gpn-podium-score { font-size: 1.12rem; font-weight: 700; color: var(--gpn-cyan-bright); margin-top: 4px; }
 
-/* ---- OPTION 1 DIGITAL INFO HUB SHELL (Zero Dead Gap + Sticky Channel Rail) ---- */
+/* Tap-to-Open Badge Detail Popup Card (leaderboard.html & Portals) */
+.gpn-badge-tap {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s var(--gpn-ease);
+}
+.gpn-badge-tap:active { transform: scale(0.92); }
+
+.lb-badge-modal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.lb-badge-modal-img {
+  width: 96px;
+  height: 96px;
+  min-width: 96px;
+  min-height: 96px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: none;
+  padding: 0;
+  filter: drop-shadow(0 8px 18px rgba(2, 8, 20, 0.8)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.35));
+}
+.lb-badge-kv {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  text-align: left;
+  background: rgba(6, 16, 33, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: var(--gpn-radius);
+  padding: 12px 14px;
+}
+.lb-badge-kv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  font-size: 0.88rem;
+}
+.lb-badge-kv-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.lb-badge-kv-lbl {
+  color: var(--gpn-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lb-badge-kv-val {
+  color: var(--gpn-text-strong);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ---- OPTION 1 DIGITAL INFO HUB SHELL (Flush Prominent Channel & Stage Icons) ---- */
 .gpn-digital-shell {
   display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   margin-top: 0;
@@ -3031,22 +3129,23 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   flex-direction: column;
   gap: 8px;
   position: sticky;
-  top: calc(var(--gpn-topbar-h, 146px) + 8px);
+  top: calc(var(--gpn-topbar-h, 152px) + 8px);
 }
 .gpn-channel-btn {
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 7px 12px 7px 8px;
+  min-height: 48px;
   border-radius: var(--gpn-radius);
   border: 1px solid rgba(56, 189, 248, 0.32);
   background: linear-gradient(180deg, #112647 0%, #09172B 100%);
   color: var(--gpn-text);
   font-family: var(--gpn-font-display);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -3054,12 +3153,18 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.13s var(--gpn-ease), border-color 0.16s var(--gpn-ease), box-shadow 0.15s var(--gpn-ease);
 }
 .gpn-channel-btn img {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 9px;
+  padding: 0;
+  border: none;
+  background: transparent;
   flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65));
 }
 @media (hover: hover) {
   .gpn-channel-btn:hover {
@@ -3068,7 +3173,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     box-shadow: 0 6px 0 var(--gpn-ledge-cyan), var(--gpn-rim-glow), var(--gpn-spec-top);
   }
 }
-/* Active Channel = Gold Label & Gold Rim (Instant Orientation While Scrolling) */
 .gpn-channel-btn.active {
   background: linear-gradient(180deg, #153156 0%, #0B1B34 100%);
   color: var(--gpn-amber-bright);
@@ -3090,7 +3194,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   }
   .dh-rail-wrap {
     position: sticky;
-    top: var(--gpn-topbar-h, 136px);
+    top: var(--gpn-topbar-h, 140px);
     z-index: var(--z-subnav, 44);
     margin: 0 0 4px;
     padding: 4px 0;
@@ -3121,10 +3225,34 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     width: max-content;
     flex: 0 0 auto;
     white-space: nowrap;
-    padding: 7px 12px;
-    font-size: 0.84rem;
+    padding: 6px 12px 6px 7px;
+    min-height: 46px;
+    gap: 9px;
+    font-size: 0.85rem;
   }
-  .gpn-channel-btn img { width: 24px; height: 24px; min-width: 24px; }
+  .gpn-channel-btn img {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 959px) {
+  .gpn-channel-btn {
+    padding: 6px 14px 6px 8px;
+    min-height: 52px;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+  .gpn-channel-btn img {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 9px;
+  }
 }
 
 .dh-stage {
@@ -3135,35 +3263,55 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 12px;
+  padding-bottom: 13px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--gpn-rim-soft);
 }
 .dh-stage-title-wrap {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 13px;
   min-width: 0;
 }
+/* Full-Height Flush Stage Header Tile (Zero Inner Padding Suppression) */
 .dh-stage-icon {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 8px rgba(2, 8, 20, 0.55));
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.7)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.25));
+}
+@media (min-width: 600px) {
+  .dh-stage-icon {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    min-height: 68px;
+    border-radius: 13px;
+  }
 }
 .dh-stage-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   flex-wrap: wrap;
 }
+.dh-stage-actions .gpn-btn {
+  min-height: 42px;
+  padding: 7px 13px;
+  font-size: 0.84rem;
+}
 
-/* True 3D Info & Policy Callout Boxes — Subtle Dark-Cyan Tint (ZERO Orange/Amber Boxes) */
+/* True 3D Info & Policy Callout Boxes */
 .dh-info-box {
   padding: 14px 15px;
   border-radius: var(--gpn-radius);
@@ -3252,7 +3400,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .dh-faculty-bio { text-align: left; }
 }
 
-/* Tappable Teacher Trigger & Floating Teacher Profile Popover (courses.html + App-Wide) */
+/* Tappable Teacher Trigger & Floating Teacher Profile Popover */
 .gpn-teacher-trigger {
   display: inline-flex;
   align-items: center;
@@ -3342,7 +3490,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   border-color: var(--gpn-rim-strong);
 }
 
-/* Embedded Map Frame (locate.html) & Department Email Directory (contact.html) */
+/* Embedded Map Frame (locate.html) & Balanced Department Email Directory (contact.html) */
 .dh-map-frame {
   width: 100%;
   height: 290px;
@@ -3353,9 +3501,14 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 .dh-dept-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 10px;
+  margin: 12px 0 14px;
+}
+@media (max-width: 540px) {
+  .dh-dept-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .dh-dept-card {
   display: flex;
@@ -3369,14 +3522,29 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 4px 0 var(--gpn-ledge), 0 6px 14px rgba(2, 8, 20, 0.44);
   transition: border-color 0.16s var(--gpn-ease), transform 0.14s var(--gpn-ease);
 }
+.dh-dept-card.is-full {
+  grid-column: 1 / -1;
+}
 @media (hover: hover) {
   .dh-dept-card:hover {
     border-color: var(--gpn-rim-strong);
     transform: translateY(-2px);
   }
 }
+/* Cleanly Separated Automated No-Reply Callout (Never Jammed Against Card Border) */
+.dh-dept-note {
+  margin: 14px 0 18px;
+  padding: 11px 14px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-left: 3px solid var(--gpn-cyan);
+  background: rgba(7, 19, 38, 0.86);
+  font-size: 0.84rem;
+  color: #C7DCF6;
+  line-height: 1.55;
+}
 
-/* Digital Hub Publication Typography (Cyan Headings, Calm Off-White Copy) */
+/* Digital Hub Publication Typography */
 .gpn-digital-article h1,
 .gpn-digital-article h2 {
   color: var(--gpn-cyan-bright);
@@ -3468,7 +3636,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px 18px;
+  padding: 13px 18px;
   background: #102546;
   border-bottom: 1px solid var(--gpn-rim-soft);
   flex-shrink: 0;
@@ -3566,7 +3734,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-social-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 8px 13px;
   border-radius: var(--gpn-radius);
   border: 1px solid var(--gpn-rim);
@@ -3580,12 +3748,12 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   transition: transform 0.13s var(--gpn-ease), border-color 0.16s var(--gpn-ease), box-shadow 0.15s var(--gpn-ease);
 }
 .gpn-social-pill img {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
   aspect-ratio: 1 / 1;
-  border-radius: var(--gpn-radius-xs);
-  object-fit: contain;
+  border-radius: 6px;
+  object-fit: cover;
   flex-shrink: 0;
 }
 @media (hover: hover) {
@@ -3625,12 +3793,13 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 .gpn-social-card img,
 .dh-channel-logo {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 10px;
   flex-shrink: 0;
   filter: drop-shadow(0 4px 8px rgba(2, 8, 20, 0.58));
 }
@@ -3722,7 +3891,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   border-radius: var(--gpn-radius);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   transition: color 0.16s var(--gpn-ease), background 0.16s var(--gpn-ease);
 }
 .gpn-report-link:hover {
@@ -3794,9 +3963,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-nowrap { white-space: nowrap; }
 
 /* ============================================================================
- * 16. APP-WIDE SLEEK FULL-WIDTH LIST ROW SYSTEM ("ALL STUDENTS" BENCHMARK)
- *     + TAP-TO-OPEN ACTION POPUP MODAL & COMPACT KPI/SEARCH STRIPS
- *     Strict Obsidian-Navy / Cyan / Gold Hierarchy — Zero Clunky Card Grids
+ * 16. APP-WIDE SLEEK FULL-WIDTH LIST ROW SYSTEM & COMPACT 15-ROW ATTENDANCE WINDOW
  * ============================================================================ */
 .gpn-strip-bar {
   display: flex;
@@ -3998,6 +4165,99 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-row-meta { font-size: 0.78rem; }
 }
 
+/* Slim 15-Row Continuous-Scroll Attendance Window (Zero Pagination / Zero Wide Cards) */
+.gpn-att-window {
+  height: 615px;
+  max-height: 68vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--gpn-rim);
+  border-radius: var(--gpn-radius);
+  background: rgba(5, 14, 29, 0.92);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.gpn-att-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.13);
+  background: rgba(11, 25, 48, 0.6);
+  transition: background 0.12s var(--gpn-ease);
+}
+.gpn-att-row:nth-child(even) {
+  background: rgba(8, 19, 38, 0.72);
+}
+.gpn-att-row.is-absent {
+  background: rgba(87, 24, 34, 0.28);
+  border-left: 3px solid #EF4444;
+}
+.gpn-att-row.is-late {
+  background: rgba(143, 84, 8, 0.22);
+  border-left: 3px solid #F59E0B;
+}
+.gpn-att-row.is-leave {
+  background: rgba(14, 116, 144, 0.22);
+  border-left: 3px solid #38BDF8;
+}
+.gpn-att-row.is-present {
+  border-left: 3px solid #10B981;
+}
+.gpn-att-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.gpn-att-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #22D3EE;
+  flex-shrink: 0;
+}
+.gpn-att-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gpn-att-sub {
+  font-size: 0.74rem;
+  color: var(--gpn-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.gpn-att-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.gpn-att-pill {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: #081529;
+  color: #9BB4D6;
+  font-family: var(--gpn-font-display);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gpn-att-pill.active-P { background: #0C4A3E; border-color: #34D399; color: #6EE7B7; }
+.gpn-att-pill.active-A { background: #571822; border-color: #F87171; color: #FCA5A5; }
+.gpn-att-pill.active-L { background: #4A3008; border-color: #FBBF24; color: #FDE68A; }
+.gpn-att-pill.active-V { background: #0E3A5C; border-color: #38BDF8; color: #BAE6FD; }
+
 /* Tap-to-Open Action Popup Modal Internals */
 .gpn-act-summary {
   padding: 12px 13px;
@@ -4025,9 +4285,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 /* ============================================================================
- * 17. OPTION A 2-TIER ICON SYSTEM (.gpn-svg-ico + .gpn-r2-ico), 3D BADGES & LIVE SCHEDULE
- *     - Tier 1 (Hero / Brand / Topbar / Cards >= 28px): Custom 3D R2 PNGs
- *     - Tier 2 (Buttons / Tabs / Bottom Nav / Drawer 15–22px): Crisp 2px SVGs
+ * 17. OPTION A 2-TIER ICON SYSTEM (.gpn-svg-ico + FLUSH FULL-BLEED .gpn-r2-ico)
+ *     + 3D BADGES & LIVE SCHEDULE
  * ============================================================================ */
 .gpn-svg-ico {
   display: inline-block;
@@ -4072,132 +4331,174 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   min-height: 16px;
 }
 .gpn-card-title .gpn-svg-ico {
-  width: 19px;
-  height: 19px;
-  min-width: 19px;
-  min-height: 19px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
 }
 
+/* Flush Full-Bleed Glossy #0A192F R2 Tiles — ZERO Double Border / ZERO Padding Squeeze */
 .gpn-r2-ico {
   display: inline-block;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  object-fit: cover;
+  vertical-align: middle;
+  flex-shrink: 0;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.68));
+}
+.gpn-r2-ico-xs { width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 7px; }
+.gpn-r2-ico-sm { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 8px; }
+.gpn-r2-ico-md { width: 46px; height: 46px; min-width: 46px; min-height: 46px; border-radius: 10px; }
+.gpn-r2-ico-lg { width: 58px; height: 58px; min-width: 58px; min-height: 58px; border-radius: 12px; }
+.gpn-r2-ico-xl { width: 72px; height: 72px; min-width: 72px; min-height: 72px; border-radius: 12px; }
+
+/* Bottom Nav, Left Rail & Drawer R2 Tile Rules */
+.gpn-bnav-btn .gpn-r2-ico {
   width: 26px;
   height: 26px;
   min-width: 26px;
   min-height: 26px;
-  object-fit: contain;
-  vertical-align: middle;
-  flex-shrink: 0;
-  pointer-events: none;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.32);
   border-radius: 6px;
-  padding: 0;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(2, 8, 20, 0.55);
 }
-.gpn-r2-ico-xs { width: 22px; height: 22px; min-width: 22px; min-height: 22px; border-radius: 5px; }
-.gpn-r2-ico-sm { width: 26px; height: 26px; min-width: 26px; min-height: 26px; border-radius: 6px; }
-.gpn-r2-ico-md { width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 7px; }
-.gpn-r2-ico-lg { width: 48px; height: 48px; min-width: 48px; min-height: 48px; border-radius: 8px; }
-.gpn-r2-ico-xl { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 8px; }
-
-/* Flush Full-Bleed #0A192F Tile Framing (Works Seamlessly With Both Baked & Transparent 512px PNGs) */
-.gpn-glance-pill .gpn-r2-ico,
-.gpn-glance-pill img {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  margin: -4px 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  border-radius: 6px;
-  padding: 0;
-  overflow: hidden;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-.gpn-glance-pill.is-gold .gpn-r2-ico,
-.gpn-glance-pill.is-gold img {
-  border-color: rgba(251, 191, 36, 0.48);
-}
-.gpn-tab-btn .gpn-r2-ico {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  margin: -4px 0;
-  border-radius: 6px;
-  padding: 0;
-  overflow: hidden;
-}
-.gpn-tab-btn.active .gpn-r2-ico {
-  border-color: rgba(251, 191, 36, 0.58);
-}
-.gpn-btn .gpn-r2-ico {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  margin: -2px 0;
-  border-radius: 5px;
-  padding: 0;
-  overflow: hidden;
-}
-.gpn-card-title .gpn-r2-ico {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  border-radius: 7px;
-  padding: 0;
-  overflow: hidden;
-  border-color: rgba(56, 189, 248, 0.36);
-}
-.gpn-modal-head .gpn-card-title .gpn-r2-ico {
+.gpn-nav-btn .gpn-r2-ico,
+.gpn-drawer-item .gpn-r2-ico {
   width: 30px;
   height: 30px;
   min-width: 30px;
   min-height: 30px;
-  border-radius: 6px;
-  padding: 0;
-  overflow: hidden;
+  border-radius: 7px;
 }
 
-/* Admin Identity Bar Role Crest — Flush #0A192F Tile (50px Mobile / 58px Tablet+PC) */
-body .admin-identity-bar .admin-identity-left .admin-role-crest {
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  min-height: 58px;
-  background: #0A192F;
-  border: 1px solid rgba(251, 191, 36, 0.54);
+/* Glance Pills, Tabs, Action Buttons & Card Headings — Bold Prominent Sizing */
+.gpn-glance-pill .gpn-r2-ico,
+.gpn-glance-pill img {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -4px 0;
+  background: transparent;
+  border: none;
   border-radius: 8px;
   padding: 0;
   overflow: hidden;
-  display: block;
-  box-shadow: 0 4px 12px rgba(2, 8, 20, 0.65), 0 0 12px rgba(245, 158, 11, 0.24);
-  filter: none;
+  object-fit: cover;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.68));
 }
-@media (max-width: 767px) {
+.gpn-tab-btn .gpn-r2-ico,
+.gpn-cat-btn .gpn-r2-ico {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  margin: -4px 0;
+  border-radius: 8px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  object-fit: cover;
+}
+.gpn-role-tab .gpn-r2-ico {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -3px 0;
+  border-radius: 8px;
+}
+.gpn-btn .gpn-r2-ico,
+.gpn-btn .gpn-r2-ico-xs,
+.gpn-btn .gpn-r2-ico-sm {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  margin: -4px 0;
+  border-radius: 7px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  object-fit: cover;
+}
+.gpn-info-card-title .gpn-r2-ico {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+.gpn-card-title .gpn-r2-ico,
+.gpn-card-title .gpn-r2-ico-sm,
+.gpn-card-title .gpn-r2-ico-md {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  object-fit: cover;
+  filter: drop-shadow(0 4px 10px rgba(2, 8, 20, 0.72));
+}
+.gpn-modal-head .gpn-card-title .gpn-r2-ico,
+.gpn-modal-head .gpn-card-title .gpn-r2-ico-sm {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 9px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  object-fit: cover;
+}
+
+/* Admin Identity Bar Role Crest — Flush #0A192F Tile (54px Mobile / 62px Tablet+PC) */
+body .admin-identity-bar .admin-identity-left .admin-role-crest {
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  min-height: 62px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  object-fit: cover;
+  display: block;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 12px rgba(245, 158, 11, 0.28));
+}
+@media (max-width: 599px) {
   body .admin-identity-bar .admin-identity-left .admin-role-crest {
-    width: 50px;
-    height: 50px;
-    min-width: 50px;
-    min-height: 50px;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+    border-radius: 11px;
   }
 }
 
 .gpn-r2-ico-cyan {
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.65), 0 0 10px rgba(56, 189, 248, 0.34);
+  filter: drop-shadow(0 3px 8px rgba(2, 8, 20, 0.65)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.36));
 }
 .gpn-r2-ico-gold {
-  border-color: rgba(251, 191, 36, 0.58);
-  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.68), 0 0 12px rgba(251, 191, 36, 0.34);
+  filter: drop-shadow(0 3px 8px rgba(2, 8, 20, 0.68)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.36));
 }
 
-/* 3D Badge Strips & Tier Chips (Admin Tab 4, Leaderboard & Portals) */
+/* 3D Badge Strips & Tier Chips */
 .gpn-badge-strip {
   display: flex;
   flex-wrap: wrap;
@@ -4206,91 +4507,111 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
   margin-top: 6px;
 }
 .gpn-badge-thumb {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  object-fit: contain;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  object-fit: cover;
   display: inline-block;
   flex-shrink: 0;
-  background: #0A192F;
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  border-radius: 7px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
   padding: 0;
   overflow: hidden;
-  box-shadow: 0 3px 8px rgba(2, 8, 20, 0.65);
-  transition: transform 0.16s var(--gpn-ease), filter 0.16s var(--gpn-ease), border-color 0.16s var(--gpn-ease);
+  box-shadow: none;
+  filter: drop-shadow(0 4px 10px rgba(2, 8, 20, 0.7));
+  transition: transform 0.16s var(--gpn-ease), filter 0.16s var(--gpn-ease);
 }
 .gpn-badge-chip .gpn-badge-thumb {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
-  border-radius: 5px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 7px;
   padding: 0;
+  border: none;
   overflow: hidden;
 }
 
-/* Tablet & Desktop (>= 768px) Proportional 3D Icon & Badge Scaling */
-@media (min-width: 768px) {
+/* Tablet & Desktop (>= 600px) Proportional 3D Icon & Badge Scaling */
+@media (min-width: 600px) {
   .gpn-glance-pill .gpn-r2-ico,
-  .gpn-glance-pill img,
-  .gpn-tab-btn .gpn-r2-ico {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+  .gpn-glance-pill img {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
   }
-  .gpn-btn .gpn-r2-ico {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
+  .gpn-tab-btn .gpn-r2-ico,
+  .gpn-cat-btn .gpn-r2-ico {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 9px;
   }
-  .gpn-card-title .gpn-r2-ico {
+  .gpn-btn .gpn-r2-ico,
+  .gpn-btn .gpn-r2-ico-xs,
+  .gpn-btn .gpn-r2-ico-sm,
+  .gpn-btn-ico-img {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+  .gpn-card-title .gpn-r2-ico,
+  .gpn-card-title .gpn-r2-ico-sm,
+  .gpn-card-title .gpn-r2-ico-md {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    border-radius: 12px;
+  }
+  .gpn-modal-head .gpn-card-title .gpn-r2-ico,
+  .gpn-modal-head .gpn-card-title .gpn-r2-ico-sm {
     width: 44px;
     height: 44px;
     min-width: 44px;
     min-height: 44px;
-    border-radius: 8px;
-  }
-  .gpn-modal-head .gpn-card-title .gpn-r2-ico {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    border-radius: 10px;
   }
   .gpn-badge-thumb {
-    width: 54px;
-    height: 54px;
-    min-width: 54px;
-    min-height: 54px;
-    border-radius: 8px;
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    min-height: 60px;
+    border-radius: 12px;
   }
   .gpn-badge-chip .gpn-badge-thumb {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 8px;
   }
 }
+
 @media (hover: hover) {
   .gpn-badge-thumb:hover {
-    transform: scale(1.18) translateY(-2px);
-    filter: drop-shadow(0 5px 10px rgba(2, 8, 20, 0.8)) drop-shadow(0 0 10px rgba(103, 232, 249, 0.55));
+    transform: scale(1.12) translateY(-2px);
+    filter: drop-shadow(0 6px 12px rgba(2, 8, 20, 0.8)) drop-shadow(0 0 12px rgba(103, 232, 249, 0.55));
   }
 }
 
 .gpn-badge-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px 4px 6px;
+  gap: 7px;
+  padding: 4px 10px 4px 5px;
   border-radius: var(--gpn-radius-xs);
   background: rgba(7, 19, 38, 0.9);
   border: 1px solid rgba(56, 189, 248, 0.36);
   color: #E2ECF9;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -4320,25 +4641,27 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
 
 /* 3D Podium Trophy PNG Styling */
 .gpn-podium-ico {
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  min-height: 64px;
-  object-fit: contain;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
+  object-fit: cover;
+  border-radius: 12px;
   display: block;
-  margin: 0 auto 4px;
+  margin: 0 auto 6px;
   filter: drop-shadow(0 6px 14px rgba(2, 8, 20, 0.78)) drop-shadow(0 0 12px rgba(56, 189, 248, 0.28));
 }
 .gpn-podium-slot.rank-1 .gpn-podium-ico {
-  width: 76px;
-  height: 76px;
-  min-width: 76px;
-  min-height: 76px;
+  width: 82px;
+  height: 82px;
+  min-width: 82px;
+  min-height: 82px;
+  border-radius: 14px;
   filter: drop-shadow(0 8px 18px rgba(2, 8, 20, 0.82)) drop-shadow(0 0 16px rgba(251, 191, 36, 0.5));
 }
-@media (max-width: 639px) {
-  .gpn-podium-ico { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
-  .gpn-podium-slot.rank-1 .gpn-podium-ico { width: 58px; height: 58px; min-width: 58px; min-height: 58px; }
+@media (max-width: 599px) {
+  .gpn-podium-ico { width: 52px; height: 52px; min-width: 52px; min-height: 52px; border-radius: 10px; }
+  .gpn-podium-slot.rank-1 .gpn-podium-ico { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 12px; }
 }
 
 /* Pulsing Live Dot & Class Slot (schedule.html & Admin Tab 6) */
