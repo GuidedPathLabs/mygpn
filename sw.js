@@ -1,11 +1,12 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — UI Overhaul & Patch 3P Sync)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.18 — Brand Emblem,
+ * Locked Splash, Scroll-Reveal, 3-Mode Exam Engine, Web Push & App Icon Badging)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.5.8';
+const CACHE_NAME = 'gpn-hub-v3.6.1';
 
 const CORE_ASSETS = [
   '/',
@@ -23,6 +24,9 @@ const CORE_ASSETS = [
   '/assets/app.css',
   '/assets/gpn-splash.css',
   '/assets/core.js',
+  '/assets/icons/hub-emblem.png',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
   '/digital/index.html',
   '/digital/pages.json',
   '/digital/about.html',
@@ -65,6 +69,42 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+/* ============================================================================
+ * APP ICON BUBBLE HELPERS (Badging API inside Service Worker)
+ * ============================================================================ */
+function swSetBadge(count) {
+  try {
+    const n = Math.max(0, parseInt(count, 10) || 0);
+    if (n > 0 && self.navigator && typeof self.navigator.setAppBadge === 'function') {
+      return self.navigator.setAppBadge(n).catch(() => {});
+    }
+    if (n === 0 && self.navigator && typeof self.navigator.clearAppBadge === 'function') {
+      return self.navigator.clearAppBadge().catch(() => {});
+    }
+  } catch (e) {}
+  return Promise.resolve();
+}
+
+function swClearBadge() {
+  try {
+    if (self.navigator && typeof self.navigator.clearAppBadge === 'function') {
+      return self.navigator.clearAppBadge().catch(() => {});
+    }
+  } catch (e) {}
+  return Promise.resolve();
+}
+
+function safeSameOriginUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '/'), self.location.origin);
+    if (u.origin === self.location.origin) return u.href;
+  } catch (e) {}
+  return self.location.origin + '/';
+}
+
+/* ============================================================================
+ * INSTALL & ACTIVATE (Clean Cache Bump & Immediate Takeover)
+ * ============================================================================ */
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
@@ -88,12 +128,107 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/* ============================================================================
+ * CLIENT MESSAGES (SKIP_WAITING, SET_BADGE, CLEAR_BADGE)
+ * ============================================================================ */
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const msg = event.data;
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  } else if (msg.type === 'SET_BADGE') {
+    swSetBadge(msg.count);
+  } else if (msg.type === 'CLEAR_BADGE') {
+    swClearBadge();
   }
 });
 
+/* ============================================================================
+ * NATIVE WEB PUSH RECEIVER + APP ICON BUBBLE + TAP-TO-OPEN ROUTING
+ * ============================================================================ */
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'GPN Central HUB',
+    body: 'You have a new update from Guided Path Noida.',
+    url: '/portal.html',
+    tag: 'gpn-alert',
+    badgeCount: 1
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        payload = Object.assign(payload, parsed);
+      }
+    } catch (e) {
+      try {
+        const txt = event.data.text();
+        if (txt) payload.body = txt;
+      } catch (_e2) {}
+    }
+  }
+
+  const title = String(payload.title || 'GPN Central HUB').slice(0, 100);
+  const targetUrl = safeSameOriginUrl(payload.url || '/portal.html');
+  const badgeCount = payload.badgeCount !== undefined ? Number(payload.badgeCount) : 1;
+
+  const notifOptions = {
+    body: String(payload.body || '').slice(0, 240),
+    icon: payload.icon || '/assets/icons/icon-192.png',
+    badge: payload.badge || '/assets/icons/icon-192.png',
+    tag: String(payload.tag || 'gpn-alert'),
+    renotify: Boolean(payload.renotify !== false),
+    silent: Boolean(payload.silent),
+    requireInteraction: Boolean(payload.requireInteraction),
+    vibrate: [140, 60, 140],
+    data: {
+      url: targetUrl,
+      ts: Date.now()
+    }
+  };
+
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, notifOptions),
+      badgeCount > 0 ? swSetBadge(badgeCount) : Promise.resolve()
+    ])
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = safeSameOriginUrl(
+    event.notification && event.notification.data && event.notification.data.url
+      ? event.notification.data.url
+      : '/portal.html'
+  );
+
+  event.waitUntil(
+    Promise.all([
+      swClearBadge(),
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (let i = 0; i < clientList.length; i++) {
+          const client = clientList[i];
+          if (client.url && client.url.indexOf(self.location.origin) === 0 && 'focus' in client) {
+            return client.focus().then(() => {
+              if (client.url !== targetUrl && 'navigate' in client) {
+                return client.navigate(targetUrl).catch(() => {});
+              }
+            });
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+      })
+    ])
+  );
+});
+
+/* ============================================================================
+ * FETCH STRATEGY (STRICT SAME-ORIGIN GUARD + NETWORK-FIRST CORE)
+ * ============================================================================ */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;

@@ -16,10 +16,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Preload Primary Brand Logo so Topbar & Card Crests Never Render Blank -->
-  <link rel="preload" as="image" href="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
+  <!-- Preload Dedicated Hub Emblem so Topbar & Card Crests Paint Instantly -->
+  <link rel="preload" as="image" href="./assets/icons/hub-emblem.png">
 
-  <!-- Centralized Master Locked UI System (v2026.5.16) -->
+  <!-- Centralized Master Locked UI System (v2026.5.18) -->
   <link rel="stylesheet" href="./assets/app.css">
 
   <style>
@@ -27,17 +27,17 @@
     body.is-embed .embed-hide { display: none !important; }
 
     .login-card-logo {
-      width: 72px;
-      height: 72px;
-      min-width: 72px;
-      min-height: 72px;
+      width: 76px;
+      height: 76px;
+      min-width: 76px;
+      min-height: 76px;
       border-radius: 50%;
-      border: 1.5px solid var(--gpn-cyan);
+      border: 1.5px solid rgba(245, 196, 81, 0.82);
       object-fit: cover;
       display: block;
       margin: 0 auto 12px;
-      background: #061325;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+      background: #0A192F;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.34), 0 0 14px rgba(245, 196, 81, 0.24);
     }
 
     .login-heading {
@@ -54,24 +54,20 @@
       font-size: 0.85rem;
     }
 
+    /* Clean Inline Colored Step Label (No Boxed Button-Like Pill) */
     .reg-step-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: var(--gpn-radius-xs);
-      border: 1px solid rgba(56, 189, 248, 0.46);
-      background: rgba(56, 189, 248, 0.12);
+      padding: 0;
       color: var(--gpn-cyan-bright);
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .reg-step-badge.is-gold {
-      border-color: var(--gpn-amber-rim);
-      background: rgba(245, 158, 11, 0.14);
       color: var(--gpn-amber-bright);
     }
 
@@ -92,13 +88,24 @@
       margin-top: 8px;
     }
 
+    .stu-google-login-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .stu-google-hint {
+      font-size: 0.77rem;
+      color: var(--gpn-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
     .or-sep {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 15px 0 14px;
+      margin: 15px 0 12px;
       color: var(--gpn-muted);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -111,16 +118,14 @@
       background: var(--gpn-rim-soft);
     }
 
+    /* Clean Inline Verified Label */
     .g-verified-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: var(--gpn-radius-xs);
-      border: 1px solid rgba(52, 211, 153, 0.56);
-      background: rgba(16, 185, 129, 0.14);
-      color: #6EE7B7;
-      font-size: 0.82rem;
+      gap: 6px;
+      padding: 0;
+      color: #34D399;
+      font-size: 0.83rem;
       font-weight: 700;
       margin-bottom: 11px;
       word-break: break-all;
@@ -162,6 +167,13 @@
       box-shadow: var(--gpn-amber-glow);
     }
 
+    .disambig-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .login-foot-nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,7 +201,6 @@
 
     <!-- ====================================================================
          CARD 0: POST-REFRESH OWNERSHIP CONFIRMATION (ZERO-LEAK AUTO-PROMOTE)
-         Shown ONLY after matching Google email + phone verification + refresh
          ==================================================================== -->
     <section class="gpn-card gpn-hidden" id="promoteConfirmCard" aria-label="Confirm Account Ownership">
       <div class="gpn-between gpn-mb">
@@ -260,8 +271,8 @@
          ==================================================================== -->
     <section class="gpn-card gpn-domino gpn-sheen" style="--domino-i:1" id="loginCard">
       <img class="login-card-logo"
-           src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg"
-           alt="Guided Path Noida"
+           src="./assets/icons/hub-emblem.png"
+           alt="GPN Central HUB"
            id="cardLogo"
            loading="eager"
            decoding="sync"
@@ -335,6 +346,17 @@
         </button>
       </form>
 
+      <!-- 1-Tap Verified Google Sign-In for Returning Students (Student Tab Only) -->
+      <div class="stu-google-login-wrap" id="studentGoogleLoginWrap">
+        <div class="or-sep"><span id="stuGoogleOrSep">OR 1-TAP STUDENT SIGN IN</span></div>
+        <div class="g-reg-slot" id="studentGoogleLoginBtn">
+          <span class="gpn-muted" style="font-size:0.8rem">Loading Google Sign-In...</span>
+        </div>
+        <div class="stu-google-hint" id="stuGoogleLoginHint">
+          For active GPN Students with a linked Gmail account.
+        </div>
+      </div>
+
       <hr class="gpn-divider">
       <div id="loginPolicyLinks"></div>
     </section>
@@ -396,9 +418,6 @@
 
     <!-- ====================================================================
          CARD 2: ONLINE STUDENT FREE SELF-REGISTRATION (?register=online)
-         Path A: Register with Google (Zero-Leak Account Check -> Phone ->
-                 Refresh + Existing Password -> Auto-Promote to BOTH & Login)
-         Path B: Manual WhatsApp OTP Registration + Flow 4b
          ==================================================================== -->
     <section class="gpn-card gpn-hidden" id="registerCard" aria-label="Online Student Free Registration">
       <div class="gpn-between gpn-mb">
@@ -439,7 +458,6 @@
             It looks like you already have an account with Guided Path Noida using this email. Do you already have an account with us?
           </p>
 
-          <!-- Yes / No Decision -->
           <div id="gHintDecision" class="gpn-flex" style="flex-direction:column;align-items:stretch;gap:8px">
             <button type="button" class="gpn-btn gpn-btn-special gpn-btn-block" id="btnGHintYes">
               Yes, I Already Have an Account &raquo;
@@ -449,7 +467,6 @@
             </button>
           </div>
 
-          <!-- Phone Verification Form (Shown only after tapping "Yes") -->
           <form id="gHintPhoneForm" class="gpn-hidden">
             <div class="gpn-field">
               <label for="gHintPhoneInput" id="lblGHintPhone">Enter Your Registered 10-Digit Mobile Number</label>
@@ -676,11 +693,10 @@
       GPN.initFooter('gpnFooter');
       GPN.registerSW();
 
-      /* Guarantee topbar circular brand logo always paints eagerly with local fallback */
       (function ensureTopbarBrandLogo() {
         const tbLogo = document.querySelector('#gpnTopbarSlot .gpn-brand img, #gpnTopbarSlot .gpn-logo-circle');
         if (!tbLogo) return;
-        const primaryUrl = (GPN.URLS && GPN.URLS.LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+        const primaryUrl = (GPN.resolveAsset && GPN.URLS && GPN.URLS.HUB_EMBLEM) ? GPN.resolveAsset(GPN.URLS.HUB_EMBLEM) : './assets/icons/hub-emblem.png';
         tbLogo.loading = 'eager';
         tbLogo.decoding = 'sync';
         try { tbLogo.setAttribute('fetchpriority', 'high'); } catch (e) {}
@@ -729,13 +745,17 @@
       const loginSubtext = document.getElementById('loginSubtext');
       const statusBox = document.getElementById('loginStatusBox');
       const zoneMiddle = document.getElementById('gpnZoneMiddle');
+      const studentGoogleLoginWrap = document.getElementById('studentGoogleLoginWrap');
 
       let currentRole = initialRole;
       let selfRegEnabled = true;
       let inRegisterView = false;
       let inPromoteConfirmView = false;
       let googleClientId = FALLBACK_GOOGLE_CLIENT_ID;
-      let gisButtonMounted = false;
+      let gisInitialized = false;
+      let gisLoginMounted = false;
+      let gisRegMounted = false;
+      let activeGoogleRawCred = '';
       let activeGoogleRegToken = '';
       let activeGoogleEmail = '';
       let activeGoogleName = '';
@@ -773,7 +793,6 @@
             sessionStorage.removeItem(PROMOTE_STORAGE_KEY);
             return null;
           }
-          /* 10-minute client TTL matching server token expiry */
           if (obj.ts && (Date.now() - Number(obj.ts)) > 10 * 60 * 1000) {
             sessionStorage.removeItem(PROMOTE_STORAGE_KEY);
             return null;
@@ -834,7 +853,8 @@
         const res = await GPN.api('online.selfRegister.googleConfirmAndPromote', {
           confirmToken: pending.confirmToken,
           password: password,
-          targetMode: 'ONLINE'
+          targetMode: 'ONLINE',
+          idToken: pending.idToken || ''
         }, { silentAuthRedirect: true });
 
         btn.disabled = false;
@@ -854,7 +874,10 @@
       });
 
       /* ======================================================================
-       * GOOGLE IDENTITY SERVICES (GIS) LOADER FOR ONLINE STUDENT REGISTRATION
+       * UNIFIED GOOGLE IDENTITY SERVICES (GIS) ENGINE
+       * Single GIS initialize() cleanly dispatches to:
+       *   - 1-Tap Verified Student Login (when on Login Card)
+       *   - Zero-Leak Google Registration (when on Registration Card)
        * ====================================================================== */
       function loadGisScript() {
         return new Promise((resolve, reject) => {
@@ -880,20 +903,55 @@
         });
       }
 
-      async function mountStudentGoogleRegButton() {
-        const slot = document.getElementById('studentGoogleRegBtn');
-        if (!slot || gisButtonMounted) return;
-        try {
-          await loadGisScript();
-          if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-            slot.innerHTML = '<span class="gpn-muted" style="font-size:0.8rem">Google Sign-In unavailable offline. Use WhatsApp OTP below.</span>';
-            return;
-          }
+      function handleUnifiedGoogleCredential(response) {
+        if (inRegisterView) {
+          handleGoogleRegCredential(response);
+        } else {
+          handleStudentGoogleLoginCredential(response);
+        }
+      }
+
+      async function ensureGisInitialized() {
+        await loadGisScript();
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          throw new Error('Google Sign-In unavailable offline.');
+        }
+        if (!gisInitialized) {
           window.google.accounts.id.initialize({
             client_id: googleClientId || FALLBACK_GOOGLE_CLIENT_ID,
-            callback: handleGoogleRegCredential,
+            callback: handleUnifiedGoogleCredential,
             ux_mode: 'popup'
           });
+          gisInitialized = true;
+        }
+      }
+
+      async function mountStudentGoogleLoginButton() {
+        const slot = document.getElementById('studentGoogleLoginBtn');
+        if (!slot || gisLoginMounted) return;
+        try {
+          await ensureGisInitialized();
+          slot.innerHTML = '';
+          const w = Math.min(340, Math.max(240, (slot.clientWidth || 300) - 8));
+          window.google.accounts.id.renderButton(slot, {
+            type: 'standard',
+            theme: 'filled_blue',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            width: w
+          });
+          gisLoginMounted = true;
+        } catch (err) {
+          slot.innerHTML = '<span class="gpn-muted" style="font-size:0.79rem">Google Sign-In unavailable right now. Use Student ID &amp; Password above.</span>';
+        }
+      }
+
+      async function mountStudentGoogleRegButton() {
+        const slot = document.getElementById('studentGoogleRegBtn');
+        if (!slot || gisRegMounted) return;
+        try {
+          await ensureGisInitialized();
           slot.innerHTML = '';
           const w = Math.min(340, Math.max(240, (slot.clientWidth || 300) - 8));
           window.google.accounts.id.renderButton(slot, {
@@ -904,13 +962,79 @@
             shape: 'rectangular',
             width: w
           });
-          gisButtonMounted = true;
+          gisRegMounted = true;
         } catch (err) {
           slot.innerHTML = '<span class="gpn-muted" style="font-size:0.8rem">Google Sign-In could not load. Use WhatsApp OTP below.</span>';
         }
       }
 
+      async function handleStudentGoogleLoginCredential(response) {
+        const cred = response && response.credential;
+        if (!cred) {
+          showStatus('Google Sign-In was cancelled. Please try again.', 'warn');
+          return;
+        }
+        const isHi = GPN.i18n.getLang() === 'hi';
+        showStatus(
+          isHi ? 'Google खाते से सत्यापन हो रहा है...' : 'Signing in securely with Google...',
+          ''
+        );
+
+        const res = await GPN.api('auth.google.login', {
+          idToken: cred,
+          intent: 'STUDENT'
+        }, { silentAuthRedirect: true });
+
+        if (!res || !res.ok) {
+          if (res && res.code === 'STUDENT_NOT_FOUND') {
+            showStatus(
+              '<div>' + esc(res.error || 'No active Student account is linked to this Google email yet.') + '</div>' +
+              (selfRegEnabled
+                ? '<div class="gpn-mt-sm"><button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" id="btnGoogleNotFoundReg">Register Now for Free &raquo;</button></div>'
+                : ''),
+              'warn'
+            );
+            const rBtn = document.getElementById('btnGoogleNotFoundReg');
+            if (rBtn) rBtn.addEventListener('click', showRegisterMode);
+            return;
+          }
+          showStatus(esc((res && res.error) || 'Google Sign-In failed. Please use your Student ID & Password.'), 'err');
+          return;
+        }
+
+        const d = res.data || {};
+        if (d.needsDisambiguation && Array.isArray(d.students)) {
+          const picks = d.students.map((s) =>
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" data-pick-sid="' + esc(s.studentId) + '">' +
+              esc(s.studentId) + ' &middot; ' + esc(s.fullName) + (s.className ? ' (' + esc(s.className) + ')' : '') +
+            '</button>'
+          ).join('');
+          showStatus(
+            '<div><strong>' + esc(d.message || 'Multiple student accounts share this email.') + '</strong></div>' +
+            '<div class="disambig-list">' + picks + '</div>',
+            'warn'
+          );
+          statusBox.querySelectorAll('[data-pick-sid]').forEach((b) => {
+            b.addEventListener('click', () => {
+              loginId.value = b.getAttribute('data-pick-sid') || '';
+              loginPw.value = '';
+              loginPw.focus();
+              toast('Student ID filled — enter your password to sign in.', 'info');
+            });
+          });
+          return;
+        }
+
+        if (d.token && d.user) {
+          toast('Signed in with Google!', 'ok');
+          completeSessionRedirect(d.token, d.user);
+        } else {
+          showStatus('Could not complete Google Sign-In. Please retry.', 'err');
+        }
+      }
+
       function resetGoogleRegState() {
+        activeGoogleRawCred = '';
         activeGoogleRegToken = '';
         activeGoogleEmail = '';
         activeGoogleName = '';
@@ -942,6 +1066,7 @@
       function triggerRefreshToPromoteConfirm(confirmToken) {
         sessionStorage.setItem(PROMOTE_STORAGE_KEY, JSON.stringify({
           confirmToken: confirmToken,
+          idToken: activeGoogleRawCred || '',
           ts: Date.now()
         }));
         const nextUrl = window.location.pathname + '?role=student&promote=1' + (isEmbed ? '&embed=1' : '') + '&t=' + Date.now();
@@ -957,6 +1082,7 @@
           return;
         }
 
+        activeGoogleRawCred = cred;
         gStatus.className = 'gpn-mt-sm gpn-alert';
         gStatus.textContent = GPN.i18n.getLang() === 'hi'
           ? 'Google खाता सत्यापित किया जा रहा है...'
@@ -978,7 +1104,6 @@
         activeGoogleName = d.suggestedName || '';
         gStatus.classList.add('gpn-hidden');
 
-        /* STRICT ZERO-LEAK BRANCH: Matching email detected -> Hinted prompt ONLY (zero ID/name/phone exposed) */
         if (d.accountExistsHint) {
           document.getElementById('googleRegLaunchBox').classList.add('gpn-hidden');
           document.getElementById('manualRegWrap').classList.add('gpn-hidden');
@@ -993,7 +1118,6 @@
           return;
         }
 
-        /* Brand-new Google user -> proceed to complete free profile */
         openGoogleNewProfileForm(false);
       }
 
@@ -1047,7 +1171,6 @@
           return;
         }
 
-        /* Exact Phone Match -> Refresh Page & Ask for Existing Password for 100% Ownership Confirmation */
         toast('Verified! Refreshing securely for password confirmation...', 'ok');
         triggerRefreshToPromoteConfirm(res.data.confirmToken);
       });
@@ -1085,6 +1208,7 @@
 
         const res = await GPN.api('online.selfRegister.googleComplete', {
           googleRegToken: activeGoogleRegToken,
+          idToken: activeGoogleRawCred || '',
           studentName,
           fatherName,
           phone,
@@ -1103,7 +1227,6 @@
           return;
         }
 
-        /* Secondary zero-leak safety net: existing account matched by name + phone on another Gmail */
         if (res.data.accountExistsHint && res.data.confirmToken) {
           toast('Existing account detected — refreshing for ownership password check...', 'warn');
           triggerRefreshToPromoteConfirm(res.data.confirmToken);
@@ -1117,7 +1240,7 @@
           '<div style="font-size:1.05rem;font-weight:800;margin-bottom:6px">Registration Submitted!</div>' +
           '<p style="margin:0 0 8px">' + esc(res.data.message || '') + '</p>' +
           '<div style="font-weight:800;color:var(--gpn-amber-bright);margin-bottom:10px">Assigned Student ID: ' + esc(res.data.Student_ID) + '</div>' +
-          '<p class="gpn-muted" style="margin:0 0 12px">Please note down your Student ID. Once Guided Path Noida verifies and activates your account (within 24 hours), sign in with this ID and the password you created.</p>' +
+          '<p class="gpn-muted" style="margin:0 0 12px">Please note down your Student ID. Once Guided Path Noida verifies and activates your account (within 24 hours), sign in with 1-tap Google Sign-In or your Student ID &amp; password.</p>' +
           '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnGoLoginAfterGReg">Go to Student Login &raquo;</button>';
         document.getElementById('btnGoLoginAfterGReg').addEventListener('click', () => {
           currentRole = 'STUDENT';
@@ -1138,6 +1261,12 @@
         document.getElementById('promoRegText').textContent = isHi
           ? 'Google या WhatsApp से निःशुल्क रजिस्टर करें · कोई कार्ड नहीं »'
           : 'Register Free with Google or WhatsApp · No Card Required »';
+        document.getElementById('stuGoogleOrSep').textContent = isHi
+          ? 'या 1-टैप GOOGLE लॉगिन'
+          : 'OR 1-TAP STUDENT SIGN IN';
+        document.getElementById('stuGoogleLoginHint').textContent = isHi
+          ? 'सक्रिय GPN छात्रों के लिए जिनका Gmail खाते से जुड़ा है।'
+          : 'For active GPN Students with a linked Gmail account.';
         document.getElementById('loginPolicyLinks').innerHTML = GPN.ui.contextualPolicyLinks(['courses', 'privacy', 'exam-rules', 'contact']);
 
         if (currentRole === 'STUDENT') {
@@ -1199,7 +1328,6 @@
           }
         });
 
-        /* Registration Card Copy */
         document.getElementById('regHeadingTxt').textContent = isHi ? 'ऑनलाइन छात्र रजिस्ट्रेशन' : 'Online Student Registration';
         document.getElementById('btnBackToLogin').textContent = GPN.t('back_login', '« Back to Login');
         document.getElementById('gRegBadge').textContent = isHi ? 'सबसे तेज़ · Google से रजिस्टर करें' : 'Fastest · Register with Google';
@@ -1228,9 +1356,11 @@
 
         if (!inRegisterView) {
           promoBtn.classList.toggle('gpn-hidden', !(isStu && selfRegEnabled));
+          studentGoogleLoginWrap.classList.toggle('gpn-hidden', !isStu);
           studentInfoCards.classList.toggle('gpn-hidden', !isStu);
           parentInfoCard.classList.toggle('gpn-hidden', isStu);
           if (loginQuickNav && !isEmbed) loginQuickNav.classList.remove('gpn-hidden');
+          if (isStu) mountStudentGoogleLoginButton();
         }
       }
 
@@ -1496,8 +1626,8 @@
           showStatus(
             '<div style="font-weight:800;margin-bottom:4px">' +
               (isHi
-                ? ('ऑनलाइन सुविधा तुरंत सक्रिय हो गई (' + esc(loginId.value) + ' · BOTH)!')
-                : ('Online Access Activated Instantly (' + esc(loginId.value) + ' · Mode: BOTH)!')) +
+                ? ('ऑनलाइन सुविधा तुरंत सक्रिय हो गई (' + esc(loginId.value) + ' · Both)!')
+                : ('Online Access Activated Instantly (' + esc(loginId.value) + ' · Mode: Both)!')) +
             '</div>' +
             '<div style="font-size:0.84rem">' +
               esc((data && data.message) || 'Please sign in below with your Student ID and existing password to open your unified Offline + Online Master Dashboard.') +
@@ -1725,7 +1855,6 @@
           return;
         }
 
-        /* Flow 4b Intercept: Existing Active OFFLINE Student Match Detected */
         if (res.data && res.data.existingOfflineMatch) {
           sendOtpBtn.disabled = false;
           sendOtpBtn.textContent = 'Send OTP';
@@ -1733,7 +1862,6 @@
           return;
         }
 
-        /* Account Already Has Active Online Access (Zero-Leak) */
         if (res.data && res.data.alreadyOnlineActive) {
           sendOtpBtn.disabled = false;
           sendOtpBtn.textContent = 'Send OTP';
