@@ -1,31 +1,35 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.15 — Step F Exam Room)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.17 — 3-Mode Native
+ * Exam Room, Book-Flip Canvas PDF Reader, 6/12/18/24 MB Binary Uploader &
+ * Non-Blocking 3-Warning -> Admin-Report Unfair Means Monitor)
  * File: gpn-hub/modules/mod-portal-exam.js
  * Module: portal-exam
- * Dedicated Distraction-Free Embedded Online Exam Room:
- * - Mandatory NO AUTO-REFUND Policy Gate (PREPAID_BUNDLE 0-INR aware)
- * - 6-Char Submission Code (attempt.Token) + 0.1ms Auto-Prefilled Google Form
- * - Live Server-Synced Countdown Timer (60s sync) + Tab Close Blocker
- * - Sequential 1-Photo-at-a-Time Single-Canvas Compressor (max 15 pages, 1400px, q=0.72)
- *   + Page Preview/Reorder/Delete + Pure-JS PDF 1.4 /DCTDecode Stitcher (<= 6 MB cap)
- * - Secure GPN Server Upload (online.tests.uploadAnswer) + Explicit Final Submit
- * - Option A 2px-stroke inline SVGs, 4px brick UI, zero generic emojis or diagonal arrows
+ * - Mode 1: Custom Form (Interactive Fields: Radio MCQ, Checkboxes, TF,
+ *   One-Word, Subjective Textarea, Per-Question Upload + 15s Auto-Save)
+ * - Mode 2: R2 PDF Paper (PDF.js Canvas Book-Flip Reader, Burned-In Dynamic
+ *   Student Watermark, Copy/Select/Print Block, Instant Blur on App Switch,
+ *   Sequential Multi-Photo PDF Stitcher or Single PDF Upload)
+ * - Mode 3: Google Form (Backup Option + 6-Char Token + Hybrid Upload)
+ * - Tiered Upload Clarity Scaling (6 / 12 / 18 / 24 MB) + Live 0%->100% Bar
+ * - Non-Blocking Unfair Means Monitor: 3 warnings -> 4th+ reports to Admin
+ *   (NEVER terminates exam; automatically pauses during camera/file picker)
  * ============================================================================ */
 
 (function () {
   'use strict';
 
   const {
-    esc, formatINR, statusBadge, contextualPolicyLinks, toast,
+    esc, formatINR, contextualPolicyLinks, toast,
     confirm: confirmDialog, loading
   } = GPN.ui;
 
-  const MAX_PAGES = 15;
-  const MAX_EDGE_PX = 1400;
-  const JPEG_QUALITY = 0.72;
-  const MAX_PDF_BYTES = 6 * 1024 * 1024; // 6 MB strict pre-upload cap
+  const humanLabel = typeof GPN.ui.humanLabel === 'function'
+    ? GPN.ui.humanLabel
+    : (v) => String(v || '-').replace(/_/g, ' ');
 
-  /* Option A: Crisp 2px-Stroke Inline Vector Icons */
+  const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
   const SVG_PATHS = {
     edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
     lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -38,7 +42,9 @@
     checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
     copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-    back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>'
+    back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
   };
 
   function svgIco(name, cls) {
@@ -48,16 +54,33 @@
 
   let _timerInterval = null;
   let _syncInterval = null;
+  let _autosaveInterval = null;
   let _beforeUnloadHandler = null;
+  let _visHandler = null;
+  let _blurHandler = null;
+  let _focusHandler = null;
+  let _keyGuardHandler = null;
+  let _ctxGuardHandler = null;
+  let _pickerGraceUntil = 0;
+
+  function pauseProctorForPicker(ms) {
+    _pickerGraceUntil = Math.max(_pickerGraceUntil, Date.now() + (ms || 45000));
+  }
 
   function clearRoomGuards() {
     if (_timerInterval) { clearInterval(_timerInterval); _timerInterval = null; }
     if (_syncInterval) { clearInterval(_syncInterval); _syncInterval = null; }
-    if (_beforeUnloadHandler) {
-      window.removeEventListener('beforeunload', _beforeUnloadHandler);
-      _beforeUnloadHandler = null;
-    }
+    if (_autosaveInterval) { clearInterval(_autosaveInterval); _autosaveInterval = null; }
+    if (_beforeUnloadHandler) { window.removeEventListener('beforeunload', _beforeUnloadHandler); _beforeUnloadHandler = null; }
+    if (_visHandler) { document.removeEventListener('visibilitychange', _visHandler); _visHandler = null; }
+    if (_blurHandler) { window.removeEventListener('blur', _blurHandler); _blurHandler = null; }
+    if (_focusHandler) { window.removeEventListener('focus', _focusHandler); _focusHandler = null; }
+    if (_keyGuardHandler) { document.removeEventListener('keydown', _keyGuardHandler, true); _keyGuardHandler = null; }
+    if (_ctxGuardHandler) { document.removeEventListener('contextmenu', _ctxGuardHandler, true); _ctxGuardHandler = null; }
+    _pickerGraceUntil = 0;
     window.GPN_EXAM_ACTIVE = false;
+    document.body.classList.remove('exam-room-active');
+    if (GPN.pwa && typeof GPN.pwa.syncUI === 'function') GPN.pwa.syncUI();
   }
 
   function formatMMSS(sec) {
@@ -69,6 +92,41 @@
     return h > 0 ? (pad(h) + ':' + pad(m) + ':' + pad(r)) : (pad(m) + ':' + pad(r));
   }
 
+  function fmtSize(bytes) {
+    const b = Number(bytes || 0);
+    if (b <= 0) return '0 KB';
+    if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+
+  /* Deterministic seeded shuffle so each student gets consistent question/option order on reload */
+  function seededShuffle(arr, seedStr) {
+    const out = arr.slice();
+    let h = 2166136261;
+    const s = String(seedStr || 'gpn');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    for (let i = out.length - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  /* Clarity Profile Auto-Scaled by Per-Test Upload Cap (6 / 12 / 18 / 24 MB) */
+  function getUploadTierConfig(maxMb) {
+    const mb = Number(maxMb || 6);
+    if (mb >= 24) return { maxMb: 24, maxBytes: 24 * 1048576, maxPages: 36, maxEdge: 2200, quality: 0.86, label: 'Ultra HD (24 MB)' };
+    if (mb >= 18) return { maxMb: 18, maxBytes: 18 * 1048576, maxPages: 30, maxEdge: 2100, quality: 0.84, label: 'HD Diagrams (18 MB)' };
+    if (mb >= 12) return { maxMb: 12, maxBytes: 12 * 1048576, maxPages: 24, maxEdge: 1800, quality: 0.80, label: 'High Detail (12 MB)' };
+    return { maxMb: 6, maxBytes: 6 * 1048576, maxPages: 15, maxEdge: 1400, quality: 0.72, label: 'Standard 4G (6 MB)' };
+  }
+
   /* ==========================================================================
    * SEQUENTIAL 1-PHOTO-AT-A-TIME COMPRESSION (Single Reused Canvas — Zero OOM)
    * ========================================================================== */
@@ -78,7 +136,9 @@
     return _sharedCanvas;
   }
 
-  function compressSinglePhotoToJpeg(file) {
+  function compressSinglePhotoToJpeg(file, tierCfg) {
+    const maxEdge = (tierCfg && tierCfg.maxEdge) || 1400;
+    const quality = (tierCfg && tierCfg.quality) || 0.72;
     return new Promise((resolve, reject) => {
       const objUrl = URL.createObjectURL(file);
       const img = new Image();
@@ -87,8 +147,8 @@
           let w = img.naturalWidth || img.width;
           let h = img.naturalHeight || img.height;
           const longest = Math.max(w, h);
-          if (longest > MAX_EDGE_PX) {
-            const scale = MAX_EDGE_PX / longest;
+          if (longest > maxEdge) {
+            const scale = maxEdge / longest;
             w = Math.max(1, Math.round(w * scale));
             h = Math.max(1, Math.round(h * scale));
           }
@@ -101,15 +161,14 @@
           ctx.drawImage(img, 0, 0, w, h);
           URL.revokeObjectURL(objUrl);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
           const b64 = dataUrl.split(',')[1];
           const bin = atob(b64);
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
 
-          // Lightweight thumbnail for preview strip
           const tw = 110;
-          const th = Math.max(60, Math.round((h / w) * tw));
+          const th = Math.max(64, Math.round((h / w) * tw));
           canvas.width = tw;
           canvas.height = th;
           ctx.fillStyle = '#FFFFFF';
@@ -143,35 +202,23 @@
 
     const chunks = [];
     let offset = 0;
-    const offsets = [0]; // Object 0 = free
+    const offsets = [0];
 
-    function pushBytes(arr) {
-      chunks.push(arr);
-      offset += arr.length;
-    }
+    function pushBytes(arr) { chunks.push(arr); offset += arr.length; }
     function pushStr(str) { pushBytes(enc(str)); }
 
     pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
 
-    // Object numbering:
-    // 1 = Catalog, 2 = Pages
-    // Per page i (0..N-1):
-    //   imgObj  = 3 + i*3
-    //   contObj = 4 + i*3
-    //   pageObj = 5 + i*3
     const N = pages.length;
     const pageObjNums = [];
     for (let i = 0; i < N; i++) pageObjNums.push(5 + i * 3);
 
-    // Obj 1: Catalog
     offsets[1] = offset;
     pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-    // Obj 2: Pages
     offsets[2] = offset;
     pushStr('2 0 obj\n<< /Type /Pages /Count ' + N + ' /Kids [' + pageObjNums.map((n) => n + ' 0 R').join(' ') + '] >>\nendobj\n');
 
-    // A4 points: 595.28 x 841.89
     const A4_W = 595.28, A4_H = 841.89;
 
     for (let i = 0; i < N; i++) {
@@ -180,7 +227,6 @@
       const contNum = 4 + i * 3;
       const pageNum = 5 + i * 3;
 
-      // Fit image proportionally inside A4 with clean margin
       const landscape = pg.width > pg.height;
       const pw = landscape ? A4_H : A4_W;
       const ph = landscape ? A4_W : A4_H;
@@ -191,7 +237,6 @@
       const dx = ((pw - Number(dw)) / 2).toFixed(2);
       const dy = ((ph - Number(dh)) / 2).toFixed(2);
 
-      // Image XObject
       offsets[imgNum] = offset;
       pushStr(
         imgNum + ' 0 obj\n' +
@@ -201,12 +246,10 @@
       pushBytes(pg.bytes);
       pushStr('\nendstream\nendobj\n');
 
-      // Content Stream
       const drawCmd = 'q\n' + dw + ' 0 0 ' + dh + ' ' + dx + ' ' + dy + ' cm\n/Im0 Do\nQ\n';
       offsets[contNum] = offset;
       pushStr(contNum + ' 0 obj\n<< /Length ' + drawCmd.length + ' >>\nstream\n' + drawCmd + 'endstream\nendobj\n');
 
-      // Page Object
       offsets[pageNum] = offset;
       pushStr(
         pageNum + ' 0 obj\n' +
@@ -229,22 +272,196 @@
     return combined;
   }
 
-  function uint8ToBase64(bytes) {
-    let bin = '';
-    const step = 0x8000;
-    for (let i = 0; i < bytes.length; i += step) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  /* ==========================================================================
+   * ON-DEMAND PDF.JS LOADER & BOOK-FLIP WATERMARKED CANVAS READER
+   * ========================================================================== */
+  let _pdfjsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!_pdfjsPromise) {
+      _pdfjsPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = PDFJS_CDN;
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error('PDF viewer engine unavailable.'));
+          }
+        };
+        s.onerror = () => reject(new Error('Could not load PDF book-flip engine.'));
+        document.head.appendChild(s);
+      });
     }
-    return btoa(bin);
+    return _pdfjsPromise;
   }
 
-  function readFileAsBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Could not read selected file.'));
-      reader.readAsDataURL(file);
+  function paintDynamicWatermark(canvas, watermarkText) {
+    if (!canvas || !watermarkText) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 25, 47, 0.11)';
+    ctx.font = '700 ' + Math.max(14, Math.round(canvas.width / 28)) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const stepX = Math.max(240, Math.round(canvas.width * 0.55));
+    const stepY = Math.max(170, Math.round(canvas.height * 0.24));
+    for (let y = 80; y < canvas.height + 120; y += stepY) {
+      for (let x = 80; x < canvas.width + 120; x += stepX) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.42);
+        ctx.fillText(watermarkText, 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  async function mountBookFlipPaper(hostEl, paperUrl, watermarkText) {
+    if (!hostEl) return;
+    hostEl.innerHTML =
+      '<div class="gpn-book-wrap">' +
+        '<div class="gpn-book-toolbar">' +
+          '<div style="display:flex;align-items:center;gap:7px">' +
+            svgIco('book', 'gpn-svg-ico-sm') +
+            '<strong style="color:var(--gpn-cyan-bright);font-size:0.9rem">Question Paper</strong>' +
+            '<span class="gpn-muted" id="bkPageCounter" style="font-size:0.8rem">Loading...</span>' +
+          '</div>' +
+          '<div class="gpn-flex">' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="bkZoomOut">-</button>' +
+            '<span id="bkZoomLbl" class="gpn-muted" style="font-size:0.78rem;min-width:40px;text-align:center">100%</span>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="bkZoomIn">+</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="bkPrev" disabled>&laquo; Prev</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="bkNext" disabled>Next &raquo;</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gpn-book-stage" id="bkStage">' +
+          '<div class="gpn-book-page" id="bkPageBox"><canvas id="bkCanvas"></canvas></div>' +
+        '</div>' +
+        '<div class="gpn-muted" style="font-size:0.74rem;margin-top:6px;text-align:center">Swipe left/right or tap Prev/Next to flip pages &middot; Protected watermarked exam view</div>' +
+      '</div>';
+
+    const canvas = hostEl.querySelector('#bkCanvas');
+    const pageBox = hostEl.querySelector('#bkPageBox');
+    const stage = hostEl.querySelector('#bkStage');
+    const counter = hostEl.querySelector('#bkPageCounter');
+    const prevBtn = hostEl.querySelector('#bkPrev');
+    const nextBtn = hostEl.querySelector('#bkNext');
+    const zoomLbl = hostEl.querySelector('#bkZoomLbl');
+
+    let pdfDoc = null;
+    let imgFallback = null;
+    let curPage = 1;
+    let totalPages = 1;
+    let zoomFactor = 1.0;
+    let rendering = false;
+
+    async function renderCurrentPage(dir) {
+      if (rendering) return;
+      rendering = true;
+      try {
+        pageBox.classList.remove('is-flip-next', 'is-flip-prev');
+        void pageBox.offsetWidth;
+        if (dir === 'next') pageBox.classList.add('is-flip-next');
+        if (dir === 'prev') pageBox.classList.add('is-flip-prev');
+
+        const stageW = Math.max(280, Math.min(760, (stage.clientWidth || 340) - 24));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        if (pdfDoc) {
+          const page = await pdfDoc.getPage(curPage);
+          const unscaled = page.getViewport({ scale: 1 });
+          const fitScale = (stageW / unscaled.width) * zoomFactor;
+          const viewport = page.getViewport({ scale: fitScale * dpr });
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = Math.floor(viewport.width / dpr) + 'px';
+          canvas.style.height = Math.floor(viewport.height / dpr) + 'px';
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          paintDynamicWatermark(canvas, watermarkText);
+        } else if (imgFallback) {
+          const fitScale = (stageW / imgFallback.naturalWidth) * zoomFactor;
+          const dw = Math.max(100, Math.round(imgFallback.naturalWidth * fitScale));
+          const dh = Math.max(100, Math.round(imgFallback.naturalHeight * fitScale));
+          canvas.width = Math.round(dw * dpr);
+          canvas.height = Math.round(dh * dpr);
+          canvas.style.width = dw + 'px';
+          canvas.style.height = dh + 'px';
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(imgFallback, 0, 0, canvas.width, canvas.height);
+          paintDynamicWatermark(canvas, watermarkText);
+        }
+
+        counter.textContent = 'Page ' + curPage + ' of ' + totalPages;
+        zoomLbl.textContent = Math.round(zoomFactor * 100) + '%';
+        prevBtn.disabled = curPage <= 1;
+        nextBtn.disabled = curPage >= totalPages;
+      } catch (err) {
+        counter.textContent = 'Render error';
+      }
+      rendering = false;
+    }
+
+    prevBtn.addEventListener('click', () => { if (curPage > 1) { curPage--; renderCurrentPage('prev'); } });
+    nextBtn.addEventListener('click', () => { if (curPage < totalPages) { curPage++; renderCurrentPage('next'); } });
+    hostEl.querySelector('#bkZoomIn').addEventListener('click', () => {
+      zoomFactor = Math.min(2.0, Math.round((zoomFactor + 0.2) * 10) / 10);
+      renderCurrentPage('');
     });
+    hostEl.querySelector('#bkZoomOut').addEventListener('click', () => {
+      zoomFactor = Math.max(0.6, Math.round((zoomFactor - 0.2) * 10) / 10);
+      renderCurrentPage('');
+    });
+
+    // Touch swipe left/right to flip pages like a book
+    let touchStartX = 0;
+    stage.addEventListener('touchstart', (ev) => {
+      if (ev.touches && ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
+    }, { passive: true });
+    stage.addEventListener('touchend', (ev) => {
+      if (!touchStartX || !ev.changedTouches || !ev.changedTouches.length) return;
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      touchStartX = 0;
+      if (Math.abs(dx) < 55) return;
+      if (dx < 0 && curPage < totalPages) { curPage++; renderCurrentPage('next'); }
+      else if (dx > 0 && curPage > 1) { curPage--; renderCurrentPage('prev'); }
+    }, { passive: true });
+
+    try {
+      const resp = await fetch(paperUrl);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const cType = String(resp.headers.get('content-type') || '').toLowerCase();
+      const arrBuf = await resp.arrayBuffer();
+
+      if (cType.indexOf('image/') >= 0 || /\.(png|jpe?g|webp)(\?|$)/i.test(paperUrl)) {
+        const blob = new Blob([arrBuf], { type: cType || 'image/png' });
+        const imgUrl = URL.createObjectURL(blob);
+        imgFallback = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => { URL.revokeObjectURL(imgUrl); resolve(im); };
+          im.onerror = () => { URL.revokeObjectURL(imgUrl); reject(new Error('Image load failed')); };
+          im.src = imgUrl;
+        });
+        totalPages = 1;
+        await renderCurrentPage('');
+      } else {
+        const pdfjs = await loadPdfJs();
+        pdfDoc = await pdfjs.getDocument({ data: new Uint8Array(arrBuf) }).promise;
+        totalPages = pdfDoc.numPages || 1;
+        await renderCurrentPage('');
+      }
+    } catch (err) {
+      stage.innerHTML = '<div class="gpn-alert gpn-alert-err" style="margin:12px">Could not render protected question paper (' + esc(err.message) + '). Please check your internet connection and tap Retry.</div>';
+    }
   }
 
   /* ==========================================================================
@@ -255,8 +472,9 @@
     ctx = ctx || {};
     const test = ctx.test || {};
     const onExit = typeof ctx.onExit === 'function' ? ctx.onExit : () => {};
+    const tid = test.Test_ID || test.testId;
 
-    if (!test.Test_ID) {
+    if (!tid) {
       container.innerHTML =
         '<div class="gpn-card"><div class="gpn-alert gpn-alert-err">Exam details missing.</div>' +
         '<button type="button" class="gpn-btn gpn-btn-outline" id="btnExBack">' + svgIco('back', 'gpn-svg-ico-xs') + '<span>Return to Portal</span></button></div>';
@@ -264,12 +482,22 @@
       return;
     }
 
-    const exStatus = ctx.existingAttempt ? String(ctx.existingAttempt.Status || '').toUpperCase() : '';
+    async function launchAndHydrate(startData) {
+      container.innerHTML = '<div class="gpn-card">' + loading('Opening secure GPN Exam Room...') + '</div>';
+      let paper = null;
+      try {
+        const pr = await GPN.api('online.tests.getPaper', { attemptId: startData.Attempt_ID || startData.attemptId }, { silentAuthRedirect: true });
+        if (pr && pr.ok && pr.data) paper = pr.data;
+      } catch (e) {}
+      renderActiveExamRoom(container, user, startData, paper, onExit);
+    }
+
+    const exStatus = ctx.existingAttempt ? String(ctx.existingAttempt.Status || ctx.existingAttempt.status || '').toUpperCase() : '';
     const isResume = ['ISSUED', 'IN_PROGRESS', 'UNLOCKED'].includes(exStatus);
     if (isResume) {
       container.innerHTML = '<div class="gpn-card">' + loading('Resuming your active exam session...') + '</div>';
       const r = await GPN.api('online.tests.start', {
-        testId: test.Test_ID,
+        testId: tid,
         windowId: ctx.windowId || undefined,
         acceptedNoRefundPolicy: true
       });
@@ -283,14 +511,18 @@
         return;
       }
       toast('Active exam session resumed cleanly.', 'ok');
-      return renderActiveExamRoom(container, user, r.data, onExit);
+      return launchAndHydrate(r.data);
     }
 
-    // Mandatory Pre-Exam NO AUTO-REFUND Policy Gate
-    const effPrice = Number(test.Effective_Price ?? test.Price ?? 0);
+    // Mandatory Pre-Exam Briefing & NO AUTO-REFUND Policy Gate
+    const effPrice = Number(test.Effective_Price ?? test.Price ?? test.price ?? 0);
+    const isFree = Boolean(test.isPublicFree || effPrice <= 0);
     const priceLabel = test.Prepaid_Included
-      ? 'PREPAID BUNDLE (INR 0 Charged)'
-      : (effPrice > 0 ? formatINR(effPrice) + ' (Deducted from Exam Wallet)' : 'FREE (INR 0)');
+      ? 'Prepaid Bundle (₹0 Charged)'
+      : (isFree ? 'Free (₹0)' : (formatINR(effPrice) + ' (Deducted from Exam Wallet)'));
+    const modeRaw = test.Exam_Mode || test.examMode || 'CUSTOM_FIELDS';
+    const maxMb = Number(test.maxUploadMb || 6);
+    const customInstr = (test.examSettings && test.examSettings.instructions) || '';
 
     container.innerHTML =
       '<div class="gpn-card gpn-card-gold" style="max-width:680px;margin:14px auto">' +
@@ -300,32 +532,45 @@
         '</div>' +
 
         '<div class="gpn-act-summary gpn-mb">' +
-          '<div style="font-size:1.02rem;font-weight:800;color:var(--gpn-amber-bright)">' + esc(test.Title) + '</div>' +
+          '<div style="font-size:1.04rem;font-weight:800;color:var(--gpn-amber-bright)">' + esc(test.Title || test.title) + '</div>' +
           '<div class="gpn-muted" style="margin-top:4px;font-size:0.82rem">' +
-            'Test ID: ' + esc(test.Test_ID) + ' &middot; Max Marks: ' + esc(test.Total_Marks) +
-            ' &middot; Duration: ' + esc(test.Duration_Min) + ' min &middot; Mode: ' + esc(test.Exam_Mode) +
+            esc(tid) + ' &middot; Max Marks: <strong>' + esc(test.Total_Marks ?? test.Max_Marks ?? test.maxMarks ?? 20) + '</strong>' +
+            ' &middot; Duration: <strong>' + esc(test.Duration_Min ?? test.Duration_Mins ?? test.durationMins ?? 45) + ' min</strong>' +
+            ' &middot; Format: <strong>' + esc(humanLabel(modeRaw)) + '</strong>' +
           '</div>' +
-          '<div style="margin-top:6px;font-size:0.86rem"><strong>Exam Fee:</strong> ' + esc(priceLabel) + '</div>' +
+          '<div style="margin-top:6px;font-size:0.86rem"><strong>Exam Fee:</strong> ' + esc(priceLabel) +
+            (String(modeRaw).toUpperCase() !== 'GOOGLE_FORM' ? (' &middot; <strong>Max Upload:</strong> ' + esc(maxMb) + ' MB') : '') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="gpn-info-card gpn-mb">' +
+          '<div class="gpn-info-card-title" style="font-size:0.9rem;margin-bottom:6px">' + svgIco('shield', 'gpn-svg-ico-xs') + '<span>Important Student Instructions</span></div>' +
+          '<ul class="gpn-arrow-list" style="font-size:0.84rem">' +
+            '<li>Your answers auto-save continuously while you attempt the test. If internet drops, reconnect and resume seamlessly.</li>' +
+            '<li><strong>Stay on the Exam Screen:</strong> Leaving the app or switching tabs is monitored (3 warnings, then reported to Admin for review — your exam will not be stopped).</li>' +
+            '<li>Using your camera or file picker to upload handwritten answer sheets is completely safe and never triggers a warning.</li>' +
+            (customInstr ? '<li><strong>Teacher Note:</strong> ' + esc(customInstr) + '</li>' : '') +
+          '</ul>' +
         '</div>' +
 
         '<div class="gpn-alert gpn-alert-warn" style="display:flex;align-items:flex-start;gap:8px">' +
           svgIco('alert', 'gpn-svg-ico-sm') +
           '<div><strong>Strict No Auto-Refund Policy:</strong> ' +
-            esc(ctx.policyNotice || 'Once unlocked, your 6-character exam token starts counting down immediately. Expired, missed, or unused exam tokens are strictly non-refundable.') +
+            esc(ctx.policyNotice || 'Once unlocked, your exam countdown timer starts immediately. Expired, missed, or unused exam attempts are strictly non-refundable.') +
           '</div>' +
         '</div>' +
 
         '<div class="gpn-mb">' + contextualPolicyLinks(['exam-rules', 'refunds']) + '</div>' +
 
-        '<label class="gpn-flex gpn-mb" style="cursor:pointer;font-weight:700;align-items:flex-start">' +
+        '<label class="gpn-flex gpn-mb" style="cursor:pointer;font-weight:700;align-items:flex-start;font-size:0.86rem">' +
           '<input type="checkbox" id="chkAcceptPolicy" style="margin-top:3px"> ' +
-          '<span>I understand the exam timing rules and accept the strict NO AUTO-REFUND policy.</span>' +
+          '<span>I have read the exam instructions and accept the strict No Auto-Refund policy.</span>' +
         '</label>' +
 
         '<div id="startErrBox" class="gpn-hidden gpn-mb"></div>' +
 
         '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-lg gpn-btn-block" id="btnStartNow" disabled>' +
-          svgIco('lock', 'gpn-svg-ico-xs') + '<span>Unlock Exam &amp; Start Timer</span>' +
+          svgIco('lock', 'gpn-svg-ico-xs') + '<span>Start Exam &amp; Countdown Timer</span>' +
         '</button>' +
       '</div>';
 
@@ -336,205 +581,423 @@
 
     startBtn.addEventListener('click', async () => {
       startBtn.disabled = true;
-      startBtn.textContent = 'Unlocking Exam Token...';
+      startBtn.textContent = 'Starting Exam...';
       const r = await GPN.api('online.tests.start', {
-        testId: test.Test_ID,
+        testId: tid,
         windowId: ctx.windowId || undefined,
         acceptedNoRefundPolicy: true
       });
       if (!r.ok) {
         startBtn.disabled = false;
-        startBtn.innerHTML = svgIco('lock', 'gpn-svg-ico-xs') + '<span>Unlock Exam &amp; Start Timer</span>';
+        startBtn.innerHTML = svgIco('lock', 'gpn-svg-ico-xs') + '<span>Start Exam &amp; Countdown Timer</span>';
         const errEl = container.querySelector('#startErrBox');
         errEl.className = 'gpn-alert gpn-alert-err gpn-mb';
         errEl.textContent = r.error || 'Could not start exam.';
         return;
       }
-      renderActiveExamRoom(container, user, r.data, onExit);
+      launchAndHydrate(r.data);
     });
   }
 
   /* ==========================================================================
-   * ACTIVE DISTRACTION-FREE EXAM ROOM
+   * ACTIVE 3-MODE DISTRACTION-FREE EXAM ROOM
    * ========================================================================== */
-  function renderActiveExamRoom(el, user, sessionData, onExit) {
-    const attemptId = sessionData.Attempt_ID;
-    const tokenCode = sessionData.code;
-    const mode = String(sessionData.Exam_Mode || 'GOOGLE_FORM').toUpperCase();
-    const needsUpload = mode === 'EMBEDDED_UPLOAD' || mode === 'HYBRID';
-    const hasForm = Boolean(sessionData.formUrl);
-    let remainingSec = Number(sessionData.remainingSeconds || 0);
-    let uploadedName = sessionData.uploadedFileName || '';
-    let capturedPages = []; // [{ width, height, bytes, thumbUrl, name }]
+  function renderActiveExamRoom(el, user, sessionData, paperData, onExit) {
+    const p = paperData || {};
+    const attemptId = p.attemptId || sessionData.Attempt_ID;
+    const testId = p.testId || sessionData.Test_ID;
+    const tokenCode = p.tokenCode || sessionData.code || '';
+    const title = p.title || sessionData.Test_Title || testId;
+    let mode = String(p.examMode || sessionData.Exam_Mode || 'CUSTOM_FIELDS').toUpperCase();
+    if (mode === 'EMBEDDED_UPLOAD') mode = 'PDF_BOOK_UPLOAD';
 
-    // Activate tab-close & back-button guard while attempt is active
+    const settings = (p.examSettings && typeof p.examSettings === 'object') ? p.examSettings : {};
+    const tierCfg = getUploadTierConfig(p.maxUploadMb || 6);
+    const rawQuestions = Array.isArray(p.questions) ? p.questions : [];
+    const questions = settings.shuffleQuestions
+      ? seededShuffle(rawQuestions, attemptId + ':q')
+      : rawQuestions.slice();
+
+    const isCustomFields = mode === 'CUSTOM_FIELDS';
+    const isPdfBook = mode === 'PDF_BOOK_UPLOAD';
+    const isGoogleForm = mode === 'GOOGLE_FORM' || mode === 'HYBRID';
+    const showCombinedUploader = isPdfBook || mode === 'HYBRID' || (isCustomFields && Boolean(settings.allowCombinedPdfUpload));
+
+    let remainingSec = Number(sessionData.remainingSeconds || 0);
+    if (!remainingSec && p.expiresAt && p.serverNow) {
+      remainingSec = Math.max(0, Math.floor((new Date(p.expiresAt).getTime() - new Date(p.serverNow).getTime()) / 1000));
+    }
+
+    const answers = Object.assign({}, (p.savedAnswers && typeof p.savedAnswers === 'object') ? p.savedAnswers : {});
+    const qUploadsMap = {};
+    (Array.isArray(p.questionUploads) ? p.questionUploads : []).forEach((u) => {
+      qUploadsMap[Number(u.question_no)] = { fileName: u.file_name, fileSize: Number(u.file_size || 0) };
+    });
+
+    let uploadedCombinedName = p.answerFileName || sessionData.uploadedFileName || '';
+    let uploadedCombinedSize = Number(p.answerFileSize || 0);
+    let capturedPages = [];
+    let answersDirty = false;
+    let autosaveDebounce = null;
+    let unfairCount = Number(p.unfairMeansCount || 0);
+    let unfairReported = Boolean(p.unfairMeansReported);
+    let lastSwitchMs = 0;
+
+    // Activate Exam Guards & Print Block
     window.GPN_EXAM_ACTIVE = true;
+    document.body.classList.add('exam-room-active');
+    if (GPN.pwa && typeof GPN.pwa.syncUI === 'function') GPN.pwa.syncUI();
+
     _beforeUnloadHandler = (e) => {
       e.preventDefault();
       e.returnValue = 'Your Guided Path Noida Online Exam is currently in progress.';
     };
     window.addEventListener('beforeunload', _beforeUnloadHandler);
 
+    _ctxGuardHandler = (e) => {
+      if (e.target && e.target.closest('input, textarea')) return;
+      e.preventDefault();
+    };
+    document.addEventListener('contextmenu', _ctxGuardHandler, true);
+
+    _keyGuardHandler = (e) => {
+      const k = String(e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'c' || k === 'u')) {
+        if (e.target && e.target.closest('input, textarea') && k === 'c') return;
+        e.preventDefault();
+        toast('Copy & print are disabled during an active exam.', 'warn');
+      }
+    };
+    document.addEventListener('keydown', _keyGuardHandler, true);
+
+    /* Render Exam Room Shell */
     el.innerHTML =
-      '<div class="gpn-card gpn-card-gold gpn-mb">' +
-        '<div class="gpn-between" style="flex-wrap:wrap;gap:10px">' +
-          '<div style="min-width:0">' +
-            '<div style="font-weight:800;font-size:1.08rem;color:var(--gpn-amber-bright);display:flex;align-items:center;gap:7px">' +
-              svgIco('edit') + '<span>' + esc(sessionData.Test_Title || sessionData.Test_ID) + '</span>' +
-            '</div>' +
-            '<div class="gpn-muted" style="font-size:0.8rem;margin-top:3px">' +
-              esc(user.displayName) + ' (' + esc(user.userId) + ') &middot; Attempt: ' + esc(attemptId) +
-              ' &middot; Expires: ' + esc(sessionData.expiresAt) +
+      '<div class="gpn-exam-shell">' +
+        '<div class="gpn-exam-topbar">' +
+          '<div style="min-width:0;flex:1 1 200px">' +
+            '<div style="font-weight:800;font-size:1rem;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(title) + '</div>' +
+            '<div class="gpn-muted" style="font-size:0.76rem">' +
+              esc(user.displayName) + ' (' + esc(user.userId) + ') &middot; ' +
+              '<span id="exAutoSaveLbl" class="gpn-txt-ok">Auto-save active</span>' +
             '</div>' +
           '</div>' +
-          '<div class="gpn-flex" style="flex-wrap:wrap">' +
-            '<div style="padding:7px 13px;border-radius:4px;background:#071324;border:1px solid var(--gpn-amber-rim);text-align:center">' +
-              '<div style="font-size:0.66rem;color:var(--gpn-muted);text-transform:uppercase;letter-spacing:0.05em">Time Left</div>' +
-              '<div id="exTimerVal" style="font-size:1.2rem;font-weight:800;color:var(--gpn-amber-bright)">' + esc(formatMMSS(remainingSec)) + '</div>' +
-            '</div>' +
-            '<div style="padding:7px 13px;border-radius:4px;background:#071324;border:1px solid rgba(56,189,248,0.55);text-align:center">' +
-              '<div style="font-size:0.66rem;color:var(--gpn-muted);text-transform:uppercase;letter-spacing:0.05em">Submission Code</div>' +
-              '<div class="gpn-flex" style="gap:6px">' +
-                '<strong id="exCodeVal" style="font-size:1.12rem;color:var(--gpn-cyan-bright);letter-spacing:0.12em">' + esc(tokenCode) + '</strong>' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnCopyCode">' + svgIco('copy', 'gpn-svg-ico-xs') + '<span>Copy</span></button>' +
-              '</div>' +
+          '<div class="gpn-flex">' +
+            '<div class="gpn-exam-timer" id="exTimerBox">' +
+              svgIco('clock', 'gpn-svg-ico-xs') +
+              '<span id="exTimerVal">' + esc(formatMMSS(remainingSec)) + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
-      '</div>' +
 
-      '<div id="exExpiredNotice" class="gpn-alert gpn-alert-err gpn-hidden gpn-mb"></div>' +
+        '<div id="exUnfairBar" class="' + (unfairCount > 0 ? ('gpn-exam-warn-bar' + (unfairReported ? ' is-reported' : '')) : 'gpn-hidden') + '">' +
+          (unfairCount > 0
+            ? (unfairReported
+              ? 'Unfair means alert logged for Admin review (' + unfairCount + ' app switches). You may continue and submit your test normally.'
+              : 'Warning ' + unfairCount + ' of 3: Switching apps or leaving the exam screen is tracked. Please stay inside this exam.')
+            : '') +
+        '</div>' +
 
-      // Question Paper Viewer (if configured)
-      (sessionData.questionPaperUrl
-        ? '<div class="gpn-card gpn-mb">' +
-            '<div class="gpn-card-header">' +
-              '<h3 class="gpn-card-title">' + svgIco('file') + '<span>Question Paper</span></h3>' +
-              '<a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(sessionData.questionPaperUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIco('link', 'gpn-svg-ico-xs') + '<span>Open Fullscreen</span></a>' +
-            '</div>' +
-            '<iframe src="' + esc(sessionData.questionPaperUrl) + '" style="width:100%;height:420px;border:1px solid var(--gpn-border-soft);border-radius:4px;background:#FFF" title="Question Paper"></iframe>' +
-          '</div>'
-        : '') +
+        '<div id="exExpiredNotice" class="gpn-alert gpn-alert-err gpn-hidden gpn-mb"></div>' +
 
-      // Google Form Auto-Prefill Panel (0.1ms prefill with Submission Code = attempt.Token)
-      (hasForm
-        ? '<div class="gpn-card gpn-mb">' +
-            '<div class="gpn-card-header">' +
-              '<h3 class="gpn-card-title">' + svgIco('link') + '<span>Online Response Form (Auto-Prefilled)</span></h3>' +
-              '<a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="' + esc(sessionData.formUrl) + '" target="_blank" rel="noopener noreferrer"><span>Open Prefilled Form &raquo;</span></a>' +
-            '</div>' +
-            '<p class="gpn-muted" style="margin-top:0">Your Student Name, Student ID (<strong>' + esc(user.userId) + '</strong>), and Submission Code (<strong>' + esc(tokenCode) + '</strong>) are pre-filled automatically. Keep those identity fields intact before submitting your form, then tap <strong>Final Submit Exam</strong> below.</p>' +
-          '</div>'
-        : '') +
+        /* MODE 2: BOOK-FLIP CANVAS QUESTION PAPER READER */
+        (isPdfBook || (p.questionPaperUrl && !isCustomFields)
+          ? '<div id="exBookPaperHost"></div>'
+          : '') +
 
-      // Subjective Answer Sheet Upload + Sequential 15-Photo Single-Canvas PDF Stitcher
-      (needsUpload
-        ? '<div class="gpn-card gpn-mb">' +
-            '<h3 class="gpn-card-title" style="margin-bottom:6px">' + svgIco('camera') + '<span>Subjective Answer Sheet Upload (Private GPN Server)</span></h3>' +
-            '<p class="gpn-muted" style="margin-top:0">Capture up to <strong>15 answer-sheet photos</strong> sequentially (auto-compressed &amp; stitched into one &le; 6 MB PDF on your device) OR upload an existing PDF/image directly.</p>' +
+        /* MODE 1: INTERACTIVE CUSTOM FIELDS QUESTIONS */
+        (isCustomFields
+          ? '<div id="exInteractiveWrap">' +
+              (questions.length
+                ? questions.map((q, idx) => renderInteractiveQuestionHtml(q, idx, answers, qUploadsMap, attemptId, settings, tierCfg)).join('')
+                : '<div class="gpn-alert gpn-alert-warn">No interactive questions found on this test.</div>') +
+            '</div>'
+          : '') +
 
-            '<div id="upDoneBanner" class="' + (uploadedName ? 'gpn-alert gpn-alert-ok gpn-mb' : 'gpn-hidden') + '">' +
-              (uploadedName ? 'Uploaded Answer Sheet: <strong>' + esc(uploadedName) + '</strong> (You may re-upload to replace before clicking Final Submit).' : '') +
-            '</div>' +
-
-            '<div class="gpn-grid gpn-grid-2 gpn-mb">' +
-              '<div class="gpn-card" style="padding:12px;margin:0">' +
-                '<strong>Option A — Camera / Photo Pages (Up to 15)</strong>' +
-                '<div class="gpn-muted" style="font-size:0.78rem;margin:4px 0 8px">1-by-1 safe compression for Android phones &amp; tablets.</div>' +
-                '<input type="file" id="inpCameraPages" accept="image/*" multiple class="gpn-input">' +
+        /* MODE 3: GOOGLE FORM BACKUP */
+        (isGoogleForm && (p.formUrl || sessionData.formUrl)
+          ? '<div class="gpn-card gpn-mb">' +
+              '<div class="gpn-card-header">' +
+                '<h3 class="gpn-card-title">' + svgIco('link') + '<span>Google Form Exam (Backup Mode)</span></h3>' +
+                '<a class="gpn-btn gpn-btn-gold gpn-btn-sm" href="' + esc(sessionData.formUrl || p.formUrl) + '" target="_blank" rel="noopener noreferrer">Open Exam Form &raquo;</a>' +
               '</div>' +
-              '<div class="gpn-card" style="padding:12px;margin:0">' +
-                '<strong>Option B — Direct PDF / Single Image</strong>' +
-                '<div class="gpn-muted" style="font-size:0.78rem;margin:4px 0 8px">Upload an existing PDF, JPG, PNG, or WEBP (&le; 6 MB).</div>' +
-                '<input type="file" id="inpDirectFile" accept="application/pdf,image/jpeg,image/png,image/webp" class="gpn-input">' +
+              '<div class="gpn-between gpn-mb" style="padding:8px 11px;border-radius:4px;background:#061224;border:1px solid rgba(56,189,248,0.34)">' +
+                '<span class="gpn-muted" style="font-size:0.82rem">Submission Code: <strong style="color:var(--gpn-cyan-bright);letter-spacing:0.12em">' + esc(tokenCode) + '</strong></span>' +
+                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnCopyCode">' + svgIco('copy', 'gpn-svg-ico-xs') + '<span>Copy</span></button>' +
               '</div>' +
-            '</div>' +
+              '<p class="gpn-muted" style="margin:0;font-size:0.82rem">Submit your Google Form first, then return here and tap <strong>Final Submit Exam</strong> below.</p>' +
+            '</div>'
+          : '') +
 
-            '<div id="stitchStatus" class="gpn-muted gpn-mb" style="font-size:0.82rem"></div>' +
-            '<div id="pageStripWrap" class="gpn-grid gpn-grid-4 gpn-mb"></div>' +
-            '<div class="gpn-flex">' +
-              '<button type="button" class="gpn-btn gpn-btn-primary gpn-hidden" id="btnStitchUpload">' + svgIco('upload', 'gpn-svg-ico-xs') + '<span>Stitch PDF &amp; Upload Answer Sheet</span></button>' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-hidden" id="btnClearPages">Clear Pages</button>' +
-            '</div>' +
-          '</div>'
-        : '') +
+        /* COMBINED ANSWER SHEET UPLOADER (PDF Book-Flip / Hybrid / Optional Combined PDF) */
+        (showCombinedUploader
+          ? '<div class="gpn-card gpn-mb">' +
+              '<div class="gpn-card-header">' +
+                '<h3 class="gpn-card-title">' + svgIco('camera') + '<span>Upload Answer Sheet (Photo Pages or PDF)</span></h3>' +
+                '<span class="gpn-txt-info" style="font-size:0.78rem;font-weight:700">Limit: ' + esc(tierCfg.label) + '</span>' +
+              '</div>' +
+              '<div class="gpn-muted" style="font-size:0.82rem;margin-bottom:10px">' +
+                '<strong>Easy 3 Steps:</strong> 1) Take photos of your answer pages (up to ' + esc(tierCfg.maxPages) + ' pages) OR pick 1 PDF &rarr; 2) Check page order &rarr; 3) Tap <strong>Assemble &amp; Upload PDF</strong>.' +
+              '</div>' +
 
-      // Explicit Final Submit Box
-      '<div class="gpn-card gpn-card-gold">' +
-        '<h3 class="gpn-card-title" style="margin-bottom:8px">' + svgIco('checkCircle') + '<span>Explicit Final Submission</span></h3>' +
-        '<div class="gpn-field"><label>Optional Note for Evaluator</label><input class="gpn-input" id="exFinalNote" placeholder="e.g. Attempted all sections cleanly"></div>' +
-        '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap">' +
-          '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-lg" id="btnFinalSubmit">' + svgIco('check', 'gpn-svg-ico-xs') + '<span>Final Submit Exam</span></button>' +
-          '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPauseExit">Exit Room (Timer Keeps Running)</button>' +
+              '<div id="upDoneBanner" class="' + (uploadedCombinedName ? 'gpn-alert gpn-alert-ok gpn-mb' : 'gpn-hidden') + '">' +
+                (uploadedCombinedName ? ('Uploaded Answer PDF: <strong>' + esc(uploadedCombinedName) + '</strong> (' + fmtSize(uploadedCombinedSize) + ') — ready for Final Submit.') : '') +
+              '</div>' +
+
+              '<div class="gpn-upload-zone">' +
+                '<div class="gpn-form-row">' +
+                  '<div class="gpn-field">' +
+                    '<label>Option 1: Click / Pick Answer Photos (Multi-Page)</label>' +
+                    '<input type="file" id="inpCameraPages" accept="image/*" multiple class="gpn-input">' +
+                  '</div>' +
+                  '<div class="gpn-field">' +
+                    '<label>Option 2: Direct Single PDF / Image (&le; ' + esc(tierCfg.maxMb) + ' MB)</label>' +
+                    '<input type="file" id="inpDirectFile" accept="application/pdf,image/jpeg,image/png" class="gpn-input">' +
+                  '</div>' +
+                '</div>' +
+
+                '<div id="stitchStatus" class="gpn-muted gpn-mt-sm" style="font-size:0.81rem"></div>' +
+                '<div id="upProgWrap" class="gpn-hidden">' +
+                  '<div class="gpn-upload-progress"><div class="gpn-upload-progress-fill" id="upProgFill"></div></div>' +
+                  '<div class="gpn-muted" id="upProgTxt" style="font-size:0.76rem">Uploading 0%...</div>' +
+                '</div>' +
+
+                '<div id="pageStripWrap" class="gpn-page-strip"></div>' +
+
+                '<div class="gpn-flex gpn-mt">' +
+                  '<button type="button" class="gpn-btn gpn-btn-primary gpn-hidden" id="btnStitchUpload">' + svgIco('upload', 'gpn-svg-ico-xs') + '<span>Assemble Combined PDF &amp; Upload</span></button>' +
+                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-hidden" id="btnClearPages">Clear Pages</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+
+        /* EXPLICIT FINAL SUBMIT BOX */
+        '<div class="gpn-card gpn-card-gold">' +
+          '<h3 class="gpn-card-title" style="margin-bottom:8px">' + svgIco('checkCircle') + '<span>Finish &amp; Submit Exam</span></h3>' +
+          '<div class="gpn-field"><label>Optional Note for Your Teacher</label><input class="gpn-input" id="exFinalNote" placeholder="e.g. Attempted all questions cleanly"></div>' +
+          '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap">' +
+            '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-lg" id="btnFinalSubmit">' + svgIco('check', 'gpn-svg-ico-xs') + '<span>Final Submit Exam &raquo;</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnPauseExit">Exit Room (Timer Keeps Running)</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
-    // Copy 6-char Submission Code
-    el.querySelector('#btnCopyCode').addEventListener('click', () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(tokenCode).catch(() => {});
-      toast('Submission Code copied: ' + tokenCode, 'ok');
-    });
+    /* 1. Mount Book-Flip Canvas Reader if R2 PDF Paper is configured */
+    const bookHost = el.querySelector('#exBookPaperHost');
+    if (bookHost) {
+      const streamUrl = (GPN.examApi && GPN.examApi.paperUrl)
+        ? GPN.examApi.paperUrl(testId)
+        : (p.questionPaperUrl || sessionData.questionPaperUrl || '');
+      const wmText = user.userId + ' · ' + (user.displayName || 'GPN Student') + ' · ' + GPN.ui.todayISTStr();
+      mountBookFlipPaper(bookHost, streamUrl, wmText);
+    }
 
-    function markExpiredUI(msg) {
-      clearRoomGuards();
-      const box = el.querySelector('#exExpiredNotice');
-      if (box) {
-        box.className = 'gpn-alert gpn-alert-err gpn-mb';
-        box.textContent = msg || 'Exam window timer has expired (strict No Auto-Refund policy). Contact Guided Path Noida faculty if you need assistance.';
+    /* 2. Copy Code Button (Google Form mode) */
+    const copyBtn = el.querySelector('#btnCopyCode');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(tokenCode).catch(() => {});
+        toast('Submission Code copied: ' + tokenCode, 'ok');
+      });
+    }
+
+    /* 3. Auto-Save Function */
+    const autoSaveLbl = el.querySelector('#exAutoSaveLbl');
+    async function flushAutosave() {
+      if (!isCustomFields || !answersDirty) return;
+      answersDirty = false;
+      if (autoSaveLbl) autoSaveLbl.textContent = 'Saving...';
+      const sr = await GPN.api('online.tests.autosave', { attemptId, answers }, { silentAuthRedirect: true });
+      if (autoSaveLbl) {
+        autoSaveLbl.textContent = (sr && sr.ok) ? ('Auto-saved · ' + (sr.data.savedAtIst || '').slice(-9)) : 'Will retry auto-save';
+      }
+      if (!sr || !sr.ok) answersDirty = true;
+    }
+
+    function markDirty() {
+      answersDirty = true;
+      if (autosaveDebounce) clearTimeout(autosaveDebounce);
+      autosaveDebounce = setTimeout(flushAutosave, 2500);
+    }
+
+    if (isCustomFields) {
+      _autosaveInterval = setInterval(flushAutosave, 15000);
+      wireInteractiveInputs(el, attemptId, answers, tierCfg, markDirty);
+    }
+
+    /* 4. Non-Blocking Unfair Means Monitor (3 Warnings -> Admin Report; NEVER Stops Test) */
+    const unfairBar = el.querySelector('#exUnfairBar');
+    async function recordAppSwitch(eventType) {
+      if (!window.GPN_EXAM_ACTIVE || !document.contains(el)) return;
+      const now = Date.now();
+      // Ignore switches caused by opening camera/gallery picker or rapid duplicate blur+visibility events
+      if (now < _pickerGraceUntil) return;
+      if (now - lastSwitchMs < 2000) return;
+      lastSwitchMs = now;
+
+      const rr = await GPN.api('online.tests.logUnfairMeans', { attemptId, eventType }, { silentAuthRedirect: true });
+      if (rr && rr.ok && rr.data && !rr.data.ignored) {
+        unfairCount = Number(rr.data.count || (unfairCount + 1));
+        unfairReported = Boolean(rr.data.reported);
+        if (unfairBar) {
+          unfairBar.className = 'gpn-exam-warn-bar' + (unfairReported ? ' is-reported' : '');
+          unfairBar.innerHTML = svgIco('alert', 'gpn-svg-ico-xs') + ' ' + esc(rr.data.warning || '');
+        }
+        toast(rr.data.warning || 'Screen switch logged.', unfairReported ? 'err' : 'warn');
       }
     }
 
-    // Countdown Timer + 60s Server Sync
-    const timerEl = el.querySelector('#exTimerVal');
+    _visHandler = () => {
+      const stage = el.querySelector('#bkStage');
+      if (document.hidden) {
+        if (stage) stage.classList.add('is-blurred');
+        recordAppSwitch('TAB_OR_APP_SWITCH');
+      } else {
+        if (stage) stage.classList.remove('is-blurred');
+        if (_pickerGraceUntil > Date.now()) {
+          _pickerGraceUntil = Date.now() + 2500;
+        }
+      }
+    };
+    _blurHandler = () => {
+      const stage = el.querySelector('#bkStage');
+      if (stage) stage.classList.add('is-blurred');
+    };
+    _focusHandler = () => {
+      const stage = el.querySelector('#bkStage');
+      if (stage) stage.classList.remove('is-blurred');
+    };
+    document.addEventListener('visibilitychange', _visHandler);
+    window.addEventListener('blur', _blurHandler);
+    window.addEventListener('focus', _focusHandler);
+
+    /* 5. Server-Synced Live Countdown Timer */
+    const timerVal = el.querySelector('#exTimerVal');
+    const timerBox = el.querySelector('#exTimerBox');
+
+    async function doFinalSubmit(autoTriggered) {
+      if (autosaveDebounce) clearTimeout(autosaveDebounce);
+      const btn = el.querySelector('#btnFinalSubmit');
+      if (btn) { btn.disabled = true; btn.textContent = autoTriggered ? 'Time Up — Submitting...' : 'Submitting Exam...'; }
+
+      const r = await GPN.api('online.tests.finalSubmit', {
+        attemptId,
+        answers: isCustomFields ? answers : undefined,
+        studentNotes: (el.querySelector('#exFinalNote') && el.querySelector('#exFinalNote').value.trim()) || ''
+      });
+      if (!r.ok) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = svgIco('check', 'gpn-svg-ico-xs') + '<span>Final Submit Exam &raquo;</span>';
+        }
+        toast(r.error || 'Submission failed. Please retry.', 'err');
+        return;
+      }
+
+      clearRoomGuards();
+      const res = r.data || {};
+      const showScore = Boolean(res.showScoreNow && res.score);
+      const isPending = Boolean(res.pendingEvaluation);
+
+      el.innerHTML =
+        '<div class="gpn-card gpn-card-gold" style="max-width:580px;margin:22px auto;text-align:center">' +
+          '<div style="color:var(--gpn-ok);display:flex;justify-content:center;margin-bottom:8px">' +
+            '<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG_PATHS.checkCircle + '</svg>' +
+          '</div>' +
+          '<h2 style="color:var(--gpn-amber-bright);margin:6px 0">Exam Submitted Successfully!</h2>' +
+          (showScore
+            ? '<div class="gpn-act-summary" style="margin:14px 0;text-align:center">' +
+                '<div class="gpn-muted" style="font-size:0.8rem">Instant Auto-Checked Final Score</div>' +
+                '<div style="font-size:1.75rem;font-weight:800;color:var(--gpn-cyan-bright);margin:4px 0">' + esc(res.score.marksObtained) + ' / ' + esc(res.score.maxMarks) + '</div>' +
+                '<div class="gpn-txt-ok" style="font-weight:700">' + esc(res.score.percentage) + '%</div>' +
+              '</div>'
+            : '<div class="gpn-alert gpn-mt" style="text-align:left">' +
+                (isPending
+                  ? '<strong>Waiting for Teacher Evaluation:</strong> Your answers have been safely submitted. Final total marks will appear on your Dashboard and Report Card once Guided Path Noida faculty completes checking.'
+                  : esc(res.message || 'Your submission is recorded cleanly.')) +
+              '</div>') +
+          '<p class="gpn-muted" style="font-size:0.82rem">Attempt ID: <strong>' + esc(attemptId) + '</strong></p>' +
+          '<button type="button" class="gpn-btn gpn-btn-gold gpn-mt" id="btnDoneExit">' + svgIco('back', 'gpn-svg-ico-xs') + '<span>Return to Student Portal</span></button>' +
+        '</div>';
+      el.querySelector('#btnDoneExit').addEventListener('click', onExit);
+    }
+
     _timerInterval = setInterval(() => {
       if (!document.contains(el)) { clearRoomGuards(); return; }
       remainingSec = Math.max(0, remainingSec - 1);
-      if (timerEl) {
-        timerEl.textContent = formatMMSS(remainingSec);
-        if (remainingSec <= 300) timerEl.style.color = '#FCA5A5';
-      }
+      if (timerVal) timerVal.textContent = formatMMSS(remainingSec);
+      if (timerBox) timerBox.classList.toggle('is-low', remainingSec <= 300);
       if (remainingSec <= 0) {
-        markExpiredUI('Exam window timer has reached 00:00. Please submit immediately if within network grace period.');
-        toast('Exam window timer has expired.', 'warn');
+        clearInterval(_timerInterval);
+        _timerInterval = null;
+        if (isCustomFields) {
+          toast('Time is up! Auto-submitting your saved answers...', 'warn');
+          doFinalSubmit(true);
+        } else {
+          const box = el.querySelector('#exExpiredNotice');
+          if (box) {
+            box.className = 'gpn-alert gpn-alert-err gpn-mb';
+            box.textContent = 'Exam timer reached 00:00. Please submit immediately within the network grace window.';
+          }
+          toast('Exam timer reached 00:00.', 'warn');
+        }
       }
     }, 1000);
 
     _syncInterval = setInterval(async () => {
       if (!document.contains(el)) { clearRoomGuards(); return; }
       const vr = await GPN.api('online.tests.validateToken', { attemptId }, { silentAuthRedirect: true });
-      if (vr.ok && vr.data) {
+      if (vr && vr.ok && vr.data) {
         remainingSec = Number(vr.data.remainingSeconds || 0);
-        if (vr.data.expired) {
-          markExpiredUI('Exam token expired on server (strict No Auto-Refund policy).');
-          toast('Exam token expired on server.', 'warn');
-        }
       }
     }, 60000);
 
-    // Upload Handlers (Option A: Sequential Photo Stitcher; Option B: Direct File)
-    if (needsUpload) {
+    /* 6. Combined Answer Sheet Uploader (Multi-Photo Stitcher + Direct PDF Binary Streaming) */
+    if (showCombinedUploader) {
       const stripWrap = el.querySelector('#pageStripWrap');
       const statusEl = el.querySelector('#stitchStatus');
       const stitchBtn = el.querySelector('#btnStitchUpload');
       const clearBtn = el.querySelector('#btnClearPages');
       const doneBanner = el.querySelector('#upDoneBanner');
+      const progWrap = el.querySelector('#upProgWrap');
+      const progFill = el.querySelector('#upProgFill');
+      const progTxt = el.querySelector('#upProgTxt');
+      const camInp = el.querySelector('#inpCameraPages');
+      const dirInp = el.querySelector('#inpDirectFile');
+
+      // Pause unfair-means monitor whenever student opens camera/file picker!
+      [camInp, dirInp].forEach((inp) => {
+        if (!inp) return;
+        inp.addEventListener('click', () => pauseProctorForPicker(60000));
+        inp.addEventListener('focus', () => pauseProctorForPicker(60000));
+      });
+
+      function setProg(pct, label) {
+        progWrap.classList.remove('gpn-hidden');
+        progFill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+        progTxt.textContent = label || ('Uploading ' + pct + '%...');
+      }
+      function hideProg() {
+        progWrap.classList.add('gpn-hidden');
+        progFill.style.width = '0%';
+      }
 
       function drawPageStrip() {
-        const totalKb = Math.round(capturedPages.reduce((s, p) => s + p.bytes.length, 0) / 1024);
+        const totalBytes = capturedPages.reduce((s, pg) => s + pg.bytes.length, 0);
         stitchBtn.classList.toggle('gpn-hidden', capturedPages.length === 0);
         clearBtn.classList.toggle('gpn-hidden', capturedPages.length === 0);
         statusEl.innerHTML = capturedPages.length
-          ? '<strong>' + capturedPages.length + ' / ' + MAX_PAGES + '</strong> page(s) ready &middot; Estimated PDF size: <strong>' + (totalKb >= 1024 ? (totalKb / 1024).toFixed(2) + ' MB' : totalKb + ' KB') + '</strong> (Limit: 6.00 MB)'
+          ? '<strong>' + capturedPages.length + ' / ' + tierCfg.maxPages + '</strong> page(s) ready &middot; Estimated PDF: <strong>' + fmtSize(totalBytes) + '</strong> (Limit: ' + tierCfg.maxMb + ' MB)'
           : '';
 
         stripWrap.innerHTML = capturedPages.map((pg, idx) =>
-          '<div class="gpn-card" style="padding:8px;margin:0;text-align:center">' +
-            '<img src="' + pg.thumbUrl + '" alt="Page ' + (idx + 1) + '" style="width:100%;height:110px;object-fit:contain;border-radius:4px;background:#FFF">' +
-            '<div style="font-size:0.75rem;font-weight:800;margin:4px 0">Page ' + (idx + 1) + ' (' + Math.round(pg.bytes.length / 1024) + ' KB)</div>' +
-            '<div class="gpn-flex" style="justify-content:center;gap:4px">' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs pgUp" data-i="' + idx + '"' + (idx === 0 ? ' disabled' : '') + '>Up</button>' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs pgDn" data-i="' + idx + '"' + (idx === capturedPages.length - 1 ? ' disabled' : '') + '>Dn</button>' +
-              '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs pgRm" data-i="' + idx + '">X</button>' +
+          '<div class="gpn-page-thumb">' +
+            '<img src="' + pg.thumbUrl + '" alt="Page ' + (idx + 1) + '">' +
+            '<div style="font-size:0.72rem;font-weight:700;margin-top:3px">Pg ' + (idx + 1) + ' (' + Math.round(pg.bytes.length / 1024) + ' KB)</div>' +
+            '<div class="gpn-page-thumb-bar">' +
+              '<button type="button" class="gpn-btn gpn-btn-outline pgUp" data-i="' + idx + '"' + (idx === 0 ? ' disabled' : '') + '>&larr;</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-outline pgDn" data-i="' + idx + '"' + (idx === capturedPages.length - 1 ? ' disabled' : '') + '>&rarr;</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-danger pgRm" data-i="' + idx + '">X</button>' +
             '</div>' +
           '</div>'
         ).join('');
@@ -553,19 +1016,19 @@
         }));
       }
 
-      // Sequential 1-by-1 compression loop (never parallel!)
-      el.querySelector('#inpCameraPages').addEventListener('change', async (e) => {
+      camInp.addEventListener('change', async (e) => {
+        pauseProctorForPicker(4000);
         const files = Array.from(e.target.files || []);
         e.target.value = '';
         if (!files.length) return;
         for (let i = 0; i < files.length; i++) {
-          if (capturedPages.length >= MAX_PAGES) {
-            toast('Maximum ' + MAX_PAGES + ' pages allowed per answer sheet.', 'warn');
+          if (capturedPages.length >= tierCfg.maxPages) {
+            toast('Maximum ' + tierCfg.maxPages + ' pages allowed for this exam.', 'warn');
             break;
           }
           statusEl.textContent = 'Compressing photo ' + (i + 1) + ' of ' + files.length + ' sequentially...';
           try {
-            const compressed = await compressSinglePhotoToJpeg(files[i]);
+            const compressed = await compressSinglePhotoToJpeg(files[i], tierCfg);
             capturedPages.push(compressed);
           } catch (err) {
             toast(err.message || 'Skipped unreadable photo.', 'err');
@@ -579,113 +1042,240 @@
       stitchBtn.addEventListener('click', async () => {
         if (!capturedPages.length) return;
         stitchBtn.disabled = true;
-        stitchBtn.textContent = 'Stitching PDF...';
+        stitchBtn.textContent = 'Assembling Combined PDF...';
         try {
           const pdfBytes = stitchJpegsToPdfBytes(capturedPages);
-          if (pdfBytes.length > MAX_PDF_BYTES) {
+          if (pdfBytes.length > tierCfg.maxBytes) {
             stitchBtn.disabled = false;
-            stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Stitch PDF &amp; Upload Answer Sheet</span>';
-            toast('Stitched PDF is ' + (pdfBytes.length / 1048576).toFixed(2) + ' MB (max 6.00 MB). Remove extra pages and retry.', 'err');
+            stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Assemble Combined PDF &amp; Upload</span>';
+            toast('Combined PDF is ' + fmtSize(pdfBytes.length) + ' (limit ' + tierCfg.maxMb + ' MB). Remove extra pages and retry.', 'err');
             return;
           }
-          stitchBtn.textContent = 'Uploading ' + (pdfBytes.length / 1048576).toFixed(2) + ' MB PDF...';
-          const b64 = uint8ToBase64(pdfBytes);
-          const fname = user.userId + '_' + sessionData.Test_ID + '_' + capturedPages.length + 'pages.pdf';
-          const ur = await GPN.api('online.tests.uploadAnswer', {
+          const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+          const fname = user.userId + '_' + testId + '_' + capturedPages.length + 'pages.pdf';
+          setProg(5, 'Uploading ' + fmtSize(pdfBytes.length) + ' PDF...');
+          const ur = await GPN.examApi.uploadBinary(pdfBlob, {
             attemptId,
             fileName: fname,
-            mimeType: 'application/pdf',
-            base64Data: b64
+            onProgress: (pct) => setProg(pct, 'Uploading ' + fmtSize(pdfBytes.length) + ' PDF — ' + pct + '%')
           });
+          hideProg();
           stitchBtn.disabled = false;
-          stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Stitch PDF &amp; Upload Answer Sheet</span>';
-          if (!ur.ok) { toast(ur.error || 'Upload failed.', 'err'); return; }
-          uploadedName = ur.data.File_Name || fname;
+          stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Assemble Combined PDF &amp; Upload</span>';
+          if (!ur || !ur.ok) {
+            toast((ur && ur.error) || 'Upload failed — please tap Assemble & Upload to retry.', 'err');
+            return;
+          }
+          uploadedCombinedName = (ur.data && ur.data.fileName) || fname;
+          uploadedCombinedSize = (ur.data && ur.data.fileSize) || pdfBytes.length;
           doneBanner.className = 'gpn-alert gpn-alert-ok gpn-mb';
-          doneBanner.innerHTML = 'Stitched PDF Uploaded: <strong>' + esc(uploadedName) + '</strong> (' + esc(ur.data.Uploaded_At) + '). Tap <strong>Final Submit Exam</strong> below when ready.';
-          toast('Answer sheet PDF uploaded cleanly!', 'ok');
+          doneBanner.innerHTML = 'Combined PDF Uploaded: <strong>' + esc(uploadedCombinedName) + '</strong> (' + fmtSize(uploadedCombinedSize) + '). Tap <strong>Final Submit Exam</strong> below when ready.';
+          toast('Combined answer PDF uploaded cleanly!', 'ok');
         } catch (err) {
+          hideProg();
           stitchBtn.disabled = false;
-          stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Stitch PDF &amp; Upload Answer Sheet</span>';
-          toast(err.message || 'Stitching failed.', 'err');
+          stitchBtn.innerHTML = svgIco('upload', 'gpn-svg-ico-xs') + '<span>Assemble Combined PDF &amp; Upload</span>';
+          toast(err.message || 'PDF assembly failed.', 'err');
         }
       });
 
-      // Option B: Direct File Upload
-      el.querySelector('#inpDirectFile').addEventListener('change', async (e) => {
+      dirInp.addEventListener('change', async (e) => {
+        pauseProctorForPicker(4000);
         const file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        if (file.size > MAX_PDF_BYTES) {
-          toast('File exceeds 6.00 MB limit (' + (file.size / 1048576).toFixed(2) + ' MB).', 'err');
+        if (file.size > tierCfg.maxBytes) {
+          toast('File is ' + fmtSize(file.size) + ' — exceeds this exam\'s ' + tierCfg.maxMb + ' MB limit.', 'err');
           return;
         }
-        statusEl.textContent = 'Uploading ' + file.name + ' securely...';
-        try {
-          const b64 = await readFileAsBase64(file);
-          const ur = await GPN.api('online.tests.uploadAnswer', {
-            attemptId,
-            fileName: file.name,
-            mimeType: file.type || 'application/pdf',
-            base64Data: b64
-          });
-          statusEl.textContent = '';
-          if (!ur.ok) { toast(ur.error || 'Upload failed.', 'err'); return; }
-          uploadedName = ur.data.File_Name || file.name;
-          doneBanner.className = 'gpn-alert gpn-alert-ok gpn-mb';
-          doneBanner.innerHTML = 'Uploaded Answer Sheet: <strong>' + esc(uploadedName) + '</strong> (' + esc(ur.data.Uploaded_At) + ').';
-          toast('Answer sheet uploaded cleanly!', 'ok');
-        } catch (err) {
-          statusEl.textContent = '';
-          toast(err.message || 'Upload error.', 'err');
+        setProg(5, 'Uploading ' + file.name + '...');
+        const ur = await GPN.examApi.uploadBinary(file, {
+          attemptId,
+          fileName: file.name,
+          onProgress: (pct) => setProg(pct, 'Uploading ' + file.name + ' — ' + pct + '%')
+        });
+        hideProg();
+        if (!ur || !ur.ok) {
+          toast((ur && ur.error) || 'Upload failed. Please retry.', 'err');
+          return;
         }
+        uploadedCombinedName = (ur.data && ur.data.fileName) || file.name;
+        uploadedCombinedSize = (ur.data && ur.data.fileSize) || file.size;
+        doneBanner.className = 'gpn-alert gpn-alert-ok gpn-mb';
+        doneBanner.innerHTML = 'Uploaded Answer Sheet: <strong>' + esc(uploadedCombinedName) + '</strong> (' + fmtSize(uploadedCombinedSize) + ').';
+        toast('Answer sheet uploaded cleanly!', 'ok');
       });
     }
 
-    // Explicit Final Submit
+    /* 7. Final Submit & Pause Exit Buttons */
     el.querySelector('#btnFinalSubmit').addEventListener('click', async () => {
-      if (mode === 'EMBEDDED_UPLOAD' && !uploadedName) {
-        toast('Please upload your stitched PDF or answer sheet before clicking Final Submit.', 'warn');
+      if (isPdfBook && !uploadedCombinedName) {
+        toast('Please upload your stitched answer PDF or photo sheet before clicking Final Submit.', 'warn');
         return;
       }
+      pauseProctorForPicker(5000);
       const ok = await confirmDialog(
         'Confirm Final Exam Submission?',
         'Once submitted, you cannot edit or re-upload answers for this attempt.',
         { okText: 'Yes, Final Submit' }
       );
       if (!ok) return;
-
-      const btn = el.querySelector('#btnFinalSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-      const r = await GPN.api('online.tests.finalSubmit', {
-        attemptId,
-        studentNotes: el.querySelector('#exFinalNote').value.trim()
-      });
-      if (!r.ok) {
-        btn.disabled = false;
-        btn.innerHTML = svgIco('check', 'gpn-svg-ico-xs') + '<span>Final Submit Exam</span>';
-        toast(r.error || 'Submission failed.', 'err');
-        return;
-      }
-      clearRoomGuards();
-      el.innerHTML =
-        '<div class="gpn-card gpn-card-gold" style="max-width:560px;margin:24px auto;text-align:center">' +
-          '<div style="color:var(--gpn-ok);display:flex;justify-content:center;margin-bottom:8px">' +
-            '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG_PATHS.checkCircle + '</svg>' +
-          '</div>' +
-          '<h2 style="color:var(--gpn-amber-bright);margin:6px 0">Exam Submitted Successfully!</h2>' +
-          '<p class="gpn-muted">Attempt <strong>' + esc(r.data.Attempt_ID) + '</strong> recorded at <strong>' + esc(r.data.Submitted_At) + '</strong>. Results will appear in your portal once evaluated and published by Guided Path Noida faculty.</p>' +
-          '<button type="button" class="gpn-btn gpn-btn-gold gpn-mt" id="btnDoneExit">' + svgIco('back', 'gpn-svg-ico-xs') + '<span>Return to Student Portal</span></button>' +
-        '</div>';
-      el.querySelector('#btnDoneExit').addEventListener('click', onExit);
+      await doFinalSubmit(false);
     });
 
     el.querySelector('#btnPauseExit').addEventListener('click', async () => {
-      const ok = await confirmDialog('Leave Exam Room?', 'Your exam countdown timer will keep running on the server. You can resume before expiry.');
+      pauseProctorForPicker(5000);
+      const ok = await confirmDialog('Leave Exam Room?', 'Your countdown timer will keep running on the server. You can resume before expiry.');
       if (!ok) return;
+      if (isCustomFields && answersDirty) await flushAutosave();
       clearRoomGuards();
       onExit();
+    });
+  }
+
+  /* ==========================================================================
+   * INTERACTIVE CUSTOM FIELDS RENDERER & INPUT WIRING
+   * ========================================================================== */
+  function renderInteractiveQuestionHtml(q, idx, answers, qUploadsMap, attemptId, settings, tierCfg) {
+    const qKey = String(q.qNo);
+    const saved = answers[qKey];
+    const type = String(q.type || 'MCQ').toUpperCase();
+    let opts = Array.isArray(q.options) ? q.options.slice() : [];
+    if (type === 'TF' && !opts.length) opts = ['True', 'False'];
+    if (settings.shuffleOptions && (type === 'MCQ' || type === 'CHECKBOX') && opts.length > 1) {
+      opts = seededShuffle(opts, attemptId + ':opt:' + qKey);
+    }
+
+    let controlHtml = '';
+    if (type === 'MCQ' || type === 'TF') {
+      controlHtml =
+        '<div class="gpn-exam-opts">' +
+          opts.map((opt, oi) => {
+            const checked = String(saved || '') === opt;
+            return (
+              '<label class="gpn-exam-opt' + (checked ? ' is-selected' : '') + '">' +
+                '<input type="radio" name="gpn_q_' + esc(qKey) + '" class="exRadioInp" data-q="' + esc(qKey) + '" value="' + esc(opt) + '"' + (checked ? ' checked' : '') + '>' +
+                '<span>' + esc(opt) + '</span>' +
+              '</label>'
+            );
+          }).join('') +
+        '</div>';
+    } else if (type === 'CHECKBOX') {
+      const selArr = Array.isArray(saved) ? saved.map(String) : [];
+      controlHtml =
+        '<div class="gpn-exam-opts">' +
+          opts.map((opt) => {
+            const checked = selArr.includes(opt);
+            return (
+              '<label class="gpn-exam-opt' + (checked ? ' is-selected' : '') + '">' +
+                '<input type="checkbox" class="exChkInp" data-q="' + esc(qKey) + '" value="' + esc(opt) + '"' + (checked ? ' checked' : '') + '>' +
+                '<span>' + esc(opt) + '</span>' +
+              '</label>'
+            );
+          }).join('') +
+        '</div>';
+    } else if (type === 'ONE_WORD') {
+      controlHtml =
+        '<input class="gpn-input exTextInp" data-q="' + esc(qKey) + '" value="' + esc(saved || '') + '" placeholder="Type your short answer here">';
+    } else if (type === 'UPLOAD') {
+      const existing = qUploadsMap[Number(q.qNo)];
+      controlHtml =
+        '<div class="gpn-upload-zone" data-qup-wrap="' + esc(qKey) + '">' +
+          '<div class="gpn-muted" style="font-size:0.79rem;margin-bottom:6px">Attach photo or PDF of your handwritten solution (&le; ' + esc(tierCfg.maxMb) + ' MB):</div>' +
+          '<input type="file" class="gpn-input exQUploadInp" data-q="' + esc(qKey) + '" accept="application/pdf,image/jpeg,image/png">' +
+          '<div class="exQUploadStatus gpn-mt-sm" style="font-size:0.8rem">' +
+            (existing ? ('<span class="gpn-txt-ok">Attached: <strong>' + esc(existing.fileName) + '</strong> (' + fmtSize(existing.fileSize) + ')</span>') : '') +
+          '</div>' +
+        '</div>';
+    } else {
+      controlHtml =
+        '<textarea class="gpn-textarea exTextInp" rows="4" data-q="' + esc(qKey) + '" placeholder="Write your answer clearly here...">' + esc(saved || '') + '</textarea>';
+    }
+
+    return (
+      '<div class="gpn-exam-qcard">' +
+        '<div class="gpn-exam-qhead">' +
+          '<span class="gpn-txt-info" style="font-weight:800;font-size:0.8rem">Question ' + (idx + 1) + ' &middot; ' + esc(humanLabel(type)) + '</span>' +
+          '<span class="gpn-txt-gold" style="font-weight:700;font-size:0.8rem">' + esc(q.marks) + ' Mark' + (Number(q.marks) === 1 ? '' : 's') + '</span>' +
+        '</div>' +
+        '<div class="gpn-exam-qtext">' + esc(q.text) + '</div>' +
+        (q.diagramUrl ? '<img class="gpn-exam-qimg" src="' + esc(q.diagramUrl) + '" alt="Question Diagram">' : '') +
+        controlHtml +
+      '</div>'
+    );
+  }
+
+  function wireInteractiveInputs(el, attemptId, answers, tierCfg, markDirty) {
+    el.querySelectorAll('.exRadioInp').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const qk = inp.dataset.q;
+        answers[qk] = inp.value;
+        const card = inp.closest('.gpn-exam-qcard');
+        if (card) {
+          card.querySelectorAll('.gpn-exam-opt').forEach((lbl) => lbl.classList.remove('is-selected'));
+          const myLbl = inp.closest('.gpn-exam-opt');
+          if (myLbl) myLbl.classList.add('is-selected');
+        }
+        markDirty();
+      });
+    });
+
+    el.querySelectorAll('.exChkInp').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const qk = inp.dataset.q;
+        const card = inp.closest('.gpn-exam-qcard');
+        const picked = [];
+        if (card) {
+          card.querySelectorAll('.exChkInp').forEach((cb) => {
+            const lbl = cb.closest('.gpn-exam-opt');
+            if (lbl) lbl.classList.toggle('is-selected', cb.checked);
+            if (cb.checked) picked.push(cb.value);
+          });
+        }
+        answers[qk] = picked;
+        markDirty();
+      });
+    });
+
+    el.querySelectorAll('.exTextInp').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        answers[inp.dataset.q] = inp.value;
+        markDirty();
+      });
+    });
+
+    el.querySelectorAll('.exQUploadInp').forEach((inp) => {
+      inp.addEventListener('click', () => pauseProctorForPicker(60000));
+      inp.addEventListener('focus', () => pauseProctorForPicker(60000));
+      inp.addEventListener('change', async (e) => {
+        pauseProctorForPicker(4000);
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const qk = inp.dataset.q;
+        const wrap = inp.closest('[data-qup-wrap]');
+        const stEl = wrap && wrap.querySelector('.exQUploadStatus');
+        if (file.size > tierCfg.maxBytes) {
+          toast('File exceeds ' + tierCfg.maxMb + ' MB limit.', 'err');
+          return;
+        }
+        if (stEl) stEl.textContent = 'Uploading ' + file.name + '...';
+        const ur = await GPN.examApi.uploadBinary(file, {
+          attemptId,
+          questionNo: Number(qk),
+          fileName: file.name,
+          onProgress: (pct) => { if (stEl) stEl.textContent = 'Uploading ' + file.name + ' — ' + pct + '%'; }
+        });
+        if (ur && ur.ok) {
+          answers[qk] = '[Uploaded: ' + ((ur.data && ur.data.fileName) || file.name) + ']';
+          if (stEl) stEl.innerHTML = '<span class="gpn-txt-ok">Attached: <strong>' + esc((ur.data && ur.data.fileName) || file.name) + '</strong> (' + fmtSize((ur.data && ur.data.fileSize) || file.size) + ')</span>';
+          markDirty();
+          toast('Uploaded for Question ' + qk + '!', 'ok');
+        } else {
+          if (stEl) stEl.innerHTML = '<span class="gpn-txt-err">Upload failed — please retry.</span>';
+          toast((ur && ur.error) || 'Upload failed.', 'err');
+        }
+      });
     });
   }
 
