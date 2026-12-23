@@ -1,20 +1,22 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.12 — Clean A4 Welcome Kit)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — Mobile-Safe Welcome Kit)
  * File: gpn-hub/modules/mod-welcome-kit.js
  * Dedicated 3-Way Language Selector Modal & Pure-White A4 Welcome Kit PDF
  * (English Only | हिन्दी Only | Bilingual English + हिन्दी)
  *
- * v2026.5.12 Fixes:
- *   - Restored exact clean 1-page A4 publication layout (single crisp header,
- *     single Student & Admission Details table, compact English credentials +
- *     steps, compact Hindi bullets directly below with zero redundant tables
- *     and zero forced page breaks).
- *   - Added strict scoped print/screen CSS (table-layout: fixed, word-break,
- *     full A4 width) so Android Print / Save PDF never overflows or crushes
- *     into a narrow left column.
- *   - Switched small modal icon to crisp 2px-stroke inline SVG (Option A).
- *   - Shared by Admin Students & Overview PDF Hub via window.GPN_WELCOME_KIT
- *     and window.GPN_ADMIN_PDF (preserving buildStudentReportCardHtml intact).
+ * v2026.5.16 Fixes:
+ * - Fixed narrow-mobile mid-word wrapping on the 4-column Student/Admission
+ *   and Portal Credentials tables (removed global overflow-wrap: anywhere;
+ *   IDs/codes/phones locked with white-space: nowrap; URL breaking isolated
+ *   strictly to a.wk-url).
+ * - Added responsive stacked card-row layout at screen <= 640px so Android
+ *   phones display clean Label | Value rows with zero mid-word splitting and
+ *   zero clipping, while @media print & tablet/desktop retain the exact crisp
+ *   1-page Pure-White A4 publication tables.
+ * - Added absolute fallback logo onerror handler for isolated print windows.
+ * - Preserved Option A 2px-stroke inline SVG, 3-way language modal,
+ *   window.GPN_WELCOME_KIT, and window.GPN_ADMIN_PDF (buildStudentReportCardHtml
+ *   preserved intact).
  * ============================================================================ */
 
 (function () {
@@ -33,43 +35,79 @@
 
   const PRINT_CSS =
     '<style>' +
-      '@page{size:A4 portrait;margin:11mm;}' +
-      'html,body{background:#FFFFFF !important;color:#111827 !important;margin:0;padding:0;width:100%;box-sizing:border-box;}' +
+      '@page{size:A4 portrait;margin:10mm;}' +
+      'html,body{background:#FFFFFF !important;color:#111827 !important;margin:0;padding:0;width:100%;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
       '.wk-doc{width:100%;max-width:780px;margin:0 auto;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",Arial,sans-serif;color:#111827;}' +
       '.wk-doc *{box-sizing:border-box;}' +
-      '.wk-doc .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:11px;border-bottom:2px solid #0A192F;flex-wrap:nowrap;}' +
+      '.wk-doc .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:9px;margin-bottom:10px;border-bottom:2px solid #0A192F;flex-wrap:nowrap;}' +
       '.wk-doc .hdr-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto;}' +
-      '.wk-doc .hdr-left img{width:54px;height:54px;min-width:54px;border-radius:50%;object-fit:cover;border:1.5px solid #0A192F;flex-shrink:0;}' +
-      '.wk-doc .hdr h2{margin:0 0 3px;font-size:18px;font-weight:800;color:#0A192F;line-height:1.2;}' +
-      '.wk-doc .hdr-right{text-align:right;font-size:11px;line-height:1.5;flex-shrink:0;}' +
+      '.wk-doc .hdr-left img{width:52px;height:52px;min-width:52px;border-radius:50%;object-fit:cover;border:1.5px solid #0A192F;flex-shrink:0;background:#FFFFFF;}' +
+      '.wk-doc .hdr h2{margin:0 0 2px;font-size:17.5px;font-weight:800;color:#0A192F;line-height:1.2;}' +
+      '.wk-doc .hdr-right{text-align:right;font-size:10.8px;line-height:1.48;flex-shrink:0;}' +
       '.wk-doc .hdr-right a{color:#0A192F;font-weight:600;text-decoration:underline;}' +
-      '.wk-doc .box{border:1px solid #CBD5E1;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#FFFFFF;page-break-inside:avoid;break-inside:avoid;}' +
-      '.wk-doc h3{margin:0 0 7px;font-size:13.5px;font-weight:800;color:#0A192F;line-height:1.3;}' +
-      '.wk-doc .meta{font-size:11px;color:#475569;line-height:1.45;}' +
-      '.wk-doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px;background:#FFFFFF;}' +
-      '.wk-doc th,.wk-doc td{border:1px solid #CBD5E1;padding:5.5px 7px;text-align:left;vertical-align:top;background:#FFFFFF;color:#111827;word-wrap:break-word;overflow-wrap:anywhere;}' +
-      '.wk-doc th{background:#F8FAFC !important;color:#0A192F !important;font-weight:700;}' +
-      '.wk-doc a{color:#0369A1;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word;}' +
-      '.wk-doc ol,.wk-doc ul{margin:7px 0 0;padding-left:18px;font-size:11.5px;line-height:1.48;color:#111827;}' +
+      '.wk-doc .box{border:1px solid #CBD5E1;border-radius:6px;padding:9px 11px;margin-bottom:9px;background:#FFFFFF;page-break-inside:avoid;break-inside:avoid;}' +
+      '.wk-doc h3{margin:0 0 7px;font-size:13px;font-weight:800;color:#0A192F;line-height:1.3;}' +
+      '.wk-doc .meta{font-size:10.4px;color:#475569;line-height:1.4;margin-top:2px;}' +
+      '.wk-doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.38;background:#FFFFFF;}' +
+      '.wk-doc th,.wk-doc td{border:1px solid #CBD5E1;padding:5px 7px;text-align:left;vertical-align:top;background:#FFFFFF;color:#111827;word-break:normal;overflow-wrap:break-word;hyphens:none;}' +
+      '.wk-doc th{background:#F1F5F9 !important;color:#0A192F !important;font-weight:700;}' +
+      '.wk-doc .wk-nowrap{white-space:nowrap;font-variant-numeric:tabular-nums;}' +
+      '.wk-doc .wk-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;white-space:nowrap;color:#0A192F;font-size:11px;}' +
+      '.wk-doc .wk-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;white-space:nowrap;color:#0A192F;font-size:11px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:3px;padding:1px 5px;display:inline-block;}' +
+      '.wk-doc a{color:#0369A1;text-decoration:underline;}' +
+      '.wk-doc a.wk-url{overflow-wrap:anywhere;word-break:break-all;font-size:10.5px;line-height:1.35;}' +
+      '.wk-doc .wk-val{display:block;min-width:0;}' +
+      '.wk-doc ol,.wk-doc ul{margin:7px 0 0;padding-left:18px;font-size:11px;line-height:1.44;color:#111827;}' +
       '.wk-doc li{margin-bottom:3px;}' +
-      '.wk-doc .wk-links-row{margin-bottom:5px;font-size:11px;color:#334155;line-height:1.5;}' +
+      '.wk-doc .wk-links-row{margin-bottom:4px;font-size:10.6px;color:#334155;line-height:1.48;}' +
       '.wk-doc .wk-links-row strong{color:#0A192F;}' +
       '.wk-doc .wk-links-row a{color:#0A192F;}' +
-      '.wk-tbl-wrap{width:100%;overflow-x:auto;}' +
-      '@media screen and (max-width:560px){' +
+      '.wk-tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}' +
+      /* Clean Stacked Rows on Narrow Mobile Screens — Zero Mid-Word Splitting */
+      '@media screen and (max-width:640px){' +
+        '.wk-doc{padding:8px 10px;}' +
         '.wk-doc .hdr{flex-wrap:wrap;}' +
         '.wk-doc .hdr-right{text-align:left;width:100%;padding-top:4px;}' +
+        '.wk-tbl-wrap{overflow-x:visible;}' +
+        '.wk-doc table.wk-profile-tbl,.wk-doc table.wk-profile-tbl tbody{display:block;width:100%;}' +
+        '.wk-doc table.wk-profile-tbl tr{display:grid;grid-template-columns:40% 60%;border:1px solid #CBD5E1;border-radius:5px;overflow:hidden;margin-bottom:6px;background:#FFFFFF;}' +
+        '.wk-doc table.wk-profile-tbl tr:last-child{margin-bottom:0;}' +
+        '.wk-doc table.wk-profile-tbl th,.wk-doc table.wk-profile-tbl td{display:block;width:100% !important;border:none;border-bottom:1px solid #E2E8F0;padding:6px 8px;font-size:11.5px;}' +
+        '.wk-doc table.wk-profile-tbl th{background:#F1F5F9 !important;border-right:1px solid #E2E8F0;}' +
+        '.wk-doc table.wk-profile-tbl tr > :nth-last-child(-n+2){border-bottom:none;}' +
+        '.wk-doc table.wk-creds-tbl{display:block;width:100%;border:none;}' +
+        '.wk-doc table.wk-creds-tbl colgroup,.wk-doc table.wk-creds-tbl thead{display:none;}' +
+        '.wk-doc table.wk-creds-tbl tbody{display:block;width:100%;}' +
+        '.wk-doc table.wk-creds-tbl tr{display:block;border:1px solid #CBD5E1;border-radius:5px;margin-bottom:8px;overflow:hidden;background:#FFFFFF;}' +
+        '.wk-doc table.wk-creds-tbl tr:last-child{margin-bottom:0;}' +
+        '.wk-doc table.wk-creds-tbl td{display:grid;grid-template-columns:38% 62%;gap:8px;width:100% !important;border:none;border-bottom:1px solid #E2E8F0;padding:6.5px 9px;align-items:start;font-size:11.5px;}' +
+        '.wk-doc table.wk-creds-tbl td:last-child{border-bottom:none;}' +
+        '.wk-doc table.wk-creds-tbl td::before{content:attr(data-label);font-weight:700;color:#0A192F;font-size:11px;line-height:1.35;}' +
+        '.wk-doc table.wk-creds-tbl td.wk-acct-cell{display:block;background:#F1F5F9 !important;color:#0A192F;font-size:12px;font-weight:800;padding:6px 9px;}' +
+        '.wk-doc table.wk-creds-tbl td.wk-acct-cell::before{content:none;display:none;}' +
       '}' +
+      /* Locked Pure-White 4-Column A4 Publication Layout */
       '@media print{' +
-        '.wk-doc{max-width:none !important;width:100% !important;margin:0 !important;}' +
+        '.wk-doc{max-width:none !important;width:100% !important;margin:0 !important;padding:0 !important;}' +
         '.wk-doc .hdr{flex-wrap:nowrap !important;}' +
-        '.wk-doc .hdr-right{text-align:right !important;width:auto !important;}' +
+        '.wk-doc .hdr-right{text-align:right !important;width:auto !important;padding-top:0 !important;}' +
         '.wk-tbl-wrap{overflow:visible !important;}' +
+        '.wk-doc table.wk-profile-tbl,.wk-doc table.wk-creds-tbl{display:table !important;width:100% !important;table-layout:fixed !important;border-collapse:collapse !important;}' +
+        '.wk-doc table.wk-creds-tbl colgroup{display:table-column-group !important;}' +
+        '.wk-doc table.wk-creds-tbl thead{display:table-header-group !important;}' +
+        '.wk-doc table.wk-profile-tbl tbody,.wk-doc table.wk-creds-tbl tbody{display:table-row-group !important;}' +
+        '.wk-doc table.wk-profile-tbl tr,.wk-doc table.wk-creds-tbl tr{display:table-row !important;border:none !important;border-radius:0 !important;margin:0 !important;}' +
+        '.wk-doc table.wk-profile-tbl th,.wk-doc table.wk-profile-tbl td,.wk-doc table.wk-creds-tbl th,.wk-doc table.wk-creds-tbl td{display:table-cell !important;width:auto !important;border:1px solid #CBD5E1 !important;padding:5px 6.5px !important;background:#FFFFFF !important;font-size:10.8px !important;}' +
+        '.wk-doc table.wk-profile-tbl th,.wk-doc table.wk-creds-tbl th{background:#F1F5F9 !important;color:#0A192F !important;}' +
+        '.wk-doc table.wk-creds-tbl td.wk-acct-cell{background:#FFFFFF !important;font-size:10.8px !important;}' +
+        '.wk-doc table.wk-creds-tbl td::before{content:none !important;display:none !important;}' +
+        '.wk-doc table.wk-profile-tbl th.wk-col-lbl{width:21% !important;}' +
+        '.wk-doc table.wk-profile-tbl td.wk-col-val{width:29% !important;}' +
       '}' +
     '</style>';
 
   /* ==========================================================================
-   * PUBLIC BUILDER (Exact Clean A4 Structure — 3-Way: BOTH | HI | EN)
+   * PUBLIC BUILDER (Exact Clean 1-Page A4 Structure — 3-Way: BOTH | HI | EN)
    * ========================================================================== */
   function buildWelcomeKitHtml(d, langMode) {
     const mode = String(langMode || 'BOTH').toUpperCase();
@@ -97,6 +135,7 @@
     const parLoginUrl = lg.parentLoginUrl || (portalBase + '/login.html?role=parent');
     const isOnline = String(st.Mode || '').toUpperCase() === 'ONLINE';
     const dojStr = st.DOJ || st.Date_Of_Joining || '-';
+    const parentPhone = st.Parent_Phone || (pr && pr.Parent_Phone) || '-';
 
     const batchLine = batches.length
       ? batches.map((bt) => {
@@ -108,15 +147,15 @@
         }).filter(Boolean).join(' • ')
       : (st.Batch_Name ? esc(st.Batch_Name) : '');
 
-    /* 1. Single Crisp Header (Matches Original Clean Layout) */
+    /* 1. Single Crisp Header (Absolute Fallback Icon for Isolated Print Windows) */
     const header =
       '<div class="hdr">' +
         '<div class="hdr-left">' +
-          '<img src="' + esc(logoUrl) + '" alt="Guided Path Noida">' +
+          '<img src="' + esc(logoUrl) + '" alt="Guided Path Noida" onerror="if(!this.dataset.fbLocal){this.dataset.fbLocal=\'1\';this.src=\'https://my.guidedpathnoida.in/assets/icons/icon-192.png\';}">' +
           '<div>' +
             '<h2>' + esc(b.name || 'Guided Path Noida') + '</h2>' +
-            '<div class="meta">' + esc(b.address || 'Sector 62, Noida, Uttar Pradesh') + ' • Session ' + esc(b.session || '2026-27') + '</div>' +
-            '<div class="meta">Issued: ' + esc(b.issuedDate || todayISTStr()) + ' • Official Student &amp; Parent Welcome Kit</div>' +
+            '<div class="meta">' + esc(b.address || 'Sector 62, Nawada, Noida, Uttar Pradesh — 201301') + ' • Session ' + esc(b.session || '2026-27') + '</div>' +
+            '<div class="meta">Issued: <span class="wk-nowrap">' + esc(b.issuedDate || todayISTStr()) + '</span> • Official Student &amp; Parent Welcome Kit</div>' +
           '</div>' +
         '</div>' +
         '<div class="hdr-right">' +
@@ -125,60 +164,62 @@
         '</div>' +
       '</div>';
 
-    /* 2. Single Compact Student & Admission Details Table */
+    /* 2. Student & Admission Details Table (Responsive Stacked on Mobile / Fixed 4-Col on A4) */
     const profileTbl =
       '<div class="box">' +
         '<h3>Student &amp; Admission Details</h3>' +
-        '<div class="wk-tbl-wrap"><table><tbody>' +
+        '<div class="wk-tbl-wrap"><table class="wk-profile-tbl"><tbody>' +
           '<tr>' +
-            '<th style="width:22%">Student ID</th><td style="width:28%"><strong>' + esc(st.Student_ID || '-') + '</strong></td>' +
-            '<th style="width:22%">Student Name</th><td style="width:28%"><strong>' + esc(st.Student_Name || '-') + '</strong></td>' +
+            '<th class="wk-col-lbl" style="width:21%">Student ID</th>' +
+            '<td class="wk-col-val" style="width:29%"><span class="wk-id">' + esc(st.Student_ID || '-') + '</span></td>' +
+            '<th class="wk-col-lbl" style="width:21%">Student Name</th>' +
+            '<td class="wk-col-val" style="width:29%"><strong>' + esc(st.Student_Name || '-') + '</strong></td>' +
           '</tr>' +
           '<tr>' +
             '<th>Class / Board</th><td>' + esc(st.Class || '-') + ' (' + esc(st.Board || 'CBSE') + ')</td>' +
-            '<th>Coaching Mode</th><td>' + esc(st.Mode || 'OFFLINE') + '</td>' +
+            '<th>Coaching Mode</th><td><strong class="wk-nowrap">' + esc(st.Mode || 'OFFLINE') + '</strong></td>' +
           '</tr>' +
           '<tr>' +
             '<th>Father / Guardian</th><td>' + esc(st.Father_Name || '-') + '</td>' +
-            '<th>Date of Joining</th><td>' + esc(dojStr) + '</td>' +
+            '<th>Date of Joining</th><td><span class="wk-nowrap">' + esc(dojStr) + '</span></td>' +
           '</tr>' +
           '<tr>' +
-            '<th>Parent Mobile</th><td>' + esc(st.Parent_Phone || (pr && pr.Parent_Phone) || '-') + '</td>' +
-            '<th>GPN Center Fees</th><td>' + (isOnline ? 'Online Mode (Per-Test / Bundle)' : (formatINR(st.Monthly_Fee || 0) + ' / month')) + '</td>' +
+            '<th>Parent Mobile</th><td><span class="wk-nowrap">' + esc(parentPhone) + '</span></td>' +
+            '<th>GPN Center Fees</th><td>' + (isOnline ? 'Online Mode (Per-Test / Bundle)' : ('<span class="wk-nowrap">' + formatINR(st.Monthly_Fee || 0) + ' / month</span>')) + '</td>' +
           '</tr>' +
           '<tr><th>School</th><td colspan="3">' + esc(st.School_Name || '-') + '</td></tr>' +
         '</tbody></table></div>' +
         (batchLine ? '<div class="meta" style="margin-top:6px"><strong>Assigned Batch(es):</strong> ' + batchLine + '</div>' : '') +
       '</div>';
 
-    /* 3. English Portal Credentials & First-Time Steps */
+    /* 3. English Portal Credentials & First-Time Steps (Balanced Widths + Mobile Stacked Rows) */
     const enSection = showEn ? (
       '<div class="box">' +
         '<h3>Portal Login Credentials &amp; First-Time Steps (English)</h3>' +
-        '<div class="wk-tbl-wrap"><table>' +
-          '<colgroup><col style="width:17%"><col style="width:39%"><col style="width:15%"><col style="width:29%"></colgroup>' +
+        '<div class="wk-tbl-wrap"><table class="wk-creds-tbl">' +
+          '<colgroup><col style="width:17%"><col style="width:36%"><col style="width:19%"><col style="width:28%"></colgroup>' +
           '<thead><tr><th>Account</th><th>Login URL</th><th>Login ID</th><th>One-Time Onboarding Code</th></tr></thead>' +
           '<tbody>' +
             '<tr>' +
-              '<td><strong>Student Portal</strong></td>' +
-              '<td><a href="' + esc(stuLoginUrl) + '">' + esc(stuLoginUrl) + '</a></td>' +
-              '<td><strong>' + esc(lg.studentId || st.Student_ID || '-') + '</strong></td>' +
-              '<td>' +
+              '<td class="wk-acct-cell"><strong>Student Portal</strong></td>' +
+              '<td data-label="Login URL"><div class="wk-val"><a class="wk-url" href="' + esc(stuLoginUrl) + '">' + esc(stuLoginUrl) + '</a></div></td>' +
+              '<td data-label="Login ID"><div class="wk-val"><span class="wk-id">' + esc(lg.studentId || st.Student_ID || '-') + '</span></div></td>' +
+              '<td data-label="One-Time Code"><div class="wk-val">' +
                 (lg.studentTempPassword
-                  ? '<strong>' + esc(lg.studentTempPassword) + '</strong><div class="meta">Auto-wiped after first password change</div>'
+                  ? '<span class="wk-code">' + esc(lg.studentTempPassword) + '</span><div class="meta">Auto-wiped after first password change</div>'
                   : '<span class="meta">' + esc(lg.studentPasswordStatus || 'Already changed by user') + '</span>') +
-              '</td>' +
+              '</div></td>' +
             '</tr>' +
             (pr ? (
               '<tr>' +
-                '<td><strong>Parent Portal</strong></td>' +
-                '<td><a href="' + esc(parLoginUrl) + '">' + esc(parLoginUrl) + '</a></td>' +
-                '<td><strong>' + esc(pr.Parent_ID || '-') + '</strong>' + (pr.Parent_Phone ? '<div class="meta">or ' + esc(pr.Parent_Phone) + '</div>' : '') + '</td>' +
-                '<td>' +
+                '<td class="wk-acct-cell"><strong>Parent Portal</strong></td>' +
+                '<td data-label="Login URL"><div class="wk-val"><a class="wk-url" href="' + esc(parLoginUrl) + '">' + esc(parLoginUrl) + '</a></div></td>' +
+                '<td data-label="Login ID"><div class="wk-val"><span class="wk-id">' + esc(pr.Parent_ID || '-') + '</span>' + (pr.Parent_Phone ? '<div class="meta wk-nowrap">or ' + esc(pr.Parent_Phone) + '</div>' : '') + '</div></td>' +
+                '<td data-label="One-Time Code"><div class="wk-val">' +
                   (lg.parentTempPassword
-                    ? '<strong>' + esc(lg.parentTempPassword) + '</strong><div class="meta">Auto-wiped after first password change</div>'
+                    ? '<span class="wk-code">' + esc(lg.parentTempPassword) + '</span><div class="meta">Auto-wiped after first password change</div>'
                     : '<span class="meta">' + esc(lg.parentPasswordStatus || 'Already changed by user') + '</span>') +
-                '</td>' +
+                '</div></td>' +
               '</tr>'
             ) : '') +
           '</tbody>' +
@@ -187,7 +228,7 @@
           '<li>Open <strong>' + esc(portalUrl) + '</strong> on mobile or computer and tap Student or Parent.</li>' +
           '<li>Sign in with your ID and the one-time onboarding code above. Immediately set your personal 8+ character password.</li>' +
           '<li><strong>GPN Center Fees Policy:</strong> ' + esc(pol.feePolicy || ('Monthly GPN Center Fees are strictly anchored to your Date of Joining (' + dojStr + '). Due date is Day 10 of each cycle. Full cycle payment only — partial payments are not accepted.')) + '</li>' +
-          '<li><strong>Online Exams:</strong> ' + esc(pol.examPolicy || 'Dual-window exam tokens are non-refundable once unlocked, missed, or expired. See full policy: ' + (pol.refundsUrl || (portalBase + '/digital/#refunds'))) + '</li>' +
+          '<li><strong>Online Exams:</strong> ' + esc(pol.examPolicy || ('Dual-window exam tokens are non-refundable once unlocked, missed, or expired. See full policy: ' + (pol.refundsUrl || (portalBase + '/digital/#refunds')))) + '</li>' +
         '</ol>' +
       '</div>'
     ) : '';
@@ -196,14 +237,14 @@
     const hiSection = showHi ? (
       '<div class="box">' +
         '<h3>पोर्टल लॉगिन विवरण और दिशा-निर्देश (हिन्दी)</h3>' +
-        '<p style="margin:0 0 6px;font-size:11.5px;line-height:1.45">गाइडेड पाथ नोएडा (Guided Path Noida) परिवार में आपका हार्दिक स्वागत है। छात्र और अभिभावक नीचे दिए गए विवरण से अपना पोर्टल लॉगिन कर सकते हैं:</p>' +
+        '<p style="margin:0 0 6px;font-size:11px;line-height:1.45">गाइडेड पाथ नोएडा (Guided Path Noida) परिवार में आपका हार्दिक स्वागत है। छात्र और अभिभावक नीचे दिए गए विवरण से अपना पोर्टल लॉगिन कर सकते हैं:</p>' +
         '<ul>' +
-          '<li><strong>Student Portal:</strong> Student ID <strong>' + esc(lg.studentId || st.Student_ID || '-') + '</strong>' +
-            (lg.studentTempPassword ? ' | वन-टाइम कोड: <strong>' + esc(lg.studentTempPassword) + '</strong>' : ' (व्यक्तिगत पासवर्ड सक्रिय है)') + '</li>' +
+          '<li><strong>Student Portal:</strong> Student ID <span class="wk-id">' + esc(lg.studentId || st.Student_ID || '-') + '</span>' +
+            (lg.studentTempPassword ? ' | वन-टाइम कोड: <span class="wk-code">' + esc(lg.studentTempPassword) + '</span>' : ' (व्यक्तिगत पासवर्ड सक्रिय है)') + '</li>' +
           (pr ? (
-            '<li><strong>Parent Portal:</strong> Parent ID <strong>' + esc(pr.Parent_ID || '-') + '</strong>' +
-              (pr.Parent_Phone ? ' (या मोबाइल ' + esc(pr.Parent_Phone) + ')' : '') +
-              (lg.parentTempPassword ? ' | वन-टाइम कोड: <strong>' + esc(lg.parentTempPassword) + '</strong>' : ' (व्यक्तिगत पासवर्ड सक्रिय है)') + '</li>'
+            '<li><strong>Parent Portal:</strong> Parent ID <span class="wk-id">' + esc(pr.Parent_ID || '-') + '</span>' +
+              (pr.Parent_Phone ? ' (या मोबाइल <span class="wk-nowrap">' + esc(pr.Parent_Phone) + '</span>)' : '') +
+              (lg.parentTempPassword ? ' | वन-टाइम कोड: <span class="wk-code">' + esc(lg.parentTempPassword) + '</span>' : ' (व्यक्तिगत पासवर्ड सक्रिय है)') + '</li>'
           ) : '') +
           '<li>पहली बार लॉगिन करने पर कम से कम 8 अक्षरों का अपना नया निजी पासवर्ड बनाना अनिवार्य है। पासवर्ड बदलते ही यह अस्थायी कोड स्वतः समाप्त हो जाएगा।</li>' +
           '<li><strong>GPN Center Fees नियम:</strong> मासिक फीस छात्र के Date of Joining (DOJ) से जुड़ी होती है। देय तिथि हर चक्र के दिन 10 को होती है तथा पूरे माह की पूर्ण फीस एक साथ जमा करनी होती है।</li>' +
@@ -263,7 +304,7 @@
       '<div class="gpn-act-grid">' +
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnAdmWkEn">English Only</button>' +
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnAdmWkHi">हिन्दी Only</button>' +
-        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" style="grid-column:1/-1" id="btnAdmWkBoth">' + SVG_PRINT + '<span>Bilingual (English + हिन्दी)</span></button>' +
+        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm gpn-act-full" id="btnAdmWkBoth" style="gap:8px">' + SVG_PRINT + '<span>Bilingual (English + हिन्दी)</span></button>' +
       '</div>' +
       '<div id="admWkStatus" class="gpn-muted gpn-mt-sm" style="font-size:0.78rem;text-align:center;min-height:18px"></div>';
 
