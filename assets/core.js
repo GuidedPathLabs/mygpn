@@ -1,47 +1,37 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.5 — Drawer Dedupe, Back-Guard Fix & R2 Icons)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.18 — Dedicated Hub Brand
+ * Emblem, Scroll-Reveal Card Cascade, Web Push Alerts & App Icon Badge)
  * File: gpn-hub/assets/core.js
  *
- * UPDATES v2026.5.4:
- * - Fixed Section 17 (GPN.backGuard):
- *   1) Arms sentinel immediately on init() AND binds Chromium user-activation
- *      on the very first touch/pointerdown/keydown (not only after visiting a
- *      second page).
- *   2) Fixed "Exit App" button doing nothing at history index 0 in standalone
- *      Android PWA: tries history.back() + window.close(), and if Android WebAPK
- *      blocks JS-initiated exit at stack bottom, keeps sentinel disarmed for 5s
- *      and prompts "Press Back once more to close GPN Central HUB" so the next
- *      hardware Back tap closes the app cleanly.
- * - Expanded URLS & SVG_META with full verified 44+ Custom R2 Icon & 3D Badge
- *   Registry (including newly uploaded icon-batches, icon-attendance,
- *   icon-monthly-tests, icon-study-files, icon-share, icon-offline-board,
- *   icon-online-board); added GPN.ui.r2Icon() helper.
- * - Replaced generic emojis in Footer Report button, Slide-Out Drawer, Legacy
- *   Topbar Home button, Profile Modal, Report Modal, and Exit Guard popup with
- *   custom R2 PNGs (fallback SVG only if R2 PNG fails).
- * - Extended PRESS_SELECTOR to include .gpn-row.is-clickable, .board-btn,
- *   .dh-dept-card, .gpn-report-link, .gpn-launcher-card while preserving 100%
- *   of Homepage 4 Portal/Resources card & YouTube bar press physics.
+ * UPDATES v2026.5.18:
+ * - Switched topbar & app brand mark (URLS.LOGO) to dedicated GPN Central HUB
+ *   emblem (assets/icons/hub-emblem.png), while preserving original website
+ *   logo at URLS.INSTITUTE_LOGO (gpn-logo1.jpg) untouched so www.GuidedPathNoida.in
+ *   and institute printouts never break.
+ * - Added splash-synced IntersectionObserver Scroll-Reveal engine (initScrollReveal)
+ *   so At a Glance and all 8 Quick Link cards below YouTube slide in uniformly
+ *   from left/right with diagonal sheen sweep as they enter the viewport.
+ * - Scoped paint-ready image wait to above-the-fold .gpn-domino cards only.
  *
- * ARCHITECTURE & MAINTENANCE MAP:
- * 01. Live VPS Backend Endpoint (api.guidedpathnoida.in), Official URLs & R2
- * 02. Synchronous #gpn_token= Cross-Origin Handoff & Scoped Data Wipe
- * 03. Subfolder-Safe Path Resolver (/ vs /digital/) & Home Navigation
- * 04. Race-Proof Vector SVG Image Fallbacks (Zero Broken Thumbnails)
- * 05. Bilingual EN | हिन्दी Dictionary, Faculty Profiles & 12 Help Topics (»)
- * 06. XSS-Safe Utilities, IST dd-MMM-yyyy Formatters & DAILY_RANGE Engine
- * 07. Toast, Modal (Centered Zoom + Sheet), Confirm, Help & Teacher Popover
- * 08. Session Auth Engine & Session-Scoped E-Store Cart
- * 09. CORS-Safe API Client, Bootstrap & 0ms Public Bundle Cache (ZERO Fallbacks)
- * 10. Unified 2-Row Frameless Sticky Topbar + Live --gpn-topbar-h + Install Bar
- * 11. 3 Blogger-Style Custom HTML/CSS/JS Widget Zones (TOP / MIDDLE / BOTTOM)
- *     + Global Admin Scrolling Marquee (Strict Empty = 0px Hidden)
- * 12. Dynamic Socials Hydrator, Policy Links & Strict 2-Line Fixed Anchor Footer
- * 13. Google Identity Services (STAFF / ESTORE) & 7-Layer Razorpay Engine
- * 14. Password, Profile & Report-Issue Modals + Unified PWA App Shell
- * 15. Pure-White A4 PDF Engine, Pure-SVG Trend Chart, Paint-Ready Animations & SW
- * 16. Global Event Delegation (Lang, Help, Teacher, Install, .is-pressed, Esc)
- * 17. Global PWA & Mobile Back-Button Exit Confirmation Guard (GPN.backGuard)
+ * UPDATES v2026.5.17:
+ * - Fixed Password-Update Loop: auth.password.change now persists the freshly
+ *   signed JWT (res.data.token) and refreshed user object (res.data.user)
+ *   returned by Contabo VPS instead of keeping the old mustChangePassword JWT.
+ * - Enabled 1-Tap Verified Student Google Sign-In (intent: 'STUDENT') alongside
+ *   STAFF and ESTORE, with sibling disambiguation pass-through.
+ * - Added GPN.push (Native PWA Web Push subscription manager) and GPN.badge
+ *   (App Icon Bubble via Badging API navigator.setAppBadge / clearAppBadge),
+ *   plus 1-tap Push Alerts toggle in Slide-Out Menu Drawer & Profile Modal,
+ *   and automatic push unsubscribe on Logout (shared family phone safety).
+ * - Added GPN.ui.humanLabel() and upgraded statusBadge() to replace raw DB
+ *   enum underscores (PAY_PER_TEST, EMBEDDED_UPLOAD, PENDING_EVAL, etc.) with
+ *   clean plain English across the entire app.
+ * - Added GPN.examApi (XHR binary upload with live 0%->100% progress + secure
+ *   answer download / paper stream URL builders for 6/12/18/24 MB exams).
+ * - Replaced mojibake password-toggle emojis with crisp Option A inline SVGs.
+ * - Preserves 100% of live VPS API_URL, 2-row sticky topbar, ResizeObserver,
+ *   44+ R2 icons, 3-zone widgets, bilingual EN|हिन्दी, Razorpay, Pure-White A4
+ *   PDF engine, SVG chart, Paint-Ready Domino animations & v2026.5.4 backGuard.
  * ============================================================================ */
 
 (function (global) {
@@ -50,9 +40,10 @@
   /* ==========================================================================
    * 01. LIVE CONTABO VPS BACKEND API URL & PRODUCTION R2 REGISTRY
    * ========================================================================== */
-  const API_URL = 'https://api.guidedpathnoida.in/api';
+  const API_ORIGIN = 'https://api.guidedpathnoida.in';
+  const API_URL = API_ORIGIN + '/api';
 
-  const VERSION = '2026.5.5';
+  const VERSION = '2026.5.18';
 
   const URLS = {
     WEBSITE: 'https://www.guidedpathnoida.in',
@@ -88,7 +79,6 @@
     ONLINE_CHANNELS: 'https://my.guidedpathnoida.in/digital/#online-channels',
     ONLINE_PRESENCE: 'https://my.guidedpathnoida.in/digital/#online-channels',
 
-    /* Verified Official Google Maps, Reviews & WhatsApp Links */
     DEFAULT_WHATSAPP: 'https://wa.me/guidedpathnoida',
     WHATSAPP_CHANNEL: 'https://whatsapp.com/channel/0029VbC8KYkJ3jv2lSWsM434',
     WHATSAPP_CATALOGUE: 'https://wa.me/c/919599411511',
@@ -98,19 +88,18 @@
     GOOGLE_MAPS_LARGER: 'https://www.google.com/maps/place/Guided+Path+Noida/@28.6195391,77.3673361,17z/data=!3m1!4b1!4m6!3m5!1s0x390ce5be092ebbcd:0x27af712ea4a43cb0!8m2!3d28.6195391!4d77.3673361!16s%2Fg%2F11s3llhdsh',
     GOOGLE_BUSINESS_PROFILE: 'https://share.google/C3RqTNRv2CsBG7jLc',
 
-    /* Official Cloudflare R2 Assets (Strict Folder Separation + Cache Busting) */
-    LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
+    LOGO: 'https://my.guidedpathnoida.in/assets/icons/hub-emblem.png',
+    HUB_EMBLEM: 'assets/icons/hub-emblem.png',
+    INSTITUTE_LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
     ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/',
     TOPBAR_ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/',
     BADGE_ICON_BASE: 'https://assets.guidedpathnoida.in/gpn/app-badges/',
     SOCIAL_ICON_BASE: 'https://assets.guidedpathnoida.in/social/',
 
-    /* Top Bar Icons (app-top-bar-icons/) */
     NAV_HELP: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-help.png',
     NAV_WEBSITE: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png',
     NAV_HOME: 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3',
 
-    /* Core Hub, Portal, Info & Command Icons (gpn-big-merge/) */
     NAV_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2',
     NAV_CONTACT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2',
     NAV_LOCATE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2',
@@ -134,6 +123,7 @@
     ICON_SHARE: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-share.png',
     ICON_OFFLINE_BOARD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-offline-board.png',
     ICON_ONLINE_BOARD: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png',
+    ICON_ANNOUNCEMENTS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-announcements.png',
     ICON_LOGOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-logout.png',
     ICON_INFO_ABOUT: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png',
     ICON_INFO_CHANNELS: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-channels.png',
@@ -149,14 +139,12 @@
     ESTORE_DEFAULT_IMG: 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-default.png',
     YT_BANNER: 'https://assets.guidedpathnoida.in/gpn/gpn-yt.jpg',
 
-    /* Edge Workers & Storage */
     FILES_BASE: 'https://files.guidedpathnoida.in/',
     DOWNLOAD_BASE: 'https://download.guidedpathnoida.in/',
     SECURE_DL_BASE: 'https://secure-dl.guidedpathnoida.in',
     COMMENTS_API_BASE: 'https://comments.guidedpathnoida.in'
   };
 
-  /* Verified Official Online Channels Directory with Real R2 /social/ Logos */
   const OFFICIAL_CHANNELS = [
     { Label: 'YouTube — GPNPathshala', Platform: 'YouTube', URL: 'https://youtube.com/@GPNPathshala', Icon_Type: 'youtube', Icon_URL: URLS.SOCIAL_ICON_BASE + 'youtube.png' },
     { Label: 'WhatsApp Helpdesk', Platform: 'WhatsApp Direct Chat', URL: 'https://wa.me/guidedpathnoida', Icon_Type: 'whatsapp', Icon_URL: URLS.SOCIAL_ICON_BASE + 'whatsapp.png' },
@@ -176,7 +164,6 @@
     { Label: 'Google Maps Directions', Platform: 'Sector 62, Noida', URL: 'https://www.google.com/maps/dir/?api=1&destination=28.6195391,77.3673361', Icon_Type: 'google-maps', Icon_URL: URLS.SOCIAL_ICON_BASE + 'google-maps.png' }
   ];
 
-  /* Verified Centralized Faculty Profiles (Powers Courses Popover & About Page) */
   const FACULTY_PROFILES = {
     abhishek: {
       id: 'abhishek',
@@ -210,7 +197,6 @@
     }
   };
 
-  /* Locked Global Class List (Nursery through Class 12) */
   const CLASSES = [
     'Nursery', 'LKG', 'UKG',
     'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
@@ -218,7 +204,6 @@
     'Class 11', 'Class 12'
   ];
 
-  /* Canonical Widget Target Pages & Zones */
   const WIDGET_PAGES = [
     { key: 'HOMEPAGE', label: 'Homepage' },
     { key: 'OFFLINE_STUDENT', label: 'Offline Student Portal' },
@@ -238,6 +223,10 @@
   const LANG_KEY = 'gpn_lang';
   const BUNDLE_CACHE_KEY = 'gpn_public_bundle_v6';
   const IOS_INSTALL_TAPPED_KEY = 'gpn_ios_install_tapped';
+  const PUSH_DISMISSED_KEY = 'gpn_push_prompt_dismissed';
+
+  const SVG_EYE_OPEN = '<svg class="gpn-svg-ico gpn-svg-ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SVG_EYE_OFF = '<svg class="gpn-svg-ico gpn-svg-ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
   /* ==========================================================================
    * 02. SYNCHRONOUS #gpn_token= CROSS-ORIGIN HANDOFF (Runs BEFORE requireAuth)
@@ -390,6 +379,7 @@
     'icon-share': { bg: '#0E4A6F', fg: '#FBBF24', label: 'SHR' },
     'icon-offline-board': { bg: '#0E4A6F', fg: '#FBBF24', label: 'OFF' },
     'icon-online-board': { bg: '#0369A1', fg: '#67E8F9', label: 'ONL' },
+    'icon-announcements': { bg: '#0E4A6F', fg: '#FBBF24', label: 'ALT' },
     'icon-logout': { bg: '#7F1D1D', fg: '#FCA5A5', label: 'OUT' },
     'podium-rank-1': { bg: '#92400E', fg: '#FDE047', label: '#1' },
     'podium-rank-2': { bg: '#334155', fg: '#F8FAFC', label: '#2' },
@@ -521,8 +511,6 @@
 
   /* ==========================================================================
    * 05. BILINGUAL EN | हिन्दी DICTIONARY & 12 ARROW-LIST HELP TOPICS (»)
-   *     Permanent Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM
-   *     Strictly ZERO personal staff phone numbers or IDs in public Help popups.
    * ========================================================================== */
   const I18N_DICT = {
     en: {
@@ -603,6 +591,7 @@
       menu_vault: 'Receipts & Report Vault',
       menu_digital: 'Rules & Info Hub',
       menu_profile: 'My Profile & Password',
+      menu_alerts: 'App Notifications',
       menu_help: 'Quick Help Guide',
       menu_report: 'Having trouble? Report an issue',
       logout: 'Logout',
@@ -707,6 +696,7 @@
       menu_vault: 'रसीद और रिपोर्ट वॉल्ट',
       menu_digital: 'नियम व जानकारी हब',
       menu_profile: 'मेरी प्रोफ़ाइल व पासवर्ड',
+      menu_alerts: 'ऐप नोटिफिकेशन अलर्ट',
       menu_help: 'त्वरित सहायता गाइड',
       menu_report: 'कोई समस्या है? रिपोर्ट करें',
       logout: 'लॉगआउट',
@@ -812,13 +802,13 @@
         titleEn: 'Using GPN Free Resources Hub',
         titleHi: 'GPN निःशुल्क रिसोर्स हब गाइड',
         en: [
-          'Browse free CBSE/NCERT chapter notes, solutions, English & Hindi grammar hubs, and practice worksheets curated by Guided Path Noida.',
+          'Browse free CBSE/NCERT chapter notes, solutions, English & Hindi grammar hubs, practice tests, and worksheets curated by Guided Path Noida.',
           'Use the category filter buttons to jump quickly to any subject hub, then tap any card to open the full study material on ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + '.',
           'Looking for structured offline coaching or premium exam booklets? Explore ' + hLink('digital/#courses', 'Courses & Fees') + ' or visit ' + hLink('estore.html', 'GPN E-Store') + '.',
           'Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.'
         ],
         hi: [
-          'गाइडेड पाथ नोएडा द्वारा तैयार निःशुल्क CBSE/NCERT नोट्स, समाधान, हिंदी व अंग्रेज़ी व्याकरण हब और अभ्यास वर्कशीट यहाँ पढ़ें।',
+          'गाइडेड पाथ नोएडा द्वारा तैयार निःशुल्क CBSE/NCERT नोट्स, समाधान, हिंदी व अंग्रेज़ी व्याकरण हब, अभ्यास टेस्ट और वर्कशीट यहाँ पढ़ें।',
           'विषय फ़िल्टर से अपना हब चुनें और किसी भी कार्ड पर टैप करके ' + hLink(URLS.WEBSITE, URLS.WEBSITE_LABEL, true) + ' पर पूरी अध्ययन सामग्री खोलें।',
           'ऑफ़लाइन बैच या प्रीमियम बुकलेट के लिए ' + hLink('digital/#courses', 'कोर्स व फीस') + ' या ' + hLink('estore.html', 'GPN E-Store') + ' देखें।',
           'कार्यालय समय: सोम–शनि सुबह 8:00 – रात 10:00 | रवि सुबह 10:00 – रात 8:00।'
@@ -902,12 +892,12 @@
         en: [
           'Students can update their own email and password; Parent Mobile stays locked and protected.',
           'Parents and E-Store Customers can update their email, 10-digit mobile, and password anytime.',
-          'Always use a strong personal password of at least 8 characters.'
+          'Enable App Notifications to receive instant exam schedules, results, and notices directly on your device.'
         ],
         hi: [
           'छात्र अपना ईमेल और पासवर्ड बदल सकते हैं; अभिभावक का मोबाइल सुरक्षित रहता है।',
           'अभिभावक और ई-स्टोर ग्राहक अपना ईमेल, 10 अंकों का मोबाइल और पासवर्ड कभी भी अपडेट कर सकते हैं।',
-          'सुरक्षित पासवर्ड के लिए कम से कम 8 अक्षरों का उपयोग करें।'
+          'परीक्षा शेड्यूल, परिणाम और सूचनाएं सीधे अपने डिवाइस पर पाने के लिए ऐप नोटिफिकेशन चालू करें।'
         ]
       },
       fees: {
@@ -982,8 +972,8 @@
   function renderLangSwitchHtml() {
     return (
       '<div class="gpn-lang-switch" role="group" aria-label="Language">' +
-      '<button type="button" class="gpn-lang-btn ' + (currentLang === 'en' ? 'active' : '') + '" data-lang="en">EN</button>' +
-      '<button type="button" class="gpn-lang-btn ' + (currentLang === 'hi' ? 'active' : '') + '" data-lang="hi">हिन्दी</button>' +
+        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'en' ? 'active' : '') + '" data-lang="en">EN</button>' +
+        '<button type="button" class="gpn-lang-btn ' + (currentLang === 'hi' ? 'active' : '') + '" data-lang="hi">हिन्दी</button>' +
       '</div>'
     );
   }
@@ -1002,7 +992,7 @@
   }
 
   /* ==========================================================================
-   * 06. XSS-SAFE UTILITIES, IST FORMATTERS, DAILY_RANGE & HTML SANITIZERS
+   * 06. XSS-SAFE UTILITIES, PLAIN-ENGLISH LABELS, IST FORMATTERS & SANITIZERS
    * ========================================================================== */
   function esc(val) {
     return String(val == null ? '' : val)
@@ -1011,6 +1001,79 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  const HUMAN_LABEL_MAP = {
+    SUPER_ADMIN: 'Super Admin',
+    ADMIN: 'Admin',
+    TEACHER: 'Faculty',
+    STUDENT: 'Student',
+    PARENT: 'Parent',
+    CUSTOMER: 'E-Store User',
+    PAY_PER_TEST: 'Pay Per Test',
+    PREPAID_BUNDLE: 'Prepaid Bundle',
+    FREE: 'Free',
+    CUSTOM_FIELDS: 'Interactive Fields',
+    PDF_BOOK_UPLOAD: 'R2 PDF Paper',
+    EMBEDDED_UPLOAD: 'R2 PDF Paper',
+    GOOGLE_FORM: 'Google Form',
+    HYBRID: 'Hybrid',
+    PENDING_EVAL: 'Pending Evaluation',
+    PENDING_EVALUATION: 'Pending Evaluation',
+    PENDING_APPROVAL: 'Pending Approval',
+    IN_PROGRESS: 'In Progress',
+    AUTO_INACTIVE_90D_NO_TEST: 'Inactive (90d)',
+    ISSUED_5: '5% Issued',
+    ISSUED_10: '10% Issued',
+    VPS: 'VPS Storage',
+    R2: 'Cloudflare R2',
+    GDRIVE: 'Google Drive',
+    OFFLINE: 'Offline',
+    ONLINE: 'Online',
+    BOTH: 'Both',
+    MINOR: 'Minor',
+    MAJOR: 'Major',
+    DRAFT: 'Draft',
+    ACTIVE: 'Active',
+    PUBLISHED: 'Live',
+    LIVE: 'Live',
+    ARCHIVED: 'Archived',
+    SUBMITTED: 'Submitted',
+    EVALUATED: 'Evaluated',
+    PAID: 'Paid',
+    UNPAID: 'Unpaid',
+    OVERDUE: 'Overdue',
+    PRESENT: 'Present',
+    ABSENT: 'Absent',
+    LATE: 'Late',
+    ON_LEAVE: 'On Leave',
+    APPROVED: 'Approved',
+    REJECTED: 'Rejected',
+    OPEN: 'Open',
+    CLOSED: 'Closed',
+    CANCELLED: 'Cancelled',
+    EXPIRED: 'Expired',
+    FROZEN: 'Frozen',
+    HOLD: 'On Hold',
+    REVERSED: 'Reversed',
+    DELIVERED: 'Delivered',
+    DISPATCHED: 'Dispatched',
+    FULFILLED: 'Fulfilled',
+    COMPLETED: 'Completed',
+    ENROLLED: 'Enrolled',
+    ISSUED: 'Issued',
+    UNLOCKED: 'Unlocked'
+  };
+
+  function humanLabel(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '-';
+    const u = s.toUpperCase();
+    if (HUMAN_LABEL_MAP[u]) return HUMAN_LABEL_MAP[u];
+    if (s.indexOf('_') >= 0 || (s === u && s.length > 3)) {
+      return s.toLowerCase().replace(/_/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+    }
+    return s;
   }
 
   function formatINR(num) {
@@ -1135,10 +1198,10 @@
   function statusBadge(status) {
     const s = String(status || '').toUpperCase();
     let cls = 'gpn-badge-info';
-    if (['PAID', 'ACTIVE', 'PRESENT', 'PUBLISHED', 'OPEN', 'EVALUATED', 'SENT', 'COMPLETED', 'DELIVERED', 'APPROVED', 'FULFILLED', 'ISSUED_10', 'ENROLLED'].includes(s)) cls = 'gpn-badge-ok';
-    else if (['UNPAID', 'PENDING', 'PENDING_APPROVAL', 'LATE', 'DRAFT', 'IN_PROGRESS', 'PENDING_EVAL', 'DISPATCHED', 'HOLD', 'FROZEN', 'ISSUED_5'].includes(s)) cls = 'gpn-badge-warn';
+    if (['PAID', 'ACTIVE', 'PRESENT', 'PUBLISHED', 'LIVE', 'OPEN', 'EVALUATED', 'SENT', 'COMPLETED', 'DELIVERED', 'APPROVED', 'FULFILLED', 'ISSUED_10', 'ENROLLED'].includes(s)) cls = 'gpn-badge-ok';
+    else if (['UNPAID', 'PENDING', 'PENDING_APPROVAL', 'LATE', 'DRAFT', 'IN_PROGRESS', 'PENDING_EVAL', 'PENDING_EVALUATION', 'SUBMITTED', 'DISPATCHED', 'HOLD', 'FROZEN', 'ISSUED_5', 'ARCHIVED'].includes(s)) cls = 'gpn-badge-warn';
     else if (['OVERDUE', 'ABSENT', 'INACTIVE', 'FAILED', 'EXPIRED', 'REVERSED', 'CLOSED', 'REJECTED', 'SPAM', 'CANCELLED', 'AUTO_INACTIVE_90D_NO_TEST'].includes(s)) cls = 'gpn-badge-err';
-    return '<span class="gpn-badge ' + cls + '">' + esc(s || '-') + '</span>';
+    return '<span class="gpn-badge ' + cls + '">' + esc(humanLabel(status)) + '</span>';
   }
 
   function sanitizeHtmlByPolicy(rawHtml, allowedTags, allowedCss, allowMailto, allowClasses) {
@@ -1309,6 +1372,7 @@
         '</div>' +
         '<div class="dh-faculty-creds">' +
           '<span class="gpn-badge gpn-badge-info">' + esc(prof.qualification) + '</span>' +
+          '<span class="gpn-row-dot">&middot;</span>' +
           '<span class="gpn-badge gpn-badge-ok">' + esc(exp) + '</span>' +
         '</div>' +
         '<p style="margin:0 0 12px;font-size:0.86rem;line-height:1.58;color:var(--gpn-text)">' + esc(intro) + '</p>' +
@@ -1438,7 +1502,7 @@
     const items = isHi ? (topic.hi || topic.en) : topic.en;
     const html =
       '<ul class="gpn-arrow-list" style="font-size:0.88rem">' +
-      items.map((line) => '<li>' + line + '</li>').join('') +
+        items.map((line) => '<li>' + line + '</li>').join('') +
       '</ul>' +
       '<div class="gpn-policy-inline gpn-mt" style="padding-top:11px;border-top:1px solid rgba(56,189,248,0.2)">' +
         '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a>' +
@@ -1497,6 +1561,8 @@
       else sessionStorage.removeItem(SES_CHILD_KEY);
     },
     async logout(redirectTo) {
+      try { await push.unsubscribe({ silent: true }); } catch (e) {}
+      try { await badge.clear(); } catch (e) {}
       try { await api('auth.logout', {}, { silentAuthRedirect: true }); } catch (e) {}
       auth.clearSession();
       window.location.href = resolvePage(redirectTo || 'index.html');
@@ -1514,7 +1580,7 @@
         window.location.href = resolvePage(opts.loginUrl || 'index.html');
         return null;
       }
-      const user = res.data;
+      const user = (res.data && res.data.user) ? res.data.user : res.data;
       auth.setSession(token, user);
 
       if (allowedRoles && allowedRoles.length && !allowedRoles.includes(user.role)) {
@@ -1609,8 +1675,7 @@
   };
 
   /* ==========================================================================
-   * 09. CORS-SAFE VPS API CLIENT & 0ms PUBLIC BUNDLE CACHE
-   *     LOCKED RULE: STRICT ZERO HARDCODED FALLBACK CONTENT (EMPTY = 0px HIDDEN)
+   * 09. CORS-SAFE VPS API CLIENT, BINARY EXAM STREAMING & 0ms PUBLIC BUNDLE
    * ========================================================================== */
   async function api(action, payload, opts) {
     opts = opts || {};
@@ -1646,6 +1711,60 @@
       };
     }
   }
+
+  /* Binary Streaming Exam Upload (6 / 12 / 18 / 24 MB) with Live Progress */
+  const examApi = {
+    uploadBinary(blob, opts) {
+      opts = opts || {};
+      return new Promise((resolve) => {
+        const tok = auth.getToken();
+        if (!tok) { resolve({ ok: false, error: 'Sign in required.' }); return; }
+        const qs = new URLSearchParams();
+        if (opts.attemptId) qs.set('attemptId', opts.attemptId);
+        if (opts.questionNo) qs.set('questionNo', String(opts.questionNo));
+        if (opts.fileName) qs.set('fileName', opts.fileName);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', API_ORIGIN + '/api/exam/upload?' + qs.toString(), true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + tok);
+        xhr.setRequestHeader('Content-Type', (blob && blob.type) || 'application/octet-stream');
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && typeof opts.onProgress === 'function') {
+            const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+            try { opts.onProgress(pct, ev.loaded, ev.total); } catch (e) {}
+          }
+        };
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText || '{}');
+            resolve(parsed);
+          } catch (e) {
+            resolve({ ok: false, error: 'Invalid upload response from server.' });
+          }
+        };
+        xhr.onerror = () => {
+          resolve({ ok: false, error: 'Upload failed due to network interruption. Please retry.' });
+        };
+        xhr.send(blob);
+      });
+    },
+    downloadUrl(attemptId, questionNo) {
+      const qs = new URLSearchParams({
+        attemptId: String(attemptId || ''),
+        token: auth.getToken()
+      });
+      if (questionNo) qs.set('questionNo', String(questionNo));
+      return API_ORIGIN + '/api/exam/download?' + qs.toString();
+    },
+    paperUrl(testId) {
+      const qs = new URLSearchParams({
+        testId: String(testId || ''),
+        token: auth.getToken()
+      });
+      return API_ORIGIN + '/api/exam/paper?' + qs.toString();
+    }
+  };
 
   let _bootstrapPromise = null;
   function getBootstrap(force) {
@@ -1734,11 +1853,238 @@
   }
 
   /* ==========================================================================
+   * 09B. APP ICON BUBBLE (BADGING API) & NATIVE WEB PUSH NOTIFICATION ENGINE
+   * ========================================================================== */
+  const badge = {
+    isSupported() {
+      return typeof navigator !== 'undefined' && typeof navigator.setAppBadge === 'function';
+    },
+    async set(count) {
+      const n = Math.max(0, parseInt(count, 10) || 0);
+      try {
+        if (n > 0 && typeof navigator.setAppBadge === 'function') {
+          await navigator.setAppBadge(n);
+        } else if (n === 0 && typeof navigator.clearAppBadge === 'function') {
+          await navigator.clearAppBadge();
+        }
+      } catch (e) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'SET_BADGE', count: n });
+        }
+      } catch (e) {}
+      return n;
+    },
+    async clear() {
+      try {
+        if (typeof navigator.clearAppBadge === 'function') {
+          await navigator.clearAppBadge();
+        }
+      } catch (e) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_BADGE' });
+        }
+      } catch (e) {}
+    }
+  };
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = window.atob(base64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  const push = {
+    isSupported() {
+      return Boolean(
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        'serviceWorker' in navigator &&
+        'PushManager' in window
+      );
+    },
+    permission() {
+      if (!push.isSupported()) return 'unsupported';
+      return Notification.permission || 'default';
+    },
+    async getSubscription() {
+      if (!push.isSupported()) return null;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        return await reg.pushManager.getSubscription();
+      } catch (e) {
+        return null;
+      }
+    },
+    async isSubscribed() {
+      const sub = await push.getSubscription();
+      return Boolean(sub && push.permission() === 'granted');
+    },
+    async subscribe(opts) {
+      opts = opts || {};
+      const isHi = currentLang === 'hi';
+
+      if (pwa.isIOS() && !pwa.isStandalone()) {
+        if (!opts.silent) {
+          toast(
+            isHi
+              ? 'iPhone/iPad पर नोटिफिकेशन के लिए पहले ऐप को Home Screen पर इंस्टॉल करें।'
+              : 'On iPhone/iPad, install GPN Central HUB to your Home Screen first to enable notifications.',
+            'warn'
+          );
+          openIosInstallGuideModal();
+        }
+        return { ok: false, code: 'IOS_INSTALL_REQUIRED' };
+      }
+
+      if (!push.isSupported()) {
+        if (!opts.silent) toast('Notifications are not supported on this browser.', 'warn');
+        return { ok: false, code: 'UNSUPPORTED' };
+      }
+
+      if (!auth.getToken()) {
+        if (!opts.silent) toast('Please sign in first to enable alerts.', 'warn');
+        return { ok: false, code: 'UNAUTHORIZED' };
+      }
+
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        if (!opts.silent) {
+          toast(
+            perm === 'denied'
+              ? 'Notifications are blocked in browser settings. Enable them in Site Settings to receive alerts.'
+              : 'Notification permission was not granted.',
+            'warn'
+          );
+        }
+        return { ok: false, code: 'PERMISSION_' + String(perm).toUpperCase() };
+      }
+
+      let vapidKey = '';
+      try {
+        const boot = await getBootstrap();
+        vapidKey = String((boot && boot.vapidPublicKey) || '').trim();
+        if (!vapidKey) {
+          const cfg = await api('push.config', {}, { silentAuthRedirect: true });
+          if (cfg && cfg.ok && cfg.data && cfg.data.vapidPublicKey) {
+            vapidKey = String(cfg.data.vapidPublicKey).trim();
+          }
+        }
+      } catch (e) {}
+
+      if (!vapidKey) {
+        if (!opts.silent) {
+          toast('Push server key is being finalized. Permission is saved — alerts will activate automatically once enabled on server.', 'info');
+        }
+        return { ok: false, code: 'VAPID_PENDING' };
+      }
+
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey)
+          });
+        }
+        const subJson = typeof sub.toJSON === 'function' ? sub.toJSON() : JSON.parse(JSON.stringify(sub));
+        const res = await api('push.subscribe', {
+          subscription: subJson,
+          standalone: pwa.isStandalone(),
+          device: String(navigator.userAgent || '').slice(0, 220)
+        }, { silentAuthRedirect: true });
+
+        if (!res || !res.ok) {
+          if (!opts.silent) toast((res && res.error) || 'Could not register device for alerts.', 'err');
+          return { ok: false, error: (res && res.error) || 'Register failed' };
+        }
+
+        if (!opts.silent) {
+          toast(
+            isHi ? 'ऐप नोटिफिकेशन चालू हो गए हैं!' : 'App notifications & icon badges enabled!',
+            'ok'
+          );
+        }
+        window.dispatchEvent(new CustomEvent('gpn:pushchange', { detail: { subscribed: true } }));
+        return { ok: true, subscription: subJson };
+      } catch (err) {
+        if (!opts.silent) toast('Could not activate notifications: ' + err.message, 'err');
+        return { ok: false, error: err.message };
+      }
+    },
+    async unsubscribe(opts) {
+      opts = opts || {};
+      try {
+        const sub = await push.getSubscription();
+        if (sub) {
+          const ep = sub.endpoint;
+          if (auth.getToken() && ep) {
+            await api('push.unsubscribe', { endpoint: ep }, { silentAuthRedirect: true });
+          }
+          await sub.unsubscribe();
+        }
+        if (!opts.silent) toast('App notifications paused on this device.', 'info');
+        window.dispatchEvent(new CustomEvent('gpn:pushchange', { detail: { subscribed: false } }));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false };
+      }
+    },
+    async toggle() {
+      const active = await push.isSubscribed();
+      if (active) return push.unsubscribe();
+      return push.subscribe();
+    },
+    async renderPromptBar(hostEl) {
+      if (!hostEl || !auth.getToken() || !push.isSupported()) return;
+      if (push.permission() === 'denied') return;
+      try { if (localStorage.getItem(PUSH_DISMISSED_KEY) === '1') return; } catch (e) {}
+      if (await push.isSubscribed()) return;
+
+      const isHi = currentLang === 'hi';
+      hostEl.innerHTML =
+        '<div class="gpn-alert gpn-between" id="gpnPushPromptBar" style="margin-bottom:12px">' +
+          '<div style="display:flex;align-items:center;gap:9px;min-width:0">' +
+            r2Icon(URLS.ICON_ANNOUNCEMENTS, 'icon-announcements', 'gpn-r2-ico-xs') +
+            '<span style="font-size:0.84rem">' +
+              (isHi
+                ? '<strong>परीक्षा व परिणाम अलर्ट चालू करें</strong> — लाइव टेस्ट, रिज़ल्ट और नोटिस सीधे मोबाइल पर पाएं।'
+                : '<strong>Turn on Exam & Result Alerts</strong> — get live exam windows, results & notices on your device.') +
+            '</span>' +
+          '</div>' +
+          '<div class="gpn-flex">' +
+            '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-xs" id="btnGpnEnablePush">' + (isHi ? 'चालू करें' : 'Allow Alerts') + '</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-ghost gpn-btn-xs" id="btnGpnDismissPush" aria-label="Dismiss">✕</button>' +
+          '</div>' +
+        '</div>';
+      sweepBrokenImages(hostEl);
+
+      const enBtn = hostEl.querySelector('#btnGpnEnablePush');
+      const disBtn = hostEl.querySelector('#btnGpnDismissPush');
+      if (enBtn) {
+        enBtn.addEventListener('click', async () => {
+          enBtn.disabled = true;
+          const r = await push.subscribe();
+          if (r && r.ok) hostEl.innerHTML = '';
+          else enBtn.disabled = false;
+        });
+      }
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
+          try { localStorage.setItem(PUSH_DISMISSED_KEY, '1'); } catch (e) {}
+          hostEl.innerHTML = '';
+        });
+      }
+    }
+  };
+
+  /* ==========================================================================
    * 10. UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR ENGINE
-   *     - Row 1: Circular GPN Logo + Brand Title (Left) & Help Icon (Right)
-   *     - Row 2: [EN | हिन्दी] + 5 Frameless 3D Icons + Visible Labels on ALL Screens
-   *     - Live --gpn-topbar-h via ResizeObserver (Zero Sticky Sub-Nav Overlap)
-   *     - Clean Long Sticky Install Bar with custom instal.png
    * ========================================================================== */
   let _topbarResizeObserver = null;
 
@@ -1819,10 +2165,9 @@
     host.classList.add('gpn-topbar-wrap', 'gpn-no-print');
     host.innerHTML =
       '<header class="gpn-topbar gpn-topbar-2row">' +
-        /* ROW 1 (Option A): Circular Logo + Full Title & Tagline (Left) & Compact Help Icon (Right) */
         '<div class="gpn-tb-row1">' +
           '<a class="gpn-brand' + (isHome ? '' : ' gpn-brand-home') + '" href="' + esc(homeUrl) + '" title="GPN Central HUB">' +
-            imgWithFallback(URLS.LOGO, 'logo', 'Guided Path Noida Logo', 'gpn-logo-circle') +
+            '<img src="' + esc(resolveAsset(URLS.HUB_EMBLEM)) + '" alt="GPN Central HUB" class="gpn-logo-circle" data-fallback-key="logo" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.dataset.gpnFbApplied=\'1\';this.src=\'' + svgFallback('logo') + '\'">' +
             '<div class="gpn-brand-text">' +
               '<div class="gpn-brand-title" data-i18n="app_name">' + esc(t('app_name', 'GPN Central HUB')) + '</div>' +
               '<div class="gpn-brand-sub" data-i18n="app_sub">' + esc(t('app_sub', '(Guided Path Noida - Serving since 2019)')) + '</div>' +
@@ -1835,42 +2180,33 @@
             '</button>' +
           '</div>' +
         '</div>' +
-
-        /* ROW 2 (Option A): [EN | हिन्दी] (Left) + 5 Frameless 3D Icons (Website, About, Contact, Locate | Home) */
         '<div class="gpn-tb-row2" id="gpnTopbarRow2">' +
           '<div class="gpn-tb-r2-left">' +
             renderLangSwitchHtml() +
             '<span class="gpn-tb-divider" aria-hidden="true"></span>' +
           '</div>' +
           '<div class="gpn-tb-r2-right">' +
-            /* 1. Website */
             '<a class="gpn-nav-ico-btn with-lbl" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer" title="www.GuidedPathNoida.in" aria-label="Website">' +
               imgWithFallback(URLS.NAV_WEBSITE, 'nav-website', 'Website') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_website">' + esc(t('tb_website', 'Website')) + '</span>' +
             '</a>' +
-            /* 2. About Us */
             '<a class="gpn-nav-ico-btn with-lbl" data-nav-key="about" href="' + esc(aboutUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="About Us" aria-label="About Us">' +
               imgWithFallback(URLS.NAV_ABOUT, 'about-us', 'About Us') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_about">' + esc(t('tb_about', 'About')) + '</span>' +
             '</a>' +
-            /* 3. Contact Us */
             '<a class="gpn-nav-ico-btn with-lbl" data-nav-key="contact" href="' + esc(contactUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Contact Us" aria-label="Contact Us">' +
               imgWithFallback(URLS.NAV_CONTACT, 'contact-us', 'Contact Us') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_contact">' + esc(t('tb_contact', 'Contact')) + '</span>' +
             '</a>' +
-            /* 4. Locate Us */
             '<a class="gpn-nav-ico-btn with-lbl" data-nav-key="locate" href="' + esc(locateUrl) + '"' + (isEmb ? ' target="_blank" rel="noopener noreferrer"' : '') + ' title="Locate Us" aria-label="Locate Us">' +
               imgWithFallback(URLS.NAV_LOCATE, 'locate-us', 'Locate Us') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_locate">' + esc(t('tb_locate', 'Locate')) + '</span>' +
             '</a>' +
-            /* Subtle Vertical Divider Separating Home */
             '<span class="gpn-tb-divider" aria-hidden="true"></span>' +
-            /* 5. Home */
             '<a class="gpn-nav-ico-btn with-lbl is-home" data-nav-key="home" href="' + esc(homeUrl) + '" title="GPN Central HUB Home" aria-label="Home">' +
               imgWithFallback(URLS.NAV_HOME, 'nav-home', 'Home') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_home">' + esc(t('tb_home', 'Home')) + '</span>' +
             '</a>' +
-            /* 6. iOS/iPadOS Post-Tap Docked Install Icon (Hidden Unless iOS + Tapped Once) */
             '<button type="button" class="gpn-nav-ico-btn with-lbl is-ios-install gpn-hidden" data-gpn-install-trigger="1" title="Install GPN Central HUB App" aria-label="Install App">' +
               imgWithFallback(URLS.NAV_INSTALL, 'instal', 'Install App') +
               '<span class="gpn-nav-ico-lbl" data-i18n="tb_install">' + esc(t('tb_install', 'Install')) + '</span>' +
@@ -1878,8 +2214,6 @@
           '</div>' +
         '</div>' +
       '</header>' +
-
-      /* Long Sticky Install Bar — Tagline Stacked Cleanly INSIDE the Button */
       '<div class="gpn-install-tray gpn-hidden" id="gpnInstallTray">' +
         '<button type="button" class="gpn-install-btn" id="btnInstallApp" data-gpn-install-trigger="1">' +
           imgWithFallback(URLS.NAV_INSTALL, 'instal', 'Install App', 'gpn-install-ico') +
@@ -2040,7 +2374,7 @@
       const ctaUrl = String(a.CTA_URL || '').trim();
       const ctaLabel = String(a.CTA_Label || '').trim();
       const prio = String(a.Priority || '').trim().toUpperCase();
-      const badge = (a.Is_Pinned === true || String(a.Is_Pinned || '').toUpperCase() === 'TRUE')
+      const badgeHtml = (a.Is_Pinned === true || String(a.Is_Pinned || '').toUpperCase() === 'TRUE')
         ? '<span class="gpn-marquee-badge">PINNED</span>'
         : ((prio === 'URGENT' || prio === 'HIGH') ? '<span class="gpn-marquee-badge">' + esc(prio) + '</span>' : '');
       const ctaHtml = (ctaUrl && /^https:\/\//i.test(ctaUrl) && ctaLabel)
@@ -2049,7 +2383,7 @@
       approxChars += title.length + String(a.Message || '').replace(/<[^>]+>/g, '').length + ctaLabel.length + 12;
       return (
         '<span class="gpn-marquee-item">' +
-          badge +
+          badgeHtml +
           (title ? '<strong>' + esc(title) + ':</strong> ' : '') +
           '<span>' + msgHtml + '</span>' +
           ctaHtml +
@@ -2137,39 +2471,39 @@
     if (mode === 'cards') {
       el.innerHTML =
         '<div class="gpn-social-card-grid">' +
-        list.map((s) => {
-          const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
-          const iconSrc = resolveSocialLogoUrl(pKey, s.Icon_URL);
-          const imgHtml = iconSrc
-            ? imgWithFallback(iconSrc, pKey, s.Label || s.Platform || 'Channel')
-            : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Label || s.Platform || 'Channel') + '" loading="lazy" decoding="async">';
-          return (
-            '<a class="gpn-social-card" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer">' +
-              imgHtml +
-              '<div style="min-width:0">' +
-                '<span class="gpn-social-card-title">' + esc(s.Label || s.Platform) + '</span>' +
-                '<span class="gpn-social-card-desc">' + esc(s.Platform || 'Official Channel') + '</span>' +
-              '</div>' +
-            '</a>'
-          );
-        }).join('') +
+          list.map((s) => {
+            const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
+            const iconSrc = resolveSocialLogoUrl(pKey, s.Icon_URL);
+            const imgHtml = iconSrc
+              ? imgWithFallback(iconSrc, pKey, s.Label || s.Platform || 'Channel')
+              : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Label || s.Platform || 'Channel') + '" loading="lazy" decoding="async">';
+            return (
+              '<a class="gpn-social-card" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer">' +
+                imgHtml +
+                '<div style="min-width:0">' +
+                  '<span class="gpn-social-card-title">' + esc(s.Label || s.Platform) + '</span>' +
+                  '<span class="gpn-social-card-desc">' + esc(s.Platform || 'Official Channel') + '</span>' +
+                '</div>' +
+              '</a>'
+            );
+          }).join('') +
         '</div>';
     } else {
       el.innerHTML =
         '<div class="gpn-social-strip">' +
-        list.map((s) => {
-          const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
-          const iconSrc = resolveSocialLogoUrl(pKey, s.Icon_URL);
-          const imgHtml = iconSrc
-            ? imgWithFallback(iconSrc, pKey, s.Platform || 'Social')
-            : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Platform || 'Social') + '" loading="lazy" decoding="async">';
-          return (
-            '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
-              imgHtml +
-              '<span>' + esc(s.Label || s.Platform) + '</span>' +
-            '</a>'
-          );
-        }).join('') +
+          list.map((s) => {
+            const pKey = String(s.Icon_Type || s.Platform || 'website').toLowerCase().replace(/\s+/g, '-');
+            const iconSrc = resolveSocialLogoUrl(pKey, s.Icon_URL);
+            const imgHtml = iconSrc
+              ? imgWithFallback(iconSrc, pKey, s.Platform || 'Social')
+              : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Platform || 'Social') + '" loading="lazy" decoding="async">';
+            return (
+              '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
+                imgHtml +
+                '<span>' + esc(s.Label || s.Platform) + '</span>' +
+              '</a>'
+            );
+          }).join('') +
         '</div>';
     }
     sweepBrokenImages(el);
@@ -2213,11 +2547,11 @@
     const isHi = currentLang === 'hi';
     return (
       '<div class="gpn-policy-inline">' +
-      list.map((k) => {
-        const p = POLICY_MAP[k];
-        if (!p) return '';
-        return '<a href="' + esc(resolvePage(p.hash)) + '">' + esc(isHi ? p.labelHi : p.label) + '</a>';
-      }).filter(Boolean).join('<span>•</span>') +
+        list.map((k) => {
+          const p = POLICY_MAP[k];
+          if (!p) return '';
+          return '<a href="' + esc(resolvePage(p.hash)) + '">' + esc(isHi ? p.labelHi : p.label) + '</a>';
+        }).filter(Boolean).join('<span>•</span>') +
       '</div>'
     );
   }
@@ -2252,7 +2586,7 @@
   }
 
   /* ==========================================================================
-   * 13. GOOGLE IDENTITY SERVICES (STAFF / ESTORE) & 7-LAYER RAZORPAY ENGINE
+   * 13. GOOGLE IDENTITY SERVICES (STAFF / ESTORE / STUDENT) & RAZORPAY ENGINE
    * ========================================================================== */
   let _gisLoadPromise = null;
   function loadGisScript() {
@@ -2276,8 +2610,8 @@
   async function renderGoogleButton(container, opts) {
     opts = opts || {};
     const intent = String(opts.intent || '').toUpperCase();
-    if (intent !== 'STAFF' && intent !== 'ESTORE') {
-      throw new Error('Google Sign-In intent must be STAFF or ESTORE.');
+    if (intent !== 'STAFF' && intent !== 'ESTORE' && intent !== 'STUDENT') {
+      throw new Error('Google Sign-In intent must be STAFF, ESTORE, or STUDENT.');
     }
     const el = (typeof container === 'string') ? document.getElementById(container) : container;
     if (!el) return { ok: false };
@@ -2311,6 +2645,10 @@
           if (!res.ok) {
             if (opts.onError) opts.onError(res.error || 'Google Sign-In failed.', res);
             else toast(res.error || 'Google Sign-In failed.', 'err');
+            return;
+          }
+          if (res.data && res.data.needsDisambiguation) {
+            if (opts.onSuccess) opts.onSuccess(res.data);
             return;
           }
           auth.setSession(res.data.token, res.data.user);
@@ -2431,24 +2769,34 @@
   }
 
   /* ==========================================================================
-   * 14. PASSWORD, PROFILE, REPORT MODALS, SUPPORT FAB & UNIFIED PWA APP SHELL
+   * 14. PASSWORD (LOOP-FIXED), PROFILE, REPORT MODALS & UNIFIED PWA APP SHELL
    * ========================================================================== */
   function pwFieldHtml(id, label, placeholder, opts) {
     opts = opts || {};
     return (
       '<div class="gpn-field' + (opts.mt ? ' gpn-mt' : '') + '">' +
-      '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
-      '<div class="gpn-pw-wrap">' +
-      '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
-      (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
-      (opts.required !== false ? ' required' : '') +
-      (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
-      (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
-      '>' +
-      '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">👁</button>' +
-      '</div>' +
+        '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
+        '<div class="gpn-pw-wrap">' +
+          '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+            (opts.required !== false ? ' required' : '') +
+            (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
+            (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
+          '>' +
+          '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">' + SVG_EYE_OPEN + '</button>' +
+        '</div>' +
       '</div>'
     );
+  }
+
+  function applyFreshPasswordSession(res) {
+    const freshToken = (res && res.data && res.data.token) ? res.data.token : auth.getToken();
+    const freshUser = (res && res.data && res.data.user)
+      ? Object.assign({}, auth.getUser() || {}, res.data.user)
+      : Object.assign({}, auth.getUser() || {});
+    freshUser.mustChangePassword = false;
+    freshUser.hasDirectPassword = true;
+    auth.setSession(freshToken, freshUser);
   }
 
   function openChangePasswordModal(forced, opts) {
@@ -2463,14 +2811,14 @@
     const html =
       note +
       '<form id="gpnChangePwForm">' +
-      (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
-      pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
-      pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-      '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-      (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
-      '</div>' +
+        (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+          (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
+        '</div>' +
       '</form>';
 
     openModal(forced ? 'Set New Password Required' : 'Change Password', html, { locked: Boolean(forced), size: 'sm' });
@@ -2503,12 +2851,8 @@
         return;
       }
 
-      const u = auth.getUser();
-      if (u) {
-        u.mustChangePassword = false;
-        u.hasDirectPassword = true;
-        auth.setSession(auth.getToken(), u);
-      }
+      /* CRITICAL FIX: Persist fresh JWT (mustChangePassword: false) returned by VPS */
+      applyFreshPasswordSession(res);
       closeModal(true);
       toast('Password updated successfully!', 'ok');
       if (forced) window.location.reload();
@@ -2530,55 +2874,63 @@
 
     const contactFields =
       '<div class="gpn-alert" style="margin-bottom:12px">' +
-      '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') • ' + statusBadge(role) +
-      (user.className ? ' • <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
+        '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') &middot; ' + statusBadge(role) +
+        (user.className ? ' &middot; <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
       '</div>' +
       (isStudent
         ? '<p class="gpn-muted" style="margin-top:0">You can update your own Student Email. Parent Mobile stays protected and can be changed only via the Parent Portal or GPN Admin.</p>'
         : '') +
       '<form id="gpnProfContactForm">' +
-      (isCustomer || isStaff
-        ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
-        : '') +
-      (isCustomer
-        ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
-          classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
-          '</select></div>'
-        : '') +
-      '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
-      '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
-      ((isParent || isCustomer || isStaff)
-        ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
-          '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
-        : '') +
-      (isParent && !isGoogle
-        ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
-        : '') +
-      '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
-      '</div>' +
-      '</form>';
+        (isCustomer || isStaff
+          ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
+          : '') +
+        (isCustomer
+          ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
+              classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
+            '</select></div>'
+          : '') +
+        '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
+          '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
+        ((isParent || isCustomer || isStaff)
+          ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
+            '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
+          : '') +
+        (isParent && !isGoogle
+          ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
+          : '') +
+        '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
+        '</div>' +
+      '</form>' +
+      '<hr class="gpn-divider">' +
+      '<div class="gpn-between">' +
+        '<div>' +
+          '<div style="font-weight:700;color:var(--gpn-cyan-bright);font-size:0.88rem">Device Notifications &amp; App Icon Badge</div>' +
+          '<div class="gpn-muted" id="gpnProfPushStatus" style="font-size:0.79rem">Checking status...</div>' +
+        '</div>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnProfPushBtn">Enable Alerts</button>' +
+      '</div>';
 
     const pwNoCurrent = isGoogle || user.hasDirectPassword === false;
     const pwPanel =
       '<form id="gpnProfPwForm">' +
-      (pwNoCurrent
-        ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
-        : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
-      pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
-      pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-      '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-      '</div>' +
+        (pwNoCurrent
+          ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
+          : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+        '</div>' +
       '</form>';
 
     const body =
       '<div class="gpn-tabs">' +
-      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
-      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">' + r2Icon(URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_password', 'Change Password')) + '</button>' +
-      helpIcon('profile') +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">' + r2Icon(URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_password', 'Change Password')) + '</button>' +
+        helpIcon('profile') +
       '</div>' +
       '<div id="gpnProfTabContact" class="' + (activeTab === 'contact' ? '' : 'gpn-hidden') + '">' + contactFields + '</div>' +
       '<div id="gpnProfTabPassword" class="' + (activeTab === 'password' ? '' : 'gpn-hidden') + '">' + pwPanel + '</div>';
@@ -2588,6 +2940,41 @@
       titleHtml: r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(titleText) + '</span>',
       size: 'sm'
     });
+
+    const pStEl = document.getElementById('gpnProfPushStatus');
+    const pBtnEl = document.getElementById('gpnProfPushBtn');
+    async function refreshPushBox() {
+      if (!pStEl || !pBtnEl) return;
+      if (!push.isSupported()) {
+        pStEl.textContent = pwa.isIOS() && !pwa.isStandalone()
+          ? 'Install app to Home Screen first to enable iPhone/iPad alerts.'
+          : 'Not supported on this browser.';
+        pBtnEl.textContent = pwa.isIOS() && !pwa.isStandalone() ? 'How to Install' : 'Unavailable';
+        pBtnEl.disabled = !(pwa.isIOS() && !pwa.isStandalone());
+        return;
+      }
+      const subbed = await push.isSubscribed();
+      if (subbed) {
+        pStEl.innerHTML = '<span class="gpn-txt-ok">Active on this device</span>';
+        pBtnEl.textContent = 'Turn Off';
+      } else if (push.permission() === 'denied') {
+        pStEl.innerHTML = '<span class="gpn-txt-err">Blocked in browser Site Settings</span>';
+        pBtnEl.textContent = 'Blocked';
+        pBtnEl.disabled = true;
+      } else {
+        pStEl.textContent = 'Off — tap to receive live exam & result alerts.';
+        pBtnEl.textContent = 'Enable Alerts';
+      }
+    }
+    refreshPushBox();
+    if (pBtnEl) {
+      pBtnEl.addEventListener('click', async () => {
+        pBtnEl.disabled = true;
+        await push.toggle();
+        pBtnEl.disabled = false;
+        refreshPushBox();
+      });
+    }
 
     document.querySelectorAll('[data-proftab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2681,12 +3068,7 @@
           errEl.textContent = res.error || 'Could not update password.';
           return;
         }
-        const u = auth.getUser();
-        if (u) {
-          u.mustChangePassword = false;
-          u.hasDirectPassword = true;
-          auth.setSession(auth.getToken(), u);
-        }
+        applyFreshPasswordSession(res);
         toast('Password updated successfully!', 'ok');
         closeModal(true);
       });
@@ -2697,9 +3079,9 @@
     const html =
       '<p class="gpn-muted" style="margin-top:0">Facing a display issue, wrong data, or broken button? Send a quick note directly to Guided Path Noida support.</p>' +
       '<form id="gpnErrRepForm">' +
-      '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
-      '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
-      '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
+        '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
+        '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
       '</form>';
 
     const titleText = t('report_issue_title', 'Report an Issue');
@@ -2762,13 +3144,13 @@
         if (it.href) {
           railHtml +=
             '<a class="gpn-nav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+              renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
             '</a>';
         } else {
           railHtml +=
             '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(it.id) + '">' +
-            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
-            (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+              renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+              (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
             '</button>';
         }
       });
@@ -2778,12 +3160,12 @@
           if (ex.href) {
             railHtml +=
               '<a class="gpn-nav-btn" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+                renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</a>';
           } else if (ex.id) {
             railHtml +=
               '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(ex.id) + '">' +
-              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+                renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</button>';
           }
         });
@@ -2808,16 +3190,16 @@
       if (it.href) {
         return (
           '<a class="gpn-bnav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-          icoHtml +
-          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+            icoHtml +
+            '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
           '</a>'
         );
       }
       return (
         '<button type="button" class="gpn-bnav-btn" data-shell-id="' + esc(it.id) + '">' +
-        icoHtml +
-        '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
-        (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+          icoHtml +
+          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+          (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
         '</button>'
       );
     }).join('');
@@ -2825,8 +3207,8 @@
     const fifthLabel = cfg.moreLabel || t('nav_menu', 'Menu');
     bHtml +=
       '<button type="button" class="gpn-bnav-btn" id="gpnOpenMenuBtn">' +
-      '<span class="gpn-bnav-ico">☰</span>' +
-      '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
+        '<span class="gpn-bnav-ico">☰</span>' +
+        '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
       '</button>';
     bnav.innerHTML = bHtml;
     document.body.appendChild(bnav);
@@ -2848,7 +3230,7 @@
     if (overflowItems.length) {
       dItemsHtml += overflowItems.map((it) =>
         '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(it.id) + '">' +
-        renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+          renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
         '</button>'
       ).join('');
       dItemsHtml += '<hr class="gpn-divider">';
@@ -2858,12 +3240,12 @@
       if (ex.href) {
         dItemsHtml +=
           '<a class="gpn-drawer-item" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+            renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</a>';
       } else if (ex.id) {
         dItemsHtml +=
           '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(ex.id) + '">' +
-          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+            renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</button>';
       }
     });
@@ -2898,7 +3280,12 @@
         : '') +
       '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + r2Icon(URLS.NAV_WEBSITE, 'nav-website', 'gpn-r2-ico-sm') + '<span>' + esc(URLS.WEBSITE_LABEL) + '</span></a>' +
       (user && user.userId
-        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_profile', 'My Profile & Password')) + '</span></button>'
+        ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerPushBtn">' +
+            r2Icon(URLS.ICON_ANNOUNCEMENTS, 'icon-announcements', 'gpn-r2-ico-sm') +
+            '<span style="flex:1">' + esc(t('menu_alerts', 'App Notifications')) + '</span>' +
+            '<span id="gpnDrawerPushTag" class="gpn-txt-muted" style="font-size:0.74rem;font-weight:700">...</span>' +
+          '</button>' +
+          '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_profile', 'My Profile & Password')) + '</span></button>'
         : '') +
       '<div class="gpn-between" style="padding:6px 2px">' +
         '<span class="gpn-muted" style="font-weight:600">Language / भाषा</span>' +
@@ -2915,7 +3302,7 @@
     drawer.innerHTML =
       '<div class="gpn-drawer-head">' +
         '<a class="gpn-brand gpn-brand-home" href="' + esc(homeHref()) + '" style="text-decoration:none">' +
-          '<img src="' + esc(URLS.LOGO) + '" alt="GPN" data-fallback-key="logo">' +
+          '<img src="' + esc(resolveAsset(URLS.HUB_EMBLEM)) + '" alt="GPN Central HUB" data-fallback-key="logo">' +
           '<div class="gpn-brand-text"><div class="gpn-brand-title">GPN Central HUB</div><div class="gpn-brand-sub">v' + esc(VERSION) + '</div></div>' +
         '</a>' +
         '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnDrawerCloseBtn" aria-label="Close menu">✕</button>' +
@@ -2924,7 +3311,7 @@
         (user && user.userId
           ? '<div class="gpn-drawer-profile">' +
               '<div style="font-weight:700;color:var(--gpn-cyan-bright);font-size:1rem">' + esc(user.displayName || user.userId) + '</div>' +
-              '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' • ' + esc(user.role) + (user.className ? ' • ' + esc(user.className) : '') + '</div>' +
+              '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' &middot; ' + esc(humanLabel(user.role)) + (user.className ? ' &middot; ' + esc(user.className) : '') + '</div>' +
             '</div>'
           : '') +
         dItemsHtml +
@@ -2934,10 +3321,19 @@
     document.body.appendChild(drawer);
     sweepBrokenImages(drawer);
 
+    async function syncDrawerPushTag() {
+      const tag = document.getElementById('gpnDrawerPushTag');
+      if (!tag) return;
+      const on = await push.isSubscribed();
+      tag.textContent = on ? 'ON' : 'OFF';
+      tag.className = on ? 'gpn-txt-ok' : 'gpn-txt-muted';
+    }
+
     function openDrawer() {
       backdrop.classList.add('open');
       drawer.classList.add('open');
       syncBodyScrollLock();
+      syncDrawerPushTag();
     }
     function closeDrawer() {
       backdrop.classList.remove('open');
@@ -2948,6 +3344,16 @@
     document.getElementById('gpnOpenMenuBtn').addEventListener('click', openDrawer);
     document.getElementById('gpnDrawerCloseBtn').addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
+
+    const pushBtn = document.getElementById('gpnDrawerPushBtn');
+    if (pushBtn) {
+      pushBtn.addEventListener('click', async () => {
+        pushBtn.disabled = true;
+        await push.toggle();
+        pushBtn.disabled = false;
+        syncDrawerPushTag();
+      });
+    }
 
     const profBtn = document.getElementById('gpnDrawerProfileBtn');
     if (profBtn) profBtn.addEventListener('click', () => { closeDrawer(); openProfileModal(); });
@@ -3012,7 +3418,7 @@
       const items = res.data.contacts.map((c) =>
         '<div class="gpn-card" style="margin-bottom:10px">' +
           '<div style="font-weight:700;color:var(--gpn-cyan-bright)">' + esc(c.fullName || c.displayName) + '</div>' +
-          '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' • ' + esc(c.email || '') + '</div>' +
+          '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' &middot; ' + esc(c.email || '') + '</div>' +
           '<div class="gpn-btn-pair gpn-mt-sm">' +
             '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener noreferrer" href="' + esc(c.whatsappUrl) + '">Chat on WhatsApp</a>' +
             '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(resolvePage('digital/#about')) + '">About Faculty</a>' +
@@ -3063,8 +3469,8 @@
       '<title>' + esc(title || 'Guided Path Noida Document') + '</title>' +
       '<style>' + css + (opts.extraCss || '') + '</style></head><body>' +
       '<div class="no-print">' +
-      '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
-      '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
+        '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
+        '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
       '</div>' +
       '<div class="wrap">' + bodyHtml + '</div>' +
       '</body></html>'
@@ -3123,16 +3529,16 @@
 
     return (
       '<div style="width:100%;overflow:hidden">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
-      grid +
-      '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
-      (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
-      dots + xLabels +
-      '</svg>' +
-      '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
-      '</div>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
+          grid +
+          '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
+          (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
+          dots + xLabels +
+        '</svg>' +
+        '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
+        '</div>' +
       '</div>'
     );
   }
@@ -3149,7 +3555,7 @@
   }
 
   function schedulePaintReadyAnimations() {
-    const dominoImgs = Array.from(document.querySelectorAll('.gpn-domino img')).slice(0, 6);
+    const dominoImgs = Array.from(document.querySelectorAll('.gpn-domino:not(.gpn-scroll-reveal) img')).slice(0, 6);
     if (!dominoImgs.length) {
       triggerPaintReadyAnimations();
       return;
@@ -3179,6 +3585,73 @@
     });
   }
 
+  let _scrollRevealArmed = false;
+  function initScrollReveal(root) {
+    const targets = Array.from((root || document).querySelectorAll('.gpn-domino.gpn-scroll-reveal:not(.is-inview)'));
+    if (!targets.length) return;
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver !== 'function') {
+      document.documentElement.classList.add('gpn-reveal-fallback');
+      targets.forEach((el) => el.classList.add('is-inview'));
+      return;
+    }
+
+    function startObserving() {
+      const obs = new IntersectionObserver((entries) => {
+        let batchIdx = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          if (!el.classList.contains('is-inview')) {
+            el.style.setProperty('--reveal-i', String(batchIdx));
+            batchIdx++;
+            el.classList.add('is-inview');
+          }
+          obs.unobserve(el);
+        });
+      }, {
+        root: null,
+        rootMargin: '0px 0px -24px 0px',
+        threshold: 0.06
+      });
+
+      targets.forEach((el) => obs.observe(el));
+
+      /* Safety sweep if an element is already above viewport bottom after layout shift */
+      setTimeout(() => {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        let bi = 0;
+        targets.forEach((el) => {
+          if (el.classList.contains('is-inview')) return;
+          const r = el.getBoundingClientRect();
+          if (r.top < vh - 20) {
+            el.style.setProperty('--reveal-i', String(bi++));
+            el.classList.add('is-inview');
+            obs.unobserve(el);
+          }
+        });
+      }, 350);
+    }
+
+    if (document.documentElement.classList.contains('gpn-splash-active') && !_scrollRevealArmed) {
+      _scrollRevealArmed = true;
+      const mo = new MutationObserver(() => {
+        if (!document.documentElement.classList.contains('gpn-splash-active')) {
+          mo.disconnect();
+          requestAnimationFrame(startObserving);
+        }
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(() => {
+        try { mo.disconnect(); } catch (e) {}
+        if (!document.documentElement.classList.contains('gpn-splash-active')) startObserving();
+      }, 6800);
+      return;
+    }
+    startObserving();
+  }
+
   let _deferredInstallPrompt = null;
 
   function isAppleTouchDevice() {
@@ -3196,15 +3669,15 @@
     const html = isHi
       ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। नीचे दिए 3 आसान चरणों से इसे फुल-स्क्रीन ऐप की तरह जोड़ें:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-        '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
-        '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
-        '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
+          '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
+          '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
+          '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
         '</ol>'
       : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Add GPN Central HUB to your Home Screen in 3 quick taps for the full-screen app experience:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-        '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
-        '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
-        '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
+          '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
+          '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
+          '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
         '</ol>';
     const foot = '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
     openModal(title, html, {
@@ -3291,7 +3764,6 @@
 
   /* ==========================================================================
    * 16. GLOBAL DELEGATED LISTENERS (140ms .is-pressed, Ripple, Teacher, Lang)
-   *     Preserves Homepage 4 Portal/Resources cards + YouTube bar press physics
    * ========================================================================== */
   const PRESS_SELECTOR = [
     '.gpn-btn', '.gpn-portal-card', '.gpn-qlink-card', '.gpn-resource-card',
@@ -3376,7 +3848,7 @@
       if (inp) {
         const isPw = inp.type === 'password';
         inp.type = isPw ? 'text' : 'password';
-        pwBtn.textContent = isPw ? '🙈' : '👁';
+        pwBtn.innerHTML = isPw ? SVG_EYE_OFF : SVG_EYE_OPEN;
       }
       return;
     }
@@ -3421,7 +3893,6 @@
     }
   });
 
-  /* Clean Site-Wide Removal of Diagonal Arrow Suffixes Across Static & Dynamic HTML */
   function stripDiagonalArrows(root) {
     try {
       const scope = root || document.body;
@@ -3462,17 +3933,7 @@
   });
 
   /* ==========================================================================
-   * 17. GLOBAL PWA & MOBILE BACK-BUTTON EXIT CONFIRMATION GUARD (FIXED v2026.5.4)
-   *     - Arms immediately on init() AND binds Chromium user-activation on the
-   *       first touch/pointerdown/keydown so the prompt works on the very first
-   *       page without requiring navigation to another page.
-   *     - Tier 1: Hardware Back closes open Popover / Confirm / Modal / Drawer first
-   *     - Tier 2: Protects active Exam Room & unsaved forms
-   *     - Tier 3: Shows bilingual "Exit GPN Central HUB?" confirmation popup
-   *     - Reliable Exit Button: Attempts history.back() + window.close(); if
-   *       Android Chrome WebAPK blocks JS exit at history index 0, keeps sentinel
-   *       disarmed for 5 seconds and shows a clear toast "Press Back once more
-   *       to close GPN Central HUB" so the next hardware Back closes cleanly.
+   * 17. GLOBAL PWA & MOBILE BACK-BUTTON EXIT CONFIRMATION GUARD (v2026.5.4)
    * ========================================================================== */
   const backGuard = (() => {
     let initialized = false;
@@ -3488,8 +3949,6 @@
       try {
         const st = window.history.state;
         if (st && st.gpnBackGuard === true) {
-          /* If already armed before a gesture, upgrade once on first real user gesture
-             so Chromium's History Manipulation Intervention marks this entry trusted */
           if (fromGesture && !gestureActivated) {
             gestureActivated = true;
             window.history.replaceState({ gpnBase: true, activated: true }, document.title, window.location.href);
@@ -3618,21 +4077,14 @@
         window.addEventListener('pagehide', onUnload, { once: true });
         window.addEventListener('beforeunload', onUnload, { once: true });
 
-        /* Step 1: Try navigating back (leaves sub-page or closes browser tab/WebView if allowed) */
         try { window.history.back(); } catch (e) {}
 
-        /* Step 2: Check after 220ms if we are still on the same page (normal at stack index 0 in Chrome Android PWA) */
         setTimeout(() => {
           if (unloaded || window.location.href !== beforeHref) return;
-
-          /* Attempt window.close() for standalone PWAs / WebViews that permit self-close */
           try { window.close(); } catch (e) {}
 
           setTimeout(() => {
             if (unloaded || window.location.href !== beforeHref || document.visibilityState === 'hidden') return;
-
-            /* Android Chrome WebAPK blocks JS from killing the root Activity at index 0.
-               Keep sentinel DISARMED for 5s so one hardware Back press exits immediately! */
             toast(
               isHi ? 'ऐप बंद करने के लिए एक बार और Back दबाएँ' : 'Press Back once more to close GPN Central HUB',
               'warn'
@@ -3675,10 +4127,8 @@
         }
       } catch (e) {}
 
-      /* Arm sentinel immediately on page load (handles WebViews/Safari/installed PWAs that allow it) */
       armSentinel(false);
 
-      /* Also upgrade sentinel with Chromium user-activation on the VERY FIRST touch/tap/key */
       const armOnFirstGesture = () => {
         if (enabled && !allowRealExit && !gestureActivated) {
           armSentinel(true);
@@ -3695,7 +4145,6 @@
       window.addEventListener('popstate', () => {
         if (!enabled || allowRealExit || isEmbedMode()) return;
 
-        /* Allow normal in-page hash navigation (e.g. digital/#about -> digital/#courses) */
         const curHash = String(window.location.hash || '');
         if (curHash !== lastHash) {
           lastHash = curHash;
@@ -3704,13 +4153,11 @@
 
         sentinelArmed = false;
 
-        /* Tier 1: Close any open modal, popover, confirm dialog, or slide-out menu drawer first */
         if (closeOpenOverlayFirst()) {
           armSentinel(true);
           return;
         }
 
-        /* If the exit confirmation popup is already open and user presses Back a 2nd time, allow clean exit */
         if (document.getElementById('gpnExitGuardBackdrop')) {
           allowRealExit = true;
           closeExitConfirmPopup();
@@ -3718,7 +4165,6 @@
           return;
         }
 
-        /* Tier 2/3: Show confirmation popup (sentinel stays popped so 2nd Back or Exit exits cleanly) */
         openExitConfirmPopup();
       });
     }
@@ -3741,7 +4187,15 @@
     syncTopbarInstallState();
     syncTopbarHeightVar();
     schedulePaintReadyAnimations();
+    initScrollReveal(document);
     backGuard.init();
+    badge.clear();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      badge.clear();
+    }
   });
 
   window.addEventListener('load', () => {
@@ -3757,6 +4211,7 @@
    * ========================================================================== */
   global.GPN = {
     VERSION,
+    API_ORIGIN,
     API_URL,
     URLS,
     OFFICIAL_CHANNELS,
@@ -3765,11 +4220,14 @@
     WIDGET_PAGES,
     WIDGET_ZONES,
     api,
+    examApi,
     getBootstrap,
     getPublicBundle,
     getCachedPublicBundle,
     auth,
     cart,
+    push,
+    badge,
     google: { renderButton: renderGoogleButton },
     payments: { startCheckout: startRazorpayCheckout },
     i18n: {
@@ -3792,6 +4250,7 @@
     injectHtmlWithScripts,
     ui: {
       esc,
+      humanLabel,
       formatINR,
       formatDateIST,
       todayISTStr,
@@ -3839,6 +4298,7 @@
     initMarquee,
     initFooter,
     hydrateDynamicSocials,
+    initScrollReveal,
     registerSW
   };
 })(window);

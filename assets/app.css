@@ -1,28 +1,29 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — Global Icon & Polish Overhaul)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.18 — Scroll-Reveal Slide
+ * & Sheen on All Lower Cards + Clean Inline Metadata & 3-Mode Exam Room)
  * File: gpn-hub/assets/app.css
  *
- * UPDATES v2026.5.16:
- * - Eliminated double-border gaps & inner-padding suppression on all 39 glossy
- *   #0A192F 3D R2 PNG tiles (border: none; padding: 0; object-fit: cover; flush
- *   rounded corners 8px-12px with clean drop-shadow depth).
- * - Scaled icons boldly across mobile (<600px) and tablet/desktop (>=600px):
- *   * Home / Quick Link / Resource / Launcher cards: 72px -> 88px
- *   * Digital Hub Stage Header (.dh-stage-icon): 58px -> 68px
- *   * Module Card Header (.gpn-card-title .gpn-r2-ico): 48px -> 56px
- *   * Digital Hub Channel Tabs (.gpn-channel-btn img): 34px -> 40px
- *   * Admin/Portal Tabs (.gpn-tab-btn .gpn-r2-ico): 34px -> 38px
- *   * Buttons & Glance Pills (.gpn-btn .gpn-r2-ico): 30px -> 34px
- *   * Admin Role Crest (.admin-role-crest): 54px -> 62px
- *   * 3D Badges (.gpn-badge-thumb): 50px -> 60px
- * - Tightened Row-2 Topbar icon grouping & spacing on tablet/desktop (>=600px)
- *   so icons sit aligned and prominent (36px -> 44px) without stretched gaps.
- * - Added bottom-nav/drawer .gpn-r2-ico rules, slim 15-row Attendance scroll
- *   window styles (.gpn-att-window / .gpn-att-row), Contact Directory note
- *   spacing (.dh-dept-note), and Leaderboard tap-to-open badge popup styles.
- * - Preserves 100% of Option A 2-Tier SVGs, Domino backwards fill-mode,
- *   Homepage 4-card & maroon YouTube bar press physics, 2-row sticky topbar,
- *   4px brick geometry, 5px 3D ledges, Section 16 sleek rows & A4 print CSS.
+ * UPDATES v2026.5.18:
+ * - Added Scroll-Reveal Cascade (.gpn-domino.gpn-scroll-reveal + .is-inview)
+ *   so At a Glance and all 8 Quick Link cards below YouTube slide in uniformly
+ *   from left/right with matching diagonal light-sheen sweep as you scroll.
+ * - Matched .gpn-logo-circle background to #0A192F for seamless hub-emblem.png
+ *   framing in the sticky topbar across all pages.
+ *
+ * UPDATES v2026.5.17:
+ * - Global Metadata Cleanup: Converted non-clickable boxed/bordered .gpn-badge
+ *   pills into crisp, professional inline colored text (no borders, no fills,
+ *   never mimics clickable buttons).
+ * - Added Section 19: Native 3-Mode Online Exam Room, Interactive Question
+ *   Cards (Radio/Checkbox/TF/One-Word/Textarea/Upload), Book-Flip Canvas PDF
+ *   Reader (3D page-turn animation, select/copy block, blur-on-switch),
+ *   Multi-Photo PDF Stitcher Strip, Live Upload Progress Bar, Non-Blocking
+ *   Unfair-Means Warning Banner, and Admin Storage Usage Meter.
+ * - Extended @media print to block printing during active exam sessions.
+ * - Preserves 100% of v2026.5.16 glossy #0A192F R2 tiles, Option A 2-Tier SVGs,
+ *   Domino backwards fill-mode, Homepage 4-card & maroon YouTube bar press
+ *   physics, 2-row sticky topbar, 4px brick geometry, 5px 3D ledges,
+ *   Section 16 sleek rows, 15-row Attendance window & Pure-White A4 print CSS.
  * ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -344,7 +345,6 @@ a:hover {
   box-shadow: none;
 }
 
-/* Single-Row Topbars (legacy) */
 .gpn-topbar:not(.gpn-topbar-2row) {
   flex-direction: row;
   align-items: center;
@@ -353,7 +353,6 @@ a:hover {
   padding: 9px 14px;
 }
 
-/* --- ROW 1: Circular GPN Logo + Full Title & Tagline (Left) & Help Icon (Right) --- */
 .gpn-tb-row1 {
   display: flex;
   align-items: center;
@@ -392,7 +391,6 @@ a:hover {
 }
 .gpn-brand.gpn-brand-home:active { transform: scale(0.98); }
 
-/* Strictly Circular Brand Logo (Never Squished Oval) */
 .gpn-brand img,
 .gpn-logo-circle {
   width: 40px;
@@ -402,11 +400,11 @@ a:hover {
   max-width: none;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  border: 1.5px solid var(--gpn-cyan);
+  border: 1.5px solid rgba(245, 196, 81, 0.78);
   object-fit: cover;
   flex-shrink: 0;
-  background: #061325;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), inset 0 0 6px rgba(56, 189, 248, 0.22);
+  background: #0A192F;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.36), 0 0 10px rgba(245, 196, 81, 0.24);
 }
 
 .gpn-brand-text {
@@ -432,7 +430,6 @@ a:hover {
   text-overflow: ellipsis;
 }
 
-/* Full Readable Brand Tagline (Zero Truncation / Zero Tiny Shrinking) */
 .gpn-brand-sub {
   font-size: 0.72rem;
   font-weight: 500;
@@ -444,7 +441,6 @@ a:hover {
   text-overflow: clip;
 }
 
-/* Row 1 Right Compact Frameless Help Icon */
 .gpn-nav-ico-btn.is-r1-help {
   flex: 0 0 auto;
   min-width: 42px;
@@ -461,7 +457,6 @@ a:hover {
   object-fit: cover;
 }
 
-/* --- ROW 2: [EN | हिन्दी] (Left) + Cleanly Grouped 3D Nav Icons (Right) --- */
 .gpn-tb-row2 {
   display: flex;
   align-items: center;
@@ -493,7 +488,6 @@ a:hover {
   max-width: 420px;
 }
 
-/* Subtle Vertical Divider */
 .gpn-tb-divider {
   width: 1px;
   height: 32px;
@@ -502,7 +496,6 @@ a:hover {
   flex-shrink: 0;
 }
 
-/* Flush 3D Topbar Icons — Zero Boxy Double Borders, Bold Prominent Sizing */
 .gpn-nav-ico-btn,
 .gpn-nav-ico-btn.with-lbl {
   position: relative;
@@ -554,7 +547,6 @@ a:hover {
   transition: color 0.16s var(--gpn-ease), text-shadow 0.16s var(--gpn-ease);
 }
 
-/* Active Page / Home / iOS Install Icon — Subtle Gold Label + Soft Underglow */
 .gpn-nav-ico-btn.is-home::after,
 .gpn-nav-ico-btn.is-active::after,
 .gpn-nav-ico-btn.is-ios-install::after {
@@ -607,12 +599,10 @@ a:hover {
   transform: translateY(2px) scale(0.92);
 }
 
-/* Legacy iOS Install Pill Compatibility */
 .gpn-tb-ios-install.gpn-hidden {
   display: none !important;
 }
 
-/* Long Sticky Install Bar — Stacked 2-Line Title + Tagline INSIDE the Button */
 .gpn-install-tray {
   width: 100%;
   padding: 6px 10px 9px;
@@ -713,7 +703,6 @@ a:hover {
   box-shadow: 0 0 0 var(--gpn-ledge-amber), var(--gpn-press-inset);
 }
 
-/* Tablet & Desktop (>= 600px) — Tightly Aligned Grouped Nav Icons (Zero Wide Gaps) */
 @media (min-width: 600px) {
   .gpn-topbar-wrap,
   .gpn-topbar {
@@ -903,14 +892,12 @@ a:hover {
 .gpn-marquee-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 7px;
-  border-radius: var(--gpn-radius-xs);
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid var(--gpn-rim);
+  padding: 0 2px;
   color: var(--gpn-cyan-bright);
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .gpn-marquee-sep {
   color: rgba(56, 189, 248, 0.65);
@@ -1003,14 +990,11 @@ a:hover {
   position: relative;
   overflow: hidden;
   transition: transform 0.13s var(--gpn-ease), box-shadow 0.14s var(--gpn-ease), border-color 0.16s var(--gpn-ease), background 0.16s var(--gpn-ease);
-
-  /* Standard Obsidian-Navy + 1px Glowing Cyan Rim + Visible 5px Raised Ledge */
   background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
   color: var(--gpn-text-strong);
   box-shadow: 0 5px 0 var(--gpn-ledge), 0 8px 18px rgba(2, 8, 20, 0.54), var(--gpn-spec-top);
 }
 
-/* Explicit Multi-Line Opt-In for Long Full-Width CTAs (Never Splits Words Mid-Letter) */
 .gpn-btn-wrap {
   white-space: normal;
   overflow-wrap: break-word;
@@ -1038,7 +1022,6 @@ a:hover {
   transform: none !important;
 }
 
-/* Primary Standard Obsidian-Cyan Action */
 .gpn-btn-primary {
   background: linear-gradient(180deg, #103556 0%, #081F37 100%);
   color: #FFFFFF;
@@ -1046,7 +1029,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 8px 18px rgba(2, 8, 20, 0.54), 0 0 14px rgba(56, 189, 248, 0.2), var(--gpn-spec-top);
 }
 
-/* Special Priority CTA ONLY (Gold Rim & Gold Text, ZERO Solid Gold Fill) */
 .gpn-btn-special,
 .gpn-btn-gold {
   background: linear-gradient(180deg, #1A2D4F 0%, #0C1A33 100%);
@@ -1056,7 +1038,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 8px 18px rgba(2, 8, 20, 0.54), 0 0 18px rgba(245, 158, 11, 0.22), var(--gpn-spec-amber);
 }
 
-/* Subtle Warning / Archive Action */
 .gpn-btn-warn {
   background: linear-gradient(180deg, #27221B 0%, #15141A 100%);
   color: #FCD34D;
@@ -1064,7 +1045,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 6px 14px rgba(2, 8, 20, 0.48), var(--gpn-spec-amber);
 }
 
-/* Back Navigation — Unified Obsidian-Navy + Cyan Rim */
 .gpn-btn-back {
   background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
   color: #DCE7F7;
@@ -1072,7 +1052,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge), 0 6px 14px rgba(2, 8, 20, 0.48), var(--gpn-spec-top);
 }
 
-/* Success / Paid / WhatsApp / Approve */
 .gpn-btn-ok,
 .gpn-btn-success {
   background: linear-gradient(180deg, #0C4A3E 0%, #072D25 100%);
@@ -1081,7 +1060,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-ok), 0 0 14px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(167, 243, 208, 0.24);
 }
 
-/* Danger / Delete / Logout */
 .gpn-btn-danger {
   background: linear-gradient(180deg, #571822 0%, #330C12 100%);
   color: #FCA5A5;
@@ -1089,7 +1067,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge-err), 0 0 14px rgba(239, 68, 68, 0.24), inset 0 1px 0 rgba(254, 202, 202, 0.22);
 }
 
-/* Secondary / Outline Obsidian-Cyan */
 .gpn-btn-outline,
 .gpn-btn-secondary {
   background: linear-gradient(180deg, #122748 0%, #0A182E 100%);
@@ -1098,7 +1075,6 @@ a:hover {
   box-shadow: 0 5px 0 var(--gpn-ledge), 0 6px 14px rgba(2, 8, 20, 0.48), var(--gpn-spec-top);
 }
 
-/* Subtle Ghost / Compact Icon Button */
 .gpn-btn-ghost {
   background: rgba(10, 24, 46, 0.76);
   color: var(--gpn-cyan-bright);
@@ -1111,7 +1087,6 @@ a:hover {
   padding: 6px;
 }
 
-/* Uniform Equal-Width 2-Button Row (Mobile + Desktop — Clean Word-Safe Wrap) */
 .gpn-btn-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1172,7 +1147,6 @@ a:hover {
   }
 }
 
-/* Deep Mechanical 5px Push-Down Press Compression App-Wide */
 .gpn-btn:not(:disabled):active,
 .gpn-btn:not(:disabled).is-pressed {
   transform: translateY(5px) scale(0.955);
@@ -1186,7 +1160,6 @@ a:hover {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset), 0 0 16px rgba(245, 158, 11, 0.4);
 }
 
-/* Touch Tap Ripple Element */
 .gpn-ripple-dot {
   position: absolute;
   border-radius: 50%;
@@ -1241,7 +1214,6 @@ a:hover {
   }
 }
 
-/* Global 3D Tactile (!) Help Badge */
 .gpn-help-btn {
   display: inline-flex;
   align-items: center;
@@ -1278,110 +1250,109 @@ a:hover {
 }
 
 /* ============================================================================
- * 07. PAINT-READY BOLD ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH SYNC)
- *     Uses `backwards` fill-mode ONLY so completed animations release
- *     `transform`, preserving 100% tactile :hover lift & 5px press compression.
+ * 07. PAINT-READY & SCROLL-REVEAL ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH)
  * ============================================================================ */
 html:not(.gpn-anim-ready) .gpn-domino,
-html.gpn-splash-active .gpn-domino {
+html.gpn-splash-active .gpn-domino,
+html .gpn-domino.gpn-scroll-reveal:not(.is-inview) {
   opacity: 0;
   will-change: transform, opacity;
   transform: perspective(900px) translate3d(0, 72px, 0) rotateX(8deg) scale(0.92);
+}
+
+html .gpn-domino.gpn-scroll-reveal.gpn-domino-left:not(.is-inview) {
+  transform: perspective(900px) translate3d(-44%, 44px, 0) rotateZ(-2.5deg) scale(0.92);
+}
+html .gpn-domino.gpn-scroll-reveal.gpn-domino-right:not(.is-inview) {
+  transform: perspective(900px) translate3d(44%, 44px, 0) rotateZ(2.5deg) scale(0.92);
 }
 
 html.gpn-splash-active .gpn-domino {
   opacity: 0 !important;
   animation: none !important;
 }
-html.gpn-splash-active .gpn-sheen::after {
+html.gpn-splash-active .gpn-sheen::after,
+html .gpn-domino.gpn-scroll-reveal:not(.is-inview).gpn-sheen::after {
   animation: none !important;
 }
 
-html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino {
+/* Above-the-Fold Immediate Domino Cascade */
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal) {
   animation: gpnBoldMobileDrop 0.76s var(--gpn-spring) backwards;
   animation-delay: calc(var(--domino-i, 0) * 130ms + 40ms);
 }
 
-html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-left {
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-left {
   animation-name: gpnBoldMobileLeft;
 }
-html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-right {
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-right {
   animation-name: gpnBoldMobileRight;
 }
 
+/* Below-the-Fold Scroll-Reveal Cascade (Identical Slide & Sheen on Scroll) */
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview {
+  animation: gpnBoldMobileDrop 0.74s var(--gpn-spring) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 85ms + 25ms);
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-left {
+  animation-name: gpnBoldMobileLeft;
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-right {
+  animation-name: gpnBoldMobileRight;
+}
+
+html.gpn-reveal-fallback .gpn-domino.gpn-scroll-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
 @keyframes gpnBoldMobileDrop {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) translate3d(0, 72px, 0) rotateX(9deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
-  }
+  0% { opacity: 0; transform: perspective(900px) translate3d(0, 72px, 0) rotateX(9deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1); }
 }
 
 @keyframes gpnBoldMobileLeft {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) translate3d(-44%, 44px, 0) rotateZ(-2.5deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1);
-  }
+  0% { opacity: 0; transform: perspective(900px) translate3d(-44%, 44px, 0) rotateZ(-2.5deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
 }
 
 @keyframes gpnBoldMobileRight {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) translate3d(44%, 44px, 0) rotateZ(2.5deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1);
-  }
+  0% { opacity: 0; transform: perspective(900px) translate3d(44%, 44px, 0) rotateZ(2.5deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
 }
 
 @media (min-width: 640px) {
   html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-left,
-  html.gpn-splash-active .gpn-domino.gpn-domino-left {
+  html.gpn-splash-active .gpn-domino.gpn-domino-left,
+  html .gpn-domino.gpn-scroll-reveal.gpn-domino-left:not(.is-inview) {
     transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92);
   }
   html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-right,
-  html.gpn-splash-active .gpn-domino.gpn-domino-right {
+  html.gpn-splash-active .gpn-domino.gpn-domino-right,
+  html .gpn-domino.gpn-scroll-reveal.gpn-domino-right:not(.is-inview) {
     transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92);
   }
-  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-left {
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-left,
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-left {
     animation-name: gpnBoldEdgeFromLeft;
   }
-  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-right {
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-right,
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-right {
     animation-name: gpnBoldEdgeFromRight;
   }
 }
 
 @keyframes gpnBoldEdgeFromLeft {
-  0% {
-    opacity: 0;
-    transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
-  }
+  0% { opacity: 0; transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
 }
 
 @keyframes gpnBoldEdgeFromRight {
-  0% {
-    opacity: 0;
-    transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
-  }
+  0% { opacity: 0; transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
 }
 
-/* Signature Diagonal Cyan Light-Sheen Sweep Upon Landing + Hover Replay */
 .gpn-sheen {
   position: relative;
   overflow: hidden;
@@ -1394,9 +1365,13 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-domino-right {
   background: linear-gradient(112deg, transparent 22%, rgba(103, 232, 249, 0.2) 47%, rgba(255, 255, 255, 0.24) 50%, rgba(103, 232, 249, 0.14) 54%, transparent 76%);
   transform: translateX(-135%);
 }
-html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen:not(.gpn-scroll-reveal)::after {
   animation: gpnLandingSheen 0.95s var(--gpn-ease) backwards;
   animation-delay: calc(var(--domino-i, 0) * 130ms + 460ms);
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-sheen::after {
+  animation: gpnLandingSheen 0.92s var(--gpn-ease) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 85ms + 400ms);
 }
 @keyframes gpnLandingSheen {
   0% { transform: translateX(-135%); }
@@ -1415,7 +1390,8 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gpn-domino {
+  .gpn-domino,
+  .gpn-domino.gpn-scroll-reveal {
     opacity: 1 !important;
     animation: none !important;
     transform: none !important;
@@ -1479,20 +1455,16 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
-  border-radius: var(--gpn-radius-xs);
-  border: 1px solid rgba(56, 189, 248, 0.56);
-  background: rgba(56, 189, 248, 0.14);
+  padding: 0 2px;
   color: var(--gpn-cyan-bright);
-  font-size: 0.66rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   vertical-align: middle;
   margin-left: 6px;
 }
 
-/* Flush Full-Bleed Glossy #0A192F Tile — Zero Double-Border Gap */
 .gpn-portal-icon {
   width: 72px;
   height: 72px;
@@ -1565,7 +1537,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset), 0 0 18px rgba(56, 189, 248, 0.36);
 }
 
-/* ---- DARKER MAROON YOUTUBE HIGHLIGHT BAR (GPNPathshala) ---- */
 .gpn-yt-bar {
   position: relative;
   display: flex;
@@ -1682,7 +1653,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset), 0 0 22px rgba(225, 29, 72, 0.48);
 }
 
-/* Guided Path Noida at a Glance */
 .gpn-glance-card {
   background: linear-gradient(180deg, #0E203C 0%, #09162B 100%);
   border: 1px solid var(--gpn-rim);
@@ -1808,7 +1778,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   line-height: 1.25;
 }
 
-/* Quick Links Rows */
 .gpn-qlink-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1930,7 +1899,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-qlink-sub { font-size: 0.85rem; }
 }
 
-/* Active Session Resume Banner */
 .gpn-resume-pill {
   display: flex;
   align-items: center;
@@ -2256,7 +2224,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   color: #FFFFFF;
 }
 
-/* Slide-Out Menu Drawer */
 .gpn-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -2366,7 +2333,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
-/* Non-Clickable Card Titles Strictly Cyan (Never Gold) */
 .gpn-card-title {
   margin: 0;
   font-family: var(--gpn-font-display);
@@ -2406,7 +2372,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-kpi-value { font-size: 1.46rem; font-weight: 700; color: var(--gpn-cyan-bright); margin-top: 4px; line-height: 1.15; }
 .gpn-kpi-sub { font-size: 0.76rem; color: var(--gpn-teal-soft); margin-top: 4px; }
 
-/* Legacy 4-Card Launcher Grid Aliases */
 .gpn-launcher-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2462,7 +2427,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-launcher-title { font-size: 1.02rem; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
 .gpn-launcher-sub { font-size: 0.79rem; color: #A4BCDD; line-height: 1.35; }
 
-/* Bounded Scroll Frames & Responsive Tables */
 .gpn-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -2518,7 +2482,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   background: #102546;
 }
 
-/* Forms, Inputs & Inline Password Toggle */
 .gpn-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2597,7 +2560,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 .gpn-otp-row .gpn-input { flex: 1 1 auto; min-width: 0; }
 
-/* Toolbars, Filter Bars & Sticky Sub-Tabs */
 .gpn-toolbar,
 .gpn-filter-bar {
   display: flex;
@@ -2703,7 +2665,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     box-shadow: 0 6px 0 var(--gpn-ledge-cyan), var(--gpn-rim-glow), var(--gpn-spec-top);
   }
 }
-/* Active Tab = Gold Rim + Gold Label */
 .gpn-tab-btn.active,
 .gpn-cat-btn.active {
   background: linear-gradient(180deg, #163052 0%, #0B1B34 100%);
@@ -2771,25 +2732,30 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 }
 
 /* ============================================================================
- * 12. BADGES, ALERTS, E-STORE, RESOURCES HUB, LEADERBOARD,
- *     DIGITAL INFO HUB, COMPACT FACULTY CARDS & TEACHER PROFILE POPOVER
+ * 12. CLEAN INLINE COLORED METADATA LABELS (NO BOXED BUTTON-LIKE PILLS),
+ *     ALERTS, E-STORE, RESOURCES HUB, LEADERBOARD, DIGITAL INFO HUB & POPOVER
  * ============================================================================ */
-.gpn-badge {
+.gpn-badge,
+.gpn-meta-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border-radius: var(--gpn-radius-xs);
-  font-size: 0.72rem;
+  padding: 0 2px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.77rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  line-height: 1.25;
   white-space: nowrap;
 }
-.gpn-badge-ok { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.48); }
-.gpn-badge-warn { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.5); }
-.gpn-badge-err { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.5); }
-.gpn-badge-info { background: rgba(56, 189, 248, 0.14); color: #67E8F9; border: 1px solid rgba(56, 189, 248, 0.48); }
-.gpn-badge-gold { background: rgba(245, 158, 11, 0.14); color: var(--gpn-amber-bright); border: 1px solid var(--gpn-amber-rim); }
+.gpn-badge-ok, .gpn-txt-ok { color: #34D399; }
+.gpn-badge-warn, .gpn-txt-warn { color: #FBBF24; }
+.gpn-badge-err, .gpn-txt-err { color: #F87171; }
+.gpn-badge-info, .gpn-txt-info { color: #38BDF8; }
+.gpn-badge-gold, .gpn-txt-gold { color: var(--gpn-amber-bright); }
+.gpn-txt-muted { color: var(--gpn-muted); }
 
 .gpn-alert {
   padding: 12px 14px;
@@ -2805,7 +2771,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-alert-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.52); color: #FEF3C7; }
 .gpn-alert-err { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.52); color: #FEE2E2; }
 
-/* E-Store Profile Completion & Welcome Perks */
 .gpn-perk-bar {
   background: linear-gradient(135deg, #102B4C 0%, #09182E 100%);
   border: 1px solid var(--gpn-rim);
@@ -2881,7 +2846,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   font-size: 0.79rem;
 }
 
-/* E-Store Cards & Featured Product Shelves */
 .gpn-store-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
@@ -2931,12 +2895,9 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--gpn-radius-xs);
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.55);
+  padding: 0 2px;
   color: var(--gpn-amber-bright);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 .gpn-price-row {
@@ -2949,7 +2910,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-price-final { font-size: 1.24rem; font-weight: 700; color: var(--gpn-cyan-bright); }
 .gpn-price-mrp { font-size: 0.84rem; color: var(--gpn-muted); text-decoration: line-through; }
 
-/* Admin-Controlled Resources Hub Cards (resources.html) */
 .gpn-resource-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3019,7 +2979,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 
-/* Podium Leaderboard */
 .gpn-podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3050,7 +3009,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-podium-name { font-weight: 700; font-size: 0.92rem; color: #FFFFFF; margin-top: 6px; word-break: break-word; }
 .gpn-podium-score { font-size: 1.12rem; font-weight: 700; color: var(--gpn-cyan-bright); margin-top: 4px; }
 
-/* Tap-to-Open Badge Detail Popup Card (leaderboard.html & Portals) */
 .gpn-badge-tap {
   cursor: pointer;
   background: transparent;
@@ -3116,7 +3074,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   text-align: right;
 }
 
-/* ---- OPTION 1 DIGITAL INFO HUB SHELL (Flush Prominent Channel & Stage Icons) ---- */
 .gpn-digital-shell {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
@@ -3186,7 +3143,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 
-/* Sticky Mobile/Tablet Digital Hub Horizontal Channel Strip Below Live Topbar */
 @media (max-width: 959px) {
   .gpn-digital-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -3275,7 +3231,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   gap: 13px;
   min-width: 0;
 }
-/* Full-Height Flush Stage Header Tile (Zero Inner Padding Suppression) */
 .dh-stage-icon {
   width: 58px;
   height: 58px;
@@ -3311,7 +3266,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   font-size: 0.84rem;
 }
 
-/* True 3D Info & Policy Callout Boxes */
 .dh-info-box {
   padding: 14px 15px;
   border-radius: var(--gpn-radius);
@@ -3330,7 +3284,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   margin-top: 4px;
 }
 
-/* Compact Scrollable Faculty Cards (about.html) */
 .dh-faculty-card {
   display: flex;
   align-items: flex-start;
@@ -3371,7 +3324,7 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .dh-faculty-creds {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 8px;
 }
 .dh-faculty-bio {
@@ -3400,7 +3353,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .dh-faculty-bio { text-align: left; }
 }
 
-/* Tappable Teacher Trigger & Floating Teacher Profile Popover */
 .gpn-teacher-trigger {
   display: inline-flex;
   align-items: center;
@@ -3490,7 +3442,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   border-color: var(--gpn-rim-strong);
 }
 
-/* Embedded Map Frame (locate.html) & Balanced Department Email Directory (contact.html) */
 .dh-map-frame {
   width: 100%;
   height: 290px;
@@ -3531,7 +3482,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
     transform: translateY(-2px);
   }
 }
-/* Cleanly Separated Automated No-Reply Callout (Never Jammed Against Card Border) */
 .dh-dept-note {
   margin: 14px 0 18px;
   padding: 11px 14px;
@@ -3544,7 +3494,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   line-height: 1.55;
 }
 
-/* Digital Hub Publication Typography */
 .gpn-digital-article h1,
 .gpn-digital-article h2 {
   color: var(--gpn-cyan-bright);
@@ -3681,7 +3630,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 @keyframes gpnModalPop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes gpnSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-/* Toasts */
 .gpn-toast-wrap {
   position: fixed;
   top: 16px;
@@ -3709,7 +3657,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-toast.warn { border-color: #F59E0B; background: #3B2406; }
 .gpn-toast.err { border-color: #EF4444; background: #3F0E12; }
 
-/* Skeleton Shimmer Loaders */
 .gpn-skeleton {
   background: linear-gradient(90deg, #0D1E38 25%, #163056 50%, #0D1E38 75%);
   background-size: 200% 100%;
@@ -3834,7 +3781,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
 }
 
-/* Strictly Center-Aligned Inline Policy Links */
 .gpn-policy-inline {
   display: flex;
   flex-wrap: wrap;
@@ -3858,7 +3804,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   text-decoration-color: var(--gpn-gold-bright);
 }
 
-/* Unified Minimal Fixed 2-Line Bottom Anchor */
 .gpn-footer {
   margin-top: 24px;
   padding: 14px 16px 24px;
@@ -3915,7 +3860,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   color: var(--gpn-gold-bright);
 }
 
-/* Floating Post-Login WhatsApp Support FAB */
 .gpn-wa-fab {
   position: fixed;
   right: 16px;
@@ -4043,7 +3987,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   box-shadow: 0 1px 0 #040B16, var(--gpn-press-inset);
 }
 
-/* Semantic Left Accent Borders */
 .gpn-row.is-cyan { border-left-color: #38BDF8; }
 .gpn-row.is-gold { border-left-color: #FBBF24; }
 .gpn-row.is-ok { border-left-color: #10B981; }
@@ -4165,7 +4108,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   .gpn-row-meta { font-size: 0.78rem; }
 }
 
-/* Slim 15-Row Continuous-Scroll Attendance Window (Zero Pagination / Zero Wide Cards) */
 .gpn-att-window {
   height: 615px;
   max-height: 68vh;
@@ -4258,7 +4200,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-att-pill.active-L { background: #4A3008; border-color: #FBBF24; color: #FDE68A; }
 .gpn-att-pill.active-V { background: #0E3A5C; border-color: #38BDF8; color: #BAE6FD; }
 
-/* Tap-to-Open Action Popup Modal Internals */
 .gpn-act-summary {
   padding: 12px 13px;
   border-radius: var(--gpn-radius);
@@ -4337,7 +4278,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   min-height: 20px;
 }
 
-/* Flush Full-Bleed Glossy #0A192F R2 Tiles — ZERO Double Border / ZERO Padding Squeeze */
 .gpn-r2-ico {
   display: inline-block;
   width: 32px;
@@ -4362,7 +4302,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
 .gpn-r2-ico-lg { width: 58px; height: 58px; min-width: 58px; min-height: 58px; border-radius: 12px; }
 .gpn-r2-ico-xl { width: 72px; height: 72px; min-width: 72px; min-height: 72px; border-radius: 12px; }
 
-/* Bottom Nav, Left Rail & Drawer R2 Tile Rules */
 .gpn-bnav-btn .gpn-r2-ico {
   width: 26px;
   height: 26px;
@@ -4379,7 +4318,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   border-radius: 7px;
 }
 
-/* Glance Pills, Tabs, Action Buttons & Card Headings — Bold Prominent Sizing */
 .gpn-glance-pill .gpn-r2-ico,
 .gpn-glance-pill img {
   width: 32px;
@@ -4465,7 +4403,6 @@ html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen::after {
   object-fit: cover;
 }
 
-/* Admin Identity Bar Role Crest — Flush #0A192F Tile (54px Mobile / 62px Tablet+PC) */
 body .admin-identity-bar .admin-identity-left .admin-role-crest {
   width: 62px;
   height: 62px;
@@ -4498,7 +4435,6 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
   filter: drop-shadow(0 3px 8px rgba(2, 8, 20, 0.68)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.36));
 }
 
-/* 3D Badge Strips & Tier Chips */
 .gpn-badge-strip {
   display: flex;
   flex-wrap: wrap;
@@ -4534,7 +4470,6 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
   overflow: hidden;
 }
 
-/* Tablet & Desktop (>= 600px) Proportional 3D Icon & Badge Scaling */
 @media (min-width: 600px) {
   .gpn-glance-pill .gpn-r2-ico,
   .gpn-glance-pill img {
@@ -4639,7 +4574,6 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
   color: #FBBF24;
 }
 
-/* 3D Podium Trophy PNG Styling */
 .gpn-podium-ico {
   width: 68px;
   height: 68px;
@@ -4664,7 +4598,6 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
   .gpn-podium-slot.rank-1 .gpn-podium-ico { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 12px; }
 }
 
-/* Pulsing Live Dot & Class Slot (schedule.html & Admin Tab 6) */
 .gpn-live-dot {
   position: relative;
   display: inline-block;
@@ -4715,6 +4648,10 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
  * ============================================================================ */
 @media print {
   @page { size: A4; margin: 14mm; }
+  body.exam-room-active * {
+    display: none !important;
+    visibility: hidden !important;
+  }
   html, body, .gpn-card, .gpn-kpi, .gpn-row, .gpn-act-summary, .gpn-cal-slot,
   .gpn-table, .gpn-table thead th, .gpn-table tbody td {
     background: #FFFFFF !important;
@@ -4760,4 +4697,286 @@ body .admin-identity-bar .admin-identity-left .admin-role-crest {
     color: #0A192F !important;
     font-weight: 800 !important;
   }
+}
+
+/* ============================================================================
+ * 19. NATIVE 3-MODE ONLINE EXAM ROOM, BOOK-FLIP PDF CANVAS READER,
+ *     MULTI-PHOTO UPLOAD STRIP, UNFAIR-MEANS MONITOR & STORAGE SWEEPER
+ * ============================================================================ */
+.gpn-exam-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 6px 10px 36px;
+}
+
+.gpn-exam-topbar {
+  position: sticky;
+  top: 6px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid var(--gpn-rim-strong);
+  background: linear-gradient(180deg, rgba(13, 30, 56, 0.98) 0%, rgba(6, 16, 33, 0.99) 100%);
+  box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 14px 28px rgba(2, 8, 20, 0.72), var(--gpn-rim-glow);
+}
+
+.gpn-exam-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  background: rgba(6, 18, 36, 0.95);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--gpn-cyan-bright);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gpn-exam-timer.is-low {
+  border-color: rgba(248, 113, 113, 0.85);
+  color: #FCA5A5;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+}
+
+.gpn-exam-warn-bar {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  border-left: 4px solid #F59E0B;
+  background: rgba(59, 36, 6, 0.9);
+  color: #FEF3C7;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.gpn-exam-warn-bar.is-reported {
+  border-color: rgba(248, 113, 113, 0.75);
+  border-left-color: #EF4444;
+  background: rgba(63, 14, 18, 0.92);
+  color: #FEE2E2;
+}
+
+.gpn-exam-qcard {
+  padding: 15px 15px 16px;
+  margin-bottom: 13px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-left: 3px solid var(--gpn-cyan);
+  background: linear-gradient(180deg, #0E203C 0%, #081529 100%);
+  box-shadow: 0 4px 0 var(--gpn-ledge), 0 8px 18px rgba(2, 8, 20, 0.48);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gpn-exam-qhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gpn-exam-qtext {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #F8FAFC;
+  line-height: 1.54;
+  margin: 0 0 11px;
+  white-space: pre-wrap;
+}
+.gpn-exam-qimg {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  margin: 8px 0 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: #FFFFFF;
+}
+
+.gpn-exam-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gpn-exam-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(6, 17, 35, 0.85);
+  color: var(--gpn-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.14s var(--gpn-ease), background 0.14s var(--gpn-ease);
+}
+.gpn-exam-opt input {
+  width: 18px;
+  height: 18px;
+  accent-color: #38BDF8;
+  flex-shrink: 0;
+}
+.gpn-exam-opt.is-selected {
+  border-color: var(--gpn-cyan-bright);
+  background: rgba(14, 52, 88, 0.72);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+/* Book-Flip Canvas Question Paper Reader (Copy/Select Protected + Blur on Switch) */
+.gpn-book-wrap {
+  border-radius: var(--gpn-radius);
+  border: 1px solid var(--gpn-rim);
+  background: linear-gradient(180deg, #0B1B34 0%, #050F20 100%);
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--gpn-card-3d);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.gpn-book-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+}
+.gpn-book-stage {
+  position: relative;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #030914;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: var(--gpn-radius);
+  padding: 12px 8px;
+  min-height: 360px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  perspective: 1400px;
+}
+.gpn-book-page {
+  position: relative;
+  display: inline-block;
+  background: #FFFFFF;
+  border-radius: 3px;
+  box-shadow: -6px 0 14px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.65);
+  transform-origin: left center;
+  transition: transform 0.34s var(--gpn-ease), opacity 0.28s var(--gpn-ease), filter 0.16s linear;
+}
+.gpn-book-page.is-flip-next {
+  animation: gpnBookFlipNext 0.36s var(--gpn-ease);
+}
+.gpn-book-page.is-flip-prev {
+  animation: gpnBookFlipPrev 0.36s var(--gpn-ease);
+}
+.gpn-book-page canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.gpn-book-stage.is-blurred .gpn-book-page {
+  filter: blur(18px);
+}
+@keyframes gpnBookFlipNext {
+  0% { opacity: 0.4; transform: rotateY(-22deg) scale(0.97); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+@keyframes gpnBookFlipPrev {
+  0% { opacity: 0.4; transform: rotateY(22deg) scale(0.97); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+/* Upload Zone, Live Progress & Photo-to-PDF Page Strip */
+.gpn-upload-zone {
+  padding: 14px;
+  border-radius: var(--gpn-radius);
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+  background: rgba(6, 17, 35, 0.85);
+}
+.gpn-upload-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 3px;
+  background: #040B16;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.gpn-upload-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38BDF8 0%, #10B981 100%);
+  transition: width 0.18s linear;
+}
+.gpn-page-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.gpn-page-thumb {
+  position: relative;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: var(--gpn-radius);
+  background: #061224;
+  padding: 5px;
+  text-align: center;
+}
+.gpn-page-thumb img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+.gpn-page-thumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 5px;
+}
+.gpn-page-thumb-bar button {
+  padding: 2px 5px;
+  min-height: 24px;
+  font-size: 0.72rem;
+}
+
+/* Admin Storage Meter & Question Builder */
+.gpn-storage-meter {
+  width: 100%;
+  height: 9px;
+  border-radius: 3px;
+  background: #050E1D;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  overflow: hidden;
+  margin: 7px 0;
+}
+.gpn-storage-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981 0%, #38BDF8 65%, #F59E0B 100%);
+}
+.gpn-qbuilder-row {
+  padding: 11px 12px;
+  border-radius: var(--gpn-radius);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-left: 3px solid var(--gpn-cyan);
+  background: rgba(6, 17, 35, 0.88);
+  margin-bottom: 9px;
 }

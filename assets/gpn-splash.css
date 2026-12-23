@@ -1,22 +1,19 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central HUB (v2026.4.5 — 4.3s Cinematic 3D Splash)
+ * GUIDED PATH NOIDA — GPN Central HUB (v2026.5.18 — Locked Brand Splash CSS)
  * File: gpn-hub/assets/gpn-splash.css
  *
- * Unhurried, paint-synced, GPU-composited (~4.3s visible) launch choreography:
- *  - Animations stay armed off-stage until #gpnSplash.is-running fires on the
- *    first visible frame (prevents native PWA splash from eating the intro).
- *  - 0.15s–1.15s : 3D 180-deg flip + spring drop on GPN circular crest + twin
- *                  expanding sonar rings (cyan + metallic gold) + orbital comet.
- *  - 0.85s–1.60s : Tracking-collapse drop on "LEARN • PRACTICE • GROW".
- *  - 1.25s–2.10s : 3D tilt-up spring reveal on "GPN Central HUB" + liquid gold
- *                  metallic sheen sweep (2.10s–3.45s).
- *  - 1.80s–2.95s : Glass pill expansion + 4-word staggered pop
- *                  (Portals • Tests • Resources • E-Store).
- *  - 2.20s–4.05s : Pure-cyan glowing progress bar with smooth energy fill.
- *  - 2.50s–3.70s : Opposing left/right brand slide-lock ("Powered by :" +
- *                  "Guided Path Noida") + smooth URL rise, followed by a clean
- *                  reading beat before the 480ms zoom-dissolve at ~4.3s.
- *  - Zero external URLs, zero flicker on repeat views, reduced-motion safe.
+ * Locked Visual Spec:
+ * - Obsidian-Navy (#0A192F -> #050E1D) stage + subtle cyan grid + curved
+ *   gold-and-cyan corner light arcs + ambient halo.
+ * - Double gold & cyan crest ring around ./assets/icons/hub-emblem.png with a
+ *   continuous looping glowing light dot orbiting the circle + diagonal sheen.
+ * - Warm gold "LEARN • PRACTICE • GROW" eyebrow (cyan dots) + metallic gold
+ *   "GPN Central HUB" title with light-sheen glow.
+ * - Single-row frosted glass capsule with 4 gold SVG icons (Portals • Tests •
+ *   Resources • E-Store) + diagonal light-sheen glow (never wraps unevenly).
+ * - Cyan-to-gold glowing progress bar with live percentage readout + bottom
+ *   "Powered by : Guided Path Noida / www.GuidedPathNoida.in" signature.
+ * - 100% GPU-composited, zero external background images, reduced-motion safe.
  * ============================================================================ */
 
 /* Pre-paint zero-flicker guard */
@@ -33,7 +30,7 @@ html.gpn-splash-active body {
 }
 
 /* ============================================================================
- * 01. FULL-VIEWPORT OBSIDIAN-NAVY STAGE + DEPTH GRID & AMBIENT HALO
+ * 01. FULL-VIEWPORT #0A192F STAGE + DEPTH GRID, AMBIENT HALO & CORNER ARCS
  * ============================================================================ */
 #gpnSplash {
   position: fixed;
@@ -44,11 +41,11 @@ html.gpn-splash-active body {
   align-items: center;
   justify-content: space-between;
   padding:
-    max(32px, calc(env(safe-area-inset-top, 0px) + 26px))
-    20px
-    max(34px, calc(env(safe-area-inset-bottom, 0px) + 28px));
+    max(30px, calc(env(safe-area-inset-top, 0px) + 24px))
+    16px
+    max(30px, calc(env(safe-area-inset-bottom, 0px) + 24px));
   background:
-    radial-gradient(ellipse 82% 62% at 50% 42%, #112A52 0%, #0A192F 44%, #050E1D 100%);
+    radial-gradient(ellipse 84% 62% at 50% 38%, #122C54 0%, #0A192F 46%, #050E1D 100%);
   color: #EDF4FF;
   font-family: var(--gpn-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif);
   perspective: 1100px;
@@ -71,34 +68,34 @@ html.gpn-splash-active body {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
-  background-size: 42px 42px;
-  -webkit-mask-image: radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.2) 66%, transparent 100%);
-  mask-image: radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.2) 66%, transparent 100%);
+    linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.22) 66%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.22) 66%, transparent 100%);
   opacity: 0;
 }
 
 #gpnSplash.is-running::before {
-  animation: gpnSplashGridIn 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: gpnSplashFadeIn 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Soft-cyan + subtle gold ambient breathing halo */
+/* Soft cyan + warm gold ambient breathing halo behind emblem */
 #gpnSplash::after {
   content: "";
   position: absolute;
-  top: 40%;
+  top: 34%;
   left: 50%;
-  width: min(500px, 98vw);
-  height: min(500px, 98vw);
-  transform: translate(-50%, -50%) scale(0.68);
+  width: min(520px, 98vw);
+  height: min(520px, 98vw);
+  transform: translate(-50%, -50%) scale(0.7);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(56, 189, 248, 0.28) 0%,
-    rgba(6, 182, 212, 0.11) 36%,
-    rgba(245, 196, 81, 0.04) 56%,
+    rgba(56, 189, 248, 0.26) 0%,
+    rgba(6, 182, 212, 0.12) 34%,
+    rgba(245, 196, 81, 0.06) 54%,
     transparent 74%
   );
   opacity: 0;
@@ -108,20 +105,63 @@ html.gpn-splash-active body {
   animation: gpnSplashHaloBreath 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Decorative Gold & Cyan Curved Corner Light Arcs (Pure CSS, 0 KB) */
+.gpn-splash-arc-tl,
+.gpn-splash-arc-br {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.gpn-splash-arc-tl {
+  top: -175px;
+  left: -175px;
+  width: 360px;
+  height: 360px;
+  border: 2px solid transparent;
+  border-right-color: rgba(245, 196, 81, 0.72);
+  border-bottom-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    inset -8px -8px 24px rgba(245, 196, 81, 0.12),
+    0 0 28px rgba(245, 196, 81, 0.2);
+  transform: rotate(-16deg) scale(0.92);
+}
+
+.gpn-splash-arc-br {
+  bottom: -185px;
+  right: -185px;
+  width: 370px;
+  height: 370px;
+  border: 2px solid transparent;
+  border-left-color: rgba(245, 196, 81, 0.72);
+  border-top-color: rgba(56, 189, 248, 0.58);
+  box-shadow:
+    inset 8px 8px 24px rgba(56, 189, 248, 0.14),
+    0 0 28px rgba(56, 189, 248, 0.22);
+  transform: rotate(-16deg) scale(0.92);
+}
+
+#gpnSplash.is-running .gpn-splash-arc-tl,
+#gpnSplash.is-running .gpn-splash-arc-br {
+  animation: gpnSplashArcIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
 /* Smooth cinematic exit zoom-dissolve */
 #gpnSplash.is-exiting {
   opacity: 0;
-  transform: scale(1.06);
+  transform: scale(1.05);
   pointer-events: none;
 }
 
 .gpn-splash-spacer {
-  height: 16px;
+  height: 10px;
   flex-shrink: 0;
 }
 
 /* ============================================================================
- * 02. CENTER STAGE — 3D FLIP CREST + SPRING TYPOGRAPHY + STAGGERED PILL
+ * 02. CENTER STAGE — EMBLEM CREST + CONTINUOUS GLOWING ORBIT DOT + SHEEN
  * ============================================================================ */
 .gpn-splash-core {
   position: relative;
@@ -131,30 +171,29 @@ html.gpn-splash-active body {
   align-items: center;
   text-align: center;
   width: 100%;
-  max-width: 460px;
+  max-width: 470px;
   transform-style: preserve-3d;
 }
 
-/* Circular Logo Crest (Armed off-plane for 3D Flip + Spring Drop) */
 .gpn-splash-crest {
   position: relative;
-  width: 98px;
-  height: 98px;
+  width: 128px;
+  height: 128px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
   opacity: 0;
-  transform: translateY(-54px) scale(0.42) rotateY(-180deg);
+  transform: translateY(-46px) scale(0.48) rotateY(-160deg);
   transform-style: preserve-3d;
   will-change: transform, opacity;
 }
 
 #gpnSplash.is-running .gpn-splash-crest {
-  animation: gpnSplashCrestFlip 1000ms cubic-bezier(0.18, 0.89, 0.32, 1.16) 150ms forwards;
+  animation: gpnSplashCrestFlip 980ms cubic-bezier(0.18, 0.89, 0.32, 1.14) 120ms forwards;
 }
 
-/* Rotating cyan-gold orbital comet ring */
+/* Outer glowing cyan-gold conic comet ring (continuous loop) */
 .gpn-splash-crest::before {
   content: "";
   position: absolute;
@@ -163,12 +202,12 @@ html.gpn-splash-active body {
   padding: 2px;
   background: conic-gradient(
     from 0deg,
-    rgba(103, 232, 249, 1) 0deg,
-    rgba(56, 189, 248, 0.42) 72deg,
-    transparent 135deg,
-    rgba(245, 196, 81, 0.76) 215deg,
-    transparent 280deg,
-    rgba(103, 232, 249, 1) 360deg
+    rgba(253, 224, 71, 0.95) 0deg,
+    rgba(56, 189, 248, 0.72) 52deg,
+    rgba(56, 189, 248, 0.14) 125deg,
+    transparent 190deg,
+    rgba(245, 196, 81, 0.35) 265deg,
+    rgba(253, 224, 71, 0.95) 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -179,11 +218,44 @@ html.gpn-splash-active body {
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: 0;
+  pointer-events: none;
 }
 
 #gpnSplash.is-running .gpn-splash-crest::before {
   opacity: 0.96;
-  animation: gpnSplashOrbit 2.6s linear infinite;
+  animation: gpnSplashOrbit 2.4s linear infinite;
+}
+
+/* Continuous Rotating Glowing Light Dot on the Circle Ring */
+.gpn-splash-orbit {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  will-change: transform;
+}
+
+.gpn-splash-orbit::before {
+  content: "";
+  position: absolute;
+  top: -4.5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #FEF08A 46%, #38BDF8 100%);
+  box-shadow:
+    0 0 8px 2px rgba(255, 255, 255, 0.96),
+    0 0 18px 5px rgba(253, 224, 71, 0.85),
+    0 0 30px 9px rgba(56, 189, 248, 0.65);
+}
+
+#gpnSplash.is-running .gpn-splash-orbit {
+  opacity: 1;
+  animation: gpnSplashOrbit 2.4s linear infinite;
 }
 
 /* Expanding cyan sonar wave 1 */
@@ -194,11 +266,12 @@ html.gpn-splash-active body {
   border-radius: 50%;
   border: 1.5px solid rgba(56, 189, 248, 0.78);
   opacity: 0;
-  transform: scale(0.88);
+  transform: scale(0.9);
+  pointer-events: none;
 }
 
 #gpnSplash.is-running .gpn-splash-crest::after {
-  animation: gpnSplashSonar 1.55s cubic-bezier(0.16, 1, 0.3, 1) 650ms forwards;
+  animation: gpnSplashSonar 1.55s cubic-bezier(0.16, 1, 0.3, 1) 620ms forwards;
 }
 
 /* Secondary delayed metallic gold sonar echo */
@@ -206,30 +279,53 @@ html.gpn-splash-active body {
   position: absolute;
   inset: -2px;
   border-radius: 50%;
-  border: 1.2px solid rgba(245, 196, 81, 0.58);
+  border: 1.3px solid rgba(245, 196, 81, 0.65);
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.92);
 }
 
 #gpnSplash.is-running .gpn-splash-ring-echo {
-  animation: gpnSplashSonar 1.65s cubic-bezier(0.16, 1, 0.3, 1) 1050ms forwards;
+  animation: gpnSplashSonar 1.65s cubic-bezier(0.16, 1, 0.3, 1) 1000ms forwards;
 }
 
+/* Inner Double Metallic Gold & Cyan Crest Ring + Diagonal Light Sheen */
 .gpn-splash-logo-ring {
   position: relative;
-  width: 88px;
-  height: 88px;
+  overflow: hidden;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
-  padding: 3px;
-  background: linear-gradient(150deg, rgba(103, 232, 249, 0.82) 0%, rgba(14, 34, 66, 0.96) 46%, rgba(56, 189, 248, 0.55) 100%);
+  padding: 3.5px;
+  background: linear-gradient(145deg, #FDE68A 0%, #D4A13E 38%, #0E3A5C 66%, #38BDF8 100%);
   box-shadow:
-    0 0 34px rgba(56, 189, 248, 0.44),
-    0 14px 28px rgba(2, 8, 20, 0.8),
-    inset 0 1px 0 rgba(224, 242, 254, 0.48);
+    0 0 34px rgba(56, 189, 248, 0.38),
+    0 0 22px rgba(245, 196, 81, 0.24),
+    0 14px 28px rgba(2, 8, 20, 0.84),
+    inset 0 1px 0 rgba(254, 243, 199, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.gpn-splash-logo-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(253, 224, 71, 0.24) 53%,
+    transparent 74%
+  );
+  transform: translateX(-140%);
+}
+
+#gpnSplash.is-running .gpn-splash-logo-ring::after {
+  animation: gpnSplashLightSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1150ms forwards;
 }
 
 .gpn-splash-logo {
@@ -238,135 +334,195 @@ html.gpn-splash-active body {
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  background: #061325;
-  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: #0A192F;
+  border: 1.5px solid rgba(10, 25, 47, 0.92);
 }
 
-/* Eyebrow: LEARN • PRACTICE • GROW (Drops & tightens tracking) */
+/* ============================================================================
+ * 03. EYEBROW, METALLIC GOLD TITLE & 4-ICON FROSTED GLASS CAPSULE
+ * ============================================================================ */
 .gpn-splash-eyebrow {
   font-family: var(--gpn-font-display, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.44em;
+  font-size: 0.77rem;
+  font-weight: 700;
+  letter-spacing: 0.36em;
   text-transform: uppercase;
-  color: #62CCFF;
-  text-shadow: 0 0 16px rgba(56, 189, 248, 0.44);
-  margin: 0 0 10px;
+  color: #E5CD90;
+  text-shadow: 0 0 14px rgba(245, 196, 81, 0.28);
+  margin: 0 0 8px;
   opacity: 0;
-  transform: translateY(-22px);
+  transform: translateY(-18px);
   will-change: transform, opacity;
 }
 
-#gpnSplash.is-running .gpn-splash-eyebrow {
-  animation: gpnSplashEyebrowDrop 750ms cubic-bezier(0.22, 1, 0.36, 1) 850ms forwards;
+.gpn-splash-edot {
+  color: #38BDF8;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
 }
 
-/* Hero Title: GPN Central HUB (3D Tilt-Up Spring + Liquid Gold Sheen Sweep) */
+#gpnSplash.is-running .gpn-splash-eyebrow {
+  animation: gpnSplashEyebrowDrop 720ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards;
+}
+
+/* Hero Title: GPN Central HUB — Metallic Gold + Light-Sheen Sweep */
 .gpn-splash-title {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-family: var(--gpn-font-display, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-  font-size: clamp(1.82rem, 6.8vw, 2.52rem);
+  font-size: clamp(1.88rem, 7vw, 2.58rem);
   font-weight: 800;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
   line-height: 1.12;
-  color: #FFFFFF;
+  color: #F5C451;
   background: linear-gradient(
-    112deg,
-    #F8FAFC 0%,
-    #FFFFFF 32%,
-    #FDE68A 46%,
-    #FFFFFF 58%,
-    #DCEBFF 100%
+    108deg,
+    #D6A13C 0%,
+    #F6D782 28%,
+    #FFF7D6 47%,
+    #F5C451 62%,
+    #C9922E 100%
   );
-  background-size: 250% 100%;
+  background-size: 260% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(245, 196, 81, 0.28)) drop-shadow(0 2px 0 rgba(2, 8, 20, 0.85));
+  filter: drop-shadow(0 4px 18px rgba(245, 196, 81, 0.34)) drop-shadow(0 2px 0 rgba(2, 8, 20, 0.9));
   opacity: 0;
-  transform: translateY(40px) scale(0.82) rotateX(34deg);
+  transform: translateY(34px) scale(0.84) rotateX(30deg);
   will-change: transform, opacity;
 }
 
 #gpnSplash.is-running .gpn-splash-title {
   animation:
-    gpnSplashTitlePop 850ms cubic-bezier(0.18, 0.89, 0.32, 1.14) 1250ms forwards,
-    gpnSplashSheen 1350ms cubic-bezier(0.25, 0.8, 0.25, 1) 2100ms forwards;
+    gpnSplashTitlePop 820ms cubic-bezier(0.18, 0.89, 0.32, 1.14) 1120ms forwards,
+    gpnSplashSheen 1350ms cubic-bezier(0.25, 0.8, 0.25, 1) 1950ms forwards;
 }
 
-/* Glass Feature Pill Capsule + Staggered 4-Word Cascade */
+/* Single-Row 4-Icon Frosted Glass Capsule + Diagonal Light-Sheen Glow */
 .gpn-splash-pill {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 18px;
-  margin-bottom: 28px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: min(372px, 94vw);
+  padding: 11px 16px;
+  margin-bottom: 24px;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(16, 38, 72, 0.88) 0%, rgba(8, 20, 39, 0.95) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.44);
+  background: linear-gradient(180deg, rgba(16, 40, 74, 0.82) 0%, rgba(7, 20, 40, 0.94) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.48);
   box-shadow:
-    0 8px 22px rgba(2, 8, 20, 0.54),
-    0 0 18px rgba(56, 189, 248, 0.16),
-    inset 0 1px 0 rgba(186, 230, 253, 0.22);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #E2F0FF;
+    0 10px 26px rgba(2, 8, 20, 0.62),
+    0 0 22px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(186, 230, 253, 0.28);
   opacity: 0;
-  transform: translateY(24px) scaleX(0.72);
+  transform: translateY(22px) scaleX(0.76);
   will-change: transform, opacity;
 }
 
+/* Matching diagonal sheen sweep across the feature capsule */
+.gpn-splash-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 20%,
+    rgba(103, 232, 249, 0.22) 46%,
+    rgba(255, 255, 255, 0.26) 50%,
+    rgba(253, 224, 71, 0.16) 55%,
+    transparent 78%
+  );
+  transform: translateX(-140%);
+}
+
 #gpnSplash.is-running .gpn-splash-pill {
-  animation: gpnSplashPillOpen 600ms cubic-bezier(0.22, 1, 0.36, 1) 1800ms forwards;
+  animation: gpnSplashPillOpen 580ms cubic-bezier(0.22, 1, 0.36, 1) 1680ms forwards;
 }
 
-.gpn-splash-word {
-  display: inline-block;
+#gpnSplash.is-running .gpn-splash-pill::after {
+  animation: gpnSplashLightSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2480ms forwards;
+}
+
+.gpn-splash-feat {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
   opacity: 0;
-  transform: translateY(12px) scale(0.84);
+  transform: translateY(10px) scale(0.86);
 }
 
-#gpnSplash.is-running .gpn-splash-word {
-  animation: gpnSplashWordPop 480ms cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards;
+.gpn-splash-feat svg {
+  width: 20px;
+  height: 20px;
+  stroke: #F5C451;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(245, 196, 81, 0.42));
 }
-#gpnSplash.is-running .gpn-splash-word:nth-of-type(1) { animation-delay: 2100ms; }
-#gpnSplash.is-running .gpn-splash-word:nth-of-type(3) { animation-delay: 2320ms; }
-#gpnSplash.is-running .gpn-splash-word:nth-of-type(5) { animation-delay: 2540ms; }
-#gpnSplash.is-running .gpn-splash-word:nth-of-type(7) { animation-delay: 2760ms; }
+
+.gpn-splash-feat span {
+  font-family: var(--gpn-font-display, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #EBF3FF;
+  white-space: nowrap;
+}
+
+#gpnSplash.is-running .gpn-splash-feat {
+  animation: gpnSplashWordPop 460ms cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards;
+}
+#gpnSplash.is-running .gpn-splash-feat:nth-of-type(1) { animation-delay: 1940ms; }
+#gpnSplash.is-running .gpn-splash-feat:nth-of-type(2) { animation-delay: 2120ms; }
+#gpnSplash.is-running .gpn-splash-feat:nth-of-type(3) { animation-delay: 2300ms; }
+#gpnSplash.is-running .gpn-splash-feat:nth-of-type(4) { animation-delay: 2480ms; }
 
 .gpn-splash-dot {
-  color: #38BDF8;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #38BDF8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+  flex-shrink: 0;
   opacity: 0;
 }
 
 #gpnSplash.is-running .gpn-splash-dot {
-  animation: gpnSplashGridIn 360ms ease 2350ms forwards;
+  animation: gpnSplashFadeIn 340ms ease 2160ms forwards;
 }
 
-/* Pure Cyan Glowing Progress Track */
+/* ============================================================================
+ * 04. CYAN-TO-GOLD GLOWING PROGRESS TRACK + LIVE STATUS LINE
+ * ============================================================================ */
 .gpn-splash-track {
   position: relative;
-  width: min(275px, 76vw);
-  height: 8px;
+  width: min(310px, 82vw);
+  height: 9px;
   padding: 1.5px;
   border-radius: 999px;
-  background: rgba(6, 16, 33, 0.94);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(5, 14, 29, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.44);
   box-shadow:
-    inset 0 1px 4px rgba(0, 0, 0, 0.72),
-    0 0 18px rgba(56, 189, 248, 0.2);
+    inset 0 1px 4px rgba(0, 0, 0, 0.78),
+    0 0 18px rgba(56, 189, 248, 0.22);
   overflow: hidden;
   opacity: 0;
-  transform: translateY(16px) scaleX(0.86);
+  transform: translateY(14px) scaleX(0.88);
   will-change: transform, opacity;
 }
 
 #gpnSplash.is-running .gpn-splash-track {
-  animation: gpnSplashTrackIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 2050ms forwards;
+  animation: gpnSplashTrackIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms forwards;
 }
 
 .gpn-splash-bar {
@@ -376,17 +532,37 @@ html.gpn-splash-active body {
   border-radius: 999px;
   transform-origin: left center;
   transform: scaleX(0.02);
-  background: linear-gradient(90deg, #0284C7 0%, #06B6D4 36%, #22D3EE 74%, #A5F3FC 100%);
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.92);
+  background: linear-gradient(90deg, #0284C7 0%, #06B6D4 38%, #38BDF8 74%, #FDE68A 95%, #FFFFFF 100%);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 12px rgba(253, 224, 71, 0.55);
   will-change: transform;
 }
 
 #gpnSplash.is-running .gpn-splash-bar {
-  animation: gpnSplashProgress 1850ms cubic-bezier(0.28, 0.76, 0.28, 1) 2200ms forwards;
+  animation: gpnSplashProgress 1950ms cubic-bezier(0.28, 0.76, 0.28, 1) 2100ms forwards;
+}
+
+.gpn-splash-loading-lbl {
+  margin-top: 9px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #D8C089;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.gpn-splash-loading-lbl strong {
+  color: #38BDF8;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#gpnSplash.is-running .gpn-splash-loading-lbl {
+  animation: gpnSplashUrlRise 420ms cubic-bezier(0.22, 1, 0.36, 1) 2120ms forwards;
 }
 
 /* ============================================================================
- * 03. BOTTOM BRAND SIGNATURE (Opposing Left/Right Slide-Lock + URL Rise)
+ * 05. BOTTOM BRAND SIGNATURE (Opposing Slide-Lock + URL Rise)
  * ============================================================================ */
 .gpn-splash-foot {
   position: relative;
@@ -394,7 +570,7 @@ html.gpn-splash-active body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   text-align: center;
 }
 
@@ -403,8 +579,8 @@ html.gpn-splash-active body {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 5px;
-  font-size: 0.92rem;
+  gap: 6px;
+  font-size: 0.94rem;
   font-weight: 700;
   letter-spacing: 0.015em;
   line-height: 1.3;
@@ -412,180 +588,219 @@ html.gpn-splash-active body {
 
 .gpn-splash-powered {
   display: inline-block;
-  color: #EAB338;
-  text-shadow: 0 0 14px rgba(234, 179, 56, 0.32);
+  color: #F0C45A;
+  text-shadow: 0 0 14px rgba(240, 196, 90, 0.34);
   opacity: 0;
-  transform: translateX(-34px);
+  transform: translateX(-32px);
 }
 
 #gpnSplash.is-running .gpn-splash-powered {
-  animation: gpnSplashSlideLock 700ms cubic-bezier(0.22, 1, 0.36, 1) 2500ms forwards;
+  animation: gpnSplashSlideLock 680ms cubic-bezier(0.22, 1, 0.36, 1) 2400ms forwards;
 }
 
 .gpn-splash-org {
   display: inline-block;
   color: #38BDF8;
   font-weight: 800;
-  text-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+  text-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
   opacity: 0;
-  transform: translateX(34px);
+  transform: translateX(32px);
 }
 
 #gpnSplash.is-running .gpn-splash-org {
-  animation: gpnSplashSlideLock 700ms cubic-bezier(0.22, 1, 0.36, 1) 2500ms forwards;
+  animation: gpnSplashSlideLock 680ms cubic-bezier(0.22, 1, 0.36, 1) 2400ms forwards;
 }
 
 .gpn-splash-url {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(125, 211, 252, 0.9);
+  color: rgba(125, 211, 252, 0.92);
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(14px);
 }
 
 #gpnSplash.is-running .gpn-splash-url {
-  animation: gpnSplashUrlRise 550ms cubic-bezier(0.22, 1, 0.36, 1) 3150ms forwards;
+  animation: gpnSplashUrlRise 520ms cubic-bezier(0.22, 1, 0.36, 1) 2950ms forwards;
 }
 
 /* ============================================================================
- * 04. GPU-COMPOSITED KEYFRAMES
+ * 06. GPU-COMPOSITED KEYFRAMES
  * ============================================================================ */
-@keyframes gpnSplashGridIn {
+@keyframes gpnSplashFadeIn {
   from { opacity: 0; }
-  to   { opacity: 1; }
+  to { opacity: 1; }
+}
+
+@keyframes gpnSplashArcIn {
+  from { opacity: 0; transform: rotate(-22deg) scale(0.88); }
+  to { opacity: 0.9; transform: rotate(-16deg) scale(1); }
 }
 
 @keyframes gpnSplashHaloBreath {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.68); }
-  45%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  48% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
   100% { opacity: 0.94; transform: translate(-50%, -50%) scale(1); }
 }
 
 @keyframes gpnSplashCrestFlip {
-  0%   { opacity: 0; transform: translateY(-54px) scale(0.42) rotateY(-180deg); }
-  68%  { opacity: 1; transform: translateY(5px) scale(1.08) rotateY(14deg); }
+  0% { opacity: 0; transform: translateY(-46px) scale(0.48) rotateY(-160deg); }
+  68% { opacity: 1; transform: translateY(4px) scale(1.06) rotateY(12deg); }
   100% { opacity: 1; transform: translateY(0) scale(1) rotateY(0deg); }
 }
 
 @keyframes gpnSplashOrbit {
   from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gpnSplashLightSweep {
+  0% { transform: translateX(-140%); }
+  100% { transform: translateX(140%); }
 }
 
 @keyframes gpnSplashSonar {
-  0%   { opacity: 0.78; transform: scale(0.92); }
-  100% { opacity: 0; transform: scale(1.68); }
+  0% { opacity: 0.78; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.66); }
 }
 
 @keyframes gpnSplashEyebrowDrop {
-  from { opacity: 0; transform: translateY(-22px); letter-spacing: 0.44em; }
-  to   { opacity: 1; transform: translateY(0); letter-spacing: 0.22em; }
+  from { opacity: 0; transform: translateY(-18px); letter-spacing: 0.36em; }
+  to { opacity: 1; transform: translateY(0); letter-spacing: 0.2em; }
 }
 
 @keyframes gpnSplashTitlePop {
-  0%   { opacity: 0; transform: translateY(40px) scale(0.82) rotateX(34deg); }
-  70%  { opacity: 1; transform: translateY(-3px) scale(1.03) rotateX(-3deg); }
+  0% { opacity: 0; transform: translateY(34px) scale(0.84) rotateX(30deg); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1.03) rotateX(-3deg); }
   100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
 }
 
 @keyframes gpnSplashSheen {
-  0%   { background-position: 100% 0; }
+  0% { background-position: 100% 0; }
   100% { background-position: 0% 0; }
 }
 
 @keyframes gpnSplashPillOpen {
-  from { opacity: 0; transform: translateY(24px) scaleX(0.72); }
-  to   { opacity: 1; transform: translateY(0) scaleX(1); }
+  from { opacity: 0; transform: translateY(22px) scaleX(0.76); }
+  to { opacity: 1; transform: translateY(0) scaleX(1); }
 }
 
 @keyframes gpnSplashWordPop {
-  from { opacity: 0; transform: translateY(12px) scale(0.84); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(10px) scale(0.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes gpnSplashTrackIn {
-  from { opacity: 0; transform: translateY(16px) scaleX(0.86); }
-  to   { opacity: 1; transform: translateY(0) scaleX(1); }
+  from { opacity: 0; transform: translateY(14px) scaleX(0.88); }
+  to { opacity: 1; transform: translateY(0) scaleX(1); }
 }
 
 @keyframes gpnSplashProgress {
-  0%   { transform: scaleX(0.02); }
-  28%  { transform: scaleX(0.32); }
-  62%  { transform: scaleX(0.72); }
+  0% { transform: scaleX(0.02); }
+  26% { transform: scaleX(0.32); }
+  62% { transform: scaleX(0.74); }
   100% { transform: scaleX(1); }
 }
 
 @keyframes gpnSplashSlideLock {
   from { opacity: 0; }
-  to   { opacity: 1; transform: translateX(0); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes gpnSplashUrlRise {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ============================================================================
- * 05. RESPONSIVE SCALING (TABLET / DESKTOP & COMPACT PHONES)
+ * 07. RESPONSIVE SCALING (TABLET / DESKTOP & COMPACT PHONES)
  * ============================================================================ */
 @media (min-width: 768px) {
   .gpn-splash-crest {
-    width: 114px;
-    height: 114px;
-    margin-bottom: 30px;
+    width: 146px;
+    height: 146px;
+    margin-bottom: 28px;
   }
   .gpn-splash-logo-ring {
-    width: 104px;
-    height: 104px;
+    width: 134px;
+    height: 134px;
   }
   .gpn-splash-eyebrow {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
   .gpn-splash-pill {
-    font-size: 0.86rem;
-    padding: 9px 22px;
+    width: 410px;
+    padding: 13px 22px;
+  }
+  .gpn-splash-feat svg {
+    width: 22px;
+    height: 22px;
+  }
+  .gpn-splash-feat span {
+    font-size: 0.8rem;
   }
   .gpn-splash-track {
-    width: 315px;
-    height: 9px;
+    width: 340px;
+    height: 10px;
   }
   .gpn-splash-byline {
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
   .gpn-splash-url {
     font-size: 0.85rem;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 365px) {
+  .gpn-splash-crest {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 18px;
+  }
+  .gpn-splash-logo-ring {
+    width: 102px;
+    height: 102px;
+  }
   .gpn-splash-pill {
-    font-size: 0.72rem;
-    padding: 6px 12px;
+    padding: 9px 10px;
+    gap: 4px;
+  }
+  .gpn-splash-feat svg {
+    width: 17px;
+    height: 17px;
+  }
+  .gpn-splash-feat span {
+    font-size: 0.66rem;
   }
   .gpn-splash-byline {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
 }
 
 /* ============================================================================
- * 06. ACCESSIBILITY (REDUCED MOTION) & PRINT PROTECTION
+ * 08. ACCESSIBILITY (REDUCED MOTION) & PRINT PROTECTION
  * ============================================================================ */
 @media (prefers-reduced-motion: reduce) {
   #gpnSplash,
   #gpnSplash::before,
   #gpnSplash::after,
+  .gpn-splash-arc-tl,
+  .gpn-splash-arc-br,
   .gpn-splash-crest,
   .gpn-splash-crest::before,
   .gpn-splash-crest::after,
+  .gpn-splash-orbit,
+  .gpn-splash-logo-ring::after,
   .gpn-splash-ring-echo,
   .gpn-splash-eyebrow,
   .gpn-splash-title,
   .gpn-splash-pill,
-  .gpn-splash-word,
+  .gpn-splash-pill::after,
+  .gpn-splash-feat,
   .gpn-splash-dot,
   .gpn-splash-track,
   .gpn-splash-bar,
+  .gpn-splash-loading-lbl,
   .gpn-splash-powered,
   .gpn-splash-org,
   .gpn-splash-url {
@@ -595,7 +810,9 @@ html.gpn-splash-active body {
     letter-spacing: normal !important;
   }
   .gpn-splash-crest::after,
-  .gpn-splash-ring-echo {
+  .gpn-splash-ring-echo,
+  .gpn-splash-logo-ring::after,
+  .gpn-splash-pill::after {
     opacity: 0 !important;
   }
   .gpn-splash-bar {
