@@ -1,24 +1,24 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — Slim Attendance & Real Discounts)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19 — 16 Gaming Badges,
+ * Central R2_ICON_VER, Slim Attendance & Real Reward Discounts)
  * Module: admin-offline (gpn-hub/modules/mod-admin-offline.js)
  *
- * UPDATES v2026.5.16:
- * - Tab 2 (Daily Attendance): Loads ALL active OFFLINE/BOTH students by default
- *   via Patch 3P (offline.attendance.rosterAll) inside a slim continuous-scroll
- *   15-row window (.gpn-att-window / .gpn-att-row, zero pagination, zero wide
- *   cards) with Batch-wise, Class-wise, and instant search filters + 1-tap
- *   P / A / L / V status toggles & bulk save (offline.attendance.bulkSaveAll).
- * - Tab 4 (Legendary Badge Rewards): Upgraded Reward Coupons modal with real
- *   discount fields (PERCENT / FLAT ₹, Discount Value, Max Cap ₹, Max Cycles
- *   for Fee Promos) synced directly into live E-Store `coupons` or Step B
- *   `fee_promo_codes` via Patch 3P (offline.badges.rewards.list / save).
- * - Global Flush Icon Polish: Upgraded all module header R2 tiles to
- *   gpn-r2-ico-md and tab R2 tiles to gpn-r2-ico-sm to pair seamlessly with
- *   assets/app.css v2026.5.16 (zero double-border gap / zero padding squeeze).
+ * UPDATES v2026.5.19:
+ * - Central R2_ICON_VER & core-registry.js Integration: All R2 core, badge,
+ *   and podium icons now consume GPN.URLS / GPN.r2IconUrl() / GPN.r2BadgeUrl()
+ *   / GPN.r2Url() (?v=2026.5.19).
+ * - Complete 16 GPN Gaming Achievement Badges Sync Fix: Tab 4 (Live Board 1,
+ *   Teacher Override, and Legendary Reward Discounts) merges live VPS holder
+ *   counts & coupon bindings ONTO the frontend 16-badge master registry
+ *   (UNSHAKABLE, JUST DO IT, I AM BACK, LIGHTNING BOLT, UNSTOPPABLE, ROCKET,
+ *   FEARLESS, BROTHERHOOD, DOMINATOR, ACE, INVINCIBLE, VETERAN, FACULTY STAR)
+ *   while preserving exact VPS server_badge_key on GRANT/REVOKE & reward save.
  * - Preserved 100% of Tab 1 (Batches 01-20, Quick Switch, Roster, Bulk Assign),
- *   Tab 3 (Monthly 5-Tests & Scores), Tab 4 (Live Board 1 + Teacher Override +
- *   Faculty Remarks), Tab 5 (Study Files R2 dual-URL preview), and Tab 6
- *   (Live Calendars + explicit Save Calendar fix + 1-tap Share Schedule).
+ *   Tab 2 (Slim 15-row continuous-scroll Daily Attendance via Patch 3P
+ *   offline.attendance.rosterAll / bulkSaveAll + Leave Notices), Tab 3 (Monthly
+ *   5-Tests & Scores), Tab 4 (Real %/Flat ₹ Discounts synced to coupons /
+ *   fee_promo_codes + Faculty Remarks), Tab 5 (Study Files R2 dual-URL preview),
+ *   and Tab 6 (Live Calendars + explicit Save Calendar fix + 1-tap Share).
  * ============================================================================ */
 
 (function () {
@@ -35,39 +35,85 @@
   const SCHEDULE_PUBLIC_URL = 'https://my.guidedpathnoida.in/schedule.html';
   const SCHEDULE_EMBED_URL = 'https://my.guidedpathnoida.in/schedule.html?embed=1';
 
-  const R2_CORE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
-  const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
+  const r2Core = (fn) => (typeof GPN.r2IconUrl === 'function' ? GPN.r2IconUrl(fn) : ('https://assets.guidedpathnoida.in/gpn/gpn-big-merge/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.5.19')));
+  const r2Badge = (fn) => (typeof GPN.r2BadgeUrl === 'function' ? GPN.r2BadgeUrl(fn) : ('https://assets.guidedpathnoida.in/gpn/app-badges/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.5.19')));
+  const r2Any = (u) => (typeof GPN.r2Url === 'function' ? GPN.r2Url(u) : String(u || ''));
 
   const ICONS = {
-    batches: R2_CORE + 'icon-batches.png',
-    attendance: R2_CORE + 'icon-attendance.png',
-    tests: R2_CORE + 'icon-monthly-tests.png',
-    badges: R2_CORE + 'icon-toppers-leaderboard.png',
-    files: R2_CORE + 'icon-study-files.png',
-    calendars: R2_CORE + 'icon-class-schedules.png',
-    profile: R2_CORE + 'icon-profile.png',
-    facultyStar: R2_BADGE + 'badge-faculty-star.png',
-    podium1: R2_BADGE + 'podium-rank-1.png',
-    podium2: R2_BADGE + 'podium-rank-2.png',
-    podium3: R2_BADGE + 'podium-rank-3.png'
+    batches: GPN.URLS.ICON_BATCHES || r2Core('icon-batches.png'),
+    attendance: GPN.URLS.ICON_ATTENDANCE || r2Core('icon-attendance.png'),
+    tests: GPN.URLS.ICON_MONTHLY_TESTS || r2Core('icon-monthly-tests.png'),
+    badges: GPN.URLS.ICON_TOPPERS || r2Core('icon-toppers-leaderboard.png'),
+    files: GPN.URLS.ICON_STUDY_FILES || r2Core('icon-study-files.png'),
+    calendars: GPN.URLS.ICON_CLASS_SCHEDULES || r2Core('icon-class-schedules.png'),
+    profile: GPN.URLS.ICON_PROFILE || r2Core('icon-profile.png'),
+    facultyStar: GPN.URLS.BADGE_FACULTY_STAR || r2Badge('badge-faculty-star.png'),
+    podium1: GPN.URLS.PODIUM_RANK_1 || r2Badge('podium-rank-1.png'),
+    podium2: GPN.URLS.PODIUM_RANK_2 || r2Badge('podium-rank-2.png'),
+    podium3: GPN.URLS.PODIUM_RANK_3 || r2Badge('podium-rank-3.png')
   };
 
-  /* Fallback 13-badge catalog (auto-hydrated/overridden by live offline.badges.catalog) */
-  const DEFAULT_BADGE_CATALOG = [
-    { badge_key: 'consistent_learner', title: 'Consistent Learner', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-consistent.png', description: 'High regular attendance & steady monthly performance.' },
-    { badge_key: 'streak_10_days', title: '10-Day Attendance Streak', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-streak10.png', description: '10 consecutive present offline classes.' },
-    { badge_key: 'comeback_champ', title: 'Comeback Champion', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-comeback.png', description: 'Strong score jump compared to previous test.' },
-    { badge_key: 'notes_explorer', title: 'Active Notes Explorer', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-notes.png', description: 'Consistently opens & downloads GPN Study Files.' },
-    { badge_key: 'top3_streak_2', title: 'Double Podium Streak', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-streak2.png', description: 'Top 3 finish across 2 consecutive tests.' },
-    { badge_key: 'udaan_achiever', title: 'Udaan High Flyer', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-udaan.png', description: 'Outstanding 85%+ sustained monthly average.' },
-    { badge_key: 'warrior_5_tests', title: '5-Test Monthly Warrior', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-warrior5.png', description: 'Completed all 5 monthly tests (4 Minor + 1 Major).' },
-    { badge_key: 'senior_mentor', title: 'Class Leader', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-senior.png', description: 'Consistent top-tier discipline & class leadership.' },
-    { badge_key: 'hattrick_rank1', title: 'Rank 1 Hat-Trick', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-hattrick.png', description: '3 consecutive Rank 1 finishes — Coupon Eligible.', reward_eligible: true },
-    { badge_key: 'major_topper', title: 'Major Test Champion', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-major.png', description: 'Top scorer in Comprehensive Major Test — Coupon Eligible.', reward_eligible: true },
-    { badge_key: 'centurion_100', title: 'Perfect Centurion (100%)', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-centurion.png', description: 'Scored a flawless 100% in an official test — Coupon Eligible.', reward_eligible: true },
-    { badge_key: 'session_veteran', title: 'Session Gold Veteran', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-veteran.png', description: 'Elite session-long attendance & merit record — Coupon Eligible.', reward_eligible: true },
-    { badge_key: 'faculty_star', title: 'Faculty Star Pick', tier: 'FACULTY', icon_url: R2_BADGE + 'badge-faculty-star.png', description: 'Special commendation awarded by Guided Path Noida faculty.' }
-  ];
+  /* Bidirectional bridge between VPS snake_case keys (patch-3j / patch-3p) and Master Registry keys */
+  const LEGACY_TO_MASTER_KEY = {
+    consistent_learner: 'RARE_CONSISTENT',
+    streak_10_days: 'RARE_STREAK10',
+    comeback_champ: 'RARE_COMEBACK',
+    notes_explorer: 'RARE_NOTES',
+    top3_streak_2: 'MYTHIC_STREAK2',
+    udaan_achiever: 'MYTHIC_UDAAN',
+    warrior_5_tests: 'MYTHIC_WARRIOR5',
+    senior_mentor: 'MYTHIC_SENIOR',
+    hattrick_rank1: 'LEGEND_HATTRICK',
+    major_topper: 'LEGEND_MAJOR',
+    centurion_100: 'LEGEND_CENTURION',
+    session_veteran: 'LEGEND_VETERAN',
+    faculty_star: 'FACULTY_STAR'
+  };
+
+  const MASTER_TO_LEGACY_KEY = {};
+  Object.keys(LEGACY_TO_MASTER_KEY).forEach((legacyKey) => {
+    MASTER_TO_LEGACY_KEY[LEGACY_TO_MASTER_KEY[legacyKey]] = legacyKey;
+  });
+
+  function resolveMasterKey(input) {
+    if (!input) return '';
+    if (typeof input === 'string') {
+      const low = input.trim().toLowerCase();
+      if (LEGACY_TO_MASTER_KEY[low]) return LEGACY_TO_MASTER_KEY[low];
+      const m = typeof GPN.getBadgeMeta === 'function' ? GPN.getBadgeMeta(input) : null;
+      return m ? m.badge_key : input.trim().toUpperCase();
+    }
+    const rawK = String(input.badge_key || input.badgeKey || input.key || input.id || '').trim();
+    const low = rawK.toLowerCase();
+    if (LEGACY_TO_MASTER_KEY[low]) return LEGACY_TO_MASTER_KEY[low];
+    const m = typeof GPN.getBadgeMeta === 'function' ? GPN.getBadgeMeta(input) : null;
+    return m ? m.badge_key : rawK.toUpperCase();
+  }
+
+  function buildMasterCatalog(serverArr) {
+    const mappedServer = (Array.isArray(serverArr) ? serverArr : []).map((item) => {
+      const rawKey = String(item.badge_key || item.badgeKey || item.key || item.id || '').trim();
+      const mk = resolveMasterKey(item);
+      return Object.assign({}, item, {
+        badge_key: mk || rawKey,
+        server_badge_key: rawKey || MASTER_TO_LEGACY_KEY[mk] || mk
+      });
+    });
+
+    if (typeof GPN.mergeBadgeCatalog === 'function') {
+      return GPN.mergeBadgeCatalog(mappedServer, { includePodium: false, includeSpecial: true }).map((b) => {
+        const srvObj = mappedServer.find((x) => x.badge_key === b.badge_key);
+        const srvKey = (srvObj && srvObj.server_badge_key) || MASTER_TO_LEGACY_KEY[b.badge_key] || b.badge_key;
+        return Object.assign({}, b, {
+          server_badge_key: srvKey,
+          icon_url: b.iconUrl || r2Badge(b.filename),
+          description: b.meaning || b.criteria || '',
+          reward_eligible: Boolean(b.couponEligible || b.tier === 'LEGENDARY')
+        });
+      });
+    }
+    return mappedServer;
+  }
 
   function r2Ico(url, key, sizeCls, alt) {
     const cls = 'gpn-r2-ico ' + (sizeCls || 'gpn-r2-ico-sm');
@@ -107,7 +153,7 @@
 
   function podiumIconUrl(rank, podiumMap) {
     const r = Number(rank);
-    if (podiumMap && podiumMap[r]) return podiumMap[r];
+    if (podiumMap && podiumMap[r]) return r2Any(podiumMap[r]);
     if (r === 1) return ICONS.podium1;
     if (r === 2) return ICONS.podium2;
     if (r === 3) return ICONS.podium3;
@@ -180,12 +226,12 @@
 
     container.innerHTML =
       '<div class="gpn-tabs">' +
-        '<button type="button" class="gpn-tab-btn active" data-tab="batches">' + r2Ico(ICONS.batches, 'icon-batches', 'gpn-r2-ico-sm') + '<span>Batches &amp; Roster</span></button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="attendance">' + r2Ico(ICONS.attendance, 'icon-attendance', 'gpn-r2-ico-sm') + '<span>Attendance &amp; Leaves</span></button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="tests">' + r2Ico(ICONS.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>Monthly 5-Tests</span></button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="badges">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-sm') + '<span>Badges &amp; Board 1</span></button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="files">' + r2Ico(ICONS.files, 'icon-study-files', 'gpn-r2-ico-sm') + '<span>Study Files (R2)</span></button>' +
-        '<button type="button" class="gpn-tab-btn" data-tab="calendars">' + r2Ico(ICONS.calendars, 'icon-class-schedules', 'gpn-r2-ico-sm') + '<span>Live Calendars</span></button>' +
+      '<button type="button" class="gpn-tab-btn active" data-tab="batches">' + r2Ico(ICONS.batches, 'icon-batches', 'gpn-r2-ico-sm') + '<span>Batches &amp; Roster</span></button>' +
+      '<button type="button" class="gpn-tab-btn" data-tab="attendance">' + r2Ico(ICONS.attendance, 'icon-attendance', 'gpn-r2-ico-sm') + '<span>Attendance &amp; Leaves</span></button>' +
+      '<button type="button" class="gpn-tab-btn" data-tab="tests">' + r2Ico(ICONS.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>Monthly 5-Tests</span></button>' +
+      '<button type="button" class="gpn-tab-btn" data-tab="badges">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-sm') + '<span>Badges &amp; Board 1</span></button>' +
+      '<button type="button" class="gpn-tab-btn" data-tab="files">' + r2Ico(ICONS.files, 'icon-study-files', 'gpn-r2-ico-sm') + '<span>Study Files (R2)</span></button>' +
+      '<button type="button" class="gpn-tab-btn" data-tab="calendars">' + r2Ico(ICONS.calendars, 'icon-class-schedules', 'gpn-r2-ico-sm') + '<span>Live Calendars</span></button>' +
       '</div>' +
       '<div id="offBody">' + skeletonRows(4) + '</div>';
 
@@ -264,36 +310,36 @@
 
       wrap.innerHTML =
         '<div class="gpn-row-list">' +
-          list.map((b) => {
-            const isArch = String(b.Status).toUpperCase() !== 'ACTIVE';
-            const teacherLabel = tMap[b.Teacher_ID] || b.Teacher_Name || b.Teacher_ID || 'Unassigned';
-            return (
-              '<div class="gpn-row is-clickable ' + (isArch ? 'is-muted' : 'is-cyan') + '" data-bid="' + esc(b.Batch_ID) + '" role="button" tabindex="0">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-id">' + esc(b.Batch_ID) + '</span>' +
-                      '<span class="gpn-row-title">' + esc(b.Batch_Name) + '</span>' +
-                      statusBadge(b.Status) +
-                    '</div>' +
-                    (b.Tagline
-                      ? '<div class="gpn-row-sub">' + esc(b.Tagline) + '</div>'
-                      : '<div class="gpn-row-sub" style="color:var(--gpn-amber-bright)">No tagline set — tap to edit</div>') +
-                    '<div class="gpn-row-meta">' +
-                      '<span>' + esc(b.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>' + esc(b.Subject || 'All Subjects') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>' + esc(teacherLabel) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>' + esc(b.Days_Schedule || '-') + (b.Timing ? ' (' + esc(b.Timing) + ')' : '') + '</span>' +
-                    '</div>' +
+        list.map((b) => {
+          const isArch = String(b.Status).toUpperCase() !== 'ACTIVE';
+          const teacherLabel = tMap[b.Teacher_ID] || b.Teacher_Name || b.Teacher_ID || 'Unassigned';
+          return (
+            '<div class="gpn-row is-clickable ' + (isArch ? 'is-muted' : 'is-cyan') + '" data-bid="' + esc(b.Batch_ID) + '" role="button" tabindex="0">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(b.Batch_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(b.Batch_Name) + '</span>' +
+                    statusBadge(b.Status) +
                   '</div>' +
-                  '<div class="gpn-row-right">' +
-                    '<span class="gpn-badge gpn-badge-info">' + esc(b.Student_Count || 0) + ' Stu</span>' +
-                    '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                  (b.Tagline
+                    ? '<div class="gpn-row-sub">' + esc(b.Tagline) + '</div>'
+                    : '<div class="gpn-row-sub" style="color:var(--gpn-amber-bright)">No tagline set — tap to edit</div>') +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(b.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Subject || 'All Subjects') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(teacherLabel) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Days_Schedule || '-') + (b.Timing ? ' (' + esc(b.Timing) + ')' : '') + '</span>' +
                   '</div>' +
                 '</div>' +
-              '</div>'
-            );
-          }).join('') +
+                '<div class="gpn-row-right">' +
+                  '<span class="gpn-badge gpn-badge-info">' + esc(b.Student_Count || 0) + ' Stu</span>' +
+                  '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
         '</div>';
 
       wrap.querySelectorAll('.gpn-row[data-bid]').forEach((row) => {
@@ -411,41 +457,41 @@
         (slot === defaultSlot ? ' selected' : '') +
         (takenByOther ? ' disabled' : '') + '>' +
         esc(slot) + (takenByOther ? ' (In Use)' : '') +
-      '</option>';
+        '</option>';
     }).join('');
 
     openModal(
       isEdit ? 'Edit ' + b.Batch_Name + ' (' + b.Batch_ID + ')' : 'Configure Batch Slot (Batch 01 - Batch 20)',
       '<form id="frmBat">' +
-        '<div class="gpn-form-row">' +
-          '<div class="gpn-field"><label>Batch Slot (Locked) *</label><select class="gpn-select" id="btName" required>' + slotOptionsHtml + '</select></div>' +
-          '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="btClass" required>' + classOptionsHtml(b.Class || 'Class 10') + '</select></div>' +
-        '</div>' +
-        '<div class="gpn-field gpn-mt-sm">' +
-          '<label>Bright Batch Tagline (Student Identifier) *</label>' +
-          '<input class="gpn-input" id="btTagline" maxlength="90" value="' + esc(b.Tagline || '') + '" placeholder="e.g. Class 10 CBSE Maths & Science — Evening Foundation" required>' +
-        '</div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Subject</label><input class="gpn-input" id="btSub" value="' + esc(b.Subject || 'All Subjects') + '"></div>' +
-          '<div class="gpn-field"><label>Faculty *</label><select class="gpn-select" id="btTeacher">' +
-            admins.map((a) => '<option value="' + esc(a.Admin_ID) + '"' + ((b.Teacher_ID || 'T0001') === a.Admin_ID ? ' selected' : '') + '>' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</option>').join('') +
-          '</select></div>' +
-        '</div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Class Days (Tap to Toggle)</label>' +
-          '<div class="gpn-day-pills">' +
-            DAYS_LIST.map((d) => {
-              const checked = curDays.some((x) => x.startsWith(d.toLowerCase()));
-              return '<label class="gpn-day-pill' + (checked ? ' checked' : '') + '"><input type="checkbox" class="btDayChk" value="' + d + '"' + (checked ? ' checked' : '') + '> ' + d + '</label>';
-            }).join('') +
-          '</div>' +
-        '</div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Start Time (Optional Picker)</label><input class="gpn-input" type="time" id="btStartT" value="' + esc(b.Start_Time || '') + '"></div>' +
-          '<div class="gpn-field"><label>End Time (Optional Picker)</label><input class="gpn-input" type="time" id="btEndT" value="' + esc(b.End_Time || '') + '"></div>' +
-        '</div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Timing Display Label (Shown on Student Dashboard)</label><input class="gpn-input" id="btTiming" value="' + esc(b.Timing || '') + '" placeholder="e.g. 5:00 PM - 6:00 PM"></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Internal Room / Syllabus Note (Optional)</label><textarea class="gpn-textarea" id="btDesc" rows="2" placeholder="Optional internal note">' + esc(b.Description || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnBtSave">' + (isEdit ? 'Save Batch Changes' : 'Create Batch Slot') + '</button>' +
+      '<div class="gpn-form-row">' +
+      '<div class="gpn-field"><label>Batch Slot (Locked) *</label><select class="gpn-select" id="btName" required>' + slotOptionsHtml + '</select></div>' +
+      '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="btClass" required>' + classOptionsHtml(b.Class || 'Class 10') + '</select></div>' +
+      '</div>' +
+      '<div class="gpn-field gpn-mt-sm">' +
+        '<label>Bright Batch Tagline (Student Identifier) *</label>' +
+        '<input class="gpn-input" id="btTagline" maxlength="90" value="' + esc(b.Tagline || '') + '" placeholder="e.g. Class 10 CBSE Maths & Science — Evening Foundation" required>' +
+      '</div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Subject</label><input class="gpn-input" id="btSub" value="' + esc(b.Subject || 'All Subjects') + '"></div>' +
+      '<div class="gpn-field"><label>Faculty *</label><select class="gpn-select" id="btTeacher">' +
+      admins.map((a) => '<option value="' + esc(a.Admin_ID) + '"' + ((b.Teacher_ID || 'T0001') === a.Admin_ID ? ' selected' : '') + '>' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</option>').join('') +
+      '</select></div>' +
+      '</div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Class Days (Tap to Toggle)</label>' +
+      '<div class="gpn-day-pills">' +
+      DAYS_LIST.map((d) => {
+        const checked = curDays.some((x) => x.startsWith(d.toLowerCase()));
+        return '<label class="gpn-day-pill' + (checked ? ' checked' : '') + '"><input type="checkbox" class="btDayChk" value="' + d + '"' + (checked ? ' checked' : '') + '> ' + d + '</label>';
+      }).join('') +
+      '</div>' +
+      '</div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Start Time (Optional Picker)</label><input class="gpn-input" type="time" id="btStartT" value="' + esc(b.Start_Time || '') + '"></div>' +
+      '<div class="gpn-field"><label>End Time (Optional Picker)</label><input class="gpn-input" type="time" id="btEndT" value="' + esc(b.End_Time || '') + '"></div>' +
+      '</div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Timing Display Label (Shown on Student Dashboard)</label><input class="gpn-input" id="btTiming" value="' + esc(b.Timing || '') + '" placeholder="e.g. 5:00 PM - 6:00 PM"></div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Internal Room / Syllabus Note (Optional)</label><textarea class="gpn-textarea" id="btDesc" rows="2" placeholder="Optional internal note">' + esc(b.Description || '') + '</textarea></div>' +
+      '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnBtSave">' + (isEdit ? 'Save Batch Changes' : 'Create Batch Slot') + '</button>' +
       '</form>',
       { size: 'md' }
     );
@@ -511,7 +557,7 @@
       '<form id="frmQuickSw">' +
         '<div class="gpn-field"><label>Select Student *</label>' +
           '<select class="gpn-select" id="qswSid" required>' +
-            allStu.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + (s.Batch_Name ? ' &middot; Now: ' + esc(s.Batch_Name) : '') + ')</option>').join('') +
+          allStu.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + (s.Batch_Name ? ' &middot; Now: ' + esc(s.Batch_Name) : '') + ')</option>').join('') +
           '</select>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Target Active Batch</label>' +
@@ -571,25 +617,25 @@
           : '') +
       '</div>' +
       '<div class="gpn-row-list">' +
-        roster.map((s) =>
-          '<label class="gpn-row is-cyan" style="display:block;cursor:' + (isAdmin ? 'pointer' : 'default') + '">' +
-            '<div class="gpn-row-main">' +
-              '<div class="gpn-row-left">' +
-                (isAdmin ? '<input type="checkbox" class="rosChk" value="' + esc(s.Student_ID) + '" style="margin-top:3px">' : '') +
-                '<div class="gpn-row-body">' +
-                  '<div class="gpn-row-head">' +
-                    '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
-                    '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
-                  '</div>' +
-                  '<div class="gpn-row-meta">' +
-                    '<span>' + esc(s.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                    '<span>Joined: ' + esc(s.Joined_On || '-') + '</span>' +
-                  '</div>' +
+      roster.map((s) =>
+        '<label class="gpn-row is-cyan" style="display:block;cursor:' + (isAdmin ? 'pointer' : 'default') + '">' +
+          '<div class="gpn-row-main">' +
+            '<div class="gpn-row-left">' +
+              (isAdmin ? '<input type="checkbox" class="rosChk" value="' + esc(s.Student_ID) + '" style="margin-top:3px">' : '') +
+              '<div class="gpn-row-body">' +
+                '<div class="gpn-row-head">' +
+                  '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
+                  '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
+                '</div>' +
+                '<div class="gpn-row-meta">' +
+                  '<span>' + esc(s.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                  '<span>Joined: ' + esc(s.Joined_On || '-') + '</span>' +
                 '</div>' +
               '</div>' +
             '</div>' +
-          '</label>'
-        ).join('') +
+          '</div>' +
+        '</label>'
+      ).join('') +
       '</div>';
 
     if (isAdmin) {
@@ -620,9 +666,9 @@
     body.innerHTML =
       (batch.Tagline ? '<div class="gpn-row-sub gpn-mb">' + esc(batch.Tagline) + '</div>' : '') +
       '<div class="gpn-filter-bar gpn-mb">' +
-        '<input class="gpn-input" id="baSearch" placeholder="Search name or ID...">' +
-        '<select class="gpn-select" id="baClass">' + classOptionsHtml(batch.Class || 'ALL', { includeAll: true }) + '</select>' +
-        '<label class="gpn-flex gpn-filter-full" style="font-size:0.8rem;cursor:pointer"><input type="checkbox" id="baReplace"> Replace student\'s existing batch</label>' +
+      '<input class="gpn-input" id="baSearch" placeholder="Search name or ID...">' +
+      '<select class="gpn-select" id="baClass">' + classOptionsHtml(batch.Class || 'ALL', { includeAll: true }) + '</select>' +
+      '<label class="gpn-flex gpn-filter-full" style="font-size:0.8rem;cursor:pointer"><input type="checkbox" id="baReplace"> Replace student\'s existing batch</label>' +
       '</div>' +
       '<div id="baListWrap" style="max-height:320px;overflow-y:auto"></div>' +
       '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnRunBa">Assign Selected Students</button>';
@@ -644,26 +690,26 @@
 
       wrap.innerHTML =
         '<div class="gpn-row-list">' +
-          list.map((s) =>
-            '<label class="gpn-row is-cyan" style="display:block;cursor:pointer">' +
-              '<div class="gpn-row-main">' +
-                '<div class="gpn-row-left">' +
-                  '<input type="checkbox" class="baChk" value="' + esc(s.Student_ID) + '"' + (chosen.has(s.Student_ID) ? ' checked' : '') + ' style="margin-top:3px">' +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
-                      '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
-                    '</div>' +
-                    '<div class="gpn-row-meta">' +
-                      '<span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>' + esc(s.Mode) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>Current: ' + esc(s.Batch_Name || 'None') + '</span>' +
-                    '</div>' +
+        list.map((s) =>
+          '<label class="gpn-row is-cyan" style="display:block;cursor:pointer">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                '<input type="checkbox" class="baChk" value="' + esc(s.Student_ID) + '"' + (chosen.has(s.Student_ID) ? ' checked' : '') + ' style="margin-top:3px">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(s.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(s.Mode) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Current: ' + esc(s.Batch_Name || 'None') + '</span>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
-            '</label>'
-          ).join('') +
+            '</div>' +
+          '</label>'
+        ).join('') +
         '</div>';
 
       wrap.querySelectorAll('.baChk').forEach((c) => {
@@ -700,7 +746,7 @@
 
   /* ==========================================================================
    * TAB 2: DAILY ATTENDANCE — ALL OFFLINE STUDENTS IN SLIM 15-ROW SCROLL WINDOW
-   *        + BATCH-WISE, CLASS-WISE & INSTANT SEARCH FILTERS + LEAVE NOTICES
+   * + BATCH-WISE, CLASS-WISE & INSTANT SEARCH FILTERS + LEAVE NOTICES
    * ========================================================================== */
   async function renderAttendanceTab(el, isAdmin) {
     el.innerHTML = skeletonRows(4);
@@ -745,30 +791,30 @@
         '</div>' +
         (leaves.length
           ? '<div class="gpn-row-list">' +
-              leaves.slice(0, 60).map((lv) => {
-                const st = String(lv.Status || '').toUpperCase();
-                const accent = st === 'PENDING' ? 'is-warn' : (st === 'ACKNOWLEDGED' || st === 'APPROVED' ? 'is-ok' : 'is-cyan');
-                return (
-                  '<div class="gpn-row is-clickable ' + accent + '" data-lvid="' + esc(lv.Leave_ID) + '" role="button" tabindex="0">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(lv.Leave_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(lv.Student_Name) + '</span>' +
-                          statusBadge(lv.Status) +
-                        '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          '<span>' + esc(lv.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(lv.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(lv.From_Date) + (lv.To_Date && lv.To_Date !== lv.From_Date ? ' to ' + esc(lv.To_Date) : '') + '</span>' +
-                        '</div>' +
-                        '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem">' + esc(lv.Reason || '-') + '</div>' +
+            leaves.slice(0, 60).map((lv) => {
+              const st = String(lv.Status || '').toUpperCase();
+              const accent = st === 'PENDING' ? 'is-warn' : (st === 'ACKNOWLEDGED' || st === 'APPROVED' ? 'is-ok' : 'is-cyan');
+              return (
+                '<div class="gpn-row is-clickable ' + accent + '" data-lvid="' + esc(lv.Leave_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(lv.Leave_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(lv.Student_Name) + '</span>' +
+                        statusBadge(lv.Status) +
                       '</div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(lv.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(lv.Class || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(lv.From_Date) + (lv.To_Date && lv.To_Date !== lv.From_Date ? ' to ' + esc(lv.To_Date) : '') + '</span>' +
+                      '</div>' +
+                      '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem">' + esc(lv.Reason || '-') + '</div>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No leave requests submitted yet.')) +
       '</div>';
@@ -849,27 +895,27 @@
 
         (visible.length
           ? '<div class="gpn-att-window" id="attScrollWindow" role="list" aria-label="Offline Students Attendance List">' +
-              visible.map((r) => {
-                const sid = r.student_id;
-                const stObj = statesBySid[sid] || { status: 'PRESENT', remarks: '', batchId: r.batch_id || '' };
-                const st = stObj.status;
-                const subTxt = [r.class_name, r.batch_name].filter(Boolean).join(' · ');
-                return (
-                  '<div class="gpn-att-row ' + rowStatusCls(st) + '" data-sid="' + esc(sid) + '" role="listitem">' +
-                    '<div class="gpn-att-info">' +
-                      '<span class="gpn-att-id">' + esc(sid) + '</span>' +
-                      '<span class="gpn-att-name" title="' + esc(r.full_name) + '">' + esc(r.full_name) + '</span>' +
-                      (subTxt ? '<span class="gpn-att-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</span>' : '') +
-                    '</div>' +
-                    '<div class="gpn-att-btns">' +
-                      '<button type="button" class="gpn-att-pill' + (st === 'PRESENT' ? ' active-P' : '') + '" data-st="PRESENT" title="Present">P</button>' +
-                      '<button type="button" class="gpn-att-pill' + (st === 'ABSENT' ? ' active-A' : '') + '" data-st="ABSENT" title="Absent">A</button>' +
-                      '<button type="button" class="gpn-att-pill' + (st === 'LATE' ? ' active-L' : '') + '" data-st="LATE" title="Late">L</button>' +
-                      '<button type="button" class="gpn-att-pill' + (st === 'LEAVE' ? ' active-V' : '') + '" data-st="LEAVE" title="Leave">V</button>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+            visible.map((r) => {
+              const sid = r.student_id;
+              const stObj = statesBySid[sid] || { status: 'PRESENT', remarks: '', batchId: r.batch_id || '' };
+              const st = stObj.status;
+              const subTxt = [r.class_name, r.batch_name].filter(Boolean).join(' · ');
+              return (
+                '<div class="gpn-att-row ' + rowStatusCls(st) + '" data-sid="' + esc(sid) + '" role="listitem">' +
+                  '<div class="gpn-att-info">' +
+                    '<span class="gpn-att-id">' + esc(sid) + '</span>' +
+                    '<span class="gpn-att-name" title="' + esc(r.full_name) + '">' + esc(r.full_name) + '</span>' +
+                    (subTxt ? '<span class="gpn-att-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="gpn-att-btns">' +
+                    '<button type="button" class="gpn-att-pill' + (st === 'PRESENT' ? ' active-P' : '') + '" data-st="PRESENT" title="Present">P</button>' +
+                    '<button type="button" class="gpn-att-pill' + (st === 'ABSENT' ? ' active-A' : '') + '" data-st="ABSENT" title="Absent">A</button>' +
+                    '<button type="button" class="gpn-att-pill' + (st === 'LATE' ? ' active-L' : '') + '" data-st="LATE" title="Late">L</button>' +
+                    '<button type="button" class="gpn-att-pill' + (st === 'LEAVE' ? ' active-V' : '') + '" data-st="LEAVE" title="Leave">V</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>' +
             '<div class="gpn-mt">' +
               '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block" id="btnSaveAtt">Save Attendance</button>' +
@@ -1018,7 +1064,6 @@
     });
     el.querySelector('#btnDelAtt').addEventListener('click', () => deleteAtt(batchSel.value || 'ALL', dateInp.value.trim() || todayISTStr()));
 
-    /* Auto-load ALL offline students immediately on tab open */
     loadAttendanceRoster();
 
     el.querySelectorAll('.gpn-row[data-lvid]').forEach((row) => {
@@ -1090,37 +1135,37 @@
         '</div>' +
         (tests.length
           ? '<div class="gpn-row-list">' +
-              tests.map((t) => {
-                const isMajor = String(t.Test_Type || '').toUpperCase() === 'MAJOR';
-                const isSkip = String(t.Status || '').toUpperCase() === 'CARRIED_FORWARD';
-                const accent = isSkip ? 'is-muted' : (isMajor ? 'is-gold' : 'is-cyan');
-                return (
-                  '<div class="gpn-row is-clickable ' + accent + '" data-tid="' + esc(t.Test_ID) + '" role="button" tabindex="0">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
-                          '<span class="gpn-badge ' + (isMajor ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(t.Test_Type || 'MINOR') + '</span>' +
-                          (isSkip ? statusBadge(t.Status) : '') +
-                        '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          '<span>' + esc(t.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(t.Subject || 'All') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(t.Month_Label) + ' (Slot ' + esc(t.Slot_Number) + ')</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(t.Test_Date) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>Max ' + esc(t.Max_Marks) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(bMap[t.Batch_ID] || t.Batch_Name || t.Batch_ID || 'Class-Wide') + '</span>' +
-                        '</div>' +
+            tests.map((t) => {
+              const isMajor = String(t.Test_Type || '').toUpperCase() === 'MAJOR';
+              const isSkip = String(t.Status || '').toUpperCase() === 'CARRIED_FORWARD';
+              const accent = isSkip ? 'is-muted' : (isMajor ? 'is-gold' : 'is-cyan');
+              return (
+                '<div class="gpn-row is-clickable ' + accent + '" data-tid="' + esc(t.Test_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
+                        '<span class="gpn-badge ' + (isMajor ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(t.Test_Type || 'MINOR') + '</span>' +
+                        (isSkip ? statusBadge(t.Status) : '') +
                       '</div>' +
-                      '<div class="gpn-row-right">' +
-                        '<span class="gpn-badge gpn-badge-ok">' + esc(t.Score_Count || 0) + ' Scores</span>' +
-                        '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(t.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Subject || 'All') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Month_Label) + ' (Slot ' + esc(t.Slot_Number) + ')</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(t.Test_Date) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>Max ' + esc(t.Max_Marks) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(bMap[t.Batch_ID] || t.Batch_Name || t.Batch_ID || 'Class-Wide') + '</span>' +
                       '</div>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+                    '<div class="gpn-row-right">' +
+                      '<span class="gpn-badge gpn-badge-ok">' + esc(t.Score_Count || 0) + ' Scores</span>' +
+                      '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No offline monthly test slots created yet.')) +
       '</div>';
@@ -1184,31 +1229,31 @@
     openModal(
       isEdit ? 'Edit Offline Test — ' + t.Test_ID : 'Create Offline Monthly Test Slot',
       '<form id="frmOffT">' +
-        '<div class="gpn-field"><label>Test Title *</label><input class="gpn-input" id="otTitle" value="' + esc(t.Title || '') + '" placeholder="e.g. Dec Minor Test 1 — Quadratic Equations" required></div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="otCls">' + classOptionsHtml(t.Class || 'Class 10') + '</select></div>' +
-          '<div class="gpn-field"><label>Batch (Optional)</label><select class="gpn-select" id="otBat"><option value="">-- Class-Wide --</option>' +
-            batches.map((b) => '<option value="' + esc(b.Batch_ID) + '"' + (t.Batch_ID === b.Batch_ID ? ' selected' : '') + '>' + esc(b.Batch_Name) + (b.Tagline ? ' — ' + esc(b.Tagline) : '') + ' (' + esc(b.Class) + ')</option>').join('') +
-          '</select></div>' +
-        '</div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Slot Number (1-4 Minor, 5 Major)</label><select class="gpn-select" id="otSlot">' +
-            [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (Number(t.Slot_Number || 1) === n ? ' selected' : '') + '>Slot ' + n + (n === 5 ? ' (Major)' : ' (Minor)') + '</option>').join('') +
-          '</select></div>' +
-          '<div class="gpn-field"><label>Test Type</label><select class="gpn-select" id="otType">' +
-            '<option value="MINOR"' + ((t.Test_Type || 'MINOR') === 'MINOR' ? ' selected' : '') + '>MINOR</option>' +
-            '<option value="MAJOR"' + (t.Test_Type === 'MAJOR' ? ' selected' : '') + '>MAJOR</option>' +
-          '</select></div>' +
-        '</div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Subject</label><input class="gpn-input" id="otSub" value="' + esc(t.Subject || 'Maths') + '"></div>' +
-          '<div class="gpn-field"><label>Max Marks *</label><input class="gpn-input" type="number" min="1" id="otMax" value="' + esc(t.Max_Marks || 20) + '" required></div>' +
-        '</div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Test Date (dd-MMM-yyyy)</label><input class="gpn-input" id="otDate" value="' + esc(t.Test_Date || todayISTStr()) + '"></div>' +
-          '<div class="gpn-field"><label>Month Label</label><input class="gpn-input" id="otMonth" value="' + esc(t.Month_Label || curMonth) + '" placeholder="Dec 2026"></div>' +
-        '</div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveOffT">Save Test Slot</button>' +
+      '<div class="gpn-field"><label>Test Title *</label><input class="gpn-input" id="otTitle" value="' + esc(t.Title || '') + '" placeholder="e.g. Dec Minor Test 1 — Quadratic Equations" required></div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Class (Locked) *</label><select class="gpn-select" id="otCls">' + classOptionsHtml(t.Class || 'Class 10') + '</select></div>' +
+      '<div class="gpn-field"><label>Batch (Optional)</label><select class="gpn-select" id="otBat"><option value="">-- Class-Wide --</option>' +
+      batches.map((b) => '<option value="' + esc(b.Batch_ID) + '"' + (t.Batch_ID === b.Batch_ID ? ' selected' : '') + '>' + esc(b.Batch_Name) + (b.Tagline ? ' — ' + esc(b.Tagline) : '') + ' (' + esc(b.Class) + ')</option>').join('') +
+      '</select></div>' +
+      '</div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Slot Number (1-4 Minor, 5 Major)</label><select class="gpn-select" id="otSlot">' +
+      [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (Number(t.Slot_Number || 1) === n ? ' selected' : '') + '>Slot ' + n + (n === 5 ? ' (Major)' : ' (Minor)') + '</option>').join('') +
+      '</select></div>' +
+      '<div class="gpn-field"><label>Test Type</label><select class="gpn-select" id="otType">' +
+      '<option value="MINOR"' + ((t.Test_Type || 'MINOR') === 'MINOR' ? ' selected' : '') + '>MINOR</option>' +
+      '<option value="MAJOR"' + (t.Test_Type === 'MAJOR' ? ' selected' : '') + '>MAJOR</option>' +
+      '</select></div>' +
+      '</div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Subject</label><input class="gpn-input" id="otSub" value="' + esc(t.Subject || 'Maths') + '"></div>' +
+      '<div class="gpn-field"><label>Max Marks *</label><input class="gpn-input" type="number" min="1" id="otMax" value="' + esc(t.Max_Marks || 20) + '" required></div>' +
+      '</div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Test Date (dd-MMM-yyyy)</label><input class="gpn-input" id="otDate" value="' + esc(t.Test_Date || todayISTStr()) + '"></div>' +
+      '<div class="gpn-field"><label>Month Label</label><input class="gpn-input" id="otMonth" value="' + esc(t.Month_Label || curMonth) + '" placeholder="Dec 2026"></div>' +
+      '</div>' +
+      '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveOffT">Save Test Slot</button>' +
       '</form>',
       { size: 'md' }
     );
@@ -1264,36 +1309,36 @@
 
       (roster.length
         ? '<div class="gpn-row-list gpn-mb">' +
-            roster.map((st) => {
-              const ex = scBySid[st.Student_ID];
-              const isAbs = ex && String(ex.Absent_Flag).toUpperCase() === 'TRUE';
-              return (
-                '<div class="gpn-row ' + (isAbs ? 'is-err' : (ex ? 'is-ok' : 'is-cyan')) + '" data-sid="' + esc(st.Student_ID) + '">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-id">' + esc(st.Student_ID) + '</span>' +
-                      '<span class="gpn-row-title">' + esc(st.Student_Name) + '</span>' +
-                    '</div>' +
-                    '<div class="gpn-row-right">' +
-                      '<label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;white-space:nowrap"><input type="checkbox" class="scAbs"' + (isAbs ? ' checked' : '') + '> Absent</label>' +
-                      (ex ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelOneSc" data-scid="' + esc(ex.Score_ID) + '">Del</button>' : '') +
-                    '</div>' +
+          roster.map((st) => {
+            const ex = scBySid[st.Student_ID];
+            const isAbs = ex && String(ex.Absent_Flag).toUpperCase() === 'TRUE';
+            return (
+              '<div class="gpn-row ' + (isAbs ? 'is-err' : (ex ? 'is-ok' : 'is-cyan')) + '" data-sid="' + esc(st.Student_ID) + '">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(st.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(st.Student_Name) + '</span>' +
                   '</div>' +
-                  '<div class="gpn-flex gpn-mt-sm" style="flex-wrap:wrap">' +
-                    '<input class="gpn-input scObt" type="number" step="0.5" min="0" value="' + esc(ex ? ex.Marks_Obtained : '') + '" placeholder="Obtained" style="flex:1 1 82px;min-height:36px;padding:6px 8px">' +
-                    '<input class="gpn-input scTot" type="number" step="0.5" min="1" value="' + esc(ex ? ex.Max_Marks : test.Max_Marks) + '" placeholder="Total" style="flex:1 1 78px;min-height:36px;padding:6px 8px">' +
-                    '<input class="gpn-input scRem" value="' + esc(ex ? (ex.Remarks || '') : '') + '" placeholder="Optional remark" style="flex:2 1 140px;min-height:36px;padding:6px 8px">' +
+                  '<div class="gpn-row-right">' +
+                    '<label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;white-space:nowrap"><input type="checkbox" class="scAbs"' + (isAbs ? ' checked' : '') + '> Absent</label>' +
+                    (ex ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelOneSc" data-scid="' + esc(ex.Score_ID) + '">Del</button>' : '') +
                   '</div>' +
-                '</div>'
-              );
-            }).join('') +
+                '</div>' +
+                '<div class="gpn-flex gpn-mt-sm" style="flex-wrap:wrap">' +
+                  '<input class="gpn-input scObt" type="number" step="0.5" min="0" value="' + esc(ex ? ex.Marks_Obtained : '') + '" placeholder="Obtained" style="flex:1 1 82px;min-height:36px;padding:6px 8px">' +
+                  '<input class="gpn-input scTot" type="number" step="0.5" min="1" value="' + esc(ex ? ex.Max_Marks : test.Max_Marks) + '" placeholder="Total" style="flex:1 1 78px;min-height:36px;padding:6px 8px">' +
+                  '<input class="gpn-input scRem" value="' + esc(ex ? (ex.Remarks || '') : '') + '" placeholder="Optional remark" style="flex:2 1 140px;min-height:36px;padding:6px 8px">' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') +
           '</div>' +
           '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mb" id="btnSaveRosterSc">Save Roster Scores</button>'
         : empty('No eligible students found in this batch/class. Use Bulk Paste below if needed.')) +
 
       '<details class="gpn-mt-sm"><summary style="cursor:pointer;font-weight:700;color:var(--gpn-cyan-bright)">Quick 3-Value Bulk Paste (Student_ID, Obtained, Total)</summary>' +
-        '<textarea class="gpn-textarea gpn-mt-sm" id="scBulkPaste" rows="4" placeholder="S0001, 18, 20&#10;S0002, 15.5, 20"></textarea>' +
-        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-mt-sm" id="btnSavePasteSc">Save Pasted Scores</button>' +
+      '<textarea class="gpn-textarea gpn-mt-sm" id="scBulkPaste" rows="4" placeholder="S0001, 18, 20&#10;S0002, 15.5, 20"></textarea>' +
+      '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-mt-sm" id="btnSavePasteSc">Save Pasted Scores</button>' +
       '</details>';
 
     const btnRoster = body.querySelector('#btnSaveRosterSc');
@@ -1356,13 +1401,13 @@
   }
 
   /* ==========================================================================
-   * TAB 4: 3-TIER 3D BADGES, PATCH 3J/3P LIVE BOARD, OVERRIDE & REAL DISCOUNTS
+   * TAB 4: 16 GPN GAMING BADGES, PATCH 3J/3P LIVE BOARD, OVERRIDE & DISCOUNTS
    * ========================================================================== */
   async function renderBadgesAndBoardTab(el, isAdmin, isStaff) {
     el.innerHTML =
       '<div class="gpn-card gpn-card-gold gpn-mb">' +
         '<div class="gpn-card-header">' +
-          '<h3 class="gpn-card-title">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-md') + '<span>Board 1 — Live 3D Badge &amp; Merit Board</span></h3>' +
+          '<h3 class="gpn-card-title">' + r2Ico(ICONS.badges, 'icon-toppers-leaderboard', 'gpn-r2-ico-md') + '<span>Board 1 — Offline Live 3D Badges &amp; Merit</span></h3>' +
           '<div class="gpn-flex">' +
             (isStaff ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnManualOverride">Teacher Override</button>' : '') +
             (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnRewardCoupons">Reward Discounts</button>' : '') +
@@ -1387,39 +1432,41 @@
 
     sweepBrokenImages(el);
 
-    let catalogList = DEFAULT_BADGE_CATALOG.slice();
+    /* Always start from authoritative 16-badge frontend master registry */
+    let catalogList = buildMasterCatalog([]);
     let catalogByKey = {};
     let podiumMap = { 1: ICONS.podium1, 2: ICONS.podium2, 3: ICONS.podium3 };
 
     function indexCatalog(list) {
       catalogByKey = {};
       (list || []).forEach((b) => {
-        const k = String(b.badge_key || b.key || b.id || '').trim();
-        if (k) catalogByKey[k] = b;
+        const mk = String(b.badge_key || '').trim();
+        const sk = String(b.server_badge_key || '').trim();
+        if (mk) {
+          catalogByKey[mk] = b;
+          catalogByKey[mk.toUpperCase()] = b;
+        }
+        if (sk) {
+          catalogByKey[sk] = b;
+          catalogByKey[sk.toUpperCase()] = b;
+          catalogByKey[sk.toLowerCase()] = b;
+        }
       });
     }
     indexCatalog(catalogList);
 
-    /* Hydrate live catalog from Patch 3J / 3P */
+    /* Hydrate live server counts & reward labels ONTO frontend master registry */
     GPN.api('offline.badges.catalog', {}).then((cRes) => {
       if (cRes && cRes.ok && cRes.data) {
         const rawCat = cRes.data.catalog || cRes.data.badges || [];
         if (Array.isArray(rawCat) && rawCat.length) {
-          catalogList = rawCat.map((item) => ({
-            badge_key: item.badge_key || item.key || item.id,
-            title: item.title || item.name || item.label || item.badge_key,
-            tier: String(item.tier || 'RARE').toUpperCase(),
-            icon_url: item.icon_url || item.iconUrl || item.icon || ICONS.facultyStar,
-            description: item.description || item.criteria || '',
-            reward_eligible: Boolean(item.reward_eligible || item.rewardEligible || String(item.tier || '').toUpperCase() === 'LEGENDARY'),
-            reward_label: item.reward_label || item.rewardLabel || ''
-          }));
+          catalogList = buildMasterCatalog(rawCat);
           indexCatalog(catalogList);
         }
         const pod = cRes.data.podium || cRes.data.podiumIcons || {};
-        if (pod[1] || pod.rank1) podiumMap[1] = pod[1] || pod.rank1;
-        if (pod[2] || pod.rank2) podiumMap[2] = pod[2] || pod.rank2;
-        if (pod[3] || pod.rank3) podiumMap[3] = pod[3] || pod.rank3;
+        if (pod[1] || pod.rank1) podiumMap[1] = r2Any(pod[1] || pod.rank1);
+        if (pod[2] || pod.rank2) podiumMap[2] = r2Any(pod[2] || pod.rank2);
+        if (pod[3] || pod.rank3) podiumMap[3] = r2Any(pod[3] || pod.rank3);
       }
     }).catch(() => {});
 
@@ -1429,16 +1476,22 @@
         const badgesRaw = x.badges || x.earned_badges || x.earnedBadges || x.Auto_Badges || [];
         const badges = (Array.isArray(badgesRaw) ? badgesRaw : []).map((b) => {
           if (typeof b === 'string') {
-            const cat = catalogByKey[b];
-            return cat || { badge_key: b, title: b, tier: 'RARE', icon_url: ICONS.facultyStar };
+            const mk = resolveMasterKey(b);
+            const cat = catalogByKey[mk] || catalogByKey[b];
+            return cat || { badge_key: mk || b, server_badge_key: b, title: b, shortTitle: b, tier: 'RARE', icon_url: ICONS.facultyStar };
           }
-          const k = b.badge_key || b.key || b.id || '';
-          const cat = catalogByKey[k] || {};
+          const mk = resolveMasterKey(b);
+          const cat = catalogByKey[mk] || {};
+          const enriched = typeof GPN.enrichEarnedBadge === 'function'
+            ? GPN.enrichEarnedBadge(Object.assign({}, b, { badge_key: mk || b.badge_key }))
+            : b;
           return {
-            badge_key: k || b.title,
-            title: b.title || b.name || b.label || cat.title || k,
-            tier: String(b.tier || cat.tier || 'RARE').toUpperCase(),
-            icon_url: b.icon_url || b.iconUrl || b.icon || cat.icon_url || ICONS.facultyStar,
+            badge_key: (enriched && enriched.badge_key) || mk || b.title,
+            server_badge_key: String(b.badge_key || b.key || cat.server_badge_key || MASTER_TO_LEGACY_KEY[mk] || mk),
+            title: (cat && cat.title) || (enriched && enriched.title) || b.title || mk,
+            shortTitle: (cat && cat.shortTitle) || (enriched && enriched.shortTitle) || (cat && cat.title) || b.title || mk,
+            tier: String((cat && cat.tier) || (enriched && enriched.tier) || 'RARE').toUpperCase(),
+            icon_url: (cat && cat.icon_url) || (enriched && enriched.iconUrl) || ICONS.facultyStar,
             reward_label: b.reward_label || b.rewardLabel || cat.reward_label || '',
             coupon_code: b.coupon_code || b.couponCode || ''
           };
@@ -1486,74 +1539,74 @@
       const top3 = rows.filter((x) => x.rank >= 1 && x.rank <= 3).slice(0, 3);
       const podiumHtml = top3.length
         ? '<div class="gpn-podium">' +
-            top3.map((x) =>
-              '<div class="gpn-podium-slot rank-' + esc(x.rank) + '">' +
-                imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-podium-ico') +
-                '<div class="gpn-podium-name">' + esc(x.name) + '</div>' +
-                '<div class="gpn-muted" style="font-size:0.74rem">' + esc(x.className) + '</div>' +
-                '<div class="gpn-podium-score">' + esc(x.avgPct) + '%</div>' +
-              '</div>'
-            ).join('') +
+          top3.map((x) =>
+            '<div class="gpn-podium-slot rank-' + esc(x.rank) + '">' +
+              imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-podium-ico') +
+              '<div class="gpn-podium-name">' + esc(x.name) + '</div>' +
+              '<div class="gpn-muted" style="font-size:0.74rem">' + esc(x.className) + '</div>' +
+              '<div class="gpn-podium-score">' + esc(x.avgPct) + '%</div>' +
+            '</div>'
+          ).join('') +
           '</div>'
         : '';
 
       wrap.innerHTML =
         podiumHtml +
         '<div class="gpn-strip-bar">' +
-          '<span>Pure-Mark Dense Tie Ranking (1, 1, 2, 3) &middot; Badges never distort mark ranks &middot; Tap any student row to Grant/Revoke override</span>' +
+          '<span>Offline Center Only &middot; Pure-Mark Dense Tie Ranking (1, 1, 2, 3) &middot; Tap any student row to Grant/Revoke override</span>' +
         '</div>' +
         '<div class="gpn-row-list">' +
-          rows.map((x, idx) => {
-            const isTop3 = x.rank >= 1 && x.rank <= 3;
-            const accent = x.rank === 1 ? 'is-gold' : 'is-cyan';
-            const rankHtml = isTop3
-              ? imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-r2-ico gpn-r2-ico-md')
-              : '<span class="gpn-badge gpn-badge-info">#' + esc(x.rank) + '</span>';
-            const badgeStrip = x.badges.length
-              ? '<div class="gpn-badge-strip">' +
-                  x.badges.map((b) =>
-                    '<span class="gpn-badge-chip ' + tierClass(b.tier) + '" title="' + esc(b.title + ' (' + b.tier + ')') + '">' +
-                      imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-badge-thumb') +
-                      '<span>' + esc(b.title) + '</span>' +
-                    '</span>'
-                  ).join('') +
-                '</div>'
-              : '';
-            const rewardStrip = x.rewards.length
-              ? '<div class="gpn-badge-strip">' +
-                  x.rewards.map((rw) =>
-                    '<span class="gpn-coupon-chip">' + esc(rw.reward_label || rw.label || 'Coupon Reward') + (rw.coupon_code ? ': ' + esc(rw.coupon_code) : '') + '</span>'
-                  ).join('') +
-                '</div>'
-              : '';
+        rows.map((x, idx) => {
+          const isTop3 = x.rank >= 1 && x.rank <= 3;
+          const accent = x.rank === 1 ? 'is-gold' : 'is-cyan';
+          const rankHtml = isTop3
+            ? imgWithFallback(podiumIconUrl(x.rank, podiumMap), 'podium-rank-' + x.rank, 'Rank ' + x.rank, 'gpn-r2-ico gpn-r2-ico-md')
+            : '<span class="gpn-badge gpn-badge-info">#' + esc(x.rank) + '</span>';
+          const badgeStrip = x.badges.length
+            ? '<div class="gpn-badge-strip">' +
+              x.badges.map((b) =>
+                '<span class="gpn-badge-chip ' + tierClass(b.tier) + '" title="' + esc(b.title + ' (' + b.tier + ')') + '">' +
+                  imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-badge-thumb') +
+                  '<span>' + esc(b.shortTitle || b.title) + '</span>' +
+                '</span>'
+              ).join('') +
+              '</div>'
+            : '';
+          const rewardStrip = x.rewards.length
+            ? '<div class="gpn-badge-strip">' +
+              x.rewards.map((rw) =>
+                '<span class="gpn-coupon-chip">' + esc(rw.reward_label || rw.label || 'Coupon Reward') + (rw.coupon_code ? ': ' + esc(rw.coupon_code) : '') + '</span>'
+              ).join('') +
+              '</div>'
+            : '';
 
-            return (
-              '<div class="gpn-row is-clickable ' + accent + '" data-lbidx="' + idx + '" role="button" tabindex="0">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-left">' +
-                    '<div style="flex-shrink:0;padding-top:2px">' + rankHtml + '</div>' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-head">' +
-                        '<span class="gpn-row-title">' + esc(x.name) + '</span>' +
-                        (x.studentId ? '<span class="gpn-row-id">' + esc(x.studentId) + '</span>' : '') +
-                      '</div>' +
-                      '<div class="gpn-row-meta">' +
-                        '<span>Rank ' + esc(x.rank) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>' + esc(x.className || '-') + (x.batchName ? ' (' + esc(x.batchName) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>' + esc(x.testsCount) + ' Test(s)</span>' +
-                      '</div>' +
-                      badgeStrip +
-                      rewardStrip +
+          return (
+            '<div class="gpn-row is-clickable ' + accent + '" data-lbidx="' + idx + '" role="button" tabindex="0">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-left">' +
+                  '<div style="flex-shrink:0;padding-top:2px">' + rankHtml + '</div>' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-head">' +
+                      '<span class="gpn-row-title">' + esc(x.name) + '</span>' +
+                      (x.studentId ? '<span class="gpn-row-id">' + esc(x.studentId) + '</span>' : '') +
                     '</div>' +
-                  '</div>' +
-                  '<div class="gpn-row-right">' +
-                    '<span class="gpn-row-metric">' + esc(x.avgPct) + '%</span>' +
-                    '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                    '<div class="gpn-row-meta">' +
+                      '<span>Rank ' + esc(x.rank) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                      '<span>' + esc(x.className || '-') + (x.batchName ? ' (' + esc(x.batchName) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                      '<span>' + esc(x.testsCount) + ' Test(s)</span>' +
+                    '</div>' +
+                    badgeStrip +
+                    rewardStrip +
                   '</div>' +
                 '</div>' +
-              '</div>'
-            );
-          }).join('') +
+                '<div class="gpn-row-right">' +
+                  '<span class="gpn-row-metric">' + esc(x.avgPct) + '%</span>' +
+                  '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
         '</div>';
 
       sweepBrokenImages(wrap);
@@ -1577,28 +1630,28 @@
 
       wrap.innerHTML =
         '<div class="gpn-row-list">' +
-          list.slice(0, 60).map((b) =>
-            '<div class="gpn-row is-clickable is-gold" data-eid="' + esc(b.Entry_ID) + '" role="button" tabindex="0">' +
-              '<div class="gpn-row-main">' +
-                '<div class="gpn-row-left">' +
-                  r2Ico(ICONS.facultyStar, 'badge-faculty-star', 'gpn-r2-ico-md gpn-r2-ico-gold') +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-title">' + esc(b.Title) + '</span>' +
-                      statusBadge(b.Type) +
-                    '</div>' +
-                    '<div class="gpn-row-meta">' +
-                      '<span>' + esc(b.Student_Name ? (b.Student_Name + ' (' + b.Student_ID + ')') : b.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>By ' + esc(b.Awarded_By || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>' + esc(b.Awarded_At || '-') + '</span>' +
-                    '</div>' +
-                    (b.Message ? '<div class="gpn-muted gpn-mt-sm" style="font-size:0.82rem">' + esc(b.Message) + '</div>' : '') +
+        list.slice(0, 60).map((b) =>
+          '<div class="gpn-row is-clickable is-gold" data-eid="' + esc(b.Entry_ID) + '" role="button" tabindex="0">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                r2Ico(ICONS.facultyStar, 'badge-faculty-star', 'gpn-r2-ico-md gpn-r2-ico-gold') +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-title">' + esc(b.Title) + '</span>' +
+                    statusBadge(b.Type) +
                   '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(b.Student_Name ? (b.Student_Name + ' (' + b.Student_ID + ')') : b.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>By ' + esc(b.Awarded_By || '-') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>' + esc(b.Awarded_At || '-') + '</span>' +
+                  '</div>' +
+                  (b.Message ? '<div class="gpn-muted gpn-mt-sm" style="font-size:0.82rem">' + esc(b.Message) + '</div>' : '') +
                 '</div>' +
-                '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
               '</div>' +
-            '</div>'
-          ).join('') +
+              '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+            '</div>' +
+          '</div>'
+        ).join('') +
         '</div>';
 
       sweepBrokenImages(wrap);
@@ -1664,12 +1717,12 @@
           '<div class="gpn-row-meta">Rank ' + esc(studentRow.rank) + ' &middot; ' + esc(studentRow.className) + ' &middot; Avg ' + esc(studentRow.avgPct) + '%</div>' +
           (studentRow.badges && studentRow.badges.length
             ? '<div class="gpn-badge-strip">' +
-                studentRow.badges.map((b) =>
-                  '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
-                    imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-badge-thumb') +
-                    '<span>' + esc(b.title) + '</span>' +
-                  '</span>'
-                ).join('') +
+              studentRow.badges.map((b) =>
+                '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
+                  imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-badge-thumb') +
+                  '<span>' + esc(b.shortTitle || b.title) + '</span>' +
+                '</span>'
+              ).join('') +
               '</div>'
             : '<div class="gpn-muted gpn-mt-sm" style="font-size:0.78rem">No badges earned yet.</div>') +
         '</div>' +
@@ -1678,7 +1731,7 @@
       const stuList = await loadActiveOfflineStudents();
       stuOptionsHtml = stuList.length
         ? '<div class="gpn-field"><label>Select Student *</label><select class="gpn-select" id="ovSid" required>' +
-            stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
+          stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
           '</select></div>'
         : '<div class="gpn-field"><label>Student ID *</label><input class="gpn-input" id="ovSid" placeholder="S0001" required></div>';
     }
@@ -1689,8 +1742,11 @@
       '<form id="frmOv">' +
         stuOptionsHtml +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Badge *</label><select class="gpn-select" id="ovBadgeKey" required>' +
-            catalogList.map((b) => '<option value="' + esc(b.badge_key) + '">[' + esc(b.tier) + '] ' + esc(b.title) + '</option>').join('') +
+          '<div class="gpn-field"><label>Offline Achievement Badge *</label><select class="gpn-select" id="ovBadgeKey" required>' +
+            catalogList.map((b) => {
+              const sendKey = b.server_badge_key || MASTER_TO_LEGACY_KEY[b.badge_key] || b.badge_key;
+              return '<option value="' + esc(sendKey) + '">[' + esc(b.tier) + '] ' + esc(b.title) + (b.animal ? ' (' + esc(b.animal) + ')' : '') + '</option>';
+            }).join('') +
           '</select></div>' +
           '<div class="gpn-field"><label>Override Action *</label><select class="gpn-select" id="ovAction" required>' +
             '<option value="GRANT">GRANT (Award Badge)</option>' +
@@ -1751,112 +1807,115 @@
     const existingList = (r.data && (r.data.rewards || r.data.items)) || [];
     const rwMap = {};
     existingList.forEach((x) => {
-      const k = x.badge_key || x.badgeKey;
-      if (k) rwMap[k] = x;
+      const rawK = String(x.badge_key || x.badgeKey || '').trim();
+      const mk = resolveMasterKey(rawK);
+      if (rawK) rwMap[rawK] = x;
+      if (mk) rwMap[mk] = x;
     });
 
+    /* Merge server eligibleBadges ONTO master Legendary definitions so gaming titles/totems always display */
+    const masterLegendary = catalogList.filter((b) => b.reward_eligible || b.tier === 'LEGENDARY');
     const eligibleRaw = (r.data && (r.data.eligibleBadges || r.data.eligible_badges)) || [];
-    const eligible = eligibleRaw.length
-      ? eligibleRaw.map((b) => ({
-          badge_key: b.badge_key || b.key,
-          title: b.title || b.name || b.badge_key,
-          tier: String(b.tier || 'LEGENDARY').toUpperCase(),
-          icon_url: b.icon_url || b.iconUrl || ICONS.facultyStar,
-          description: b.description || ''
-        }))
-      : catalogList.filter((b) => b.reward_eligible || b.tier === 'LEGENDARY');
+    const eligible = masterLegendary.map((mb) => {
+      const srvMatch = eligibleRaw.find((eb) => resolveMasterKey(eb) === mb.badge_key);
+      const sendKey = (srvMatch && (srvMatch.badge_key || srvMatch.key)) || mb.server_badge_key || MASTER_TO_LEGACY_KEY[mb.badge_key] || mb.badge_key;
+      return Object.assign({}, mb, {
+        server_badge_key: sendKey,
+        icon_url: mb.iconUrl || r2Badge(mb.filename)
+      });
+    });
 
     body.innerHTML =
       '<div class="gpn-alert">' +
-        'Configure real <strong>%</strong> or <strong>Flat &#8377;</strong> discounts for Super-Rare Legendary badges. ' +
+        'Configure real <strong>%</strong> or <strong>Flat &#8377;</strong> discounts for Super-Rare Legendary Offline badges. ' +
         'Saving an <strong>ESTORE_COUPON</strong> or <strong>FEE_DISCOUNT</strong> automatically syncs the live redeemable code into ' +
         '<code>coupons</code> (GPN E-Store) or <code>fee_promo_codes</code> (GPN Center Fees). Public leaderboards show only the teaser label — codes remain strictly private to winners.' +
       '</div>' +
       '<div class="gpn-row-list">' +
-        eligible.map((b) => {
-          const cur = rwMap[b.badge_key] || {};
-          const enabled = Boolean(cur.reward_enabled ?? cur.rewardEnabled);
-          const rType = String(cur.reward_type || cur.rewardType || 'ESTORE_COUPON').toUpperCase();
-          const dType = String(cur.discount_type || cur.discountType || 'PERCENT').toUpperCase() === 'FLAT' ? 'FLAT' : 'PERCENT';
-          const dVal = Number(cur.discount_value ?? cur.discountValue ?? 0);
-          const maxCap = Number(cur.max_discount_cap ?? cur.maxDiscountCap ?? 0);
-          const maxCyc = Number(cur.max_cycles ?? cur.maxCycles ?? 1);
-          const code = cur.coupon_code || cur.couponCode || '';
-          const lbl = cur.reward_label || cur.rewardLabel || '';
-          const syncedLive = Boolean(cur.synced_live ?? cur.syncedLive);
-          const isCustom = rType === 'CUSTOM_REWARD';
-          const isFee = rType === 'FEE_DISCOUNT';
+      eligible.map((b) => {
+        const cur = rwMap[b.server_badge_key] || rwMap[b.badge_key] || {};
+        const enabled = Boolean(cur.reward_enabled ?? cur.rewardEnabled);
+        const rType = String(cur.reward_type || cur.rewardType || 'ESTORE_COUPON').toUpperCase();
+        const dType = String(cur.discount_type || cur.discountType || 'PERCENT').toUpperCase() === 'FLAT' ? 'FLAT' : 'PERCENT';
+        const dVal = Number(cur.discount_value ?? cur.discountValue ?? 0);
+        const maxCap = Number(cur.max_discount_cap ?? cur.maxDiscountCap ?? 0);
+        const maxCyc = Number(cur.max_cycles ?? cur.maxCycles ?? 1);
+        const code = cur.coupon_code || cur.couponCode || '';
+        const lbl = cur.reward_label || cur.rewardLabel || '';
+        const syncedLive = Boolean(cur.synced_live ?? cur.syncedLive);
+        const isCustom = rType === 'CUSTOM_REWARD';
+        const isFee = rType === 'FEE_DISCOUNT';
 
-          const syncBadge = syncedLive
-            ? '<span class="gpn-badge gpn-badge-ok">' + (isFee ? 'Synced to Fee Promos' : 'Synced to E-Store') + '</span>'
-            : (enabled ? '<span class="gpn-badge gpn-badge-warn">Save to Sync Code</span>' : '');
+        const syncBadge = syncedLive
+          ? '<span class="gpn-badge gpn-badge-ok">' + (isFee ? 'Synced to Fee Promos' : 'Synced to E-Store') + '</span>'
+          : (enabled ? '<span class="gpn-badge gpn-badge-warn">Save to Sync Code</span>' : '');
 
-          return (
-            '<div class="gpn-row is-gold" data-rwkey="' + esc(b.badge_key) + '">' +
-              '<div class="gpn-row-main">' +
-                '<div class="gpn-row-left">' +
-                  imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-gold') +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-title">' + esc(b.title) + '</span>' +
-                      '<span class="gpn-badge gpn-badge-gold">' + esc(b.tier) + '</span>' +
-                      '<span class="rwSyncSlot">' + syncBadge + '</span>' +
-                    '</div>' +
-                    '<div class="gpn-muted" style="font-size:0.78rem">' + esc(b.description || b.badge_key) + '</div>' +
+        return (
+          '<div class="gpn-row is-gold" data-rwkey="' + esc(b.server_badge_key) + '">' +
+            '<div class="gpn-row-main">' +
+              '<div class="gpn-row-left">' +
+                imgWithFallback(b.icon_url, b.filename || b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-gold') +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-title">' + esc(b.title) + '</span>' +
+                    '<span class="gpn-badge gpn-badge-gold">' + esc(b.tier) + ' · Royal Gold</span>' +
+                    '<span class="rwSyncSlot">' + syncBadge + '</span>' +
                   '</div>' +
+                  '<div class="gpn-muted" style="font-size:0.78rem">' + (b.animal ? 'Totem: ' + esc(b.animal) + ' · ' : '') + (b.tagline ? '&ldquo;' + esc(b.tagline) + '&rdquo; · ' : '') + esc(b.meaning || b.description || b.badge_key) + '</div>' +
                 '</div>' +
-                '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap">' +
-                  '<input type="checkbox" class="rwEn"' + (enabled ? ' checked' : '') + '> Active' +
-                '</label>' +
               '</div>' +
+              '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap">' +
+                '<input type="checkbox" class="rwEn"' + (enabled ? ' checked' : '') + '> Active' +
+              '</label>' +
+            '</div>' +
 
-              '<div class="gpn-form-row gpn-mt-sm">' +
-                '<div class="gpn-field">' +
-                  '<label>Reward Channel</label>' +
-                  '<select class="gpn-select rwType" style="min-height:38px;padding:6px 9px">' +
-                    '<option value="ESTORE_COUPON"' + (rType === 'ESTORE_COUPON' ? ' selected' : '') + '>GPN E-Store Coupon</option>' +
-                    '<option value="FEE_DISCOUNT"' + (rType === 'FEE_DISCOUNT' ? ' selected' : '') + '>GPN Center Fee Discount</option>' +
-                    '<option value="CUSTOM_REWARD"' + (rType === 'CUSTOM_REWARD' ? ' selected' : '') + '>Custom Recognition (No Code)</option>' +
-                  '</select>' +
-                '</div>' +
-                '<div class="gpn-field rwCodeWrap' + (isCustom ? ' gpn-hidden' : '') + '">' +
-                  '<label>Coupon / Promo Code *</label>' +
-                  '<input class="gpn-input rwCode" value="' + esc(code) + '" placeholder="e.g. GPNLEGEND15" style="min-height:38px;padding:6px 9px;text-transform:uppercase">' +
-                '</div>' +
+            '<div class="gpn-form-row gpn-mt-sm">' +
+              '<div class="gpn-field">' +
+                '<label>Reward Channel</label>' +
+                '<select class="gpn-select rwType" style="min-height:38px;padding:6px 9px">' +
+                  '<option value="ESTORE_COUPON"' + (rType === 'ESTORE_COUPON' ? ' selected' : '') + '>GPN E-Store Coupon</option>' +
+                  '<option value="FEE_DISCOUNT"' + (rType === 'FEE_DISCOUNT' ? ' selected' : '') + '>GPN Center Fee Discount</option>' +
+                  '<option value="CUSTOM_REWARD"' + (rType === 'CUSTOM_REWARD' ? ' selected' : '') + '>Custom Recognition (No Code)</option>' +
+                '</select>' +
               '</div>' +
+              '<div class="gpn-field rwCodeWrap' + (isCustom ? ' gpn-hidden' : '') + '">' +
+                '<label>Coupon / Promo Code *</label>' +
+                '<input class="gpn-input rwCode" value="' + esc(code) + '" placeholder="e.g. GPNLEGEND15" style="min-height:38px;padding:6px 9px;text-transform:uppercase">' +
+              '</div>' +
+            '</div>' +
 
-              '<div class="gpn-form-row gpn-mt-sm rwDiscFields' + (isCustom ? ' gpn-hidden' : '') + '">' +
-                '<div class="gpn-field">' +
-                  '<label>Discount Type</label>' +
-                  '<select class="gpn-select rwDiscType" style="min-height:38px;padding:6px 9px">' +
-                    '<option value="PERCENT"' + (dType === 'PERCENT' ? ' selected' : '') + '>Percentage (% Off)</option>' +
-                    '<option value="FLAT"' + (dType === 'FLAT' ? ' selected' : '') + '>Flat Amount (&#8377; Off)</option>' +
-                  '</select>' +
-                '</div>' +
-                '<div class="gpn-field">' +
-                  '<label class="rwDiscValLbl">' + (dType === 'FLAT' ? 'Discount Amount (&#8377;) *' : 'Discount Percentage (%) *') + '</label>' +
-                  '<input class="gpn-input rwDiscVal" type="number" min="0" step="1" value="' + esc(dVal || '') + '" placeholder="' + (dType === 'FLAT' ? 'e.g. 250' : 'e.g. 15') + '" style="min-height:38px;padding:6px 9px">' +
-                '</div>' +
-                '<div class="gpn-field">' +
-                  '<label>Max Discount Cap (&#8377;, 0 = No Cap)</label>' +
-                  '<input class="gpn-input rwMaxCap" type="number" min="0" step="1" value="' + esc(maxCap || 0) + '" placeholder="e.g. 500" style="min-height:38px;padding:6px 9px">' +
-                '</div>' +
-                '<div class="gpn-field rwCyclesWrap' + (isFee ? '' : ' gpn-hidden') + '">' +
-                  '<label>Applicable Fee Cycles (1-12)</label>' +
-                  '<input class="gpn-input rwMaxCycles" type="number" min="1" max="12" step="1" value="' + esc(maxCyc || 1) + '" style="min-height:38px;padding:6px 9px">' +
-                '</div>' +
+            '<div class="gpn-form-row gpn-mt-sm rwDiscFields' + (isCustom ? ' gpn-hidden' : '') + '">' +
+              '<div class="gpn-field">' +
+                '<label>Discount Type</label>' +
+                '<select class="gpn-select rwDiscType" style="min-height:38px;padding:6px 9px">' +
+                  '<option value="PERCENT"' + (dType === 'PERCENT' ? ' selected' : '') + '>Percentage (% Off)</option>' +
+                  '<option value="FLAT"' + (dType === 'FLAT' ? ' selected' : '') + '>Flat Amount (&#8377; Off)</option>' +
+                '</select>' +
               '</div>' +
+              '<div class="gpn-field">' +
+                '<label class="rwDiscValLbl">' + (dType === 'FLAT' ? 'Discount Amount (&#8377;) *' : 'Discount Percentage (%) *') + '</label>' +
+                '<input class="gpn-input rwDiscVal" type="number" min="0" step="1" value="' + esc(dVal || '') + '" placeholder="' + (dType === 'FLAT' ? 'e.g. 250' : 'e.g. 15') + '" style="min-height:38px;padding:6px 9px">' +
+              '</div>' +
+              '<div class="gpn-field">' +
+                '<label>Max Discount Cap (&#8377;, 0 = No Cap)</label>' +
+                '<input class="gpn-input rwMaxCap" type="number" min="0" step="1" value="' + esc(maxCap || 0) + '" placeholder="e.g. 500" style="min-height:38px;padding:6px 9px">' +
+              '</div>' +
+              '<div class="gpn-field rwCyclesWrap' + (isFee ? '' : ' gpn-hidden') + '">' +
+                '<label>Applicable Fee Cycles (1-12)</label>' +
+                '<input class="gpn-input rwMaxCycles" type="number" min="1" max="12" step="1" value="' + esc(maxCyc || 1) + '" style="min-height:38px;padding:6px 9px">' +
+              '</div>' +
+            '</div>' +
 
-              '<div class="gpn-flex gpn-mt-sm" style="align-items:end">' +
-                '<div class="gpn-field" style="flex:1 1 200px">' +
-                  '<label>Public Teaser Label (Auto-generated if left blank)</label>' +
-                  '<input class="gpn-input rwLbl" value="' + esc(lbl) + '" placeholder="e.g. Unlocks 15% Off GPN E-Store Coupon" style="min-height:38px;padding:6px 9px">' +
-                '</div>' +
-                '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnSaveRw">Save &amp; Sync</button>' +
+            '<div class="gpn-flex gpn-mt-sm" style="align-items:end">' +
+              '<div class="gpn-field" style="flex:1 1 200px">' +
+                '<label>Public Teaser Label (Auto-generated if left blank)</label>' +
+                '<input class="gpn-input rwLbl" value="' + esc(lbl) + '" placeholder="e.g. Unlocks 15% Off GPN E-Store Coupon" style="min-height:38px;padding:6px 9px">' +
               '</div>' +
-            '</div>'
-          );
-        }).join('') +
+              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm btnSaveRw">Save &amp; Sync</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') +
       '</div>';
 
     sweepBrokenImages(body);
@@ -1965,7 +2024,7 @@
       const stuList = await loadActiveOfflineStudents();
       stuHtml = stuList.length
         ? '<div class="gpn-field"><label>Student *</label><select class="gpn-select" id="bgSid" required>' +
-            stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
+          stuList.map((s) => '<option value="' + esc(s.Student_ID) + '">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</option>').join('') +
           '</select></div>'
         : '<div class="gpn-field"><label>Student ID *</label><input class="gpn-input" id="bgSid" placeholder="S0001" required></div>';
     } else {
@@ -1976,15 +2035,15 @@
     if (!body) return;
     body.innerHTML =
       '<form id="frmBdg">' +
-        stuHtml +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Type</label><select class="gpn-select" id="bgType">' +
-            ['BADGE', 'REMARK', 'REWARD'].map((tp) => '<option value="' + tp + '"' + ((b.Type || 'BADGE') === tp ? ' selected' : '') + '>' + tp + '</option>').join('') +
-          '</select></div>' +
-          '<div class="gpn-field"><label>Title *</label><input class="gpn-input" id="bgTitle" value="' + esc(b.Title || '') + '" placeholder="Star Performer" required></div>' +
-        '</div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Message</label><textarea class="gpn-textarea" id="bgMsg" rows="3">' + esc(b.Message || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveBdg">Save</button>' +
+      stuHtml +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Type</label><select class="gpn-select" id="bgType">' +
+      ['BADGE', 'REMARK', 'REWARD'].map((tp) => '<option value="' + tp + '"' + ((b.Type || 'BADGE') === tp ? ' selected' : '') + '>' + tp + '</option>').join('') +
+      '</select></div>' +
+      '<div class="gpn-field"><label>Title *</label><input class="gpn-input" id="bgTitle" value="' + esc(b.Title || '') + '" placeholder="Star Performer" required></div>' +
+      '</div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Message</label><textarea class="gpn-textarea" id="bgMsg" rows="3">' + esc(b.Message || '') + '</textarea></div>' +
+      '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveBdg">Save</button>' +
       '</form>';
 
     document.getElementById('frmBdg').addEventListener('submit', async (e) => {
@@ -2028,42 +2087,42 @@
         '</div>' +
         (list.length
           ? '<div class="gpn-row-list">' +
-              list.map((f) => {
-                const cleanKey = cleanR2Client(f.R2_Path);
-                const viewUrl = f.View_URL || ('https://files.guidedpathnoida.in/' + cleanKey);
-                const dlUrl = f.Download_URL || ('https://download.guidedpathnoida.in/' + cleanKey);
-                const isAct = String(f.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
-                return (
-                  '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" data-fid="' + esc(f.File_ID) + '" role="button" tabindex="0">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(f.File_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(f.Title) + '</span>' +
-                          statusBadge(f.Status) +
-                        '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          '<span>' + esc(f.Class || 'All Classes') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(f.Subject || 'General') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(f.Category || 'NOTES') + '</span>' +
-                        '</div>' +
-                        '<div class="gpn-muted gpn-mt-sm" style="font-size:0.76rem;word-break:break-all"><code>' + esc(cleanKey) + '</code></div>' +
+            list.map((f) => {
+              const cleanKey = cleanR2Client(f.R2_Path);
+              const viewUrl = f.View_URL || ('https://files.guidedpathnoida.in/' + cleanKey);
+              const dlUrl = f.Download_URL || ('https://download.guidedpathnoida.in/' + cleanKey);
+              const isAct = String(f.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+              return (
+                '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" data-fid="' + esc(f.File_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(f.File_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(f.Title) + '</span>' +
+                        statusBadge(f.Status) +
                       '</div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                      '<div class="gpn-row-meta">' +
+                        '<span>' + esc(f.Class || 'All Classes') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(f.Subject || 'General') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        '<span>' + esc(f.Category || 'NOTES') + '</span>' +
+                      '</div>' +
+                      '<div class="gpn-muted gpn-mt-sm" style="font-size:0.76rem;word-break:break-all"><code>' + esc(cleanKey) + '</code></div>' +
                     '</div>' +
-                    '<div class="gpn-row-foot">' +
-                      '<div class="gpn-flex" style="gap:6px">' +
-                        '<span class="gpn-badge gpn-badge-info">' + esc(f.View_Students || 0) + ' Viewed</span>' +
-                        '<span class="gpn-badge gpn-badge-gold">' + esc(f.Download_Students || 0) + ' Downloaded</span>' +
-                      '</div>' +
-                      '<div class="gpn-row-links">' +
-                        '<a class="sfDirectLink" href="' + esc(viewUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-cyan-bright)">View (files.)</a>' +
-                        '<a class="sfDirectLink" href="' + esc(dlUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-amber-bright)">Download</a>' +
-                      '</div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                  '<div class="gpn-row-foot">' +
+                    '<div class="gpn-flex" style="gap:6px">' +
+                      '<span class="gpn-badge gpn-badge-info">' + esc(f.View_Students || 0) + ' Viewed</span>' +
+                      '<span class="gpn-badge gpn-badge-gold">' + esc(f.Download_Students || 0) + ' Downloaded</span>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+                    '<div class="gpn-row-links">' +
+                      '<a class="sfDirectLink" href="' + esc(viewUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-cyan-bright)">View (files.)</a>' +
+                      '<a class="sfDirectLink" href="' + esc(dlUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gpn-amber-bright)">Download</a>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No public study files added yet.')) +
       '</div>';
@@ -2144,30 +2203,30 @@
       '<h4 style="margin:12px 0 7px;color:var(--gpn-cyan-bright)">Engaged Students (' + activity.length + ')</h4>' +
       (activity.length
         ? '<div class="gpn-row-list gpn-mb">' +
-            activity.map((a) =>
-              '<div class="gpn-row is-ok">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-row-id">' + esc(a.Student_ID) + '</span>' +
-                      '<span class="gpn-row-title">' + esc(a.Student_Name) + '</span>' +
-                    '</div>' +
-                    '<div class="gpn-row-meta">' +
-                      '<span>' + esc(a.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>Viewed: ' + esc(a.View_Count) + (a.Viewed_At ? ' (' + esc(a.Viewed_At) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                      '<span>Downloaded: ' + esc(a.Download_Count) + (a.Downloaded_At ? ' (' + esc(a.Downloaded_At) + ')' : '') + '</span>' +
-                    '</div>' +
+          activity.map((a) =>
+            '<div class="gpn-row is-ok">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-row-id">' + esc(a.Student_ID) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(a.Student_Name) + '</span>' +
+                  '</div>' +
+                  '<div class="gpn-row-meta">' +
+                    '<span>' + esc(a.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Viewed: ' + esc(a.View_Count) + (a.Viewed_At ? ' (' + esc(a.Viewed_At) + ')' : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                    '<span>Downloaded: ' + esc(a.Download_Count) + (a.Downloaded_At ? ' (' + esc(a.Downloaded_At) + ')' : '') + '</span>' +
                   '</div>' +
                 '</div>' +
-              '</div>'
-            ).join('') +
+              '</div>' +
+            '</div>'
+          ).join('') +
           '</div>'
         : empty('No student has opened or downloaded this file yet.')) +
 
       '<h4 style="margin:12px 0 7px;color:var(--gpn-amber-bright)">Not Yet Opened (' + notOpened.length + ')</h4>' +
       (notOpened.length
         ? '<div class="gpn-flex" style="gap:6px">' +
-            notOpened.map((s) => '<span class="gpn-badge gpn-badge-info">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</span>').join('') +
+          notOpened.map((s) => '<span class="gpn-badge gpn-badge-info">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ' &middot; ' + esc(s.Class) + ')</span>').join('') +
           '</div>'
         : '<div class="gpn-alert gpn-alert-ok">Every eligible student has accessed this file.</div>');
   }
@@ -2179,24 +2238,24 @@
     openModal(
       isEdit ? 'Edit Study File — ' + f.File_ID : 'Add Public Study File (R2)',
       '<form id="frmSf">' +
-        '<div class="gpn-field"><label>File Title *</label><input class="gpn-input" id="sfTitle" value="' + esc(f.Title || '') + '" required></div>' +
-        '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Class</label><select class="gpn-select" id="sfCls">' + classOptionsHtml(f.Class || '', { placeholder: 'All Classes' }) + '</select></div>' +
-          '<div class="gpn-field"><label>Category</label><select class="gpn-select" id="sfCat">' +
-            ['NOTES', 'WORKSHEET', 'PYQ', 'FORMULA', 'SYLLABUS', 'OTHER'].map((c) => '<option value="' + c + '"' + ((f.Category || 'NOTES') === c ? ' selected' : '') + '>' + c + '</option>').join('') +
-          '</select></div>' +
-        '</div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Subject</label><input class="gpn-input" id="sfSub" value="' + esc(f.Subject || '') + '" placeholder="Mathematics"></div>' +
-        '<div class="gpn-field gpn-mt-sm">' +
-          '<label>Relative R2 Path * (full URL or bare domain auto-stripped)</label>' +
-          '<input class="gpn-input" id="sfPath" value="' + esc(initialClean) + '" placeholder="class-10/maths/ch1-notes.pdf" required>' +
-        '</div>' +
-        '<div id="sfDualPreview" class="gpn-act-summary gpn-mt-sm" style="margin-bottom:0;font-size:0.78rem"></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Description</label><textarea class="gpn-textarea" id="sfDesc" rows="2">' + esc(f.Description || '') + '</textarea></div>' +
-        (isEdit
-          ? '<div class="gpn-field gpn-mt-sm"><label>Status</label><select class="gpn-select" id="sfSt"><option value="ACTIVE"' + (f.Status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (f.Status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></div>'
-          : '') +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveSf">Save Study File</button>' +
+      '<div class="gpn-field"><label>File Title *</label><input class="gpn-input" id="sfTitle" value="' + esc(f.Title || '') + '" required></div>' +
+      '<div class="gpn-form-row gpn-mt-sm">' +
+      '<div class="gpn-field"><label>Class</label><select class="gpn-select" id="sfCls">' + classOptionsHtml(f.Class || '', { placeholder: 'All Classes' }) + '</select></div>' +
+      '<div class="gpn-field"><label>Category</label><select class="gpn-select" id="sfCat">' +
+      ['NOTES', 'WORKSHEET', 'PYQ', 'FORMULA', 'SYLLABUS', 'OTHER'].map((c) => '<option value="' + c + '"' + ((f.Category || 'NOTES') === c ? ' selected' : '') + '>' + c + '</option>').join('') +
+      '</select></div>' +
+      '</div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Subject</label><input class="gpn-input" id="sfSub" value="' + esc(f.Subject || '') + '" placeholder="Mathematics"></div>' +
+      '<div class="gpn-field gpn-mt-sm">' +
+        '<label>Relative R2 Path * (full URL or bare domain auto-stripped)</label>' +
+        '<input class="gpn-input" id="sfPath" value="' + esc(initialClean) + '" placeholder="class-10/maths/ch1-notes.pdf" required>' +
+      '</div>' +
+      '<div id="sfDualPreview" class="gpn-act-summary gpn-mt-sm" style="margin-bottom:0;font-size:0.78rem"></div>' +
+      '<div class="gpn-field gpn-mt-sm"><label>Description</label><textarea class="gpn-textarea" id="sfDesc" rows="2">' + esc(f.Description || '') + '</textarea></div>' +
+      (isEdit
+        ? '<div class="gpn-field gpn-mt-sm"><label>Status</label><select class="gpn-select" id="sfSt"><option value="ACTIVE"' + (f.Status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (f.Status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></div>'
+        : '') +
+      '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveSf">Save Study File</button>' +
       '</form>',
       { size: 'md' }
     );
@@ -2297,33 +2356,33 @@
         '<p class="gpn-muted" style="margin-top:0;font-size:0.8rem">Manage events directly inside Google Calendar — strictly current-day IST classes appear live here and on <code>schedule.html</code> with 1-tap student calendar subscription.</p>' +
         (liveCards.length
           ? '<div class="gpn-grid gpn-grid-2">' +
-              liveCards.map((card) => {
-                const accent = card.Embed_Color || '#38BDF8';
-                return (
-                  '<div class="gpn-card" style="padding:13px;margin:0;border-top:3px solid ' + esc(accent) + '">' +
-                    '<div class="gpn-between" style="align-items:center;margin-bottom:10px">' +
-                      '<div style="min-width:0">' +
-                        '<div style="font-weight:800;font-size:0.98rem;color:#FFFFFF">' + esc(card.Title) + '</div>' +
-                        '<div class="gpn-muted" style="font-size:0.76rem">' + esc(card.Subtitle || "Today's schedule — live from calendar") + '</div>' +
-                      '</div>' +
-                      '<span class="gpn-live-dot" style="--dot-clr:' + esc(accent) + '"></span>' +
+            liveCards.map((card) => {
+              const accent = card.Embed_Color || '#38BDF8';
+              return (
+                '<div class="gpn-card" style="padding:13px;margin:0;border-top:3px solid ' + esc(accent) + '">' +
+                  '<div class="gpn-between" style="align-items:center;margin-bottom:10px">' +
+                    '<div style="min-width:0">' +
+                      '<div style="font-weight:800;font-size:0.98rem;color:#FFFFFF">' + esc(card.Title) + '</div>' +
+                      '<div class="gpn-muted" style="font-size:0.76rem">' + esc(card.Subtitle || "Today's schedule — live from calendar") + '</div>' +
                     '</div>' +
-                    (card.error
-                      ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.8rem;margin:0">' + esc(card.error) + '</div>'
-                      : (card.events && card.events.length
-                          ? '<div class="gpn-row-list">' +
-                              card.events.map((ev) =>
-                                '<div class="gpn-cal-slot" style="--slot-clr:' + esc(accent) + '">' +
-                                  '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
-                                  '<div class="gpn-cal-slot-time">' + esc(ev.timeLabel) + '</div>' +
-                                  (ev.location ? '<div class="gpn-muted" style="font-size:0.76rem;margin-top:2px">' + esc(ev.location) + '</div>' : '') +
-                                '</div>'
-                              ).join('') +
+                    '<span class="gpn-live-dot" style="--dot-clr:' + esc(accent) + '"></span>' +
+                  '</div>' +
+                  (card.error
+                    ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.8rem;margin:0">' + esc(card.error) + '</div>'
+                    : (card.events && card.events.length
+                        ? '<div class="gpn-row-list">' +
+                          card.events.map((ev) =>
+                            '<div class="gpn-cal-slot" style="--slot-clr:' + esc(accent) + '">' +
+                              '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
+                              '<div class="gpn-cal-slot-time">' + esc(ev.timeLabel) + '</div>' +
+                              (ev.location ? '<div class="gpn-muted" style="font-size:0.76rem;margin-top:2px">' + esc(ev.location) + '</div>' : '') +
                             '</div>'
-                          : '<div class="gpn-center gpn-muted" style="padding:16px 8px;border-radius:4px;background:rgba(255,255,255,0.03)">No classes scheduled today</div>')) +
-                  '</div>'
-                );
-              }).join('') +
+                          ).join('') +
+                          '</div>'
+                        : '<div class="gpn-center gpn-muted" style="padding:16px 8px;border-radius:4px;background:rgba(255,255,255,0.03)">No classes scheduled today</div>')) +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No Google Calendars connected yet. Tap "+ Connect Calendar" to add faculty calendars.')) +
       '</div>' +
@@ -2335,30 +2394,30 @@
         '<div class="gpn-strip-bar"><span>Tap any faculty calendar row to Edit, Copy 1-Tap Subscribe Link, or Disconnect</span></div>' +
         (cals.length
           ? '<div class="gpn-row-list">' +
-              cals.map((c) => {
-                const isAct = String(c.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
-                const clr = c.Embed_Color || '#38BDF8';
-                return (
-                  '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" style="border-left-color:' + esc(clr) + '" data-cid="' + esc(c.Calendar_ID) + '" role="button" tabindex="0">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(c.Calendar_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(c.Title) + '</span>' +
-                          statusBadge(c.Status) +
-                        '</div>' +
-                        (c.Subtitle ? '<div class="gpn-row-sub">' + esc(c.Subtitle) + '</div>' : '') +
-                        '<div class="gpn-row-meta">' +
-                          '<span>Order: ' + esc(c.Display_Order || 10) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          (c.Teacher_Name ? '<span>' + esc(c.Teacher_Name) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
-                          '<span style="word-break:break-all">' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '-') + '</span>' +
-                        '</div>' +
+            cals.map((c) => {
+              const isAct = String(c.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+              const clr = c.Embed_Color || '#38BDF8';
+              return (
+                '<div class="gpn-row is-clickable ' + (isAct ? 'is-cyan' : 'is-muted') + '" style="border-left-color:' + esc(clr) + '" data-cid="' + esc(c.Calendar_ID) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-id">' + esc(c.Calendar_ID) + '</span>' +
+                        '<span class="gpn-row-title">' + esc(c.Title) + '</span>' +
+                        statusBadge(c.Status) +
                       '</div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                      (c.Subtitle ? '<div class="gpn-row-sub">' + esc(c.Subtitle) + '</div>' : '') +
+                      '<div class="gpn-row-meta">' +
+                        '<span>Order: ' + esc(c.Display_Order || 10) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                        (c.Teacher_Name ? '<span>' + esc(c.Teacher_Name) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                        '<span style="word-break:break-all">' + esc(c.Calendar_Email_Or_ID || c.ICS_URL || '-') + '</span>' +
+                      '</div>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>'
           : empty('No connected calendars yet.')) +
       '</div>';
@@ -2468,7 +2527,7 @@
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label for="clTid">Linked Faculty (Optional)</label><select class="gpn-select" id="clTid"><option value="">-- Optional --</option>' +
-            admins.map((a) => '<option value="' + esc(a.Admin_ID) + '"' + (c.Teacher_ID === a.Admin_ID ? ' selected' : '') + '>' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</option>').join('') +
+          admins.map((a) => '<option value="' + esc(a.Admin_ID) + '"' + (c.Teacher_ID === a.Admin_ID ? ' selected' : '') + '>' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</option>').join('') +
           '</select></div>' +
           '<div class="gpn-field"><label for="clClr">Accent Color</label><input class="gpn-input" type="color" id="clClr" value="' + esc(c.Embed_Color || '#0891B2') + '" style="height:44px;padding:4px"></div>' +
         '</div>' +

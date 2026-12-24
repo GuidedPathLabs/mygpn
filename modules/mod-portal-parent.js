@@ -1,15 +1,18 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.15 — Step F Parent Portal)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19 — 16 Gaming Badges,
+ * Central R2_ICON_VER & Institute Logo Print Separation)
  * File: gpn-hub/modules/mod-portal-parent.js
  * Module: portal-parent
  * Parent Executive Portal:
  * - Named 3D Multi-Child Switcher Tabs (persisted in GPN.auth.setActiveChildId)
  * - 1-Tap "Add to My Google Calendar" (?cid=) & Apple/Outlook (.ics) + Live Slots
- * - Live 3D Child Badges & Claimable Reward Coupons (offline.badges.liveBoard)
+ * - Live 16 GPN Gaming Achievement Badges (Offline-Only) + Tap-to-View Details
+ *   & Claimable Child Reward Coupons via GPN.enrichEarnedBadge() / core-registry.js
  * - Step B App-Only N-Cycle Fee Discount Code Picker + Live Validator on Pay Fee
  * - Save-for-Parent E-Store Cart Pay-on-Behalf (Razorpay + Child Exam Wallet)
  * - Bilingual Encouraging Note Presets (EN/HI) with Live Seen Tracking
- * - Pure-White A4 Welcome Kit PDF (EN / HI / Both) & Promo-Aware Official Receipt PDF
+ * - Pure-White A4 Welcome Kit PDF (EN / HI / Both), Report Card & Receipt PDF
+ *   using GPN.URLS.INSTITUTE_LOGO (gpn-logo1.jpg) per Branding Separation Rule
  * - Prominent Glossy #0A192F R2 Icon Tiles (24px–54px) & In-Memory SWR Cache (90s TTL)
  * - Sections: home | fees-cart | toppers | hubs | vault
  * ============================================================================ */
@@ -20,33 +23,98 @@
   const {
     esc, formatINR, todayISTStr, statusBadge, toast, openModal, closeModal,
     helpIcon, contextualPolicyLinks, renderSvgTrendChart, printPureWhitePdf,
-    sweepBrokenImages, empty, skeletonCards, skeletonRows
+    imgWithFallback, sweepBrokenImages, empty, skeletonCards, skeletonRows
   } = GPN.ui;
 
-  const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
-  const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
+  const r2Ico = (fn) => (typeof GPN.r2IconUrl === 'function' ? GPN.r2IconUrl(fn) : ('https://assets.guidedpathnoida.in/gpn/gpn-big-merge/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.5.19')));
+  const r2Bdg = (fn) => (typeof GPN.r2BadgeUrl === 'function' ? GPN.r2BadgeUrl(fn) : ('https://assets.guidedpathnoida.in/gpn/app-badges/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.5.19')));
+  const r2Any = (u) => (typeof GPN.r2Url === 'function' ? GPN.r2Url(u) : String(u || ''));
 
   const ICO = {
-    student: R2_BASE + 'student-portal.png',
-    parent: R2_BASE + 'parent-portal.png',
-    batches: R2_BASE + 'icon-batches.png',
-    attendance: R2_BASE + 'icon-attendance.png',
-    tests: R2_BASE + 'icon-monthly-tests.png',
-    files: R2_BASE + 'icon-study-files.png',
-    cal: R2_BASE + 'icon-class-schedules.png',
-    toppers: R2_BASE + 'icon-toppers-leaderboard.png',
-    finance: R2_BASE + 'icon-finance.png',
-    vault: R2_BASE + 'icon-vault.png',
-    print: R2_BASE + 'icon-print.png',
-    estore: R2_BASE + 'estore-shop.png',
-    cart: R2_BASE + 'icon-cart.png',
-    purchases: R2_BASE + 'icon-purchases.png',
-    online: R2_BASE + 'icon-online-board.png',
-    offline: R2_BASE + 'icon-offline-board.png',
-    privacy: R2_BASE + 'info-privacy.png',
-    star: R2_BADGE + 'badge-faculty-star.png',
-    ann: R2_BASE + 'icon-announcements.png'
+    student: GPN.URLS.ICON_STUDENT_PORTAL || r2Ico('student-portal.png'),
+    parent: GPN.URLS.ICON_PARENT_PORTAL || r2Ico('parent-portal.png'),
+    batches: GPN.URLS.ICON_BATCHES || r2Ico('icon-batches.png'),
+    attendance: GPN.URLS.ICON_ATTENDANCE || r2Ico('icon-attendance.png'),
+    tests: GPN.URLS.ICON_MONTHLY_TESTS || r2Ico('icon-monthly-tests.png'),
+    files: GPN.URLS.ICON_STUDY_FILES || r2Ico('icon-study-files.png'),
+    cal: GPN.URLS.ICON_CLASS_SCHEDULES || r2Ico('icon-class-schedules.png'),
+    toppers: GPN.URLS.ICON_TOPPERS || r2Ico('icon-toppers-leaderboard.png'),
+    finance: GPN.URLS.ICON_FINANCE || r2Ico('icon-finance.png'),
+    vault: GPN.URLS.ICON_VAULT || r2Ico('icon-vault.png'),
+    print: GPN.URLS.ICON_PRINT || r2Ico('icon-print.png'),
+    estore: GPN.URLS.ICON_ESTORE || r2Ico('estore-shop.png'),
+    cart: GPN.URLS.ICON_CART || r2Ico('icon-cart.png'),
+    purchases: GPN.URLS.ICON_PURCHASES || r2Ico('icon-purchases.png'),
+    online: GPN.URLS.ICON_ONLINE_BOARD || r2Ico('icon-online-board.png'),
+    offline: GPN.URLS.ICON_OFFLINE_BOARD || r2Ico('icon-offline-board.png'),
+    privacy: GPN.URLS.ICON_INFO_PRIVACY || r2Ico('info-privacy.png'),
+    star: GPN.URLS.BADGE_FACULTY_STAR || r2Bdg('badge-faculty-star.png'),
+    ann: GPN.URLS.ICON_ANNOUNCEMENTS || r2Ico('icon-announcements.png')
   };
+
+  /* Legacy VPS snake_case badge_key -> Master 16-Badge Registry bridge */
+  const LEGACY_BADGE_KEY_MAP = {
+    consistent_learner: 'RARE_CONSISTENT',
+    streak_10_days: 'RARE_STREAK10',
+    comeback_champ: 'RARE_COMEBACK',
+    notes_explorer: 'RARE_NOTES',
+    top3_streak_2: 'MYTHIC_STREAK2',
+    udaan_achiever: 'MYTHIC_UDAAN',
+    warrior_5_tests: 'MYTHIC_WARRIOR5',
+    senior_mentor: 'MYTHIC_SENIOR',
+    hattrick_rank1: 'LEGEND_HATTRICK',
+    major_topper: 'LEGEND_MAJOR',
+    centurion_100: 'LEGEND_CENTURION',
+    session_veteran: 'LEGEND_VETERAN',
+    faculty_star: 'FACULTY_STAR'
+  };
+
+  function resolveMasterBadge(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') {
+      const low = raw.trim().toLowerCase();
+      const mapped = LEGACY_BADGE_KEY_MAP[low] || raw.trim();
+      const meta = typeof GPN.getBadgeMeta === 'function' ? GPN.getBadgeMeta(mapped) : null;
+      return meta
+        ? Object.assign({}, meta)
+        : { badge_key: mapped, title: raw, shortTitle: raw, tier: 'RARE', iconUrl: ICO.star };
+    }
+    const rawKey = String(raw.badge_key || raw.badgeKey || raw.key || raw.id || '').trim();
+    const mapped = LEGACY_BADGE_KEY_MAP[rawKey.toLowerCase()] || rawKey;
+    const enriched = typeof GPN.enrichEarnedBadge === 'function'
+      ? GPN.enrichEarnedBadge(Object.assign({}, raw, { badge_key: mapped || rawKey }))
+      : raw;
+    return Object.assign({}, enriched, {
+      badge_key: (enriched && enriched.badge_key) || mapped || 'badge',
+      title: (enriched && enriched.title) || raw.title || mapped,
+      shortTitle: (enriched && (enriched.shortTitle || enriched.title)) || raw.title || mapped,
+      tier: String((enriched && enriched.tier) || raw.tier || 'RARE').toUpperCase(),
+      iconUrl: (enriched && (enriched.iconUrl || enriched.icon_url)) || (raw.icon_url ? r2Any(raw.icon_url) : ICO.star)
+    });
+  }
+
+  function openParentBadgeModal(badge) {
+    if (!badge) return;
+    const b = resolveMasterBadge(badge) || badge;
+    const isHi = GPN.i18n && GPN.i18n.getLang() === 'hi';
+    const isFaculty = Boolean(b.isFacultySpecial || b.tier === 'SPECIAL');
+    const html =
+      '<div class="lb-badge-modal-card" style="text-align:center">' +
+        imgWithFallback(b.iconUrl || ICO.star, b.filename || b.badge_key || 'badge-faculty-star', b.title, 'lb-badge-modal-img') +
+        '<div style="font-family:var(--gpn-font-display);font-size:1.12rem;font-weight:800;color:#FFFFFF;margin-top:8px">' + esc(b.title) + '</div>' +
+        (b.tagline ? '<div style="font-size:0.84rem;font-weight:600;color:#E2ECF9;margin-top:3px">&ldquo;' + esc(b.tagline) + '&rdquo;</div>' : '') +
+        '<div class="gpn-mt-sm"><span class="gpn-badge ' + (b.tier === 'LEGENDARY' ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(b.tier) + (b.tierColor ? ' · ' + esc(b.tierColor) : '') + '</span></div>' +
+        '<div class="lb-badge-kv gpn-mt">' +
+          '<div class="lb-badge-kv-row"><span class="lb-badge-kv-lbl">' + (isHi ? 'पात्रता' : 'Eligibility') + '</span><span class="lb-badge-kv-val" style="color:var(--gpn-cyan-bright)">' + (isFaculty ? 'GPN Faculty Recognition' : (isHi ? 'केवल ऑफ़लाइन सेंटर छात्र' : 'Offline Center Students Only')) + '</span></div>' +
+          (b.animal ? '<div class="lb-badge-kv-row"><span class="lb-badge-kv-lbl">Totem</span><span class="lb-badge-kv-val">' + esc(b.animal) + '</span></div>' : '') +
+          (b.coreQuality ? '<div class="lb-badge-kv-row"><span class="lb-badge-kv-lbl">Core Quality</span><span class="lb-badge-kv-val" style="color:var(--gpn-amber-bright)">' + esc(b.coreQuality) + '</span></div>' : '') +
+          (b.meaning ? '<div class="lb-badge-kv-row" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="lb-badge-kv-lbl">Meaning</span><span class="lb-badge-kv-val" style="text-align:left;font-weight:500;color:#DCE7F7">' + esc(b.meaning) + '</span></div>' : '') +
+          (b.message ? '<div class="lb-badge-kv-row" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="lb-badge-kv-lbl">Message</span><span class="lb-badge-kv-val" style="text-align:left;font-style:italic;color:#E2ECF9">&ldquo;' + esc(b.message) + '&rdquo;</span></div>' : '') +
+        '</div>' +
+      '</div>';
+    openModal(b.title || 'Achievement Badge', html, { size: 'sm', centeredZoom: true });
+    sweepBrokenImages(document.getElementById('gpnModalBody'));
+  }
 
   /* Prominent Glossy R2 Tile Helper (Sized for Crisp Detail Visibility) */
   function tileIco(url, key, px, extraCls) {
@@ -132,8 +200,8 @@
         const isAct = c.Student_ID === activeChild.Student_ID;
         return (
           '<button type="button" class="gpn-btn ' + (isAct ? 'gpn-btn-gold' : 'gpn-btn-outline') + ' gpn-btn-sm btnSwitchKid" data-sid="' + esc(c.Student_ID) + '">' +
-            tileIco(ICO.student, 'student-portal', 26) +
-            '<span>' + esc(c.Student_Name) + ' &middot; ' + esc(c.Class) + '</span>' +
+          tileIco(ICO.student, 'student-portal', 26) +
+          '<span>' + esc(c.Student_Name) + ' &middot; ' + esc(c.Class) + '</span>' +
           '</button>'
         );
       }).join('') +
@@ -152,6 +220,7 @@
 
   /* ==========================================================================
    * PURE-WHITE OFFICIAL FEE RECEIPT (PROMO-AWARE) & REPORT CARD HTML BUILDERS
+   * Branding Separation: Printed A4 documents strictly use INSTITUTE_LOGO (gpn-logo1.jpg)
    * ========================================================================== */
   function buildReceiptHtml(d) {
     const b = d.brand || {};
@@ -159,8 +228,9 @@
     const s = d.student || {};
     const discAmt = Number(r.Discount_Amount || 0);
     const origAmt = Number(r.Original_Amount || r.Amount || 0);
+    const printLogo = b.logo || GPN.URLS.INSTITUTE_LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
     return (
-      '<div class="hdr"><div class="hdr-left"><img src="' + esc(b.logo || GPN.URLS.LOGO) + '" alt="GPN">' +
+      '<div class="hdr"><div class="hdr-left"><img src="' + esc(printLogo) + '" alt="GPN">' +
       '<div><h2>' + esc(b.name || 'Guided Path Noida') + ' — Official Fee Receipt</h2>' +
       '<div class="meta">Receipt: <strong>' + esc(r.Receipt_No) + '</strong> &middot; Paid: ' + esc(r.Paid_At || '') + '</div></div></div></div>' +
       '<div class="box"><table><tbody>' +
@@ -186,8 +256,9 @@
       pct: Number(sc.Pct || 0),
       type: sc.Test_Type || 'MINOR'
     }));
+    const printLogo = b.logo || GPN.URLS.INSTITUTE_LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
     return (
-      '<div class="hdr"><div class="hdr-left"><img src="' + esc(b.logo || GPN.URLS.LOGO) + '" alt="GPN">' +
+      '<div class="hdr"><div class="hdr-left"><img src="' + esc(printLogo) + '" alt="GPN">' +
       '<div><h2>' + esc(b.name || 'Guided Path Noida') + ' — Student Report Card</h2>' +
       '<div class="meta">Session ' + esc(b.session || '2026-27') + ' &middot; Generated: ' + esc(d.generatedAt || todayISTStr()) + '</div></div></div></div>' +
       '<div class="box"><table><tbody>' +
@@ -214,28 +285,28 @@
   function buildWelcomeKitSectionEn(stu, parentUser) {
     return (
       '<div class="box">' +
-        '<h3>Welcome to Guided Path Noida — Parent &amp; Student Welcome Kit (English)</h3>' +
-        '<p style="margin:0 0 8px">Dear Parent of <strong>' + esc(stu.Student_Name || 'Student') + '</strong>, welcome to the <strong>Guided Path Noida (GPN)</strong> family! Keep this official Welcome Kit handy for portal access, live class schedules, GPN Center Fees receipts, and study resources.</p>' +
-        '<table><tbody>' +
-          '<tr><th>Student Name</th><td><strong>' + esc(stu.Student_Name || '-') + '</strong></td><th>Student ID</th><td><strong>' + esc(stu.Student_ID || '-') + '</strong></td></tr>' +
-          '<tr><th>Class &amp; Board</th><td>' + esc(stu.Class || '-') + ' (' + esc(stu.Board || 'CBSE') + ')</td><th>Mode / Batch</th><td>' + esc(stu.Mode || 'OFFLINE') + (stu.Batch_Name ? ' &middot; ' + esc(stu.Batch_Name) : '') + '</td></tr>' +
-          '<tr><th>Parent ID</th><td><strong>' + esc((parentUser && parentUser.userId) || stu.Parent_ID || '-') + '</strong></td><th>Date of Joining</th><td>' + esc(stu.Date_Of_Joining || stu.DOJ || '-') + '</td></tr>' +
-        '</tbody></table>' +
+      '<h3>Welcome to Guided Path Noida — Parent &amp; Student Welcome Kit (English)</h3>' +
+      '<p style="margin:0 0 8px">Dear Parent of <strong>' + esc(stu.Student_Name || 'Student') + '</strong>, welcome to the <strong>Guided Path Noida (GPN)</strong> family! Keep this official Welcome Kit handy for portal access, live class schedules, GPN Center Fees receipts, and study resources.</p>' +
+      '<table><tbody>' +
+      '<tr><th>Student Name</th><td><strong>' + esc(stu.Student_Name || '-') + '</strong></td><th>Student ID</th><td><strong>' + esc(stu.Student_ID || '-') + '</strong></td></tr>' +
+      '<tr><th>Class &amp; Board</th><td>' + esc(stu.Class || '-') + ' (' + esc(stu.Board || 'CBSE') + ')</td><th>Mode / Batch</th><td>' + esc(stu.Mode || 'OFFLINE') + (stu.Batch_Name ? ' &middot; ' + esc(stu.Batch_Name) : '') + '</td></tr>' +
+      '<tr><th>Parent ID</th><td><strong>' + esc((parentUser && parentUser.userId) || stu.Parent_ID || '-') + '</strong></td><th>Date of Joining</th><td>' + esc(stu.Date_Of_Joining || stu.DOJ || '-') + '</td></tr>' +
+      '</tbody></table>' +
       '</div>' +
       '<div class="box">' +
-        '<h4>Official Digital Links &amp; Parent Quick Start</h4>' +
-        '<ul style="margin:4px 0 0;padding-left:18px">' +
-          '<li><strong>GPN Central HUB App (Parent &amp; Student Login):</strong> https://my.guidedpathnoida.in</li>' +
-          '<li><strong>Today\'s Live Class Schedule &amp; 1-Tap Google Calendar:</strong> https://my.guidedpathnoida.in/schedule.html</li>' +
-          '<li><strong>Free NCERT Notes &amp; Resources Hub:</strong> https://my.guidedpathnoida.in/resources.html</li>' +
-          '<li><strong>Official Website &amp; YouTube:</strong> www.GuidedPathNoida.in &middot; YouTube @GPNPathshala</li>' +
-          '<li><strong>GPN Center Fees Policy:</strong> Full monthly cycle settlement anchored to DOJ via online checkout or Sector 62 desk with instant official receipt.</li>' +
-        '</ul>' +
+      '<h4>Official Digital Links &amp; Parent Quick Start</h4>' +
+      '<ul style="margin:4px 0 0;padding-left:18px">' +
+      '<li><strong>GPN Central HUB App (Parent &amp; Student Login):</strong> https://my.guidedpathnoida.in</li>' +
+      '<li><strong>Today\'s Live Class Schedule &amp; 1-Tap Google Calendar:</strong> https://my.guidedpathnoida.in/schedule.html</li>' +
+      '<li><strong>Free NCERT Notes &amp; Resources Hub:</strong> https://my.guidedpathnoida.in/resources.html</li>' +
+      '<li><strong>Official Website &amp; YouTube:</strong> www.GuidedPathNoida.in &middot; YouTube @GPNPathshala</li>' +
+      '<li><strong>GPN Center Fees Policy:</strong> Full monthly cycle settlement anchored to DOJ via online checkout or Sector 62 desk with instant official receipt.</li>' +
+      '</ul>' +
       '</div>' +
       '<div class="box">' +
-        '<h4>Center Address &amp; Office Hours</h4>' +
-        '<p style="margin:0"><strong>Guided Path Noida (GPN Education Center)</strong> — Sector 62, Nawada (Near Govt. School), Noida 201301<br>' +
-        '<strong>Office Hours:</strong> Mon&ndash;Sat: 8:00 AM &ndash; 10:00 PM | Sun: 10:00 AM &ndash; 8:00 PM</p>' +
+      '<h4>Center Address &amp; Office Hours</h4>' +
+      '<p style="margin:0"><strong>Guided Path Noida (GPN Education Center)</strong> — Sector 62, Nawada (Near Govt. School), Noida 201301<br>' +
+      '<strong>Office Hours:</strong> Mon&ndash;Sat: 8:00 AM &ndash; 10:00 PM | Sun: 10:00 AM &ndash; 8:00 PM</p>' +
       '</div>'
     );
   }
@@ -243,28 +314,28 @@
   function buildWelcomeKitSectionHi(stu, parentUser) {
     return (
       '<div class="box">' +
-        '<h3>गाइडेड पाथ नोएडा में आपका स्वागत है — अभिभावक एवं छात्र वेलकम किट (हिन्दी)</h3>' +
-        '<p style="margin:0 0 8px">प्रिय अभिभावक, <strong>' + esc(stu.Student_Name || 'छात्र') + '</strong> का <strong>गाइडेड पाथ नोएडा (GPN)</strong> परिवार में हार्दिक स्वागत है! पोर्टल लॉगिन, लाइव क्लास शेड्यूल, GPN Center Fees रसीद और निःशुल्क नोट्स के लिए इस आधिकारिक वेलकम किट को सुरक्षित रखें।</p>' +
-        '<table><tbody>' +
-          '<tr><th>छात्र का नाम</th><td><strong>' + esc(stu.Student_Name || '-') + '</strong></td><th>Student ID</th><td><strong>' + esc(stu.Student_ID || '-') + '</strong></td></tr>' +
-          '<tr><th>कक्षा व बोर्ड</th><td>' + esc(stu.Class || '-') + ' (' + esc(stu.Board || 'CBSE') + ')</td><th>मोड / बैच</th><td>' + esc(stu.Mode || 'OFFLINE') + (stu.Batch_Name ? ' &middot; ' + esc(stu.Batch_Name) : '') + '</td></tr>' +
-          '<tr><th>Parent ID</th><td><strong>' + esc((parentUser && parentUser.userId) || stu.Parent_ID || '-') + '</strong></td><th>प्रवेश तिथि (DOJ)</th><td>' + esc(stu.Date_Of_Joining || stu.DOJ || '-') + '</td></tr>' +
-        '</tbody></table>' +
+      '<h3>गाइडेड पाथ नोएडा में आपका स्वागत है — अभिभावक एवं छात्र वेलकम किट (हिन्दी)</h3>' +
+      '<p style="margin:0 0 8px">प्रिय अभिभावक, <strong>' + esc(stu.Student_Name || 'छात्र') + '</strong> का <strong>गाइडेड पाथ नोएडा (GPN)</strong> परिवार में हार्दिक स्वागत है! पोर्टल लॉगिन, लाइव क्लास शेड्यूल, GPN Center Fees रसीद और निःशुल्क नोट्स के लिए इस आधिकारिक वेलकम किट को सुरक्षित रखें।</p>' +
+      '<table><tbody>' +
+      '<tr><th>छात्र का नाम</th><td><strong>' + esc(stu.Student_Name || '-') + '</strong></td><th>Student ID</th><td><strong>' + esc(stu.Student_ID || '-') + '</strong></td></tr>' +
+      '<tr><th>कक्षा व बोर्ड</th><td>' + esc(stu.Class || '-') + ' (' + esc(stu.Board || 'CBSE') + ')</td><th>मोड / बैच</th><td>' + esc(stu.Mode || 'OFFLINE') + (stu.Batch_Name ? ' &middot; ' + esc(stu.Batch_Name) : '') + '</td></tr>' +
+      '<tr><th>Parent ID</th><td><strong>' + esc((parentUser && parentUser.userId) || stu.Parent_ID || '-') + '</strong></td><th>प्रवेश तिथि (DOJ)</th><td>' + esc(stu.Date_Of_Joining || stu.DOJ || '-') + '</td></tr>' +
+      '</tbody></table>' +
       '</div>' +
       '<div class="box">' +
-        '<h4>आधिकारिक डिजिटल लिंक एवं अभिभावक मार्गदर्शन</h4>' +
-        '<ul style="margin:4px 0 0;padding-left:18px">' +
-          '<li><strong>GPN Central HUB ऐप (लॉगिन व पोर्टल):</strong> https://my.guidedpathnoida.in</li>' +
-          '<li><strong>आज की लाइव क्लास समय-सारणी व 1-टैप Google Calendar:</strong> https://my.guidedpathnoida.in/schedule.html</li>' +
-          '<li><strong>निःशुल्क NCERT नोट्स व रिसोर्स हब:</strong> https://my.guidedpathnoida.in/resources.html</li>' +
-          '<li><strong>आधिकारिक वेबसाइट व YouTube:</strong> www.GuidedPathNoida.in &middot; YouTube @GPNPathshala</li>' +
-          '<li><strong>GPN Center Fees नियम:</strong> प्रवेश तिथि (DOJ) के अनुसार पूर्ण मासिक शुल्क ऑनलाइन या सेक्टर 62 कार्यालय पर जमा कर तुरंत आधिकारिक रसीद प्राप्त करें।</li>' +
-        '</ul>' +
+      '<h4>आधिकारिक डिजिटल लिंक एवं अभिभावक मार्गदर्शन</h4>' +
+      '<ul style="margin:4px 0 0;padding-left:18px">' +
+      '<li><strong>GPN Central HUB ऐप (लॉगिन व पोर्टल):</strong> https://my.guidedpathnoida.in</li>' +
+      '<li><strong>आज की लाइव क्लास समय-सारणी व 1-टैप Google Calendar:</strong> https://my.guidedpathnoida.in/schedule.html</li>' +
+      '<li><strong>निःशुल्क NCERT नोट्स व रिसोर्स हब:</strong> https://my.guidedpathnoida.in/resources.html</li>' +
+      '<li><strong>आधिकारिक वेबसाइट व YouTube:</strong> www.GuidedPathNoida.in &middot; YouTube @GPNPathshala</li>' +
+      '<li><strong>GPN Center Fees नियम:</strong> प्रवेश तिथि (DOJ) के अनुसार पूर्ण मासिक शुल्क ऑनलाइन या सेक्टर 62 कार्यालय पर जमा कर तुरंत आधिकारिक रसीद प्राप्त करें।</li>' +
+      '</ul>' +
       '</div>' +
       '<div class="box">' +
-        '<h4>केंद्र का पता एवं कार्यालय समय</h4>' +
-        '<p style="margin:0"><strong>गाइडेड पाथ नोएडा (GPN Education Center)</strong> — सेक्टर 62, नवादा (सरकारी स्कूल के पास), नोएडा 201301<br>' +
-        '<strong>कार्यालय समय:</strong> सोम&ndash;शनि: सुबह 8:00 &ndash; रात 10:00 | रविवार: सुबह 10:00 &ndash; रात 8:00</p>' +
+      '<h4>केंद्र का पता एवं कार्यालय समय</h4>' +
+      '<p style="margin:0"><strong>गाइडेड पाथ नोएडा (GPN Education Center)</strong> — सेक्टर 62, नवादा (सरकारी स्कूल के पास), नोएडा 201301<br>' +
+      '<strong>कार्यालय समय:</strong> सोम&ndash;शनि: सुबह 8:00 &ndash; रात 10:00 | रविवार: सुबह 10:00 &ndash; रात 8:00</p>' +
       '</div>'
     );
   }
@@ -273,9 +344,9 @@
     const html =
       '<p class="gpn-muted" style="margin-top:0;font-size:0.86rem">Choose your preferred language for <strong>' + esc(stu.Student_Name || 'Student') + '</strong>\'s Pure-White A4 Welcome Kit PDF:</p>' +
       '<div class="gpn-act-grid">' +
-        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnParWkEn">English Only</button>' +
-        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnParWkHi">हिन्दी Only</button>' +
-        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" style="grid-column:1/-1" id="btnParWkBoth">Bilingual (English + हिन्दी)</button>' +
+      '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnParWkEn">English Only</button>' +
+      '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnParWkHi">हिन्दी Only</button>' +
+      '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" style="grid-column:1/-1" id="btnParWkBoth">Bilingual (English + हिन्दी)</button>' +
       '</div>';
 
     openModal('Print Welcome Kit PDF', html, {
@@ -286,8 +357,9 @@
 
     function launchPrint(mode) {
       closeModal(true);
+      const printLogo = GPN.URLS.INSTITUTE_LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
       const header =
-        '<div class="hdr"><div class="hdr-left"><img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+        '<div class="hdr"><div class="hdr-left"><img src="' + esc(printLogo) + '" alt="GPN">' +
         '<div><h2>Guided Path Noida — Official Welcome Kit</h2>' +
         '<div class="meta">Student: <strong>' + esc(stu.Student_Name || '-') + '</strong> (' + esc(stu.Student_ID || '-') + ') &middot; Generated: ' + esc(todayISTStr()) + '</div></div></div>' +
         '<div class="meta">Session 2026-27<br>www.GuidedPathNoida.in</div></div>';
@@ -423,13 +495,13 @@
     availWrap.innerHTML =
       '<div class="gpn-muted" style="font-size:0.76rem;margin-bottom:5px">Available App-Only Offers (Tap to Apply):</div>' +
       '<div class="gpn-flex" style="flex-wrap:wrap;gap:6px">' +
-        eligible.map((o) => {
-          const code = o.code || o.Code;
-          const lbl = (o.discount_type || o.discountType) === 'PERCENT'
-            ? (Number(o.discount_value ?? o.discountValue) + '% OFF')
-            : (formatINR(o.discount_value ?? o.discountValue) + ' OFF');
-          return '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnPfPickOffer" data-code="' + esc(code) + '"><strong>' + esc(code) + '</strong> &middot; ' + esc(lbl) + '</button>';
-        }).join('') +
+      eligible.map((o) => {
+        const code = o.code || o.Code;
+        const lbl = (o.discount_type || o.discountType) === 'PERCENT'
+          ? (Number(o.discount_value ?? o.discountValue) + '% OFF')
+          : (formatINR(o.discount_value ?? o.discountValue) + ' OFF');
+        return '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnPfPickOffer" data-code="' + esc(code) + '"><strong>' + esc(code) + '</strong> &middot; ' + esc(lbl) + '</button>';
+      }).join('') +
       '</div>';
     availWrap.querySelectorAll('.btnPfPickOffer').forEach((b) => {
       b.addEventListener('click', () => validateCode(b.dataset.code));
@@ -464,7 +536,7 @@
   }
 
   /* ==========================================================================
-   * 1. CHILD OVERVIEW + 3D BADGES + 1-TAP CALENDAR + TREND + BILINGUAL NOTES
+   * 1. CHILD OVERVIEW + 16 GAMING BADGES + 1-TAP CALENDAR + TREND + NOTES
    * ========================================================================== */
   async function renderChildOverview(el, user, children, child, reload, ctx) {
     const sid = child.Student_ID;
@@ -485,8 +557,12 @@
       const lbRows = b.lbRows || [];
 
       const childLbRow = lbRows.find((r) => String(r.student_id || r.Student_ID || '').toUpperCase() === String(sid).toUpperCase());
-      const childBadges = (childLbRow && Array.isArray(childLbRow.badges)) ? childLbRow.badges : [];
-      const childRewards = (childLbRow && Array.isArray(childLbRow.rewards || childLbRow.claimable_rewards)) ? (childLbRow.rewards || childLbRow.claimable_rewards) : [];
+      const childBadges = (modes.hasOffline && childLbRow && Array.isArray(childLbRow.badges))
+        ? childLbRow.badges.map((bg) => resolveMasterBadge(bg)).filter(Boolean)
+        : [];
+      const childRewards = (modes.hasOffline && childLbRow && Array.isArray(childLbRow.rewards || childLbRow.claimable_rewards))
+        ? (childLbRow.rewards || childLbRow.claimable_rewards)
+        : [];
 
       const trendPts = [];
       if (off && Array.isArray(off.offlineScores)) {
@@ -502,11 +578,11 @@
 
       const childBadgeHtml = childBadges.length
         ? '<div class="gpn-badge-strip" style="margin-top:10px">' +
-          childBadges.map((bg) =>
-            '<span class="gpn-badge-chip ' + tierClass(bg.tier) + '">' +
-              tileIco(bg.icon_url || ICO.star, bg.badge_key || 'badge-faculty-star', 24) +
-              '<span>' + esc(bg.title || bg.badge_key) + '</span>' +
-            '</span>'
+          childBadges.map((bg, idx) =>
+            '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParBadgeTap" data-bidx="' + idx + '" style="cursor:pointer" title="Tap for badge details">' +
+            tileIco(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 24) +
+            '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
+            '</button>'
           ).join('') +
           '</div>'
         : '';
@@ -564,6 +640,7 @@
       const attObj = (off && off.attendance) || { percentage: 0, presentDays: 0, totalDays: 0 };
 
       el.innerHTML =
+        '<div id="parPushPromptHost"></div>' +
         renderChildSwitcherHtml(children, child) +
 
         '<div class="gpn-card gpn-card-gold gpn-mb">' +
@@ -588,8 +665,8 @@
 
         (savedCart.items && savedCart.items.length
           ? '<div class="gpn-alert gpn-between gpn-mb" style="border-color:rgba(250,204,21,0.65)">' +
-              '<span style="display:inline-flex;align-items:center;gap:9px">' + tileIco(ICO.cart, 'icon-cart', 28) + '<span><strong>' + esc(child.Student_Name) + ' saved ' + savedCart.items.length + ' E-Store item(s)</strong> (' + formatINR(savedCart.subtotal) + ') for your approval.</span></span>' +
-              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnJumpCart">Review &amp; Pay &raquo;</button>' +
+            '<span style="display:inline-flex;align-items:center;gap:9px">' + tileIco(ICO.cart, 'icon-cart', 28) + '<span><strong>' + esc(child.Student_Name) + ' saved ' + savedCart.items.length + ' E-Store item(s)</strong> (' + formatINR(savedCart.subtotal) + ') for your approval.</span></span>' +
+            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnJumpCart">Review &amp; Pay &raquo;</button>' +
             '</div>'
           : '') +
 
@@ -616,22 +693,22 @@
           '<h3 class="gpn-card-title" style="margin-bottom:6px">' + tileIco(ICO.ann, 'icon-announcements', 34) + '<span>Send an Encouraging Note to ' + esc(child.Student_Name) + '</span></h3>' +
           '<p class="gpn-muted" style="margin-top:0;font-size:0.83rem">Tap any curated warm note below — it appears right at the top of your child\'s portal home with a Seen confirmation.</p>' +
           '<div class="gpn-row-list">' +
-            presets.map((p) => {
-              const txt = (isHi && p.Text_HI) ? p.Text_HI : (p.Text_EN || p.body_en || '');
-              const hiTxt = p.Text_HI || p.body_hi || '';
-              return (
-                '<button type="button" class="gpn-row is-gold is-clickable btnSendPreset" data-pid="' + esc(p.Preset_ID || p.preset_id) + '" style="text-align:left;width:100%;font-family:inherit">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-title" style="color:var(--gpn-amber-bright)">' + esc(p.Category || p.label_en || 'Encouragement') + '</div>' +
-                      '<div style="font-size:0.84rem;color:var(--gpn-text);margin-top:2px">' + esc(txt) + '</div>' +
-                      (hiTxt && !isHi ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:2px">' + esc(hiTxt) + '</div>' : '') +
-                    '</div>' +
-                    '<span class="gpn-badge gpn-badge-gold">Send</span>' +
+          presets.map((p) => {
+            const txt = (isHi && p.Text_HI) ? p.Text_HI : (p.Text_EN || p.body_en || '');
+            const hiTxt = p.Text_HI || p.body_hi || '';
+            return (
+              '<button type="button" class="gpn-row is-gold is-clickable btnSendPreset" data-pid="' + esc(p.Preset_ID || p.preset_id) + '" style="text-align:left;width:100%;font-family:inherit">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-title" style="color:var(--gpn-amber-bright)">' + esc(p.Category || p.label_en || 'Encouragement') + '</div>' +
+                    '<div style="font-size:0.84rem;color:var(--gpn-text);margin-top:2px">' + esc(txt) + '</div>' +
+                    (hiTxt && !isHi ? '<div class="gpn-muted" style="font-size:0.78rem;margin-top:2px">' + esc(hiTxt) + '</div>' : '') +
                   '</div>' +
-                '</button>'
-              );
-            }).join('') +
+                  '<span class="gpn-badge gpn-badge-gold">Send</span>' +
+                '</div>' +
+              '</button>'
+            );
+          }).join('') +
           '</div>' +
           (sentNotes.length
             ? '<hr class="gpn-divider"><div style="font-size:0.82rem"><strong>Recent Notes Sent:</strong>' +
@@ -646,6 +723,17 @@
 
       sweepBrokenImages(el);
       wireChildSwitcher(el, () => reload(false));
+
+      if (GPN.push && typeof GPN.push.renderPromptBar === 'function') {
+        GPN.push.renderPromptBar(el.querySelector('#parPushPromptHost'));
+      }
+
+      el.querySelectorAll('.btnParBadgeTap').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = childBadges[Number(btn.dataset.bidx)];
+          if (item) openParentBadgeModal(item);
+        });
+      });
 
       const jCart = el.querySelector('#btnJumpCart');
       if (jCart) jCart.addEventListener('click', () => window.GPN_PORTAL.openSection('fees-cart'));
@@ -667,12 +755,12 @@
         lvBtn.addEventListener('click', () => {
           openModal('Submit Leave Notice for ' + child.Student_Name,
             '<form id="frmParLv">' +
-              '<div class="gpn-form-row">' +
-                '<div class="gpn-field"><label>From Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="plFrom" value="' + esc(todayISTStr()) + '" required></div>' +
-                '<div class="gpn-field"><label>To Date (dd-MMM-yyyy)</label><input class="gpn-input" id="plTo" value="' + esc(todayISTStr()) + '"></div>' +
-              '</div>' +
-              '<div class="gpn-field gpn-mt-sm"><label>Reason *</label><textarea class="gpn-textarea" id="plRea" rows="3" required minlength="3"></textarea></div>' +
-              '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Send Leave Notice</button>' +
+            '<div class="gpn-form-row">' +
+            '<div class="gpn-field"><label>From Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="plFrom" value="' + esc(todayISTStr()) + '" required></div>' +
+            '<div class="gpn-field"><label>To Date (dd-MMM-yyyy)</label><input class="gpn-input" id="plTo" value="' + esc(todayISTStr()) + '"></div>' +
+            '</div>' +
+            '<div class="gpn-field gpn-mt-sm"><label>Reason *</label><textarea class="gpn-textarea" id="plRea" rows="3" required minlength="3"></textarea></div>' +
+            '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Send Leave Notice</button>' +
             '</form>',
             { titleHtml: tileIco(ICO.attendance, 'icon-attendance', 30) + '<span>Submit Leave Notice</span>', size: 'sm', centeredZoom: true }
           );
@@ -921,11 +1009,11 @@
         btnWal.addEventListener('click', () => {
           openModal('Top Up ' + child.Student_Name + '\'s Wallet',
             '<form id="frmPWT">' +
-              '<div class="gpn-field"><label>Amount (INR 10 – INR 50,000)</label><input class="gpn-input" type="number" min="10" max="50000" id="pwtAmt" value="200" required></div>' +
-              '<div class="gpn-flex gpn-mt-sm">' +
-                [100, 200, 500, 1000].map((v) => '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParQuickW" data-v="' + v + '">INR ' + v + '</button>').join('') +
-              '</div>' +
-              '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt">Pay via Razorpay</button>' +
+            '<div class="gpn-field"><label>Amount (INR 10 – INR 50,000)</label><input class="gpn-input" type="number" min="10" max="50000" id="pwtAmt" value="200" required></div>' +
+            '<div class="gpn-flex gpn-mt-sm">' +
+            [100, 200, 500, 1000].map((v) => '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnParQuickW" data-v="' + v + '">INR ' + v + '</button>').join('') +
+            '</div>' +
+            '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt">Pay via Razorpay</button>' +
             '</form>',
             { titleHtml: tileIco(ICO.finance, 'icon-finance', 30) + '<span>Top Up Child Wallet</span>', size: 'sm', centeredZoom: true }
           );
@@ -973,7 +1061,7 @@
   }
 
   /* ==========================================================================
-   * 3. DUAL-BOARD LEADERBOARD (3D BADGES + CHILD COUPONS), HUBS & VAULT
+   * 3. DUAL-BOARD LEADERBOARD (OFFLINE-ONLY 16 BADGES + ONLINE PURE MERIT), HUBS & VAULT
    * ========================================================================== */
   async function renderToppers(el, children, child, reload, ctx) {
     const modes = childModes(child);
@@ -988,10 +1076,11 @@
         '</div>' +
         (modes.hasOffline && modes.hasOnline
           ? '<div class="gpn-tabs">' +
-              '<button type="button" class="gpn-tab-btn active" data-bd="offline">' + tileIco(ICO.offline, 'icon-offline-board', 26) + '<span>Offline Center Board</span></button>' +
-              '<button type="button" class="gpn-tab-btn" data-bd="online">' + tileIco(ICO.online, 'icon-online-board', 26) + '<span>Online Exams Board</span></button>' +
+            '<button type="button" class="gpn-tab-btn active" data-bd="offline">' + tileIco(ICO.offline, 'icon-offline-board', 26) + '<span>Offline Center Board</span></button>' +
+            '<button type="button" class="gpn-tab-btn" data-bd="online">' + tileIco(ICO.online, 'icon-online-board', 26) + '<span>Online Exams Board</span></button>' +
             '</div>'
           : '') +
+        '<div id="pTopClarity" class="gpn-muted" style="font-size:0.79rem;margin-bottom:10px"></div>' +
         '<div id="pTopWrap">' + skeletonRows(4) + '</div>' +
       '</div>';
 
@@ -1000,7 +1089,13 @@
 
     async function load() {
       const wrap = el.querySelector('#pTopWrap');
+      const clar = el.querySelector('#pTopClarity');
       if (!wrap) return;
+      if (clar) {
+        clar.textContent = board === 'offline'
+          ? 'Offline Center Merit (Monthly 5-Tests). 3D Gaming Achievement Badges are exclusively for Offline Center students — tap any badge for details.'
+          : 'Online Exams Merit (Programme & Online Assessments). Ranked strictly by pure marks; 3D Achievement Badges are for Offline Center students only.';
+      }
       wrap.innerHTML = skeletonRows(4);
       let r;
       if (board === 'offline') {
@@ -1014,6 +1109,7 @@
       const rows = (r.data && r.data.leaderboard) || [];
       if (!rows.length) { wrap.innerHTML = empty((r.data && r.data.emptyMessage) || 'Upcoming Test Results'); return; }
 
+      const tapBadgePool = [];
       wrap.innerHTML =
         '<div class="gpn-row-list">' +
         rows.map((x) => {
@@ -1023,8 +1119,11 @@
           const nm = x.display_name || x.Display_Name || x.Student_Name || 'Student';
           const cnt = x.tests_count ?? x.Tests_Count ?? 1;
           const pct = Number(x.score_percent ?? x.Avg_Percentage ?? 0).toFixed(1);
-          const badges = Array.isArray(x.badges) ? x.badges : (Array.isArray(x.Auto_Badges) ? x.Auto_Badges.map((t) => ({ title: t, tier: 'RARE', icon_url: ICO.star })) : []);
-          const rewards = isChild && Array.isArray(x.rewards || x.claimable_rewards) ? (x.rewards || x.claimable_rewards) : [];
+          const rawBadges = board === 'offline'
+            ? (Array.isArray(x.badges) ? x.badges : (Array.isArray(x.Auto_Badges) ? x.Auto_Badges : []))
+            : [];
+          const badges = rawBadges.map((bg) => resolveMasterBadge(bg)).filter(Boolean);
+          const rewards = (board === 'offline' && isChild && Array.isArray(x.rewards || x.claimable_rewards)) ? (x.rewards || x.claimable_rewards) : [];
 
           return (
             '<div class="gpn-row ' + (isChild || rk === 1 ? 'is-gold' : 'is-cyan') + '">' +
@@ -1037,12 +1136,15 @@
                   '<div class="gpn-row-meta"><span>' + esc(cnt) + ' Test(s)</span></div>' +
                   (badges.length
                     ? '<div class="gpn-badge-strip">' +
-                      badges.map((b) =>
-                        '<span class="gpn-badge-chip ' + tierClass(b.tier) + '">' +
-                          tileIco(b.icon_url || ICO.star, b.badge_key || 'badge-faculty-star', 22) +
-                          '<span>' + esc(b.title || b) + '</span>' +
-                        '</span>'
-                      ).join('') +
+                      badges.map((bg) => {
+                        const idx = tapBadgePool.push(bg) - 1;
+                        return (
+                          '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParTopBadgeTap" data-tbidx="' + idx + '" style="cursor:pointer" title="Tap for badge details">' +
+                          tileIco(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 22) +
+                          '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
+                          '</button>'
+                        );
+                      }).join('') +
                       '</div>'
                     : '') +
                   (rewards.length
@@ -1059,6 +1161,12 @@
         '</div>';
 
       sweepBrokenImages(wrap);
+      wrap.querySelectorAll('.btnParTopBadgeTap').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = tapBadgePool[Number(btn.dataset.tbidx)];
+          if (item) openParentBadgeModal(item);
+        });
+      });
     }
 
     el.querySelectorAll('[data-bd]').forEach((b) => {
@@ -1090,7 +1198,7 @@
                 '<a class="gpn-row is-cyan is-clickable" href="' + esc(h.URL) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' +
                   '<div class="gpn-row-main">' +
                     '<div class="gpn-row-left" style="display:flex;align-items:center;gap:12px">' +
-                      tileIco(h.Icon_URL || ICO.files, h.Platform || 'icon-study-files', 44) +
+                      tileIco(h.Icon_URL ? r2Any(h.Icon_URL) : ICO.files, h.Platform || 'icon-study-files', 44) +
                       '<div class="gpn-row-body">' +
                         '<div class="gpn-row-title">' + esc(GPN.i18n.getLang() === 'hi' && h.Title_HI ? h.Title_HI : h.Title) + '</div>' +
                         '<div class="gpn-row-meta"><span>' + esc(h.Subtitle || 'Free CBSE/NCERT Study Resource') + '</span></div>' +
@@ -1174,7 +1282,7 @@
                     '<div class="gpn-between"><strong>' + esc(o.Order_ID) + ' &middot; ' + esc(o.Order_Date) + '</strong><strong>' + formatINR(o.Amount_Paid) + '</strong></div>' +
                     (o.Items || []).map((it) =>
                       '<div class="gpn-between gpn-mt-sm" style="font-size:0.83rem"><span>' + esc(it.name) + '</span>' +
-                        (it.hasDownload ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnVltDl" data-oid="' + esc(o.Order_ID) + '" data-pid="' + esc(it.productId) + '">Download</button>' : '<span class="gpn-muted">' + esc(it.productType || '') + '</span>') +
+                      (it.hasDownload ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnVltDl" data-oid="' + esc(o.Order_ID) + '" data-pid="' + esc(it.productId) + '">Download</button>' : '<span class="gpn-muted">' + esc(it.productType || '') + '</span>') +
                       '</div>'
                     ).join('') +
                   '</div>' +
