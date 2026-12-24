@@ -16,13 +16,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System -->
-  <link rel="stylesheet" href="./assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
 
   <style>
     /* ========================================================================
      * ADMIN COMMAND CENTER — PAGE-SCOPED LAYOUT & OPTION A SVG ICON POLISH
-     * Version: v2026.5.12
+     * Version: v2026.5.19
      * ======================================================================== */
     .admin-identity-wrap {
       padding: 0 12px;
@@ -196,7 +196,7 @@
 </head>
 <body id="top">
 
-  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core.js) -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core-ui.js) -->
   <div id="gpnTopbarSlot"></div>
 
   <!-- Staff Identity & Always-Visible Profile + Logout Bar -->
@@ -205,7 +205,7 @@
       <div class="admin-identity-left">
         <img class="admin-role-crest"
              id="adminRoleIcon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-super-admin.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-super-admin.png?v=2026.5.19"
              alt="GPN Command Center"
              data-fallback-key="icon-super-admin">
         <div class="admin-identity-copy">
@@ -257,8 +257,12 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
-  <script src="./assets/core.js"></script>
-  <script src="./modules/mod-welcome-kit.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="./assets/core-registry.js?v=2026.5.19"></script>
+  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="./assets/core-ui.js?v=2026.5.19"></script>
+  <script src="./assets/core.js?v=2026.5.19"></script>
+  <script src="./modules/mod-welcome-kit.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
@@ -269,8 +273,6 @@
       let activeModule = null;
       let allowedModules = [];
       let shellCtrl = null;
-
-      const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
 
       /* Option A: Crisp 2px-Stroke Inline SVGs for Bottom Nav, Left Rail & Drawer */
       function svg(paths) {
@@ -376,13 +378,13 @@
         const uid = String(u.userId || '').toUpperCase();
 
         if (icoEl) {
-          let src = R2_BASE + 'admin-staff.png';
+          let src = GPN.URLS.ICON_ADMIN_STAFF || GPN.r2IconUrl('admin-staff.png');
           let fbKey = 'admin-staff';
           if (role === 'SUPER_ADMIN' || uid === 'T0001') {
-            src = R2_BASE + 'icon-super-admin.png';
+            src = GPN.URLS.ICON_SUPER_ADMIN || GPN.r2IconUrl('icon-super-admin.png');
             fbKey = 'icon-super-admin';
           } else if (role === 'ADMIN' || uid === 'T0002') {
-            src = R2_BASE + 'icon-academic-head.png';
+            src = GPN.URLS.ICON_ACADEMIC_HEAD || GPN.r2IconUrl('icon-academic-head.png');
             fbKey = 'icon-academic-head';
           }
           icoEl.dataset.gpnFbApplied = '0';
@@ -416,8 +418,8 @@
         const main = document.getElementById('adminMain');
         main.innerHTML =
           '<div class="gpn-card">' +
-            '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
-            GPN.ui.skeletonRows(4) +
+          '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
+          GPN.ui.skeletonRows(4) +
           '</div>';
 
         try {
@@ -491,7 +493,7 @@
           shortLabel: m.shortLabel || SHORT_LABELS[m.id] || m.label.split(' ')[0]
         }));
 
-        /* Keep ONLY extras not already rendered by core.js (prevents duplicate Resources Hub / Schedule / Rules Hub) */
+        /* Keep ONLY extras not already rendered by core-ui.js (prevents duplicate Resources Hub / Schedule / Rules Hub) */
         const drawerExtras = [
           { icon: '•', label: 'Open E-Store', href: './estore.html', external: true },
           { icon: '•', label: 'Public Leaderboards', href: './leaderboard.html', external: true }

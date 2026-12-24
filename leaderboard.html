@@ -7,14 +7,14 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
   <title>Hall of Excellence — GPN Central HUB | Guided Path Noida Merit Leaderboards</title>
-  <meta name="description" content="Verified Offline Center and Online Exam Merit Leaderboards with 3D Podium & 3-Tier Achievement Badges — Guided Path Noida (Sector 62, Noida).">
+  <meta name="description" content="Verified Offline Center and Online Exam Merit Leaderboards with 3D Podium & Offline-Only Gaming Achievement Badges — Guided Path Noida (Sector 62, Noida).">
   <link rel="canonical" href="https://my.guidedpathnoida.in/leaderboard.html">
 
   <!-- OpenGraph & WhatsApp Share Preview -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Guided Path Noida">
   <meta property="og:title" content="GPN Hall of Excellence — Merit Leaderboards &amp; 3D Badges">
-  <meta property="og:description" content="Pure-mark Offline Center &amp; Online Exam Merit Leaderboards with Rare, Mythic &amp; Legendary 3D Badges — Guided Path Noida.">
+  <meta property="og:description" content="Pure-mark Offline Center &amp; Online Exam Merit Leaderboards with Offline-Only Rare, Mythic &amp; Legendary 3D Badges — Guided Path Noida.">
   <meta property="og:url" content="https://my.guidedpathnoida.in/leaderboard.html">
   <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
   <meta name="twitter:card" content="summary">
@@ -27,8 +27,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.16) -->
-  <link rel="stylesheet" href="./assets/app.css">
+  <!-- Centralized Master Locked UI System -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
 
   <style>
     /* Page-Scoped Layout Only — Flush R2 Tiles, 3D Ledges, Sleek Rows & Badge Popups Live in assets/app.css */
@@ -64,7 +64,7 @@
       padding: 0;
       object-fit: cover;
       flex-shrink: 0;
-      filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.34));
+      filter: drop-shadow(0 5px 12px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.28));
     }
     @media (min-width: 600px) {
       .lb-hero-ico {
@@ -82,8 +82,13 @@
       gap: 8px;
       max-width: 100%;
     }
+    /* Sleek Trophy Guide Button — Clean Cyan Rim + Gold Label (Zero Bright Orange Border Noise) */
+    #btnOpenTrophyGuide {
+      border-color: var(--gpn-rim);
+      color: var(--gpn-amber-bright);
+    }
 
-    /* Two Strictly Isolated Board Switchers */
+    /* Two Strictly Isolated Board Switchers — Cyan Rim Always, Gold Label Only on Active */
     .board-switch {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -142,12 +147,12 @@
         box-shadow: 0 7px 0 var(--gpn-ledge-cyan), var(--gpn-rim-glow-hover), var(--gpn-spec-top);
       }
     }
+    /* Active Board: Sleek Cyan Rim + Gold Text Label Only (No Loud Orange Border Cluster) */
     .board-btn.active {
-      background: linear-gradient(180deg, #163052 0%, #0B1B34 100%);
+      background: linear-gradient(180deg, #153159 0%, #0B1D38 100%);
       color: var(--gpn-amber-bright);
-      border-color: var(--gpn-amber-rim);
-      text-shadow: 0 0 10px rgba(245, 158, 11, 0.34);
-      box-shadow: 0 5px 0 var(--gpn-ledge-amber), 0 8px 20px rgba(2, 8, 20, 0.55), 0 0 16px rgba(245, 158, 11, 0.24), var(--gpn-spec-amber);
+      border-color: var(--gpn-rim-strong);
+      box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 8px 20px rgba(2, 8, 20, 0.55), inset 0 2px 0 rgba(56, 189, 248, 0.28);
     }
     .board-btn.active small { color: #DCE7F7; }
     .board-btn:active,
@@ -156,7 +161,43 @@
       box-shadow: 0 0 0 transparent, var(--gpn-press-inset);
     }
 
-    /* Non-Sticky View Tabs Inside Leaderboard Card */
+    /* Clear Visitor Context Banner (Offline Badges vs Online Pure Merit) */
+    .lb-board-clarity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      margin-bottom: 11px;
+      border-radius: var(--gpn-radius);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-left: 3px solid var(--gpn-cyan);
+      background: rgba(8, 24, 48, 0.76);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #DCE7F7;
+    }
+    .lb-board-clarity strong {
+      color: #F8FAFC;
+      font-weight: 600;
+    }
+    .lb-clarity-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--gpn-radius-xs);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(14, 116, 144, 0.22);
+      color: var(--gpn-cyan-bright);
+    }
+
+    /* Non-Sticky View Tabs Inside Leaderboard Card — Clean Cyan Rim + Gold Label on Active */
     #lbViewTabs {
       position: static;
       top: auto;
@@ -180,6 +221,13 @@
       padding: 7px 12px;
       font-size: 0.82rem;
     }
+    #lbViewTabs .gpn-tab-btn.active {
+      border-color: var(--gpn-rim-strong);
+      color: var(--gpn-amber-bright);
+      background: linear-gradient(180deg, #153159 0%, #0B1D38 100%);
+      box-shadow: 0 4px 0 var(--gpn-ledge-cyan), inset 0 -2px 0 rgba(251, 191, 36, 0.75);
+      text-shadow: none;
+    }
 
     .lb-filters-row {
       display: grid;
@@ -187,6 +235,9 @@
       gap: 8px;
       align-items: center;
       margin-bottom: 12px;
+    }
+    .lb-filters-row.is-online-mode {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
     @media (max-width: 560px) {
       .board-switch {
@@ -196,13 +247,20 @@
       .lb-filters-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .lb-filters-row.is-online-mode {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
       .lb-filters-row .lb-ref-btn {
         grid-column: 1 / -1;
         width: 100%;
       }
+      .lb-filters-row.is-online-mode .lb-ref-btn {
+        grid-column: auto;
+        width: auto;
+      }
     }
 
-    /* Podium & Tappable 3D Badge Chips */
+    /* Podium & Tappable 3D Gaming Badge Chips (4 Official Tier Color Identities) */
     .lb-podium-badges {
       display: flex;
       flex-wrap: wrap;
@@ -249,34 +307,76 @@
       padding: 0;
       flex-shrink: 0;
     }
+    /* Tier 1: Rare — Electric Blue */
     .lb-badge-btn.tier-rare {
-      border-color: rgba(56, 189, 248, 0.52);
-      background: rgba(8, 36, 62, 0.86);
-      color: #BAE6FD;
+      border-color: rgba(56, 189, 248, 0.58);
+      background: rgba(8, 36, 66, 0.88);
+      color: #7DD3FC;
     }
+    /* Tier 2: Mythic — Crimson Red */
     .lb-badge-btn.tier-mythic {
-      border-color: rgba(103, 232, 249, 0.78);
-      background: linear-gradient(135deg, rgba(14, 52, 88, 0.92), rgba(9, 26, 52, 0.92));
-      color: #67E8F9;
+      border-color: rgba(248, 113, 113, 0.62);
+      background: linear-gradient(135deg, rgba(84, 18, 28, 0.88), rgba(22, 14, 34, 0.94));
+      color: #FCA5A5;
     }
+    /* Tier 3: Legendary — Royal Gold */
     .lb-badge-btn.tier-legendary {
-      border-color: rgba(251, 191, 36, 0.84);
-      background: linear-gradient(135deg, rgba(44, 34, 16, 0.9), rgba(14, 24, 44, 0.94));
-      color: #FDE68A;
+      border-color: rgba(250, 204, 21, 0.72);
+      background: linear-gradient(135deg, rgba(54, 39, 14, 0.9), rgba(14, 24, 44, 0.94));
+      color: #FDE047;
     }
-    .lb-badge-btn.tier-faculty {
-      border-color: rgba(251, 191, 36, 0.62);
-      background: linear-gradient(135deg, rgba(16, 44, 72, 0.92), rgba(10, 22, 42, 0.94));
-      color: #FBBF24;
+    /* Tier 4: Special — Emerald Green */
+    .lb-badge-btn.tier-special {
+      border-color: rgba(52, 211, 153, 0.64);
+      background: linear-gradient(135deg, rgba(6, 62, 46, 0.9), rgba(10, 24, 40, 0.94));
+      color: #6EE7B7;
     }
     @media (hover: hover) {
       .lb-badge-btn:hover {
         transform: translateY(-2px);
-        border-color: var(--gpn-amber-rim);
         box-shadow: 0 4px 12px rgba(2, 8, 20, 0.6), 0 0 10px rgba(56, 189, 248, 0.25);
       }
     }
     .lb-badge-btn:active { transform: scale(0.95); }
+
+    /* Tier Pills Inside Trophy Guide & Detail Modal */
+    .lb-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--gpn-radius-xs);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .lb-tier-pill.is-rare {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #38BDF8;
+    }
+    .lb-tier-pill.is-mythic {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.60);
+      color: #F87171;
+    }
+    .lb-tier-pill.is-legendary {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.62);
+      color: #FACC15;
+    }
+    .lb-tier-pill.is-special {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.60);
+      color: #34D399;
+    }
+    .lb-tier-pill.is-podium {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.50);
+      color: #FDE68A;
+    }
 
     .lb-podium-badge-tap {
       width: 40px;
@@ -336,21 +436,75 @@
     }
 
     /* Trophy Guide Modal Internals */
+    .lb-guide-scope-banner {
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--gpn-radius);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 3px solid var(--gpn-cyan-bright);
+      background: rgba(8, 24, 48, 0.88);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #DCE7F7;
+    }
+    .lb-guide-scope-banner strong { color: #F8FAFC; font-weight: 600; }
+
     .lb-tier-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 14px 0 8px;
+      margin: 16px 0 8px;
       font-family: var(--gpn-font-display);
-      font-size: 0.79rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #38BDF8;
+    }
+    .lb-tier-title.is-mythic { color: #F87171; }
+    .lb-tier-title.is-legend { color: #FACC15; }
+    .lb-tier-title.is-special { color: #34D399; }
+    .lb-tier-title.is-podium { color: #FDE68A; }
+
+    .lb-tagline-line {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #E2ECF9;
+      margin-top: 3px;
+    }
+    .lb-quality-line {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--gpn-cyan-bright);
+      margin-top: 3px;
     }
-    .lb-tier-title:first-child { margin-top: 2px; }
-    .lb-tier-title.is-legend { color: var(--gpn-amber-bright); }
+    .lb-msg-quote {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #CBD5E1;
+    }
+    .lb-philosophy-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--gpn-radius);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      background: rgba(7, 20, 42, 0.86);
+      font-size: 0.82rem;
+      line-height: 1.52;
+      color: #DCE7F7;
+    }
+    .lb-philosophy-box h4 {
+      margin: 0 0 6px;
+      font-family: var(--gpn-font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gpn-cyan-bright);
+    }
 
     .lb-reward-callout {
       margin-top: 5px;
@@ -447,9 +601,9 @@
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16);
     }
     .peek-student-box.is-r1 {
-      border-color: rgba(251, 191, 36, 0.65);
+      border-color: rgba(251, 191, 36, 0.58);
       border-left-color: #FBBF24;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(253, 224, 71, 0.2);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.14), inset 0 1px 0 rgba(253, 224, 71, 0.18);
     }
     .peek-student-top {
       display: flex;
@@ -544,7 +698,7 @@
       <div class="lb-hero-head">
         <div class="lb-hero-left">
           <img class="lb-hero-ico"
-               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png?v=2026.5.19"
                alt="GPN Hall of Excellence"
                loading="eager"
                decoding="async"
@@ -559,9 +713,9 @@
         </div>
         <div class="lb-header-actions">
           <span class="gpn-badge gpn-badge-info" id="lbMetaBadge">Session 2026-27</span>
-          <button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnOpenTrophyGuide">
-            <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-badges/badge-legend-hattrick.png" alt="" data-fallback-key="badge-legend-hattrick">
-            <span id="lblTrophyGuideBtn">Trophy Guide</span>
+          <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnOpenTrophyGuide">
+            <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-badges/badge-legend-hattrick.png?v=2026.5.19" alt="" data-fallback-key="badge-legend-hattrick">
+            <span id="lblTrophyGuideBtn">Offline Trophy Guide</span>
           </button>
           <a class="gpn-btn gpn-btn-back gpn-btn-sm embed-hide" href="./index.html" data-i18n="back_home">&laquo; Back to Home</a>
         </div>
@@ -570,26 +724,32 @@
       <!-- Two Strictly Isolated Leaderboards -->
       <div class="board-switch" role="tablist" aria-label="Select Leaderboard">
         <button type="button" class="board-btn active" id="btnBoardOffline" data-board="offline" role="tab" aria-selected="true">
-          <img class="board-btn-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-offline-board.png" alt="" loading="eager" data-fallback-key="icon-offline-board">
+          <img class="board-btn-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-offline-board.png?v=2026.5.19" alt="" loading="eager" data-fallback-key="icon-offline-board">
           <div class="board-btn-copy">
             <span id="lblBoardOffline">Offline Center Board</span>
-            <small id="subBoardOffline">Monthly 5-Test Engine &middot; 3D Badges &middot; Pure Merit</small>
+            <small id="subBoardOffline">Monthly 5-Tests &middot; Offline-Only 3D Badges &middot; Pure Merit</small>
           </div>
         </button>
         <button type="button" class="board-btn" id="btnBoardOnline" data-board="online" role="tab" aria-selected="false">
-          <img class="board-btn-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png" alt="" loading="eager" data-fallback-key="icon-online-board">
+          <img class="board-btn-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png?v=2026.5.19" alt="" loading="eager" data-fallback-key="icon-online-board">
           <div class="board-btn-copy">
             <span id="lblBoardOnline">Online Exams Board</span>
-            <small id="subBoardOnline">Published Online Assessments &middot; Pure Merit</small>
+            <small id="subBoardOnline">Programme &amp; Online Tests &middot; Pure Merit Only</small>
           </div>
         </button>
+      </div>
+
+      <!-- Clear Visitor Explanation Banner (Zero Guessing) -->
+      <div class="lb-board-clarity" id="lbBoardClarity">
+        <span id="lbBoardClarityText"></span>
+        <span class="lb-clarity-pill" id="lbBoardClarityPill">Offline Center Only</span>
       </div>
 
       <!-- View Tabs (Dynamic per Board) -->
       <div class="gpn-tabs" id="lbViewTabs" role="tablist" aria-label="Leaderboard View"></div>
 
       <!-- Compact Single-Row Filters -->
-      <div class="lb-filters-row">
+      <div class="lb-filters-row" id="lbFiltersRow">
         <select class="gpn-select" id="lbClassFilter" aria-label="Filter by Class"></select>
         <select class="gpn-select" id="lbTypeFilter" aria-label="Filter by Test Type">
           <option value="ALL">All Test Types</option>
@@ -614,8 +774,8 @@
       </div>
 
       <p class="lb-privacy-line" id="lbPrivacyNote">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png" alt="" data-fallback-key="info-privacy">
-        <span id="lbPrivacyText">Privacy-First Board: Rankings are strictly pure-mark based with dense tie-ranking (1, 1, 2). Tap any 3D badge for award criteria &amp; holder count. Zero phone numbers or personal IDs are displayed.</span>
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-privacy.png?v=2026.5.19" alt="" data-fallback-key="info-privacy">
+        <span id="lbPrivacyText">Privacy-First Board: Rankings are strictly pure-mark based with dense tie-ranking (1, 1, 2). 3D Achievement Badges are exclusively for Offline Center students. Zero phone numbers or personal IDs are displayed.</span>
       </p>
     </section>
 
@@ -626,7 +786,7 @@
     <section class="gpn-grid gpn-grid-2 embed-hide" aria-label="Explore Live Schedule, Courses and Store">
       <a class="gpn-portal-card is-spotlight" href="./schedule.html">
         <img class="gpn-portal-icon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png?v=2026.5.19"
              alt="Today's Live Class Schedule"
              data-fallback-key="icon-class-schedules"
              loading="lazy" decoding="async">
@@ -642,7 +802,7 @@
 
       <a class="gpn-portal-card is-spotlight" href="./estore.html">
         <img class="gpn-portal-icon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19"
              alt="GPN E-Store"
              data-fallback-key="estore-shop"
              loading="lazy" decoding="async">
@@ -660,19 +820,19 @@
     <!-- Bottom Quick Navigation Links (Flush Prominent R2 Icons) -->
     <div class="lb-nav-strip embed-hide">
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#courses">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png" alt="" data-fallback-key="info-fees">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
         <span>Courses &amp; Fees</span>
       </a>
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#about">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2" alt="" data-fallback-key="about-us">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2026.5.19" alt="" data-fallback-key="about-us">
         <span>About Us</span>
       </a>
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#contact">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2" alt="" data-fallback-key="contact-us">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us">
         <span>Contact Us</span>
       </a>
       <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./digital/#locate">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2" alt="" data-fallback-key="locate-us">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2026.5.19" alt="" data-fallback-key="locate-us">
         <span>Locate Us</span>
       </a>
     </div>
@@ -680,7 +840,7 @@
     <!-- Embed-Only Report Link -->
     <div id="embedReportStrip" class="gpn-report-strip gpn-hidden gpn-mt">
       <button type="button" class="gpn-report-link" data-gpn-report-trigger="Public Leaderboard">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-error-reports.png" alt="" data-fallback-key="icon-error-reports">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-error-reports.png?v=2026.5.19" alt="" data-fallback-key="icon-error-reports">
         <span data-i18n="menu_report">Having trouble? Report an issue</span>
       </button>
     </div>
@@ -692,7 +852,11 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide peek-hide"></footer>
 
-  <script src="./assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="./assets/core-registry.js?v=2026.5.19"></script>
+  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="./assets/core-ui.js?v=2026.5.19"></script>
+  <script src="./assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
@@ -707,32 +871,47 @@
       const initLimit = Math.max(3, Math.min(50, parseInt(params.get('limit') || (isPeek ? '10' : '50'), 10) || 50));
 
       const FULL_BOARD_URL = 'https://my.guidedpathnoida.in/leaderboard.html';
-      const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
-      const R2_CORE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
 
-      const PODIUM_DEFAULT = {
-        1: R2_BADGE + 'podium-rank-1.png',
-        2: R2_BADGE + 'podium-rank-2.png',
-        3: R2_BADGE + 'podium-rank-3.png'
+      /* Legacy VPS snake_case badge_key -> Master Registry key bridge */
+      const LEGACY_KEY_MAP = {
+        consistent_learner: 'RARE_CONSISTENT',
+        streak_10_days: 'RARE_STREAK10',
+        comeback_champ: 'RARE_COMEBACK',
+        notes_explorer: 'RARE_NOTES',
+        top3_streak_2: 'MYTHIC_STREAK2',
+        udaan_achiever: 'MYTHIC_UDAAN',
+        warrior_5_tests: 'MYTHIC_WARRIOR5',
+        senior_mentor: 'MYTHIC_SENIOR',
+        hattrick_rank1: 'LEGEND_HATTRICK',
+        major_topper: 'LEGEND_MAJOR',
+        centurion_100: 'LEGEND_CENTURION',
+        session_veteran: 'LEGEND_VETERAN',
+        faculty_star: 'FACULTY_STAR'
       };
 
-      const DEFAULT_CATALOG = [
-        { badge_key: 'consistent_learner', title: 'Consistent Learner', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-consistent.png', criteria: 'Maintains strong regular attendance and steady monthly scores.' },
-        { badge_key: 'streak_10_days', title: '10-Day Attendance Streak', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-streak10.png', criteria: '10 consecutive present offline classes without absence.' },
-        { badge_key: 'comeback_champ', title: 'Comeback Champion', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-comeback.png', criteria: 'Notable percentage jump compared to the previous test.' },
-        { badge_key: 'notes_explorer', title: 'Active Notes Explorer', tier: 'RARE', icon_url: R2_BADGE + 'badge-rare-notes.png', criteria: 'Regularly opens and downloads official GPN study files.' },
-        { badge_key: 'top3_streak_2', title: 'Double Podium Streak', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-streak2.png', criteria: 'Finished inside Top 3 across 2 consecutive assessments.' },
-        { badge_key: 'udaan_achiever', title: 'Udaan High Flyer', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-udaan.png', criteria: 'Sustained 85%+ high-merit monthly performance.' },
-        { badge_key: 'warrior_5_tests', title: '5-Test Monthly Warrior', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-warrior5.png', criteria: 'Completed all 5 monthly test slots (4 Minor + 1 Major).' },
-        { badge_key: 'senior_mentor', title: 'Class Leader', tier: 'MYTHIC', icon_url: R2_BADGE + 'badge-mythic-senior.png', criteria: 'Exemplary classroom discipline and consistent effort.' },
-        { badge_key: 'hattrick_rank1', title: 'Rank 1 Hat-Trick', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-hattrick.png', criteria: '3 consecutive Rank 1 finishes — Legendary Reward Eligible.', reward_eligible: true },
-        { badge_key: 'major_topper', title: 'Major Test Champion', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-major.png', criteria: 'Top ranker in the Comprehensive Monthly Major Test.', reward_eligible: true },
-        { badge_key: 'centurion_100', title: 'Perfect Centurion (100%)', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-centurion.png', criteria: 'Achieved a flawless 100% score in an official test.', reward_eligible: true },
-        { badge_key: 'session_veteran', title: 'Session Gold Veteran', tier: 'LEGENDARY', icon_url: R2_BADGE + 'badge-legend-veteran.png', criteria: 'Elite session-long merit and attendance track record.', reward_eligible: true },
-        { badge_key: 'faculty_star', title: 'Faculty Star Pick', tier: 'FACULTY', icon_url: R2_BADGE + 'badge-faculty-star.png', criteria: 'Special commendation hand-picked by Guided Path Noida faculty.' }
-      ];
+      const PODIUM_DEFAULT = {
+        1: GPN.r2BadgeUrl('podium-rank-1.png'),
+        2: GPN.r2BadgeUrl('podium-rank-2.png'),
+        3: GPN.r2BadgeUrl('podium-rank-3.png')
+      };
 
-      let catalogList = DEFAULT_CATALOG.slice();
+      function resolveMasterKey(rawObjOrKey) {
+        if (!rawObjOrKey) return '';
+        if (typeof rawObjOrKey === 'string') {
+          const low = rawObjOrKey.trim().toLowerCase();
+          if (LEGACY_KEY_MAP[low]) return LEGACY_KEY_MAP[low];
+          const meta = GPN.getBadgeMeta(rawObjOrKey);
+          return meta ? meta.badge_key : rawObjOrKey.trim().toUpperCase();
+        }
+        const k = String(rawObjOrKey.badge_key || rawObjOrKey.badgeKey || rawObjOrKey.key || rawObjOrKey.id || '').trim();
+        const low = k.toLowerCase();
+        if (LEGACY_KEY_MAP[low]) return LEGACY_KEY_MAP[low];
+        const meta = GPN.getBadgeMeta(rawObjOrKey);
+        return meta ? meta.badge_key : k.toUpperCase();
+      }
+
+      /* Always seed from the authoritative 16-badge frontend master registry */
+      let catalogList = GPN.mergeBadgeCatalog([], { includePodium: true, includeSpecial: true });
       let catalogByKey = {};
       let podiumIcons = Object.assign({}, PODIUM_DEFAULT);
       let badgeTotalCounts = {};
@@ -743,11 +922,17 @@
       function indexCatalog(list) {
         catalogByKey = {};
         (list || []).forEach((b) => {
-          const k = String(b.badge_key || b.key || b.id || '').trim();
-          if (k) {
-            catalogByKey[k] = b;
-            catalogByKey[k.toUpperCase()] = b;
-            catalogByKey[k.toLowerCase()] = b;
+          const mk = String(b.badge_key || '').trim();
+          const sk = String(b.server_badge_key || '').trim();
+          if (mk) {
+            catalogByKey[mk] = b;
+            catalogByKey[mk.toUpperCase()] = b;
+            catalogByKey[mk.toLowerCase()] = b;
+          }
+          if (sk) {
+            catalogByKey[sk] = b;
+            catalogByKey[sk.toUpperCase()] = b;
+            catalogByKey[sk.toLowerCase()] = b;
           }
         });
       }
@@ -757,33 +942,43 @@
         const t = String(tier || 'RARE').toUpperCase();
         if (t === 'LEGENDARY') return 'tier-legendary';
         if (t === 'MYTHIC') return 'tier-mythic';
-        if (t === 'FACULTY' || t === 'SPECIAL') return 'tier-faculty';
+        if (t === 'SPECIAL' || t === 'FACULTY') return 'tier-special';
         return 'tier-rare';
       }
 
-      function tierBadgeCls(tier) {
+      function tierPillHtml(tier, tierColor) {
         const t = String(tier || 'RARE').toUpperCase();
-        if (t === 'LEGENDARY' || t === 'FACULTY' || t === 'SPECIAL') return 'gpn-badge-gold';
-        return 'gpn-badge-info';
+        const cls = t === 'LEGENDARY' ? 'is-legendary'
+          : t === 'MYTHIC' ? 'is-mythic'
+          : (t === 'SPECIAL' || t === 'FACULTY') ? 'is-special'
+          : t === 'PODIUM' ? 'is-podium'
+          : 'is-rare';
+        const lbl = tierColor ? (t + ' · ' + tierColor) : t;
+        return '<span class="lb-tier-pill ' + cls + '">' + esc(lbl) + '</span>';
       }
 
-      function resolveHolderCount(key, fallbackFromObj, rowsFallback) {
-        const k = String(key || '').trim();
-        const serverVal = badgeTotalCounts[k] ?? badgeTotalCounts[k.toUpperCase()] ?? badgeTotalCounts[k.toLowerCase()];
-        if (serverVal !== undefined && serverVal !== null && Number.isFinite(Number(serverVal))) {
-          return Number(serverVal);
+      function resolveHolderCount(key, serverKey, fallbackFromObj) {
+        const candidates = [key, serverKey].filter(Boolean);
+        for (let i = 0; i < candidates.length; i++) {
+          const c = String(candidates[i]).trim();
+          const v = badgeTotalCounts[c] ?? badgeTotalCounts[c.toUpperCase()] ?? badgeTotalCounts[c.toLowerCase()];
+          if (v !== undefined && v !== null && Number.isFinite(Number(v))) return Number(v);
         }
         if (fallbackFromObj !== undefined && fallbackFromObj !== null && Number.isFinite(Number(fallbackFromObj))) {
           return Number(fallbackFromObj);
         }
-        if (Array.isArray(rowsFallback) && rowsFallback.length) {
-          let c = 0;
-          rowsFallback.forEach((stu) => {
-            if ((stu.badges || []).some((b) => String(b.badge_key || '').toLowerCase() === k.toLowerCase())) c++;
-          });
-          return c;
-        }
         return 0;
+      }
+
+      function resolveClassHolderCount(key, serverKey, studentClass) {
+        if (!studentClass) return null;
+        const candidates = [key, serverKey].filter(Boolean);
+        for (let i = 0; i < candidates.length; i++) {
+          const c = String(candidates[i]).trim();
+          const m = badgeClassCounts[c] || badgeClassCounts[c.toUpperCase()] || badgeClassCounts[c.toLowerCase()];
+          if (m && m[studentClass] !== undefined) return Number(m[studentClass]);
+        }
+        return null;
       }
 
       function registerBadgePopup(info) {
@@ -792,23 +987,34 @@
         return id;
       }
 
-      /* Tap-to-Open Badge Detail Popup: Badge Name, Awarded for, Class, Total: X own this badge */
+      /* Tap-to-Open Badge Detail Popup (Verbatim 16-Badge Gaming Metadata + Offline-Only Scope) */
       function openBadgeDetailPopup(info) {
         if (!info) return;
         const hi = GPN.i18n.getLang() === 'hi';
-        const k = String(info.badge_key || '').trim();
-        const cat = catalogByKey[k] || catalogByKey[k.toUpperCase()] || {};
-        const title = info.title || cat.title || k || 'Achievement Badge';
-        const tier = String(info.tier || cat.tier || 'RARE').toUpperCase();
-        const iconUrl = info.icon_url || cat.icon_url || (R2_BADGE + 'badge-faculty-star.png');
-        const criteria = info.criteria || info.description || cat.criteria || cat.description || 'Awarded for outstanding merit & discipline at Guided Path Noida.';
+        const mk = resolveMasterKey(info);
+        const cat = catalogByKey[mk] || GPN.getBadgeMeta(mk) || {};
+        const title = cat.title || info.title || mk || 'Achievement Badge';
+        const tier = String(cat.tier || info.tier || 'RARE').toUpperCase();
+        const tierColor = cat.tierColor || info.tierColor || '';
+        const iconUrl = cat.iconUrl || GPN.r2Url(info.icon_url || info.iconUrl || '') || GPN.r2BadgeUrl('badge-faculty-star.png');
+        const animal = cat.animal || cat.subject || '';
+        const tagline = cat.tagline || '';
+        const coreQuality = cat.coreQuality || '';
+        const meaning = cat.meaning || info.criteria || 'Awarded for outstanding merit and discipline at Guided Path Noida.';
+        const message = cat.message || '';
+        const criteria = cat.criteria || info.criteria || '';
+        const isPodium = Boolean(cat.isPodium || tier === 'PODIUM');
+        const isFaculty = Boolean(cat.isFacultySpecial || tier === 'SPECIAL');
         const classDisplay = info.studentClass || (hi ? 'सभी कक्षाएं' : 'All Classes');
-        const totalOwn = resolveHolderCount(k, info.holderCount ?? cat.holderCount, null);
-        const classOwnMap = badgeClassCounts[k] || badgeClassCounts[k.toUpperCase()] || {};
-        const classOwn = info.studentClass && classOwnMap[info.studentClass] !== undefined
-          ? Number(classOwnMap[info.studentClass])
-          : (info.classHolderCount !== undefined ? Number(info.classHolderCount) : null);
-        const rewardTeaser = info.discountSummary || info.reward_label || cat.discountSummary || cat.reward_label || (cat.reward_eligible ? (hi ? 'सुपर-रेयर इनाम कूपन के लिए पात्र' : 'Eligible for Super-Rare Reward Coupon') : '');
+        const totalOwn = resolveHolderCount(mk, cat.server_badge_key || info.server_badge_key, info.holderCount ?? cat.holders_count);
+        const classOwn = resolveClassHolderCount(mk, cat.server_badge_key || info.server_badge_key, info.studentClass);
+        const rewardTeaser = info.discountSummary || info.reward_label || cat.reward_label || (cat.couponEligible ? (hi ? 'सुपर-रेयर इनाम कूपन के लिए पात्र' : 'Super-Rare Reward Coupon Eligible') : '');
+
+        const scopeLabel = isFaculty
+          ? (hi ? 'केवल GPN शिक्षकों के लिए विशेष सम्मान' : 'Reserved for GPN Faculty Members')
+          : isPodium
+            ? (hi ? 'लीडरबोर्ड रैंक संकेतक (अंक आधारित)' : 'Leaderboard Position Indicator (Pure Marks)')
+            : (hi ? 'केवल ऑफ़लाइन सेंटर के छात्रों के लिए (सेक्टर 62, नोएडा)' : 'Offline Center Students Only (Sector 62, Noida)');
 
         const holderText = hi
           ? (totalOwn + ' छात्र यह बैज धारण करते हैं')
@@ -816,30 +1022,57 @@
 
         const html =
           '<div class="lb-badge-modal-card">' +
-            imgWithFallback(iconUrl, k || 'badge-faculty-star', title, 'lb-badge-modal-img') +
+            imgWithFallback(iconUrl, cat.filename || mk || 'badge-faculty-star', title, 'lb-badge-modal-img') +
             '<div>' +
-              '<div style="font-family:var(--gpn-font-display);font-size:1.12rem;font-weight:800;color:#FFFFFF;line-height:1.25">' + esc(title) + '</div>' +
-              '<div class="gpn-mt-sm"><span class="gpn-badge ' + tierBadgeCls(tier) + '">' + esc(tier) + ' TIER</span></div>' +
+              '<div style="font-family:var(--gpn-font-display);font-size:1.14rem;font-weight:800;color:#FFFFFF;line-height:1.25">' + esc(title) + '</div>' +
+              (tagline ? '<div class="lb-tagline-line" style="margin-top:4px">&ldquo;' + esc(tagline) + '&rdquo;</div>' : '') +
+              '<div class="gpn-mt-sm">' + tierPillHtml(tier, tierColor) + '</div>' +
             '</div>' +
             '<div class="lb-badge-kv">' +
               '<div class="lb-badge-kv-row">' +
-                '<span class="lb-badge-kv-lbl">' + (hi ? 'बैज का नाम' : 'Badge Name') + '</span>' +
-                '<span class="lb-badge-kv-val">' + esc(title) + '</span>' +
+                '<span class="lb-badge-kv-lbl">' + (hi ? 'पात्रता' : 'Eligibility') + '</span>' +
+                '<span class="lb-badge-kv-val" style="color:var(--gpn-cyan-bright)">' + esc(scopeLabel) + '</span>' +
               '</div>' +
+              (animal
+                ? '<div class="lb-badge-kv-row">' +
+                    '<span class="lb-badge-kv-lbl">' + (isFaculty ? (hi ? 'प्रतीक' : 'Subject') : (hi ? 'प्रतीक (Animal)' : 'Totem / Animal')) + '</span>' +
+                    '<span class="lb-badge-kv-val">' + esc(animal) + '</span>' +
+                  '</div>'
+                : '') +
+              (coreQuality
+                ? '<div class="lb-badge-kv-row">' +
+                    '<span class="lb-badge-kv-lbl">' + (hi ? 'मुख्य गुण' : 'Core Quality') + '</span>' +
+                    '<span class="lb-badge-kv-val" style="color:var(--gpn-amber-bright)">' + esc(coreQuality) + '</span>' +
+                  '</div>'
+                : '') +
               '<div class="lb-badge-kv-row" style="flex-direction:column;align-items:flex-start;gap:4px">' +
-                '<span class="lb-badge-kv-lbl">' + (hi ? 'किस उपलब्धि के लिए' : 'Awarded For') + '</span>' +
-                '<span class="lb-badge-kv-val" style="text-align:left;font-weight:500;color:#DCE7F7;line-height:1.48">' + esc(criteria) + '</span>' +
+                '<span class="lb-badge-kv-lbl">' + (hi ? 'अर्थ व महत्व' : 'Meaning') + '</span>' +
+                '<span class="lb-badge-kv-val" style="text-align:left;font-weight:500;color:#DCE7F7;line-height:1.48">' + esc(meaning) + '</span>' +
               '</div>' +
-              '<div class="lb-badge-kv-row">' +
-                '<span class="lb-badge-kv-lbl">' + (hi ? 'कक्षा' : 'Class') + '</span>' +
-                '<span class="lb-badge-kv-val" style="color:var(--gpn-cyan-bright)">' + esc(classDisplay) +
-                  (classOwn !== null && info.studentClass ? (' (' + esc(classOwn) + ' in class)') : '') +
-                '</span>' +
-              '</div>' +
-              '<div class="lb-badge-kv-row">' +
-                '<span class="lb-badge-kv-lbl">' + (hi ? 'कुल धारक' : 'Total') + '</span>' +
-                '<span class="lb-badge-kv-val" style="color:var(--gpn-amber-bright)">' + esc(holderText) + '</span>' +
-              '</div>' +
+              (message
+                ? '<div class="lb-badge-kv-row" style="flex-direction:column;align-items:flex-start;gap:4px">' +
+                    '<span class="lb-badge-kv-lbl">' + (hi ? 'संदेश' : 'Message') + '</span>' +
+                    '<span class="lb-badge-kv-val" style="text-align:left;font-style:italic;color:#E2ECF9">&ldquo;' + esc(message) + '&rdquo;</span>' +
+                  '</div>'
+                : '') +
+              (criteria
+                ? '<div class="lb-badge-kv-row" style="flex-direction:column;align-items:flex-start;gap:4px">' +
+                    '<span class="lb-badge-kv-lbl">' + (hi ? 'मानदंड' : 'Unlock Rule') + '</span>' +
+                    '<span class="lb-badge-kv-val" style="text-align:left;font-weight:500;color:#CBD5E1">' + esc(criteria) + '</span>' +
+                  '</div>'
+                : '') +
+              (!isPodium && !isFaculty
+                ? '<div class="lb-badge-kv-row">' +
+                    '<span class="lb-badge-kv-lbl">' + (hi ? 'कक्षा' : 'Class') + '</span>' +
+                    '<span class="lb-badge-kv-val" style="color:var(--gpn-cyan-bright)">' + esc(classDisplay) +
+                      (classOwn !== null && info.studentClass ? (' (' + esc(classOwn) + ' in class)') : '') +
+                    '</span>' +
+                  '</div>' +
+                  '<div class="lb-badge-kv-row">' +
+                    '<span class="lb-badge-kv-lbl">' + (hi ? 'कुल धारक' : 'Total Holders') + '</span>' +
+                    '<span class="lb-badge-kv-val" style="color:var(--gpn-amber-bright)">' + esc(holderText) + '</span>' +
+                  '</div>'
+                : '') +
             '</div>' +
             (rewardTeaser
               ? '<div class="lb-reward-callout" style="font-size:0.8rem;padding:6px 12px">' + esc(rewardTeaser) + '</div>'
@@ -850,69 +1083,86 @@
         sweepBrokenImages(document.getElementById('gpnModalBody'));
       }
 
-      /* Full Trophy Guide Modal (Moved Out of Main Page Body so Ranks Are Immediately Front & Center) */
+      /* Full 16-Badge Trophy Guide Modal (Explicitly Scoped to Offline Center Students + Philosophy) */
       function openTrophyGuideModal() {
         const hi = GPN.i18n.getLang() === 'hi';
+        const phil = GPN.BADGE_PHILOSOPHY || {};
         const groups = [
-          { tier: 'LEGENDARY', title: hi ? 'लेजेंडरी — सुपर-रेयर (कूपन इनाम पात्र)' : 'Legendary — Super-Rare (Coupon Reward Eligible)', cls: 'is-legend', accent: 'is-gold' },
-          { tier: 'MYTHIC', title: hi ? 'मिथिक — उच्च प्रदर्शन व लगातार रैंक' : 'Mythic — Elite Streaks & High Flyers', cls: '', accent: 'is-cyan' },
-          { tier: 'RARE', title: hi ? 'रेयर — नियमितता व अनुशासन' : 'Rare — Consistency & Discipline Milestones', cls: '', accent: 'is-cyan' },
-          { tier: 'FACULTY', title: hi ? 'विशेष शिक्षक सम्मान' : 'Special Faculty Recognition', cls: 'is-legend', accent: 'is-gold' }
+          { tier: 'RARE', title: hi ? '1. रेयर बैज — इलेक्ट्रिक ब्लू (4 बैज)' : '1. Rare Badges — Electric Blue', cls: '', accent: 'is-cyan' },
+          { tier: 'MYTHIC', title: hi ? '2. मिथिक बैज — क्रिमसन रेड (4 बैज)' : '2. Mythic Badges — Crimson Red', cls: 'is-mythic', accent: 'is-cyan' },
+          { tier: 'LEGENDARY', title: hi ? '3. लेजेंडरी बैज — रॉयल गोल्ड (सुपर-रेयर कूपन पात्र)' : '3. Legendary Badges — Royal Gold (Coupon Eligible)', cls: 'is-legend', accent: 'is-gold' },
+          { tier: 'SPECIAL', title: hi ? '4. विशेष बैज — एमरल्ड ग्रीन (शिक्षक सम्मान)' : '4. Special Badge — Emerald Green (Faculty)', cls: 'is-special', accent: 'is-cyan' },
+          { tier: 'PODIUM', title: hi ? '5. पोडियम रैंक बैज (रैंक 1–3)' : '5. Podium Rank Badges (Leaderboard Positions)', cls: 'is-podium', accent: 'is-gold' }
         ];
 
         let html =
-          '<p class="gpn-muted" style="margin:0 0 12px;font-size:0.83rem">' +
+          '<div class="lb-guide-scope-banner">' +
+            '<strong>' + (hi ? 'महत्वपूर्ण: ये 3D अचीवमेंट बैज केवल ऑफ़लाइन सेंटर के छात्रों के लिए हैं' : 'Offline Center Students Only (Sector 62, Noida)') + '</strong><br>' +
             (hi
-              ? 'बैज नियमितता, उपस्थिति और शैक्षणिक उपलब्धियों को सम्मानित करते हैं — शुद्ध अंकों की रैंक कभी नहीं बदलती। किसी भी बैज पर टैप करके विवरण व कुल धारक संख्या देखें।'
-              : 'Badges celebrate consistency, attendance discipline, and academic milestones without ever altering pure-mark ranks. Tap any badge below to see details & live holder count.') +
-          '</p>';
+              ? 'यह बैज प्रणाली ऑफ़लाइन उपस्थिति, नोट्स अनुशासन और मासिक 5-टेस्ट पर आधारित है। ऑनलाइन परीक्षा बोर्ड शुद्ध अंकों की मेरिट पर आधारित होता है। बैज कभी भी शुद्ध अंकों की रैंक नहीं बदलते।'
+              : 'These 12 student achievement badges recognise offline attendance, regular study habits, and Monthly 5-Test milestones. Online Exams Board ranks students purely by programme test marks. Badges never alter pure-mark ranks.') +
+          '</div>';
 
         groups.forEach((g) => {
           const items = catalogList.filter((b) => String(b.tier || 'RARE').toUpperCase() === g.tier);
           if (!items.length) return;
+          const tMeta = (GPN.BADGE_TIERS && GPN.BADGE_TIERS[g.tier]) || {};
           html +=
             '<div class="lb-tier-title ' + g.cls + '">' +
               '<span>' + esc(g.title) + '</span>' +
-              '<span class="gpn-badge ' + tierBadgeCls(g.tier) + '">' + items.length + '</span>' +
+              tierPillHtml(g.tier, items.length + ' Badge' + (items.length === 1 ? '' : 's')) +
             '</div>' +
+            (tMeta.note ? '<p class="gpn-muted" style="margin:0 0 8px;font-size:0.78rem">' + esc(tMeta.note) + '</p>' : '') +
             '<div class="gpn-row-list">' +
-              items.map((b) => {
-                const cnt = resolveHolderCount(b.badge_key, b.holderCount, null);
-                const popId = registerBadgePopup({
-                  badge_key: b.badge_key,
-                  title: b.title,
-                  tier: b.tier,
-                  icon_url: b.icon_url,
-                  criteria: b.criteria || b.description,
-                  holderCount: cnt,
-                  discountSummary: b.discountSummary || b.reward_label || ''
-                });
-                const rwCallout = b.discountSummary || b.reward_label
-                  ? '<div class="lb-reward-callout">' + esc(b.discountSummary || b.reward_label) + '</div>'
-                  : (b.reward_eligible ? '<div class="lb-reward-callout">Super-Rare Reward Coupon Eligible</div>' : '');
-                return (
-                  '<div class="gpn-row is-clickable ' + g.accent + '" data-bpop="' + esc(popId) + '" role="button" tabindex="0">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-left">' +
-                        imgWithFallback(b.icon_url, b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-lg ' + (g.tier === 'LEGENDARY' || g.tier === 'FACULTY' ? 'gpn-r2-ico-gold' : 'gpn-r2-ico-cyan')) +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-head">' +
-                            '<span class="gpn-row-title">' + esc(b.title) + '</span>' +
-                            '<span class="gpn-badge ' + tierBadgeCls(b.tier) + '">' + esc(cnt) + ' own</span>' +
-                          '</div>' +
-                          '<div class="gpn-muted gpn-mt-sm" style="font-size:0.81rem">' + esc(b.criteria || b.description || '') + '</div>' +
-                          rwCallout +
+            items.map((b) => {
+              const cnt = resolveHolderCount(b.badge_key, b.server_badge_key, b.holders_count);
+              const popId = registerBadgePopup(Object.assign({}, b, { holderCount: cnt }));
+              const rwCallout = b.reward_label
+                ? '<div class="lb-reward-callout">' + esc(b.reward_label) + '</div>'
+                : (b.couponEligible ? '<div class="lb-reward-callout">Super-Rare Reward Coupon Eligible</div>' : '');
+              const countChip = (!b.isPodium && !b.isFacultySpecial)
+                ? '<span class="gpn-badge gpn-badge-info">' + esc(cnt) + ' own</span>'
+                : (b.isFacultySpecial ? '<span class="lb-tier-pill is-special">Faculty Only</span>' : '<span class="lb-tier-pill is-podium">Rank #' + esc(b.rank || '') + '</span>');
+
+              return (
+                '<div class="gpn-row is-clickable ' + g.accent + '" data-bpop="' + esc(popId) + '" role="button" tabindex="0">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-left">' +
+                      imgWithFallback(b.iconUrl, b.filename || b.badge_key, b.title, 'gpn-r2-ico gpn-r2-ico-lg ' + (g.tier === 'LEGENDARY' || g.tier === 'PODIUM' ? 'gpn-r2-ico-gold' : 'gpn-r2-ico-cyan')) +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-head">' +
+                          '<span class="gpn-row-title">' + esc(b.title) + '</span>' +
+                          countChip +
                         '</div>' +
+                        (b.animal ? '<div class="gpn-muted" style="font-size:0.75rem;margin-top:2px">' + (b.isFacultySpecial ? 'Subject: ' : 'Totem: ') + '<strong>' + esc(b.animal) + '</strong>' + (b.coreQuality ? ' &middot; ' + esc(b.coreQuality) : '') + '</div>' : (b.coreQuality ? '<div class="lb-quality-line">' + esc(b.coreQuality) + '</div>' : '')) +
+                        (b.tagline ? '<div class="lb-tagline-line">&ldquo;' + esc(b.tagline) + '&rdquo;</div>' : '') +
+                        '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem;line-height:1.45">' + esc(b.meaning || '') + '</div>' +
+                        (b.message ? '<div class="lb-msg-quote">&ldquo;' + esc(b.message) + '&rdquo;</div>' : '') +
+                        rwCallout +
                       '</div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
+                    '<div class="gpn-row-right"><span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span></div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
             '</div>';
         });
 
-        openModal(hi ? 'ट्रॉफी गाइड — सभी 3D बैज' : 'Trophy Guide — All 3D Badges', html, { size: 'lg', centeredZoom: true });
+        /* Verbatim GPN Badge Philosophy Section */
+        if (phil && Array.isArray(phil.pillars)) {
+          html +=
+            '<div class="lb-philosophy-box">' +
+              '<h4>' + esc(phil.heading || 'GPN BADGE PHILOSOPHY') + '</h4>' +
+              '<p style="margin:0 0 8px">' + esc(phil.lead || '') + '</p>' +
+              '<ul class="gpn-arrow-list" style="margin:0 0 8px;font-size:0.8rem">' +
+                phil.pillars.map((p) => '<li>' + esc(p) + '</li>').join('') +
+              '</ul>' +
+              '<div style="font-weight:600;color:var(--gpn-amber-bright)">' + esc(phil.closing || '') + '</div>' +
+            '</div>';
+        }
+
+        openModal(hi ? 'ऑफ़लाइन ट्रॉफी गाइड — सभी 16 GPN बैज' : 'Offline Trophy Guide — All 16 GPN Badges', html, { size: 'lg', centeredZoom: true });
         const modalBody = document.getElementById('gpnModalBody');
         sweepBrokenImages(modalBody);
         wireBadgePopups(modalBody);
@@ -938,55 +1188,62 @@
         });
       }
 
-      function normalizeBadges(rawBadges) {
-        if (!Array.isArray(rawBadges)) return [];
+      function normalizeBadges(rawBadges, allowBadges) {
+        if (!allowBadges || !Array.isArray(rawBadges)) return [];
         return rawBadges.map((b) => {
           if (typeof b === 'string') {
-            const cat = catalogByKey[b] || catalogByKey[b.toUpperCase()];
-            return cat
-              ? Object.assign({}, cat)
-              : { badge_key: b, title: b, tier: 'RARE', icon_url: R2_BADGE + 'badge-faculty-star.png', criteria: '' };
+            const mk = resolveMasterKey(b);
+            const cat = catalogByKey[mk] || GPN.getBadgeMeta(mk);
+            return cat ? Object.assign({}, cat) : { badge_key: mk || b, title: b, tier: 'RARE', iconUrl: GPN.r2BadgeUrl('badge-faculty-star.png') };
           }
-          const k = String(b.badge_key || b.key || b.id || '').trim();
-          const cat = catalogByKey[k] || catalogByKey[k.toUpperCase()] || {};
-          return {
-            badge_key: k || b.title || 'badge',
-            title: b.title || b.name || b.label || cat.title || k,
-            tier: String(b.tier || cat.tier || 'RARE').toUpperCase(),
-            icon_url: b.icon_url || b.iconUrl || b.icon || cat.icon_url || (R2_BADGE + 'badge-faculty-star.png'),
-            criteria: b.criteria || b.description || cat.criteria || cat.description || '',
-            holderCount: b.holderCount ?? b.holder_count ?? cat.holderCount,
-            classHolderCount: b.classHolderCount,
-            discountSummary: b.discountSummary || cat.discountSummary || '',
+          const mk = resolveMasterKey(b);
+          const merged = GPN.enrichEarnedBadge(Object.assign({}, b, { badge_key: mk || b.badge_key }));
+          const cat = catalogByKey[mk] || {};
+          return Object.assign({}, cat, merged, {
+            badge_key: (merged && merged.badge_key) || mk || 'badge',
+            server_badge_key: String(b.badge_key || b.key || (cat && cat.server_badge_key) || mk),
+            title: (cat && cat.title) || (merged && merged.title) || b.title || mk,
+            tier: String((cat && cat.tier) || (merged && merged.tier) || 'RARE').toUpperCase(),
+            iconUrl: (cat && cat.iconUrl) || (merged && merged.iconUrl) || GPN.r2BadgeUrl('badge-faculty-star.png'),
+            holderCount: b.holderCount ?? b.holder_count ?? cat.holders_count,
+            discountSummary: b.discountSummary || cat.reward_label || '',
             reward_label: b.reward_label || b.rewardLabel || cat.reward_label || '',
             coupon_code: b.coupon_code || b.couponCode || ''
-          };
+          });
         });
       }
 
       function absorbBadgeCounts(data, rows) {
         if (data && data.badgeCounts && typeof data.badgeCounts === 'object') {
-          Object.assign(badgeTotalCounts, data.badgeCounts);
+          Object.keys(data.badgeCounts).forEach((k) => {
+            const val = Number(data.badgeCounts[k]) || 0;
+            const mk = resolveMasterKey(k);
+            badgeTotalCounts[k] = val;
+            if (mk) badgeTotalCounts[mk] = val;
+          });
         }
         if (data && data.badgeClassCounts && typeof data.badgeClassCounts === 'object') {
-          Object.assign(badgeClassCounts, data.badgeClassCounts);
+          Object.keys(data.badgeClassCounts).forEach((k) => {
+            const mk = resolveMasterKey(k);
+            badgeClassCounts[k] = data.badgeClassCounts[k];
+            if (mk) badgeClassCounts[mk] = data.badgeClassCounts[k];
+          });
         }
-        /* Client-side fallback tally if server map was empty */
         if (Array.isArray(rows) && rows.length && !Object.keys(badgeTotalCounts).length) {
           rows.forEach((r) => {
             const seen = new Set();
             (r.badges || []).forEach((b) => {
-              const k = String(b.badge_key || '').trim();
-              if (!k || seen.has(k.toUpperCase())) return;
-              seen.add(k.toUpperCase());
-              badgeTotalCounts[k] = (badgeTotalCounts[k] || 0) + 1;
-              badgeTotalCounts[k.toUpperCase()] = badgeTotalCounts[k];
+              const mk = resolveMasterKey(b);
+              if (!mk || seen.has(mk)) return;
+              seen.add(mk);
+              badgeTotalCounts[mk] = (badgeTotalCounts[mk] || 0) + 1;
             });
           });
         }
       }
 
-      function normalizeRows(data) {
+      function normalizeRows(data, board) {
+        const allowBadges = board === 'offline';
         const raw = (data && (data.leaderboard || data.board || data.rows || data.students)) || [];
         return (Array.isArray(raw) ? raw : []).map((r) => ({
           rank: Number(r.rank ?? r.Rank ?? 0),
@@ -997,37 +1254,36 @@
           testsCount: Number(r.tests_count ?? r.testsCount ?? r.tests_taken ?? r.Tests_Count ?? 1),
           examTitle: r.exam_title || r.examTitle || '',
           examDate: r.exam_date_ist || r.examDateIst || '',
-          badges: normalizeBadges(r.badges || r.earned_badges || r.earnedBadges || r.Auto_Badges),
-          rewards: Array.isArray(r.rewards || r.claimable_rewards || r.claimableRewards) ? (r.rewards || r.claimable_rewards || r.claimableRewards) : []
+          badges: normalizeBadges(r.badges || r.earned_badges || r.earnedBadges || r.Auto_Badges, allowBadges),
+          rewards: allowBadges && Array.isArray(r.rewards || r.claimable_rewards || r.claimableRewards)
+            ? (r.rewards || r.claimable_rewards || r.claimableRewards)
+            : []
         }));
       }
 
+      /* Critical Backend Sync Fix: Merge live VPS holder counts & reward coupons ONTO 16-badge master registry */
       async function loadBadgeCatalog() {
         try {
           const res = await GPN.api('offline.badges.catalog', {}, { silentAuthRedirect: true });
           if (res && res.ok && res.data) {
-            if (res.data.badgeCounts) Object.assign(badgeTotalCounts, res.data.badgeCounts);
-            if (res.data.badgeClassCounts) Object.assign(badgeClassCounts, res.data.badgeClassCounts);
+            if (res.data.badgeCounts) absorbBadgeCounts({ badgeCounts: res.data.badgeCounts }, []);
+            if (res.data.badgeClassCounts) absorbBadgeCounts({ badgeClassCounts: res.data.badgeClassCounts }, []);
             const rawCat = res.data.catalog || res.data.badges || [];
             if (Array.isArray(rawCat) && rawCat.length) {
-              catalogList = rawCat.map((item) => ({
-                badge_key: item.badge_key || item.key || item.id,
-                title: item.title || item.name || item.label || item.badge_key,
-                tier: String(item.tier || 'RARE').toUpperCase(),
-                icon_url: item.icon_url || item.iconUrl || item.icon || (R2_BADGE + 'badge-faculty-star.png'),
-                criteria: item.criteria || item.description || '',
-                description: item.criteria || item.description || '',
-                holderCount: item.holderCount ?? item.holder_count,
-                reward_eligible: Boolean(item.reward_eligible || item.rewardEligible || String(item.tier || '').toUpperCase() === 'LEGENDARY'),
-                reward_label: item.reward_label || item.rewardLabel || '',
-                discountSummary: item.discountSummary || ''
-              }));
+              const mapped = rawCat.map((item) => {
+                const mk = resolveMasterKey(item);
+                return Object.assign({}, item, {
+                  badge_key: mk || item.badge_key || item.key || item.id,
+                  server_badge_key: item.badge_key || item.key || item.id
+                });
+              });
+              catalogList = GPN.mergeBadgeCatalog(mapped, { includePodium: true, includeSpecial: true });
               indexCatalog(catalogList);
             }
             const pod = res.data.podium || res.data.podiumIcons || {};
-            if (pod[1] || pod.rank1) podiumIcons[1] = pod[1] || pod.rank1;
-            if (pod[2] || pod.rank2) podiumIcons[2] = pod[2] || pod.rank2;
-            if (pod[3] || pod.rank3) podiumIcons[3] = pod[3] || pod.rank3;
+            if (pod[1] || pod.rank1) podiumIcons[1] = GPN.r2Url(pod[1] || pod.rank1);
+            if (pod[2] || pod.rank2) podiumIcons[2] = GPN.r2Url(pod[2] || pod.rank2);
+            if (pod[3] || pod.rank3) podiumIcons[3] = GPN.r2Url(pod[3] || pod.rank3);
           }
         } catch (e) {}
       }
@@ -1036,7 +1292,7 @@
         const payload = {
           view: view,
           className: className,
-          testType: testType,
+          testType: board === 'offline' ? testType : 'ALL',
           limit: initLimit
         };
         let res;
@@ -1069,30 +1325,29 @@
         let peekBoard = initBoard;
         let res = await fetchBoardData(peekBoard, peekBoard === 'online' ? 'BY_PROGRAMME' : 'MONTHLY', initClass, 'ALL');
         let data = (res && res.ok && res.data) ? res.data : {};
-        let rows = normalizeRows(data).slice(0, initLimit);
+        let rows = normalizeRows(data, peekBoard).slice(0, initLimit);
 
-        /* Auto-fallback to GROSS if MONTHLY is empty on peek widget */
         if (!rows.length && peekBoard === 'offline' && data.enabled !== false) {
           const fb = await fetchBoardData('offline', 'GROSS', initClass, 'ALL');
           if (fb && fb.ok && fb.data) {
             data = fb.data;
-            rows = normalizeRows(data).slice(0, initLimit);
+            rows = normalizeRows(data, 'offline').slice(0, initLimit);
           }
         }
-        absorbBadgeCounts(data, rows);
+        if (peekBoard === 'offline') absorbBadgeCounts(data, rows);
 
         if (!rows.length || data.enabled === false) {
           root.innerHTML =
             '<div class="peek-card-frame">' +
               '<div class="peek-head">' +
                 '<div class="peek-head-left">' +
-                  imgWithFallback(R2_CORE + 'icon-toppers-leaderboard.png', 'icon-toppers-leaderboard', '', 'gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold') +
+                  imgWithFallback(GPN.URLS.ICON_TOPPERS, 'icon-toppers-leaderboard', '', 'gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold') +
                   '<div><div class="peek-title">GPN Hall of Excellence</div><div class="peek-sub">Guided Path Noida &middot; Pure-Mark Merit</div></div>' +
                 '</div>' +
               '</div>' +
               '<div class="gpn-center gpn-muted" style="padding:14px 8px">' + esc(data.emptyMessage || 'Upcoming Test Results — check back soon!') + '</div>' +
               '<div class="peek-cta">' +
-                '<a class="gpn-btn gpn-btn-gold gpn-btn-sm gpn-btn-block" href="' + esc(FULL_BOARD_URL) + '" target="_blank" rel="noopener noreferrer">&raquo; View Full Leaderboard &amp; All Students</a>' +
+                '<a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" href="' + esc(FULL_BOARD_URL) + '" target="_blank" rel="noopener noreferrer">&raquo; View Full Leaderboard &amp; All Students</a>' +
               '</div>' +
             '</div>';
           sweepBrokenImages(root);
@@ -1107,15 +1362,15 @@
 
           const badgesHtml = r.badges.length
             ? '<div class="gpn-badge-strip">' +
-                r.badges.slice(0, 4).map((b) => {
-                  const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
-                  return (
-                    '<button type="button" class="lb-badge-btn ' + tierClass(b.tier) + '" data-bpop="' + esc(popId) + '">' +
-                      imgWithFallback(b.icon_url, b.badge_key, b.title, '') +
-                      '<span>' + esc(b.title) + '</span>' +
-                    '</button>'
-                  );
-                }).join('') +
+              r.badges.slice(0, 4).map((b) => {
+                const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
+                return (
+                  '<button type="button" class="lb-badge-btn ' + tierClass(b.tier) + '" data-bpop="' + esc(popId) + '">' +
+                    imgWithFallback(b.iconUrl, b.filename || b.badge_key, b.title, '') +
+                    '<span>' + esc(b.shortTitle || b.title) + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
               '</div>'
             : '';
 
@@ -1142,13 +1397,13 @@
           '<div class="peek-card-frame" id="peekFrame">' +
             '<div class="peek-head">' +
               '<div class="peek-head-left">' +
-                imgWithFallback(R2_CORE + 'icon-toppers-leaderboard.png', 'icon-toppers-leaderboard', '', 'gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold') +
+                imgWithFallback(GPN.URLS.ICON_TOPPERS, 'icon-toppers-leaderboard', '', 'gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold') +
                 '<div>' +
-                  '<div class="peek-title">GPN Toppers &amp; 3D Badges</div>' +
-                  '<div class="peek-sub">' + esc(peekBoard === 'online' ? 'Online Exams Merit' : 'Offline Center Merit') + (data.session ? ' &middot; ' + esc(data.session) : '') + '</div>' +
+                  '<div class="peek-title">' + (peekBoard === 'online' ? 'GPN Online Exams Toppers' : 'GPN Offline Toppers &amp; 3D Badges') + '</div>' +
+                  '<div class="peek-sub">' + esc(peekBoard === 'online' ? 'Online Exams Pure Merit' : 'Offline Center Merit (Sector 62)') + (data.session ? ' &middot; ' + esc(data.session) : '') + '</div>' +
                 '</div>' +
               '</div>' +
-              '<span class="gpn-badge gpn-badge-gold">' + esc(rows.length) + ' Toppers</span>' +
+              '<span class="gpn-badge gpn-badge-info">' + esc(rows.length) + ' Toppers</span>' +
             '</div>' +
             '<div class="peek-viewport" id="peekViewport">' +
               '<div class="peek-track" id="peekTrack">' + slidesHtml + '</div>' +
@@ -1163,7 +1418,7 @@
                 '</div>'
               : '') +
             '<div class="peek-cta">' +
-              '<a class="gpn-btn gpn-btn-gold gpn-btn-sm gpn-btn-block" href="' + esc(FULL_BOARD_URL + (peekBoard === 'online' ? '?board=online' : '')) + '" target="_blank" rel="noopener noreferrer">&raquo; View Full Leaderboard &amp; All Students</a>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" style="color:var(--gpn-amber-bright)" href="' + esc(FULL_BOARD_URL + (peekBoard === 'online' ? '?board=online' : '')) + '" target="_blank" rel="noopener noreferrer">&raquo; View Full Leaderboard &amp; All Students</a>' +
             '</div>' +
           '</div>';
 
@@ -1222,9 +1477,12 @@
       }
 
       /* ====================================================================
-       * MODE B: FULL LEADERBOARD (LIVE RANKS FIRST + MODAL TROPHY GUIDE)
+       * MODE B: FULL LEADERBOARD (STRICT OFFLINE / ONLINE UI ISOLATION)
        * ==================================================================== */
       const clsSel = document.getElementById('lbClassFilter');
+      const typeSel = document.getElementById('lbTypeFilter');
+      const filtersRow = document.getElementById('lbFiltersRow');
+      const trophyBtn = document.getElementById('btnOpenTrophyGuide');
       clsSel.innerHTML = GPN.ui.classOptionsHtml(initClass, { includeAll: true, allLabel: 'All Classes' });
 
       if (isEmbed) {
@@ -1258,24 +1516,58 @@
 
       function syncBoardLanguage() {
         const hi = GPN.i18n.getLang() === 'hi';
+        const isOffline = activeBoard === 'offline';
+
         document.getElementById('lblBoardOffline').textContent = hi ? 'ऑफ़लाइन सेंटर बोर्ड' : 'Offline Center Board';
-        document.getElementById('subBoardOffline').textContent = hi ? 'मासिक 5-टेस्ट प्रणाली · 3D बैज · शुद्ध मेरिट' : 'Monthly 5-Test Engine · 3D Badges · Pure Merit';
+        document.getElementById('subBoardOffline').textContent = hi
+          ? 'मासिक 5-टेस्ट · केवल ऑफ़लाइन 3D बैज · शुद्ध मेरिट'
+          : 'Monthly 5-Tests · Offline-Only 3D Badges · Pure Merit';
         document.getElementById('lblBoardOnline').textContent = hi ? 'ऑनलाइन परीक्षा बोर्ड' : 'Online Exams Board';
-        document.getElementById('subBoardOnline').textContent = hi ? 'प्रकाशित ऑनलाइन टेस्ट · शुद्ध मेरिट' : 'Published Online Assessments · Pure Merit';
-        document.getElementById('lblTrophyGuideBtn').textContent = hi ? 'ट्रॉफी गाइड' : 'Trophy Guide';
+        document.getElementById('subBoardOnline').textContent = hi
+          ? 'प्रोग्राम व ऑनलाइन टेस्ट · केवल शुद्ध मेरिट'
+          : 'Programme & Online Tests · Pure Merit Only';
+        document.getElementById('lblTrophyGuideBtn').textContent = hi ? 'ऑफ़लाइन ट्रॉफी गाइड' : 'Offline Trophy Guide';
         document.getElementById('lblRefreshBtn').textContent = hi ? 'रिफ्रेश' : 'Refresh';
-        document.getElementById('lbPrivacyText').textContent = hi
-          ? 'गोपनीयता-सुरक्षित बोर्ड: रैंकिंग केवल शुद्ध अंकों व समान-अंक समान-रैंक (1, 1, 2) पर आधारित है। किसी भी 3D बैज पर टैप करके मानदंड व कुल धारक संख्या देखें।'
-          : 'Privacy-First Board: Rankings are strictly pure-mark based with dense tie-ranking (1, 1, 2). Tap any 3D badge for award criteria & holder count. Zero phone numbers or personal IDs are displayed.';
+
+        /* Strict Board Clarity Banner (Zero Visitor Confusion) */
+        const clarityText = document.getElementById('lbBoardClarityText');
+        const clarityPill = document.getElementById('lbBoardClarityPill');
+        if (isOffline) {
+          clarityText.innerHTML = hi
+            ? '<strong>ऑफ़लाइन सेंटर मेरिट बोर्ड (सेक्टर 62, नोएडा):</strong> मासिक 5-टेस्ट के शुद्ध अंकों पर आधारित रैंकिंग। सभी <strong>3D गेमिंग अचीवमेंट बैज केवल ऑफ़लाइन छात्रों के लिए</strong> हैं।'
+            : '<strong>Offline Center Merit Board (Sector 62, Noida):</strong> Pure-mark rankings from Monthly 5-Tests. All <strong>3D Gaming Achievement Badges are exclusively for Offline Center students</strong>.';
+          clarityPill.textContent = hi ? 'केवल ऑफ़लाइन बैज' : 'Offline-Only Badges';
+        } else {
+          clarityText.innerHTML = hi
+            ? '<strong>ऑनलाइन परीक्षा मेरिट बोर्ड:</strong> प्रकाशित प्रोग्राम व ऑनलाइन टेस्ट के शुद्ध अंकों पर आधारित रैंकिंग। <strong>3D अचीवमेंट बैज केवल ऑफ़लाइन छात्रों के लिए</strong> होते हैं (ऑनलाइन बोर्ड शुद्ध अंक व पोडियम रैंक दिखाता है)।'
+            : '<strong>Online Exams Merit Board:</strong> Programme-based &amp; online test rankings by pure marks. <strong>3D Achievement Badges are for Offline Center students only</strong> — Online Board displays pure merit &amp; Top-3 podium ranks.';
+          clarityPill.textContent = hi ? 'शुद्ध ऑनलाइन मेरिट' : 'Pure Online Merit';
+        }
+
+        /* Context-Aware Privacy Footer Note */
+        document.getElementById('lbPrivacyText').textContent = isOffline
+          ? (hi
+            ? 'गोपनीयता-सुरक्षित बोर्ड: रैंकिंग केवल शुद्ध अंकों व समान-अंक समान-रैंक (1, 1, 2) पर आधारित है। 3D अचीवमेंट बैज केवल ऑफ़लाइन सेंटर छात्रों के लिए हैं — किसी भी बैज पर टैप करके विवरण देखें। कोई फ़ोन नंबर या निजी ID प्रदर्शित नहीं होती।'
+            : 'Privacy-First Board: Rankings are strictly pure-mark based with dense tie-ranking (1, 1, 2). 3D Achievement Badges are exclusively for Offline Center students — tap any badge for details & holder count. Zero phone numbers or personal IDs are displayed.')
+          : (hi
+            ? 'गोपनीयता-सुरक्षित ऑनलाइन बोर्ड: रैंकिंग केवल प्रकाशित ऑनलाइन परीक्षाओं के शुद्ध अंकों व समान-अंक समान-रैंक (1, 1, 2) पर आधारित है। कोई फ़ोन नंबर या निजी ID प्रदर्शित नहीं होती।'
+            : 'Privacy-First Online Board: Rankings are strictly pure-mark based from published online assessments with dense tie-ranking (1, 1, 2). Zero phone numbers or personal IDs are displayed.');
       }
 
       function syncBoardButtonsUI() {
+        const isOffline = activeBoard === 'offline';
         const offBtn = document.getElementById('btnBoardOffline');
         const onBtn = document.getElementById('btnBoardOnline');
-        offBtn.classList.toggle('active', activeBoard === 'offline');
-        offBtn.setAttribute('aria-selected', activeBoard === 'offline' ? 'true' : 'false');
-        onBtn.classList.toggle('active', activeBoard === 'online');
-        onBtn.setAttribute('aria-selected', activeBoard === 'online' ? 'true' : 'false');
+        offBtn.classList.toggle('active', isOffline);
+        offBtn.setAttribute('aria-selected', isOffline ? 'true' : 'false');
+        onBtn.classList.toggle('active', !isOffline);
+        onBtn.setAttribute('aria-selected', !isOffline ? 'true' : 'false');
+
+        /* Hide Offline-only Trophy Guide button & Minor/Major filter on Online Exams Board */
+        trophyBtn.classList.toggle('gpn-hidden', !isOffline);
+        typeSel.classList.toggle('gpn-hidden', !isOffline);
+        filtersRow.classList.toggle('is-online-mode', !isOffline);
+        syncBoardLanguage();
       }
 
       function renderViewTabs() {
@@ -1284,7 +1576,7 @@
         const wrap = document.getElementById('lbViewTabs');
         wrap.innerHTML = tabs.map((t) =>
           '<button type="button" class="gpn-tab-btn' + (t.key === activeView ? ' active' : '') + '" data-lbview="' + esc(t.key) + '" role="tab" aria-selected="' + (t.key === activeView ? 'true' : 'false') + '">' +
-            esc(hi ? t.labelHi : t.labelEn) +
+          esc(hi ? t.labelHi : t.labelEn) +
           '</button>'
         ).join('');
         wrap.querySelectorAll('[data-lbview]').forEach((btn) => {
@@ -1300,6 +1592,7 @@
       function renderBoardPayload(d, rows, autoNote) {
         const body = document.getElementById('lbBody');
         const ctxBar = document.getElementById('lbContextBar');
+        const isOffline = activeBoard === 'offline';
         badgePopupRegistry = {};
 
         if (d.session) {
@@ -1309,7 +1602,7 @@
         if (d.enabled === false) {
           body.innerHTML =
             '<div class="lb-empty-card">' +
-              imgWithFallback(R2_CORE + 'info-privacy.png', 'info-privacy', 'Paused', 'gpn-r2-ico gpn-r2-ico-xl') +
+              imgWithFallback(GPN.URLS.ICON_INFO_PRIVACY, 'info-privacy', 'Paused', 'gpn-r2-ico gpn-r2-ico-xl') +
               '<h2>Public Leaderboards Paused</h2>' +
               '<p class="gpn-muted" style="margin:0">Guided Path Noida has temporarily paused the public leaderboard display. Enrolled students can check their results inside the Student Portal.</p>' +
             '</div>';
@@ -1320,10 +1613,16 @@
         if (d.hasResults === false || !rows.length) {
           body.innerHTML =
             '<div class="lb-empty-card">' +
-              imgWithFallback(R2_CORE + 'icon-toppers-leaderboard.png', 'icon-toppers-leaderboard', 'Upcoming', 'gpn-r2-ico gpn-r2-ico-xl gpn-r2-ico-gold') +
+              imgWithFallback(GPN.URLS.ICON_TOPPERS, 'icon-toppers-leaderboard', 'Upcoming', 'gpn-r2-ico gpn-r2-ico-xl gpn-r2-ico-gold') +
               '<h2>' + esc(d.emptyMessage || 'Upcoming Test Results') + '</h2>' +
-              '<p class="gpn-muted" style="margin:0 0 12px">Rankings appear here automatically as soon as evaluated test results are published for this filter.</p>' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnEmptyOpenGuide">View 3D Trophy Guide &raquo;</button>' +
+              '<p class="gpn-muted" style="margin:0' + (isOffline ? ' 0 12px' : '') + '">' +
+                (isOffline
+                  ? 'Offline Center Monthly 5-Test rankings appear here automatically as soon as evaluated scores are published.'
+                  : 'Online Programme & Exam rankings appear here automatically as soon as evaluated online test results are published.') +
+              '</p>' +
+              (isOffline
+                ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnEmptyOpenGuide">View Offline 3D Trophy Guide &raquo;</button>'
+                : '') +
             '</div>';
           sweepBrokenImages(body);
           const eg = document.getElementById('btnEmptyOpenGuide');
@@ -1333,114 +1632,114 @@
 
         const ctxParts = [];
         if (autoNote) ctxParts.push(autoNote);
-        if (activeBoard === 'offline') {
+        if (isOffline) {
           if (d.activeTestTitle) ctxParts.push('Latest Test: ' + d.activeTestTitle);
           if (d.activeMonth) ctxParts.push('Month: ' + d.activeMonth);
         } else if (activeView === 'CLASS_WISE' && d.minTestsApplied > 1) {
           ctxParts.push('Min ' + d.minTestsApplied + ' published online tests required');
         }
         ctxParts.push('Showing ' + rows.length + ' student(s)');
-        ctxParts.push('Tap any badge for details');
+        if (isOffline) ctxParts.push('Tap any 3D badge for details');
         ctxBar.textContent = ctxParts.join(' · ');
         ctxBar.classList.remove('gpn-hidden');
 
-        /* Glowing 3D Podium (Top 3) with Tappable 3D Badges */
+        /* Glowing 3D Podium (Top 3) — Offline shows badges under podium, Online shows pure rank */
         const top3 = rows.slice(0, 3);
         const podiumHtml = top3.length >= 2
           ? '<div class="gpn-podium">' +
-              top3.map((r, idx) => {
-                const slotNum = idx + 1;
-                const podUrl = podiumIcons[slotNum] || PODIUM_DEFAULT[slotNum];
-                const podBadges = r.badges.length
-                  ? '<div class="lb-podium-badges">' +
-                      r.badges.slice(0, 3).map((b) => {
-                        const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
-                        return (
-                          '<button type="button" class="lb-podium-badge-tap" data-bpop="' + esc(popId) + '" title="' + esc(b.title) + ' — Tap for details">' +
-                            imgWithFallback(b.icon_url, b.badge_key, b.title, '') +
-                          '</button>'
-                        );
-                      }).join('') +
-                    '</div>'
-                  : '';
-                return (
-                  '<div class="gpn-podium-slot rank-' + slotNum + '">' +
-                    imgWithFallback(podUrl, 'podium-rank-' + slotNum, 'Rank ' + r.rank, 'gpn-podium-ico') +
-                    '<div class="lb-podium-rank-lbl">Rank ' + esc(r.rank) + '</div>' +
-                    '<div class="gpn-podium-name">' + esc(r.displayName) + '</div>' +
-                    '<div class="gpn-muted" style="font-size:0.75rem">' + esc(r.className) + (r.schoolName ? (' &middot; ' + esc(r.schoolName)) : '') + '</div>' +
-                    '<div class="gpn-podium-score">' + esc(r.scorePct.toFixed(1)) + '%</div>' +
-                    '<div class="gpn-muted" style="font-size:0.72rem">' + esc(r.testsCount) + ' test(s)</div>' +
-                    podBadges +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>'
-          : '';
-
-        /* Sleek Full-Width Student Rows with Tappable 3D Badges Under Names */
-        const rowsHtml =
-          '<div class="gpn-row-list">' +
-            rows.map((r) => {
-              const isTop3 = r.rank >= 1 && r.rank <= 3;
-              const accent = r.rank === 1 ? 'is-gold' : 'is-cyan';
-              const rankBadge = isTop3
-                ? imgWithFallback(podiumIcons[r.rank] || PODIUM_DEFAULT[r.rank], 'podium-rank-' + r.rank, 'Rank ' + r.rank, 'gpn-r2-ico gpn-r2-ico-md ' + (r.rank === 1 ? 'gpn-r2-ico-gold' : 'gpn-r2-ico-cyan'))
-                : '<span class="gpn-badge gpn-badge-info" style="font-size:0.84rem;padding:5px 9px">#' + esc(r.rank) + '</span>';
-
-              const badgeStrip = r.badges.length
-                ? '<div class="gpn-badge-strip">' +
-                    r.badges.map((b) => {
-                      const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
-                      return (
-                        '<button type="button" class="lb-badge-btn ' + tierClass(b.tier) + '" data-bpop="' + esc(popId) + '" title="Tap for badge details">' +
-                          imgWithFallback(b.icon_url, b.badge_key, b.title, '') +
-                          '<span>' + esc(b.title) + '</span>' +
-                        '</button>'
-                      );
-                    }).join('') +
+            top3.map((r, idx) => {
+              const slotNum = idx + 1;
+              const podUrl = podiumIcons[slotNum] || PODIUM_DEFAULT[slotNum];
+              const podBadges = isOffline && r.badges.length
+                ? '<div class="lb-podium-badges">' +
+                  r.badges.slice(0, 3).map((b) => {
+                    const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
+                    return (
+                      '<button type="button" class="lb-podium-badge-tap" data-bpop="' + esc(popId) + '" title="' + esc(b.title) + ' — Tap for details">' +
+                        imgWithFallback(b.iconUrl, b.filename || b.badge_key, b.title, '') +
+                      '</button>'
+                    );
+                  }).join('') +
                   '</div>'
                 : '';
-
-              const rewardStrip = r.rewards.length
-                ? '<div class="gpn-badge-strip">' +
-                    r.rewards.map((rw) => {
-                      const lbl = rw.reward_label || rw.label || 'Super-Rare Reward Unlocked';
-                      const code = rw.coupon_code || rw.couponCode || '';
-                      return code
-                        ? '<span class="gpn-coupon-chip">' + esc(lbl) + ': <strong>' + esc(code) + '</strong></span>'
-                        : '<span class="lb-reward-callout">' + esc(lbl) + '</span>';
-                    }).join('') +
-                  '</div>'
-                : '';
-
               return (
-                '<div class="gpn-row ' + accent + '">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-left">' +
-                      '<div style="flex-shrink:0;padding-top:2px">' + rankBadge + '</div>' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-title">' + esc(r.displayName) + '</span>' +
-                          '<span class="gpn-badge ' + (r.rank === 1 ? 'gpn-badge-gold' : 'gpn-badge-info') + '">Rank ' + esc(r.rank) + '</span>' +
-                        '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          (r.className ? '<span>' + esc(r.className) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
-                          (r.schoolName ? '<span>' + esc(r.schoolName) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
-                          '<span>' + esc(r.testsCount) + ' Test(s)</span>' +
-                          (r.examTitle ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(r.examTitle) + (r.examDate ? ' (' + esc(r.examDate) + ')' : '') + '</span>' : '') +
-                        '</div>' +
-                        badgeStrip +
-                        rewardStrip +
-                      '</div>' +
-                    '</div>' +
-                    '<div class="gpn-row-right">' +
-                      '<span class="gpn-row-metric">' + esc(r.scorePct.toFixed(1)) + '%</span>' +
-                    '</div>' +
-                  '</div>' +
+                '<div class="gpn-podium-slot rank-' + slotNum + '">' +
+                  imgWithFallback(podUrl, 'podium-rank-' + slotNum, 'Rank ' + r.rank, 'gpn-podium-ico') +
+                  '<div class="lb-podium-rank-lbl">Rank ' + esc(r.rank) + '</div>' +
+                  '<div class="gpn-podium-name">' + esc(r.displayName) + '</div>' +
+                  '<div class="gpn-muted" style="font-size:0.75rem">' + esc(r.className) + (r.schoolName ? (' &middot; ' + esc(r.schoolName)) : '') + '</div>' +
+                  '<div class="gpn-podium-score">' + esc(r.scorePct.toFixed(1)) + '%</div>' +
+                  '<div class="gpn-muted" style="font-size:0.72rem">' + esc(r.testsCount) + ' test(s)</div>' +
+                  podBadges +
                 '</div>'
               );
             }).join('') +
+            '</div>'
+          : '';
+
+        /* Sleek Full-Width Student Rows */
+        const rowsHtml =
+          '<div class="gpn-row-list">' +
+          rows.map((r) => {
+            const isTop3 = r.rank >= 1 && r.rank <= 3;
+            const accent = r.rank === 1 ? 'is-gold' : 'is-cyan';
+            const rankBadge = isTop3
+              ? imgWithFallback(podiumIcons[r.rank] || PODIUM_DEFAULT[r.rank], 'podium-rank-' + r.rank, 'Rank ' + r.rank, 'gpn-r2-ico gpn-r2-ico-md ' + (r.rank === 1 ? 'gpn-r2-ico-gold' : 'gpn-r2-ico-cyan'))
+              : '<span class="gpn-badge gpn-badge-info" style="font-size:0.84rem;padding:5px 9px">#' + esc(r.rank) + '</span>';
+
+            const badgeStrip = isOffline && r.badges.length
+              ? '<div class="gpn-badge-strip">' +
+                r.badges.map((b) => {
+                  const popId = registerBadgePopup(Object.assign({}, b, { studentClass: r.className }));
+                  return (
+                    '<button type="button" class="lb-badge-btn ' + tierClass(b.tier) + '" data-bpop="' + esc(popId) + '" title="Tap for badge details">' +
+                      imgWithFallback(b.iconUrl, b.filename || b.badge_key, b.title, '') +
+                      '<span>' + esc(b.shortTitle || b.title) + '</span>' +
+                    '</button>'
+                  );
+                }).join('') +
+                '</div>'
+              : '';
+
+            const rewardStrip = isOffline && r.rewards.length
+              ? '<div class="gpn-badge-strip">' +
+                r.rewards.map((rw) => {
+                  const lbl = rw.reward_label || rw.label || 'Super-Rare Reward Unlocked';
+                  const code = rw.coupon_code || rw.couponCode || '';
+                  return code
+                    ? '<span class="gpn-coupon-chip">' + esc(lbl) + ': <strong>' + esc(code) + '</strong></span>'
+                    : '<span class="lb-reward-callout">' + esc(lbl) + '</span>';
+                }).join('') +
+                '</div>'
+              : '';
+
+            return (
+              '<div class="gpn-row ' + accent + '">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-left">' +
+                    '<div style="flex-shrink:0;padding-top:2px">' + rankBadge + '</div>' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head">' +
+                        '<span class="gpn-row-title">' + esc(r.displayName) + '</span>' +
+                        '<span class="gpn-badge ' + (r.rank === 1 ? 'gpn-badge-gold' : 'gpn-badge-info') + '">Rank ' + esc(r.rank) + '</span>' +
+                      '</div>' +
+                      '<div class="gpn-row-meta">' +
+                        (r.className ? '<span>' + esc(r.className) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                        (r.schoolName ? '<span>' + esc(r.schoolName) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                        '<span>' + esc(r.testsCount) + ' Test(s)</span>' +
+                        (r.examTitle ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(r.examTitle) + (r.examDate ? ' (' + esc(r.examDate) + ')' : '') + '</span>' : '') +
+                      '</div>' +
+                      badgeStrip +
+                      rewardStrip +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="gpn-row-right">' +
+                    '<span class="gpn-row-metric">' + esc(r.scorePct.toFixed(1)) + '%</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') +
           '</div>';
 
         body.innerHTML = podiumHtml + rowsHtml;
@@ -1456,7 +1755,7 @@
         ctxBar.textContent = '';
 
         const clsVal = clsSel.value;
-        const typeVal = document.getElementById('lbTypeFilter').value;
+        const typeVal = typeSel.value;
 
         let res = await fetchBoardData(activeBoard, activeView, clsVal, typeVal);
         if (!res || !res.ok || !res.data) {
@@ -1465,7 +1764,7 @@
         }
 
         let d = res.data;
-        let rows = normalizeRows(d);
+        let rows = normalizeRows(d, activeBoard);
         let autoNote = '';
 
         /* Smart Initial Auto-Fallback: Show Live Ranks Immediately if Default View Has No Data Yet */
@@ -1480,7 +1779,7 @@
             if (vKey === activeView) continue;
             const alt = await fetchBoardData(activeBoard, vKey, clsVal, typeVal);
             if (alt && alt.ok && alt.data) {
-              const altRows = normalizeRows(alt.data);
+              const altRows = normalizeRows(alt.data, activeBoard);
               if (altRows.length) {
                 activeView = vKey;
                 d = alt.data;
@@ -1497,9 +1796,9 @@
           if (!rows.length && !explicitBoard && activeBoard === 'offline') {
             const onViews = ['BY_PROGRAMME', 'SINGLE_TEST'];
             for (let j = 0; j < onViews.length; j++) {
-              const onRes = await fetchBoardData('online', onViews[j], clsVal, typeVal);
+              const onRes = await fetchBoardData('online', onViews[j], clsVal, 'ALL');
               if (onRes && onRes.ok && onRes.data) {
-                const onRows = normalizeRows(onRes.data);
+                const onRows = normalizeRows(onRes.data, 'online');
                 if (onRows.length) {
                   activeBoard = 'online';
                   activeView = onViews[j];
@@ -1515,7 +1814,7 @@
           }
         }
 
-        absorbBadgeCounts(d, rows);
+        if (activeBoard === 'offline') absorbBadgeCounts(d, rows);
         renderBoardPayload(d, rows, autoNote);
       }
 
@@ -1529,9 +1828,9 @@
 
       document.getElementById('btnBoardOffline').addEventListener('click', () => { didInitialAutoFallback = true; setBoard('offline', false); });
       document.getElementById('btnBoardOnline').addEventListener('click', () => { didInitialAutoFallback = true; setBoard('online', false); });
-      document.getElementById('btnOpenTrophyGuide').addEventListener('click', openTrophyGuideModal);
+      trophyBtn.addEventListener('click', openTrophyGuideModal);
       clsSel.addEventListener('change', () => { didInitialAutoFallback = true; loadBoard(false); });
-      document.getElementById('lbTypeFilter').addEventListener('change', () => { didInitialAutoFallback = true; loadBoard(false); });
+      typeSel.addEventListener('change', () => { didInitialAutoFallback = true; loadBoard(false); });
       document.getElementById('btnLbRefresh').addEventListener('click', () => loadBoard(false));
 
       document.querySelectorAll('.board-btn').forEach((btn) => {

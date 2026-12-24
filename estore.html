@@ -27,8 +27,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.4) -->
-  <link rel="stylesheet" href="./assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
 
   <style>
     /* Page-Scoped Helpers Only — Shared 4px Brick Buttons, Category Filters & 5px Ledges Live in assets/app.css */
@@ -162,7 +162,7 @@
 </head>
 <body id="top">
 
-  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core.js) -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core-ui.js) -->
   <div id="gpnTopbarSlot" class="embed-hide"></div>
 
   <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
@@ -179,7 +179,7 @@
         <div class="store-hero-copy">
           <h1 class="store-hero-title">
             <img class="gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold"
-                 src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png"
+                 src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19"
                  alt=""
                  data-fallback-key="estore-shop">
             <span data-i18n="estore_title">GPN Study E-Store</span>
@@ -190,16 +190,16 @@
         </div>
         <div class="store-hero-actions">
           <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnTopCartQuick">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png" alt="" data-fallback-key="estore-shop">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
             <span>Cart (<span class="cartCountLbl">0</span>)</span>
           </button>
           <a class="gpn-btn gpn-btn-outline gpn-btn-xs gpn-hidden" id="btnBackPortal" href="./portal.html">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" id="btnBackPortalIco" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png" alt="" data-fallback-key="student-portal">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" id="btnBackPortalIco" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.5.19" alt="" data-fallback-key="student-portal">
             <span id="btnBackPortalLbl">Portal</span>
           </a>
           <button type="button" class="gpn-btn gpn-btn-special gpn-btn-xs" id="btnTopSignIn">Sign In / Join</button>
           <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs gpn-hidden" id="btnStoreLogout">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-logout.png" alt="" data-fallback-key="icon-logout">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-logout.png?v=2026.5.19" alt="" data-fallback-key="icon-logout">
             <span>Logout</span>
           </button>
         </div>
@@ -213,15 +213,15 @@
       <!-- Embed Quick Section Tabs (Hidden when Bottom Nav Shell active) -->
       <div id="storeInlineTabs" class="gpn-tabs gpn-hidden">
         <button type="button" class="gpn-tab-btn active" data-view="store">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png" alt="" data-fallback-key="estore-shop">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
           <span>Store Catalog</span>
         </button>
         <button type="button" class="gpn-tab-btn" data-view="cart">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png" alt="" data-fallback-key="estore-shop">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
           <span>Cart (<span class="cartCountLbl">0</span>)</span>
         </button>
         <button type="button" class="gpn-tab-btn" data-view="purchases">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-purchases.png" alt="" data-fallback-key="icon-study-files">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-purchases.png?v=2026.5.19" alt="" data-fallback-key="icon-study-files">
           <span>My Purchases</span>
         </button>
       </div>
@@ -232,7 +232,7 @@
         <div id="shelfRecommended" class="gpn-card is-spotlight gpn-hidden">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/app-badges/badge-faculty-star.png" alt="" data-fallback-key="badge-faculty-star">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/app-badges/badge-faculty-star.png?v=2026.5.19" alt="" data-fallback-key="badge-faculty-star">
               <span id="shelfRecTitle">Recommended for Your Class</span>
             </h2>
           </div>
@@ -242,7 +242,7 @@
         <div id="shelfBestSellers" class="gpn-card is-spotlight gpn-hidden">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png" alt="" data-fallback-key="icon-toppers-leaderboard">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-toppers-leaderboard.png?v=2026.5.19" alt="" data-fallback-key="icon-toppers-leaderboard">
               <span>Best Sellers</span>
               <span class="gpn-spotlight-tag">Top Picks</span>
             </h2>
@@ -253,7 +253,7 @@
         <div id="shelfNewLaunch" class="gpn-card gpn-hidden">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png" alt="" data-fallback-key="estore-shop">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
               <span>New Launch</span>
             </h2>
           </div>
@@ -267,7 +267,7 @@
         <div class="gpn-card">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title" style="font-size:1.08rem">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-study-files.png" alt="" data-fallback-key="icon-study-files">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-study-files.png?v=2026.5.19" alt="" data-fallback-key="icon-study-files">
               <span>Study Catalog</span>
               <button type="button" class="gpn-help-btn" data-gpn-help="estore-stars" aria-label="About GPN Star Ratings" title="About GPN Star Ratings">!</button>
             </h2>
@@ -304,7 +304,7 @@
         <div class="gpn-card">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png" alt="" data-fallback-key="estore-shop">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-cart.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
               <span>Shopping Cart</span>
             </h2>
             <button type="button" class="gpn-btn gpn-btn-back gpn-btn-sm" id="btnContinueShopping">&laquo; Continue Browsing</button>
@@ -337,19 +337,19 @@
             <!-- Checkout Action Buttons -->
             <div class="gpn-flex gpn-mt" id="checkoutActionsRow">
               <button type="button" class="gpn-btn gpn-btn-special gpn-btn-lg" id="btnPayRazorpay" style="flex:1 1 220px">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png" alt="" data-fallback-key="icon-finance">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png?v=2026.5.19" alt="" data-fallback-key="icon-finance">
                 <span id="lblPayRazorpay">Pay Securely Online &raquo;</span>
               </button>
               <button type="button" class="gpn-btn gpn-btn-ok gpn-btn-lg gpn-hidden" id="btnClaimFree" style="flex:1 1 220px">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png" alt="" data-fallback-key="estore-shop">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
                 <span>Claim Free Order (&#8377;0)</span>
               </button>
               <button type="button" class="gpn-btn gpn-btn-primary gpn-btn-lg gpn-hidden" id="btnPayWallet" style="flex:1 1 200px">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png" alt="" data-fallback-key="icon-finance">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png?v=2026.5.19" alt="" data-fallback-key="icon-finance">
                 <span>Pay via Exam Wallet</span>
               </button>
               <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-lg gpn-hidden" id="btnSaveForParent" style="flex:1 1 200px">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png" alt="" data-fallback-key="parent-portal">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png?v=2026.5.19" alt="" data-fallback-key="parent-portal">
                 <span>Save for Parent to Pay</span>
               </button>
             </div>
@@ -362,7 +362,7 @@
         <div class="gpn-card">
           <div class="gpn-card-header">
             <h2 class="gpn-card-title">
-              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-purchases.png" alt="" data-fallback-key="icon-study-files">
+              <img class="gpn-r2-ico gpn-r2-ico-sm gpn-r2-ico-cyan" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-purchases.png?v=2026.5.19" alt="" data-fallback-key="icon-study-files">
               <span>My Purchases &amp; Secure Downloads</span>
             </h2>
             <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefreshPurchases">Refresh</button>
@@ -376,7 +376,7 @@
 
       <div id="embedReportStrip" class="gpn-report-strip gpn-hidden">
         <button type="button" class="gpn-report-link" data-gpn-report-trigger="GPN E-Store">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-error-reports.png" alt="" data-fallback-key="icon-error-reports">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-error-reports.png?v=2026.5.19" alt="" data-fallback-key="icon-error-reports">
           <span data-i18n="menu_report">Having trouble? Report an issue</span>
         </button>
       </div>
@@ -386,7 +386,11 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <script src="./assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="./assets/core-registry.js?v=2026.5.19"></script>
+  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="./assets/core-ui.js?v=2026.5.19"></script>
+  <script src="./assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
@@ -395,33 +399,29 @@
       const params = new URLSearchParams(window.location.search);
       const isEmbed = params.get('embed') === '1';
       const deepItemId = String(params.get('item') || '').trim().toUpperCase();
-      const DEFAULT_COVER = GPN.URLS.ESTORE_DEFAULT_IMG || 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-default.png';
+      const DEFAULT_COVER = GPN.URLS.ESTORE_DEFAULT_IMG || GPN.r2IconUrl('estore-default.png');
 
-      const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
-      const R2_TOP = 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/';
-      const R2_SOC = 'https://assets.guidedpathnoida.in/social/';
-      const R2_BADGE = 'https://assets.guidedpathnoida.in/gpn/app-badges/';
-
+      const U = GPN.URLS;
       const ICO = {
-        home: R2_TOP + 'nav-home.png?v=3',
-        store: R2_BASE + 'estore-shop.png',
-        cart: R2_BASE + 'icon-cart.png',
-        purchases: R2_BASE + 'icon-purchases.png',
-        print: R2_BASE + 'icon-print.png',
-        profile: R2_BASE + 'icon-profile.png',
-        logout: R2_BASE + 'icon-logout.png',
-        student: R2_BASE + 'student-portal.png',
-        parent: R2_BASE + 'parent-portal.png',
-        staff: R2_BASE + 'admin-staff.png',
-        fees: R2_BASE + 'info-fees.png',
-        finance: R2_BASE + 'icon-finance.png',
-        files: R2_BASE + 'icon-study-files.png',
-        share: R2_BASE + 'icon-share.png',
-        privacy: R2_BASE + 'info-privacy.png',
-        online: R2_BASE + 'icon-online-board.png',
-        star: R2_BADGE + 'badge-faculty-star.png',
-        whatsapp: R2_SOC + 'whatsapp.png',
-        ann: R2_BASE + 'icon-announcements.png'
+        home: U.NAV_HOME,
+        store: U.ICON_ESTORE,
+        cart: U.ICON_CART,
+        purchases: U.ICON_PURCHASES,
+        print: U.ICON_PRINT,
+        profile: U.ICON_PROFILE,
+        logout: U.ICON_LOGOUT,
+        student: U.ICON_STUDENT_PORTAL,
+        parent: U.ICON_PARENT_PORTAL,
+        staff: U.ICON_ADMIN_STAFF,
+        fees: U.ICON_INFO_FEES,
+        finance: U.ICON_FINANCE,
+        files: U.ICON_STUDY_FILES,
+        share: U.ICON_SHARE,
+        privacy: U.ICON_INFO_PRIVACY,
+        online: U.ICON_ONLINE_BOARD,
+        star: U.BADGE_FACULTY_STAR,
+        whatsapp: GPN.r2SocialUrl('whatsapp.png'),
+        ann: U.ICON_ANNOUNCEMENTS
       };
 
       let currentUser = null;
@@ -910,8 +910,8 @@
         banner.className = 'gpn-alert gpn-alert-ok';
         banner.innerHTML =
           '<div class="gpn-between">' +
-            '<div class="store-inline-head">' + r2Icon(ICO.student, 'student-portal', 'gpn-r2-ico-sm') + '<span><strong>Online Tests Unlocked!</strong> Your linked Online Student ID is <strong>' + esc(currentUser.linkedStudentId) + '</strong>.</span></div>' +
-            '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" id="btnSwitchToOnlineTests">Open My Online Tests &raquo;</button>' +
+          '<div class="store-inline-head">' + r2Icon(ICO.student, 'student-portal', 'gpn-r2-ico-sm') + '<span><strong>Online Tests Unlocked!</strong> Your linked Online Student ID is <strong>' + esc(currentUser.linkedStudentId) + '</strong>.</span></div>' +
+          '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" id="btnSwitchToOnlineTests">Open My Online Tests &raquo;</button>' +
           '</div>';
         sweepBrokenImages(banner);
         document.getElementById('btnSwitchToOnlineTests').addEventListener('click', handleSwitchToLinkedStudent);
@@ -956,20 +956,20 @@
           '<p class="gpn-muted" style="margin-top:0">No Google account? Register free with any email to unlock your <strong>5% Welcome Discount</strong> immediately!</p>' +
           '<form id="frmCustRegister">' +
             '<div class="gpn-field"><label for="regEmail">Email Address *</label>' +
-              '<div class="gpn-otp-row">' +
-                '<input class="gpn-input" type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email">' +
-                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendEmailOtp">Send OTP</button>' +
-              '</div></div>' +
+            '<div class="gpn-otp-row">' +
+              '<input class="gpn-input" type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email">' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendEmailOtp">Send OTP</button>' +
+            '</div></div>' +
             '<div id="regOtpStatus" class="gpn-mt-sm" style="font-size:0.8rem"></div>' +
             '<div id="regStep2Fields" class="gpn-mt-sm">' +
               '<div class="gpn-field"><label for="regEmailOtp">6-Digit Email Verification Code *</label>' +
-                '<input class="gpn-input" id="regEmailOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code from email" required></div>' +
+              '<input class="gpn-input" id="regEmailOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code from email" required></div>' +
               '<div class="gpn-field gpn-mt-sm"><label for="regFullName">Full Name *</label>' +
-                '<input class="gpn-input" id="regFullName" minlength="2" placeholder="Your real full name" required autocomplete="name"></div>' +
+              '<input class="gpn-input" id="regFullName" minlength="2" placeholder="Your real full name" required autocomplete="name"></div>' +
               '<div class="gpn-field gpn-mt-sm"><label for="regClass">Class / Target *</label>' +
-                '<select class="gpn-select" id="regClass" required>' +
-                  GPN.ui.classOptionsHtml('', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
-                '</select></div>' +
+              '<select class="gpn-select" id="regClass" required>' +
+                GPN.ui.classOptionsHtml('', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
+              '</select></div>' +
               GPN.ui.pwFieldHtml('regPassword', 'Create Password (min 8 chars) *', 'Choose a strong password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
               GPN.ui.pwFieldHtml('regConfirmPw', 'Confirm Password *', 'Re-enter password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
               '<div id="regErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
@@ -981,7 +981,7 @@
           '<p class="gpn-muted" style="margin-top:0">Already created a GPN E-Store account with email &amp; password?</p>' +
           '<form id="frmCustSignIn">' +
             '<div class="gpn-field"><label for="custLoginId">Email, 10-Digit Mobile, or Customer ID *</label>' +
-              '<input class="gpn-input" id="custLoginId" placeholder="e.g. you@example.com or U0001" required autocomplete="username"></div>' +
+            '<input class="gpn-input" id="custLoginId" placeholder="e.g. you@example.com or U0001" required autocomplete="username"></div>' +
             GPN.ui.pwFieldHtml('custLoginPw', 'Password *', 'Enter your password', { mt: true, autocomplete: 'current-password' }) +
             '<div id="custSignInErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
             '<button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block gpn-mt" id="btnCustSignIn">Sign In to E-Store &raquo;</button>' +
@@ -1206,13 +1206,13 @@
           '</div>' +
           '<form id="frmQuickProfile">' +
             '<div class="gpn-field"><label for="qpEmail">Verified Email</label>' +
-              '<input class="gpn-input" id="qpEmail" value="' + esc(currentUser.email || '') + '" readonly></div>' +
+            '<input class="gpn-input" id="qpEmail" value="' + esc(currentUser.email || '') + '" readonly></div>' +
             '<div class="gpn-field gpn-mt-sm"><label for="qpFullName">Your Real Full Name (editable) *</label>' +
-              '<input class="gpn-input" id="qpFullName" value="' + esc(currentUser.displayName || '') + '" minlength="2" required></div>' +
+            '<input class="gpn-input" id="qpFullName" value="' + esc(currentUser.displayName || '') + '" minlength="2" required></div>' +
             '<div class="gpn-field gpn-mt-sm"><label for="qpClass">Class / Target *</label>' +
-              '<select class="gpn-select" id="qpClass" required>' +
-                GPN.ui.classOptionsHtml(currentUser.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
-              '</select></div>' +
+            '<select class="gpn-select" id="qpClass" required>' +
+              GPN.ui.classOptionsHtml(currentUser.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
+            '</select></div>' +
             '<div id="qpErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
             '<div class="gpn-flex gpn-mt">' +
               '<button type="submit" class="gpn-btn gpn-btn-special" id="btnSaveQuickProfile" style="flex:1">Save &amp; Unlock 5% Off &raquo;</button>' +
@@ -1286,13 +1286,13 @@
           '<div class="gpn-alert gpn-alert-ok" style="margin-top:0">' + introMsg + '</div>' +
           '<form id="frmPhoneOtp">' +
             '<div class="gpn-field"><label for="waPhoneInp">10-Digit Indian WhatsApp Mobile *</label>' +
-              '<div class="gpn-otp-row">' +
-                '<input class="gpn-input" id="waPhoneInp" type="tel" inputmode="numeric" maxlength="10" value="' + esc(currentUser.phone || '') + '" placeholder="e.g. 9876543210" required>' +
-                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendWaOtp">Send OTP</button>' +
-              '</div></div>' +
+            '<div class="gpn-otp-row">' +
+              '<input class="gpn-input" id="waPhoneInp" type="tel" inputmode="numeric" maxlength="10" value="' + esc(currentUser.phone || '') + '" placeholder="e.g. 9876543210" required>' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnSendWaOtp">Send OTP</button>' +
+            '</div></div>' +
             '<div id="waOtpStatus" class="gpn-mt-sm" style="font-size:0.8rem"></div>' +
             '<div class="gpn-field gpn-mt-sm"><label for="waOtpCode">6-Digit WhatsApp OTP *</label>' +
-              '<input class="gpn-input" id="waOtpCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required></div>' +
+            '<input class="gpn-input" id="waOtpCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required></div>' +
             '<div id="waOtpErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:700"></div>' +
             '<div class="gpn-flex gpn-mt">' +
               '<button type="submit" class="gpn-btn gpn-btn-special" id="btnVerifyWaOtp" style="flex:1">' + (isRedeemed ? 'Verify Mobile &raquo;' : 'Verify &amp; Unlock 10% Off &raquo;') + '</button>' +
@@ -1410,7 +1410,7 @@
       function safeProductCover(rawImg) {
         const s = String(rawImg || '').trim();
         if (!s || /gpn-yt\.jpg$/i.test(s)) return DEFAULT_COVER;
-        return s;
+        return /^https:\/\/assets\.guidedpathnoida\.in/i.test(s) ? GPN.r2Url(s) : s;
       }
 
       function renderProductCardHtml(p) {
@@ -1429,13 +1429,13 @@
         const actionsHtml = isAffiliate
           ? '<a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="' + esc(p.Affiliate_URL || '#') + '" target="_blank" rel="noopener noreferrer sponsored">View on Partner Store &raquo;</a>'
           : (!storeOpen
-              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" disabled>Store Temporarily Paused</button>'
-              : '<div class="gpn-flex" style="gap:7px">' +
-                  '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnAddCart" data-pid="' + esc(p.Product_ID) + '" style="flex:1">+ Cart</button>' +
-                  '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm btnBuyNow" data-pid="' + esc(p.Product_ID) + '" style="flex:1">' +
-                    (Number(p.Final_Price) === 0 ? 'Get Free &raquo;' : 'Buy Now &raquo;') +
-                  '</button>' +
-                '</div>');
+            ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm gpn-btn-block" disabled>Store Temporarily Paused</button>'
+            : '<div class="gpn-flex" style="gap:7px">' +
+              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm btnAddCart" data-pid="' + esc(p.Product_ID) + '" style="flex:1">+ Cart</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm btnBuyNow" data-pid="' + esc(p.Product_ID) + '" style="flex:1">' +
+              (Number(p.Final_Price) === 0 ? 'Get Free &raquo;' : 'Buy Now &raquo;') +
+              '</button>' +
+              '</div>');
 
         return (
           '<article class="gpn-store-card" data-card-pid="' + esc(p.Product_ID) + '">' +
@@ -2165,12 +2165,13 @@
           btn.addEventListener('click', () => {
             const ord = list.find((x) => x.Order_ID === btn.dataset.oid);
             if (!ord) return;
+            const printLogo = GPN.URLS.INSTITUTE_LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
             const rows = (ord.Items || []).map((it) =>
               '<tr><td>' + esc(it.productId) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.productType) + '</td><td>' + esc(it.qty || 1) + '</td></tr>'
             ).join('');
             const body =
               '<div class="hdr"><div class="hdr-left">' +
-                '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+                '<img src="' + esc(printLogo) + '" alt="GPN">' +
                 '<div><h2>Guided Path Noida</h2><div class="meta">Official E-Store Order Invoice &middot; Sector 62, Noida</div></div>' +
               '</div><div class="meta"><strong>Order: ' + esc(ord.Order_ID) + '</strong><br>Date: ' + esc(GPN.ui.formatDateIST(ord.Order_Date)) + '</div></div>' +
               '<div class="box">' +

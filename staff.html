@@ -19,8 +19,8 @@
   <!-- Preload Dedicated Hub Emblem so Topbar & Card Crests Paint Instantly -->
   <link rel="preload" as="image" href="./assets/icons/hub-emblem.png">
 
-  <!-- Centralized Master Locked UI System (v2026.5.18) -->
-  <link rel="stylesheet" href="./assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
 
   <style>
     /* Page-Scoped Helpers Only — Shared 4px Brick, 5px 3D Ledge & Flush R2 Tile Styles Live in assets/app.css */
@@ -84,7 +84,7 @@
 </head>
 <body id="top">
 
-  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core.js) -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core-ui.js) -->
   <div id="gpnTopbarSlot"></div>
 
   <!-- Main Staff & Faculty Sign-In Stage (Strict RBAC + Intent-Gated Google) -->
@@ -102,7 +102,7 @@
 
       <h1 class="gpn-card-title staff-heading">
         <img class="gpn-r2-ico gpn-r2-ico-md gpn-r2-ico-gold"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png"
+             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/admin-staff.png?v=2026.5.19"
              alt=""
              loading="eager"
              data-fallback-key="admin-staff">
@@ -166,7 +166,7 @@
       <hr class="gpn-divider">
       <div class="staff-foot-nav">
         <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=3" alt="" data-fallback-key="nav-home">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=2026.5.19" alt="" data-fallback-key="nav-home">
           <span data-i18n="back_home">&laquo; Back to Home</span>
         </a>
       </div>
@@ -176,7 +176,11 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
-  <script src="./assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="./assets/core-registry.js?v=2026.5.19"></script>
+  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="./assets/core-ui.js?v=2026.5.19"></script>
+  <script src="./assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';

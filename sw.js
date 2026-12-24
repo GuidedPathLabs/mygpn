@@ -1,12 +1,12 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.18 — Brand Emblem,
- * Locked Splash, Scroll-Reveal, 3-Mode Exam Engine, Web Push & App Icon Badging)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19 — 4-File Static Core
+ * Split, Central R2_ICON_VER, 16 Gaming Badges, Web Push & App Icon Badging)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.6.1';
+const CACHE_NAME = 'gpn-hub-v3.6.2';
 
 const CORE_ASSETS = [
   '/',
@@ -23,6 +23,9 @@ const CORE_ASSETS = [
   '/manifest.webmanifest',
   '/assets/app.css',
   '/assets/gpn-splash.css',
+  '/assets/core-registry.js',
+  '/assets/core-i18n.js',
+  '/assets/core-ui.js',
   '/assets/core.js',
   '/assets/icons/hub-emblem.png',
   '/assets/icons/icon-192.png',

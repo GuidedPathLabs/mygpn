@@ -27,13 +27,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System -->
-  <link rel="stylesheet" href="./assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
 
   <style>
     /* ========================================================================
      * OFFLINE ADMISSION FORM — COMPACT PREMIUM 3D OBSIDIAN-CYAN SYSTEM
-     * Version: v2026.5.11 (Above-the-Fold Compact Hero + Privacy-Safe Sibling Check)
+     * Version: v2026.5.19 (Above-the-Fold Compact Hero + Privacy-Safe Sibling Check)
      * ======================================================================== */
     body.is-embed .embed-hide { display: none !important; }
 
@@ -166,9 +166,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       height: 38px;
-      padding: 0 6px;
+      padding: 0 8px;
       border-radius: var(--gpn-radius, 4px);
       border: 1px solid rgba(56, 189, 248, 0.48);
       background: linear-gradient(180deg, #14325B 0%, #0A1D39 100%);
@@ -243,7 +243,7 @@
     .adm-redirect-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       padding: 3px 9px;
       border-radius: var(--gpn-radius, 4px);
       border: 1px solid rgba(251, 191, 36, 0.44);
@@ -812,6 +812,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       padding: 8px 13px;
       min-height: 36px;
       border-radius: var(--gpn-radius, 4px);
@@ -870,7 +871,7 @@
       <div class="adm-hero-top">
         <div class="adm-logo-ring">
           <img class="adm-logo"
-               src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg"
+               src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg?v=2026.5.19"
                alt="Guided Path Noida"
                data-fallback-key="logo">
         </div>
@@ -889,13 +890,15 @@
       <!-- Line 3: Compact 3-Column Icon Bar (Always 1 Row Even on Mobile) -->
       <div class="adm-quick-bar" aria-label="Quick Enquiry Options">
         <button type="button" class="adm-qbtn" id="lnkAdmCourses" data-gpn-preview="courses">
-          <span>📚 Courses</span>
+          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png?v=2026.5.19" alt="" data-fallback-key="icon-batches">
+          <span>Courses</span>
         </button>
         <button type="button" class="adm-qbtn" id="lnkAdmFees" data-gpn-preview="fees">
-          <span>💰 Fees</span>
+          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+          <span>Fees</span>
         </button>
         <a class="adm-qbtn is-wa" id="lnkAdmCatalogue" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display='none'">
+          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
           <span>Catalogue</span>
         </a>
       </div>
@@ -904,26 +907,32 @@
       <div class="adm-redirect-strip">
         <span>For classroom batches only. Online Tests or Study E-Store?</span>
         <div class="adm-redirect-links">
-          <a class="adm-redirect-pill" href="./login.html">💻 Online Portal »</a>
-          <a class="adm-redirect-pill" href="./estore.html">🛒 E-Store »</a>
+          <a class="adm-redirect-pill" href="./login.html">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png?v=2026.5.19" alt="" data-fallback-key="icon-online-board">
+            <span>Online Portal &raquo;</span>
+          </a>
+          <a class="adm-redirect-pill" href="./estore.html">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
+            <span>E-Store &raquo;</span>
+          </a>
         </div>
       </div>
     </section>
 
     <!-- ADMISSIONS PAUSED NOTICE (Shown Only When Admin Sets ADMISSION_FORM_OPEN = FALSE) -->
     <section id="admClosedCard" class="adm-sec-card gpn-hidden" aria-live="polite" style="text-align:center">
-      <div style="font-size:2rem;line-height:1">⏸️</div>
+      <img class="gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png?v=2026.5.19" alt="" data-fallback-key="icon-admission-form" style="margin:0 auto">
       <h2 class="adm-title" style="margin-top:8px">Admission Submissions Paused</h2>
       <p id="admClosedMsg" class="gpn-muted" style="margin:10px auto 16px;max-width:540px;font-size:0.9rem;line-height:1.55">
         Online admission submissions are currently paused. Please visit our Sector 62, Noida center or enquire via WhatsApp.
       </p>
       <div class="gpn-flex" style="justify-content:center;flex-wrap:wrap;gap:9px">
         <a class="adm-qbtn is-wa" style="padding:0 14px" id="lnkClosedCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display='none'">
+          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
           <span>Enquire on WhatsApp Catalogue</span>
         </a>
         <button type="button" class="adm-help-pill" data-gpn-preview="contact">Contact &amp; Directions</button>
-        <a class="adm-help-pill" href="./index.html">« Back to Home</a>
+        <a class="adm-help-pill" href="./index.html">&laquo; Back to Home</a>
       </div>
     </section>
 
@@ -1099,7 +1108,7 @@
           <!-- Privacy-Safe Boolean Existing Family / Sibling Hint (Zero Names/IDs Leaked) -->
           <div id="admSiblingHint" class="adm-span-2 adm-sibling-box gpn-hidden" role="status" aria-live="polite">
             <div>
-              <strong>👪 Existing GPN Family Mobile Recognized:</strong>
+              <strong>Existing GPN Family Mobile Recognized:</strong>
               This mobile number is already registered with a Guided Path Noida family account. If you are enrolling a sibling, your child will be automatically grouped under your existing Parent Portal login after center verification.
             </div>
             <label class="adm-sibling-chk">
@@ -1152,7 +1161,7 @@
 
         <div class="adm-actions">
           <button type="button" class="adm-btn-clear" id="btnAdmClear">Clear Form</button>
-          <button type="submit" class="adm-btn-submit" id="btnAdmSubmit">Submit Admission Form »</button>
+          <button type="submit" class="adm-btn-submit" id="btnAdmSubmit">Submit Admission Form &raquo;</button>
         </div>
       </section>
     </form>
@@ -1168,7 +1177,7 @@
       </div>
 
       <div class="adm-hours-box">
-        <div class="adm-hours-label">🕒 Center Office Hours</div>
+        <div class="adm-hours-label">Center Office Hours</div>
         <div class="adm-hours-row">
           <span class="adm-time-badge"><b>Mon–Sat:</b> 8:00 AM – 10:00 PM</span>
           <span class="adm-time-badge"><b>Sun:</b> 10:00 AM – 8:00 PM</span>
@@ -1178,11 +1187,26 @@
       <div class="adm-help-links-wrap">
         <div class="adm-help-links-label">Quick Navigation</div>
         <nav class="adm-help-links" aria-label="Admission Quick Links">
-          <button type="button" class="adm-help-pill" id="lnkFootCourses" data-gpn-preview="courses">📚 Courses</button>
-          <button type="button" class="adm-help-pill" id="lnkFootFees" data-gpn-preview="fees">💰 Fee Guide</button>
-          <a class="adm-help-pill is-gold" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">💬 WhatsApp Catalogue</a>
-          <button type="button" class="adm-help-pill" data-gpn-preview="contact">📍 Contact &amp; Directions</button>
-          <a class="adm-help-pill" href="./index.html">🏠 Back to Home</a>
+          <button type="button" class="adm-help-pill" id="lnkFootCourses" data-gpn-preview="courses">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png?v=2026.5.19" alt="" data-fallback-key="icon-batches">
+            <span>Courses</span>
+          </button>
+          <button type="button" class="adm-help-pill" id="lnkFootFees" data-gpn-preview="fees">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+            <span>Fee Guide</span>
+          </button>
+          <a class="adm-help-pill is-gold" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
+            <span>WhatsApp Catalogue</span>
+          </a>
+          <button type="button" class="adm-help-pill" data-gpn-preview="contact">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us">
+            <span>Contact &amp; Directions</span>
+          </button>
+          <a class="adm-help-pill" href="./index.html">
+            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=2026.5.19" alt="" data-fallback-key="nav-home">
+            <span>Back to Home</span>
+          </a>
         </nav>
       </div>
     </section>
@@ -1191,14 +1215,18 @@
   <!-- FIXED BOTTOM ANCHOR -->
   <footer id="gpnFooter" class="gpn-footer embed-hide gpn-no-print"></footer>
 
-  <script src="./assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="./assets/core-registry.js?v=2026.5.19"></script>
+  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="./assets/core-ui.js?v=2026.5.19"></script>
+  <script src="./assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
 
       const {
         esc, isValidPhone10, cleanPhone10, classOptionsHtml,
-        printPureWhitePdf, todayISTStr, toast, openModal, closeModal, loading
+        printPureWhitePdf, todayISTStr, toast, openModal, closeModal, loading, r2Icon, sweepBrokenImages
       } = GPN.ui;
 
       const qs = new URLSearchParams(window.location.search || '');
@@ -1211,13 +1239,16 @@
       }
       GPN.registerSW();
 
+      const WA_ICO = typeof GPN.r2SocialUrl === 'function' ? GPN.r2SocialUrl('whatsapp.png') : 'https://assets.guidedpathnoida.in/social/whatsapp.png';
+      const PRINT_ICO = GPN.URLS.ICON_PRINT || GPN.r2IconUrl('icon-print.png');
+
       // In-Page Digital Preview Modal (Zero PWA Splash, Zero Page Leave, Zero Form Loss)
       const PREVIEW_TITLES = {
-        courses: '📚 Courses & Batches',
-        fees: '💰 GPN Center Fee Guide',
-        refunds: '📜 Refund & Cancellation Policy',
-        privacy: '🔒 Privacy Policy',
-        contact: '📍 Contact & Directions'
+        courses: 'Courses & Batches',
+        fees: 'GPN Center Fee Guide',
+        refunds: 'Refund & Cancellation Policy',
+        privacy: 'Privacy Policy',
+        contact: 'Contact & Directions'
       };
 
       async function openDigitalPreviewModal(channel) {
@@ -1237,23 +1268,29 @@
           body.innerHTML =
             '<div style="max-height:66vh;overflow-y:auto;padding-right:4px">' + inner + '</div>' +
             '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.22)">' +
-              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackToForm">← Back to Admission Form</button>' +
-              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">💬 WhatsApp Fee Catalogue</a>' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackToForm">&laquo; Back to Admission Form</button>' +
+              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                r2Icon(WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>WhatsApp Fee Catalogue</span>' +
+              '</a>' +
             '</div>';
+          sweepBrokenImages(body);
           const backBtn = document.getElementById('btnPrevBackToForm');
           if (backBtn) backBtn.addEventListener('click', () => closeModal(true));
         } catch (err) {
           const body = document.getElementById('gpnModalBody');
           if (body) {
             const fallbackBody = safeCh === 'fees'
-              ? '<div class="gpn-card" style="padding:12px;margin:0"><strong>GPN Center Fee Guide (Offline Coaching)</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Anchored to student Date of Joining (DOJ) with 10-day IST grace period.</li><li>Full monthly cycle settlement only (zero partial installments).</li><li>Online-only accounts have ₹0 GPN Center Fee.</li><li>Use WhatsApp Fee Catalogue for class-wise enquiries.</li></ul></div>'
+              ? '<div class="gpn-card" style="padding:12px;margin:0"><strong>GPN Center Fee Guide (Offline Coaching)</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Anchored to student Date of Joining (DOJ) with 10-day IST grace period.</li><li>Full monthly cycle settlement only (zero partial installments).</li><li>Online-only accounts have &#8377;0 GPN Center Fee.</li><li>Use WhatsApp Fee Catalogue for class-wise enquiries.</li></ul></div>'
               : '<div class="gpn-card" style="padding:12px;margin:0"><strong>Courses &amp; Batches</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Classes: Nursery – Class 12 (CBSE, UP Board, ICSE, NIOS).</li><li>Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.</li><li>Sector 62, Noida center.</li></ul></div>';
             body.innerHTML =
               fallbackBody +
               '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
-                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackErr">← Back to Admission Form</button>' +
-                '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">💬 WhatsApp Fee Catalogue</a>' +
+                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackErr">&laquo; Back to Admission Form</button>' +
+                '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                  r2Icon(WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>WhatsApp Fee Catalogue</span>' +
+                '</a>' +
               '</div>';
+            sweepBrokenImages(body);
             const b = document.getElementById('btnPrevBackErr');
             if (b) b.addEventListener('click', () => closeModal(true));
           }
@@ -1463,12 +1500,12 @@
       function formatIsoToIstDisplay(iso) {
         const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!m) return iso || '-';
-        const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         return m[3] + '-' + MON[Number(m[2]) - 1] + '-' + m[1];
       }
 
       function buildAdmissionSlipHtml(appId, submittedAt, sessionLabel, data) {
-        const logoUrl = (GPN.URLS && GPN.URLS.LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+        const logoUrl = (GPN.URLS && GPN.URLS.INSTITUTE_LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
         const portalUrl = (GPN.URLS && GPN.URLS.PORTAL) || 'https://my.guidedpathnoida.in/';
         const refundUrl = (GPN.URLS && GPN.URLS.REFUNDS) || 'https://my.guidedpathnoida.in/digital/#refunds';
         return (
@@ -1592,7 +1629,7 @@
         const res = await GPN.api('public.admissions.submit', payload, { silentAuthRedirect: true });
 
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Admission Form »';
+        submitBtn.innerHTML = 'Submit Admission Form &raquo;';
 
         if (!res.ok) {
           showErr(res.error || 'Could not submit application. Please check your connection and try again.');
@@ -1613,8 +1650,8 @@
         successCard.classList.remove('gpn-hidden');
         successCard.innerHTML =
           '<div style="text-align:center">' +
-            '<div style="font-size:2.1rem;line-height:1">✅</div>' +
-            '<h2 class="adm-title" style="margin-top:6px">' + (lastSubmitted.duplicate ? 'Application Already Received' : 'Admission Application Submitted!') + '</h2>' +
+            '<div style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(16,185,129,0.18);border:1.5px solid #34D399;color:#6EE7B7;font-size:1.5rem;font-weight:800">&#10003;</div>' +
+            '<h2 class="adm-title" style="margin-top:8px">' + (lastSubmitted.duplicate ? 'Application Already Received' : 'Admission Application Submitted!') + '</h2>' +
             '<div class="adm-done-id">' + esc(lastSubmitted.applicationId) + '</div>' +
             '<p class="gpn-muted" style="margin:6px auto 0;max-width:540px;font-size:0.87rem;line-height:1.54">' +
               esc(lastSubmitted.message) + '<br>' +
@@ -1633,12 +1670,17 @@
           '</tbody></table>' +
 
           '<div class="gpn-flex gpn-mt" style="justify-content:center;flex-wrap:wrap;gap:9px">' +
-            '<button type="button" class="adm-btn-submit" style="min-height:44px;padding:10px 18px;font-size:0.88rem" id="btnPrintAdmSlip">🖨️ Print / Save Application Slip PDF</button>' +
-            '<a class="adm-qbtn is-wa" style="padding:0 14px;height:42px" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer"><img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png" alt="" onerror="this.style.display=\'none\'"><span>WhatsApp Fee Catalogue</span></a>' +
+            '<button type="button" class="adm-btn-submit" style="min-height:44px;padding:10px 18px;font-size:0.88rem" id="btnPrintAdmSlip">' +
+              r2Icon(PRINT_ICO, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print / Save Application Slip PDF</span>' +
+            '</button>' +
+            '<a class="adm-qbtn is-wa" style="padding:0 14px;height:42px" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
+              '<img class="adm-wa-ico" src="' + esc(WA_ICO) + '" alt="" data-fallback-key="whatsapp"><span>WhatsApp Fee Catalogue</span>' +
+            '</a>' +
             '<button type="button" class="adm-help-pill" id="btnAddSibling">+ Submit Sibling Application</button>' +
-            '<a class="adm-help-pill" href="./index.html">« Back to Home</a>' +
+            '<a class="adm-help-pill" href="./index.html">&laquo; Back to Home</a>' +
           '</div>';
 
+        sweepBrokenImages(successCard);
         successCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         toast('Application ' + lastSubmitted.applicationId + ' submitted!', 'ok');
 
@@ -1660,6 +1702,8 @@
           formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
+
+      sweepBrokenImages(document);
     })();
   </script>
 </body>
