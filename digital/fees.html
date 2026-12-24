@@ -16,27 +16,30 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.4.2) -->
-  <link rel="stylesheet" href="../assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
 </head>
 <body id="top">
 
-  <!-- Unified 4-Sided Framed Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
+  <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
   <div id="gpnTopbarSlot"></div>
 
   <div class="gpn-main" style="max-width:960px">
     <div class="gpn-card">
       <div class="dh-stage-head gpn-no-print">
         <div class="dh-stage-title-wrap">
-          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png" alt="Fee Payment Guide" data-fallback-key="info-fees">
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="Fee Payment Guide" data-fallback-key="info-fees">
           <div>
             <h1 class="gpn-card-title" style="font-size:1.18rem">Fee Payment Guide</h1>
             <div class="gpn-muted" style="font-size:0.78rem">GPN Center Fees • DOJ Cycles • Razorpay Online Checkout • Instant Receipts</div>
           </div>
         </div>
         <div class="dh-stage-actions">
-          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#fees" data-i18n="back_hub">« Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/courses" target="_blank" rel="noopener noreferrer">🌐 View on Official Website ↗</a>
+          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#fees" data-i18n="back_hub">&laquo; Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/courses" target="_blank" rel="noopener noreferrer">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website">
+            <span>View on Official Website &raquo;</span>
+          </a>
         </div>
       </div>
 
@@ -70,8 +73,14 @@
           </ol>
 
           <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=parent">💳 Pay Fees via Parent Portal »</a>
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#courses">🎓 View Courses &amp; Fee Structure »</a>
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=parent">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png?v=2026.5.19" alt="" data-fallback-key="icon-finance">
+              <span>Pay Fees via Parent Portal &raquo;</span>
+            </a>
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#courses">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+              <span>View Courses &amp; Fee Structure &raquo;</span>
+            </a>
           </div>
 
           <h3>3. Paying at the Sector 62 Center Desk (Cash / Direct UPI)</h3>
@@ -115,8 +124,14 @@
           </ol>
 
           <div class="gpn-grid gpn-grid-2 gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=parent">💳 अभिभावक पोर्टल से फीस भरें »</a>
-            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#courses">🎓 कोर्स और फीस विवरण देखें »</a>
+            <a class="gpn-btn gpn-btn-special gpn-btn-sm gpn-btn-block" href="../login.html?role=parent">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-finance.png?v=2026.5.19" alt="" data-fallback-key="icon-finance">
+              <span>अभिभावक पोर्टल से फीस भरें &raquo;</span>
+            </a>
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm gpn-btn-block" href="./index.html#courses">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+              <span>कोर्स और फीस विवरण देखें &raquo;</span>
+            </a>
           </div>
 
           <h3>3. सेक्टर 62 केंद्र कार्यालय पर फीस भुगतान</h3>
@@ -142,7 +157,11 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
-  <script src="../assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="../assets/core-registry.js?v=2026.5.19"></script>
+  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="../assets/core-ui.js?v=2026.5.19"></script>
+  <script src="../assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
@@ -158,6 +177,7 @@
       }
       window.addEventListener('gpn:langchange', syncLang);
       syncLang();
+      GPN.ui.sweepBrokenImages(document);
     })();
   </script>
 </body>

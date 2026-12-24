@@ -16,8 +16,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.16) -->
-  <link rel="stylesheet" href="../assets/app.css">
+  <!-- Centralized Master Locked UI System (v2026.5.19) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
 
   <style>
     /* Page-Scoped Layout Only — Flush Full-Bleed R2 Tile Sizes & 3D Elevation Live in assets/app.css */
@@ -163,7 +163,7 @@
 </head>
 <body id="top">
 
-  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by core.js) -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by core-ui.js) -->
   <div id="gpnTopbarSlot"></div>
 
   <!-- Zone 1: Top Admin Widget Zone & Marquee (Strict Empty = 0px Hidden) -->
@@ -201,7 +201,11 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
-  <script src="../assets/core.js"></script>
+  <!-- 4-File Static Core Split (v2026.5.19) -->
+  <script src="../assets/core-registry.js?v=2026.5.19"></script>
+  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
+  <script src="../assets/core-ui.js?v=2026.5.19"></script>
+  <script src="../assets/core.js?v=2026.5.19"></script>
   <script>
     (function () {
       'use strict';
@@ -211,43 +215,42 @@
       let activeId = 'about';
       const htmlCache = {};
 
-      const R2_BASE = 'https://assets.guidedpathnoida.in/gpn/gpn-big-merge/';
-      const R2_TOP = 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/';
-      const R2_PRINT_ICO = R2_BASE + 'icon-print.png';
-      const R2_WEB_ICO = R2_TOP + 'nav-website.png';
-      const R2_HOME_ICO = R2_TOP + 'nav-home.png?v=3';
+      const U = GPN.URLS;
+      const R2_PRINT_ICO = U.ICON_PRINT || GPN.r2IconUrl('icon-print.png');
+      const R2_WEB_ICO = U.NAV_WEBSITE || GPN.r2IconUrl('nav-website.png');
+      const R2_HOME_ICO = U.NAV_HOME || GPN.r2IconUrl('nav-home.png');
 
       /* Locked Official Website Redirects for "View on Website" */
       const OFFICIAL_WEBSITE_MAP = {
-        about: GPN.URLS.WEBSITE_ABOUT || 'https://www.guidedpathnoida.in/about',
-        courses: GPN.URLS.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
-        fees: GPN.URLS.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
-        'exam-rules': GPN.URLS.WEBSITE_RESOURCES || 'https://www.guidedpathnoida.in/resources',
-        refunds: GPN.URLS.WEBSITE_REFUNDS || 'https://www.guidedpathnoida.in/refunds',
-        privacy: GPN.URLS.WEBSITE_PRIVACY || 'https://www.guidedpathnoida.in/privacy',
-        disclaimer: GPN.URLS.WEBSITE_DISCLAIMER || 'https://www.guidedpathnoida.in/disclaimer',
-        contact: GPN.URLS.WEBSITE_CONTACT || 'https://www.guidedpathnoida.in/contact',
-        locate: GPN.URLS.WEBSITE_LOCATE || 'https://www.guidedpathnoida.in/locate',
-        'online-channels': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social',
-        'online-presence': GPN.URLS.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social'
+        about: U.WEBSITE_ABOUT || 'https://www.guidedpathnoida.in/about',
+        courses: U.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
+        fees: U.WEBSITE_COURSES || 'https://www.guidedpathnoida.in/courses',
+        'exam-rules': U.WEBSITE_RESOURCES || 'https://www.guidedpathnoida.in/resources',
+        refunds: U.WEBSITE_REFUNDS || 'https://www.guidedpathnoida.in/refunds',
+        privacy: U.WEBSITE_PRIVACY || 'https://www.guidedpathnoida.in/privacy',
+        disclaimer: U.WEBSITE_DISCLAIMER || 'https://www.guidedpathnoida.in/disclaimer',
+        contact: U.WEBSITE_CONTACT || 'https://www.guidedpathnoida.in/contact',
+        locate: U.WEBSITE_LOCATE || 'https://www.guidedpathnoida.in/locate',
+        'online-channels': U.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social',
+        'online-presence': U.WEBSITE_SOCIAL || 'https://www.guidedpathnoida.in/social'
       };
 
       /* Smart inline R2 icon normalizer for headings & buttons inside loaded digital/*.html channels */
       const INLINE_EMOJI_TO_R2 = [
-        { re: /^\s*(?:\u{1F4DE}|\u260E\uFE0F?|\u2709\uFE0F?|\u{1F4E7})\s*/u, url: R2_BASE + 'contact-us.png?v=2', key: 'contact-us' },
-        { re: /^\s*(?:\u{1F4CD}|\u{1F5FA}\uFE0F?)\s*/u, url: R2_BASE + 'locate-us.png?v=2', key: 'locate-us' },
-        { re: /^\s*(?:\u2139\uFE0F?|\u{1F3DB}\uFE0F?)\s*/u, url: R2_BASE + 'about-us.png?v=2', key: 'about-us' },
+        { re: /^\s*(?:\u{1F4DE}|\u260E\uFE0F?|\u2709\uFE0F?|\u{1F4E7})\s*/u, url: U.ICON_CONTACT_US, key: 'contact-us' },
+        { re: /^\s*(?:\u{1F4CD}|\u{1F5FA}\uFE0F?)\s*/u, url: U.ICON_LOCATE_US, key: 'locate-us' },
+        { re: /^\s*(?:\u2139\uFE0F?|\u{1F3DB}\uFE0F?)\s*/u, url: U.ICON_ABOUT_US, key: 'about-us' },
         { re: /^\s*(?:\u{1F3E0})\s*/u, url: R2_HOME_ICO, key: 'nav-home' },
         { re: /^\s*(?:\u{1F310})\s*/u, url: R2_WEB_ICO, key: 'nav-website' },
-        { re: /^\s*(?:\u{1F4DA}|\u{1F4D6})\s*/u, url: R2_BASE + 'icon-study-files.png', key: 'icon-study-files' },
-        { re: /^\s*(?:\u{1F6D2})\s*/u, url: R2_BASE + 'estore-shop.png', key: 'estore-shop' },
-        { re: /^\s*(?:\u{1F3C6})\s*/u, url: R2_BASE + 'icon-toppers-leaderboard.png', key: 'icon-toppers-leaderboard' },
-        { re: /^\s*(?:\u{1F4C5}|\u{1F5D3}\uFE0F?)\s*/u, url: R2_BASE + 'icon-class-schedules.png', key: 'icon-class-schedules' },
-        { re: /^\s*(?:\u{1F393})\s*/u, url: R2_BASE + 'student-portal.png', key: 'student-portal' },
-        { re: /^\s*(?:\u{1F468}\u200D\u{1F469}\u200D\u{1F467}|\u{1F46A})\s*/u, url: R2_BASE + 'parent-portal.png', key: 'parent-portal' },
-        { re: /^\s*(?:\u{1F4B0}|\u{1F4B3})\s*/u, url: R2_BASE + 'icon-finance.png', key: 'icon-finance' },
+        { re: /^\s*(?:\u{1F4DA}|\u{1F4D6})\s*/u, url: U.ICON_STUDY_FILES, key: 'icon-study-files' },
+        { re: /^\s*(?:\u{1F6D2})\s*/u, url: U.ICON_ESTORE, key: 'estore-shop' },
+        { re: /^\s*(?:\u{1F3C6})\s*/u, url: U.ICON_TOPPERS, key: 'icon-toppers-leaderboard' },
+        { re: /^\s*(?:\u{1F4C5}|\u{1F5D3}\uFE0F?)\s*/u, url: U.ICON_CLASS_SCHEDULES, key: 'icon-class-schedules' },
+        { re: /^\s*(?:\u{1F393})\s*/u, url: U.ICON_STUDENT_PORTAL, key: 'student-portal' },
+        { re: /^\s*(?:\u{1F468}\u200D\u{1F469}\u200D\u{1F467}|\u{1F46A})\s*/u, url: U.ICON_PARENT_PORTAL, key: 'parent-portal' },
+        { re: /^\s*(?:\u{1F4B0}|\u{1F4B3})\s*/u, url: U.ICON_FINANCE, key: 'icon-finance' },
         { re: /^\s*(?:\u{1F5A8}\uFE0F?)\s*/u, url: R2_PRINT_ICO, key: 'icon-print' },
-        { re: /^\s*(?:\u26A0\uFE0F?)\s*/u, url: R2_BASE + 'icon-error-reports.png', key: 'icon-error-reports' }
+        { re: /^\s*(?:\u26A0\uFE0F?)\s*/u, url: U.ICON_ERROR_REPORTS, key: 'icon-error-reports' }
       ];
 
       function upgradeInlineChannelIcons(root) {
@@ -306,7 +309,7 @@
       }
 
       function resolveChannelIcon(page) {
-        if (page && page.icon) return GPN.resolveAsset(page.icon);
+        if (page && page.icon) return GPN.resolveAsset(GPN.r2Url(page.icon));
         return GPN.ui.svgFallback(page ? page.id : 'about');
       }
 
@@ -315,7 +318,7 @@
           return page.websiteUrl;
         }
         const pid = String((page && page.id) || '').toLowerCase();
-        return OFFICIAL_WEBSITE_MAP[pid] || GPN.URLS.WEBSITE;
+        return OFFICIAL_WEBSITE_MAP[pid] || U.WEBSITE;
       }
 
       /* Smoothly Center Active Channel Button Inside Horizontal Strip (Without Jumping Vertical Scroll) */
@@ -492,9 +495,10 @@
         if (!article) return;
         const isHi = GPN.i18n.getLang() === 'hi';
         const title = page ? (isHi ? (page.titleHi || page.title) : page.title) : 'Guided Path Noida Information';
+        const printLogo = U.INSTITUTE_LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
         const body =
           '<div class="hdr"><div class="hdr-left">' +
-            '<img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN">' +
+            '<img src="' + esc(printLogo) + '" alt="GPN">' +
             '<div><h2>Guided Path Noida</h2><div class="meta">' + esc(title) + ' &middot; Sector 62, Noida</div></div>' +
           '</div><div class="meta">Official GPN Central HUB Declaration<br>www.GuidedPathNoida.in</div></div>' +
           article.innerHTML;
@@ -572,15 +576,15 @@
                 '<span>' + (isHi ? 'होम' : 'App Home') + '</span>' +
               '</a>' +
               '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="../schedule.html">' +
-                r2Icon(R2_BASE + 'icon-class-schedules.png', 'icon-class-schedules', 'gpn-r2-ico-sm') +
+                r2Icon(U.ICON_CLASS_SCHEDULES, 'icon-class-schedules', 'gpn-r2-ico-sm') +
                 '<span>' + (isHi ? 'लाइव शेड्यूल' : 'Live Schedule') + '</span>' +
               '</a>' +
               '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">' +
-                r2Icon(R2_BASE + 'contact-us.png?v=2', 'contact-us', 'gpn-r2-ico-sm') +
+                r2Icon(U.ICON_CONTACT_US, 'contact-us', 'gpn-r2-ico-sm') +
                 '<span>' + (isHi ? 'संपर्क करें' : 'Contact Us') + '</span>' +
               '</a>' +
               '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate">' +
-                r2Icon(R2_BASE + 'locate-us.png?v=2', 'locate-us', 'gpn-r2-ico-sm') +
+                r2Icon(U.ICON_LOCATE_US, 'locate-us', 'gpn-r2-ico-sm') +
                 '<span>' + (isHi ? 'लोकेशन' : 'Locate Us') + '</span>' +
               '</a>' +
             '</div>';
