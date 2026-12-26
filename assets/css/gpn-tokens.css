@@ -1,0 +1,477 @@
+/* ============================================================================
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 — Modular CSS Split)
+ * File: gpn-hub/assets/css/gpn-tokens.css  [Part 1 of 5]
+ *
+ * SCOPE:
+ *   01. Design Tokens (:root) — Obsidian-Navy + 1px Cyan + OBS-21 P0 Lock
+ *       (ZERO gold borders & ZERO orange/amber 3D ledges app-wide; gold is
+ *       strictly reserved for active tab/nav/selection text & inline links)
+ *   02. Base Reset, Canvas, Publication-Grade Typography & Arrow Lists (»)
+ *   03. Paint-Ready Domino & Scroll-Reveal Entrance Animations (.gpn-domino)
+ *   04. Shared Utility Classes
+ *
+ * PRESERVED LOCKS:
+ *   - 4px brick geometry (--gpn-radius: 4px), 5px 3D ledges, splash guard
+ *     (html.gpn-splash-active), Domino backwards fill-mode, Scroll-Reveal
+ *     (.gpn-scroll-reveal + .is-inview), and prefers-reduced-motion safety.
+ *   - OBS-22: --z-fab permanently removed (floating WhatsApp FAB deleted).
+ *   - OBS-30: --z-backbar & --gpn-backbar-h added for standalone Back bar.
+ * ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+/* ============================================================================
+ * 01. DESIGN TOKENS (:root)
+ * ============================================================================ */
+:root {
+  /* Deep Obsidian-Navy Surfaces (Matched to www.GuidedPathNoida.in) */
+  --gpn-bg: #050E1D;
+  --gpn-bg-grad: radial-gradient(circle at 18% 0%, #0E2242 0%, #071324 48%, #040B16 100%);
+  --gpn-obsidian: #0B1930;
+  --gpn-obsidian-2: #0F2240;
+  --gpn-obsidian-deep: #071224;
+  --gpn-surface: #0D1E38;
+  --gpn-surface-2: #122748;
+  --gpn-surface-3: #18325B;
+
+  /* Clearly Visible 5px Raised 3D Brick Ledges (OBS-21: ZERO Orange/Amber Ledges) */
+  --gpn-ledge: #0C2542;
+  --gpn-ledge-cyan: #103F66;
+  --gpn-ledge-amber: #103F66; /* OBS-21 P0 Lock: aliased to cyan ledge */
+  --gpn-ledge-maroon: #3B0713;
+  --gpn-ledge-ok: #085944;
+  --gpn-ledge-err: #6E1420;
+  --gpn-ledge-slate: #0C2542;
+
+  /* Legacy Bevel Aliases (Backwards Compatibility + OBS-21 Safe) */
+  --gpn-bevel: #0C2542;
+  --gpn-bevel-cyan: #103F66;
+  --gpn-bevel-gold: #103F66; /* OBS-21 P0 Lock: aliased to cyan ledge */
+  --gpn-bevel-red: #3B0713;
+  --gpn-bevel-ok: #085944;
+
+  /* Top Specular Highlights & Deep Press Inset */
+  --gpn-spec-top: inset 0 1px 0 rgba(186, 230, 253, 0.24);
+  --gpn-spec-amber: inset 0 1px 0 rgba(186, 230, 253, 0.24); /* OBS-21 Lock */
+  --gpn-spec-gold: inset 0 1px 0 rgba(186, 230, 253, 0.24);  /* OBS-21 Lock */
+  --gpn-press-inset: inset 0 3px 8px rgba(0, 0, 0, 0.65);
+
+  /* 1px Glowing Cyan Standard Theme & Subtle Teal Highlights */
+  --gpn-cyan: #38BDF8;
+  --gpn-cyan-bright: #67E8F9;
+  --gpn-teal: #0891B2;
+  --gpn-teal-bright: #06B6D4;
+  --gpn-teal-soft: #7DD3FC;
+  --gpn-rim: rgba(56, 189, 248, 0.48);
+  --gpn-rim-strong: rgba(103, 232, 249, 0.88);
+  --gpn-rim-soft: rgba(56, 189, 248, 0.24);
+  --gpn-rim-glow: 0 0 16px rgba(56, 189, 248, 0.16);
+  --gpn-rim-glow-hover: 0 0 24px rgba(56, 189, 248, 0.38);
+
+  /* Legacy Border Aliases */
+  --gpn-border: rgba(56, 189, 248, 0.44);
+  --gpn-border-soft: rgba(56, 189, 248, 0.22);
+
+  /* Gold — OBS-21 P0 LOCK: STRICTLY Active Tab/Nav/Selection TEXT & Inline Links ONLY.
+   * Border & glow aliases are permanently locked to Obsidian-Cyan so legacy inline
+   * styles can never render gold borders or orange ledges. */
+  --gpn-amber: #F59E0B;
+  --gpn-amber-bright: #FBBF24;
+  --gpn-gold: #FBBF24;
+  --gpn-gold-bright: #FDE047;
+  --gpn-gold-deep: #D97706;
+  --gpn-gold-text-glow: 0 0 10px rgba(245, 158, 11, 0.34);
+  --gpn-amber-rim: rgba(103, 232, 249, 0.78); /* OBS-21 Lock: Cyan rim only */
+  --gpn-gold-rim: rgba(103, 232, 249, 0.78);  /* OBS-21 Lock: Cyan rim only */
+  --gpn-amber-glow: 0 0 16px rgba(56, 189, 248, 0.22); /* OBS-21 Lock */
+  --gpn-gold-glow: 0 0 16px rgba(56, 189, 248, 0.22);  /* OBS-21 Lock */
+  --gpn-gold-dim: rgba(56, 189, 248, 0.14);            /* OBS-21 Lock */
+
+  /* Semantic Status Accents */
+  --gpn-ok: #10B981;
+  --gpn-warn: #F59E0B;
+  --gpn-err: #EF4444;
+
+  /* Publication-Grade Dark-Mode Typography */
+  --gpn-text: #DCE7F7;
+  --gpn-text-strong: #F8FAFC;
+  --gpn-muted: #9BB4D6;
+  --gpn-ink-dark: #061325;
+  --gpn-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --gpn-font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+
+  /* Locked 4px Brick Geometry & 3D Elevation Shadows */
+  --gpn-radius: 4px;
+  --gpn-radius-sm: 4px;
+  --gpn-radius-xs: 3px;
+  --gpn-radius-pill: 4px;
+  --gpn-shadow: 0 14px 32px rgba(2, 8, 20, 0.62);
+  --gpn-shadow-sm: 0 8px 20px rgba(2, 8, 20, 0.50);
+  --gpn-card-3d: 0 5px 0 var(--gpn-ledge), 0 12px 28px rgba(2, 8, 20, 0.58), var(--gpn-rim-glow), var(--gpn-spec-top);
+  --gpn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gpn-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+
+  /* Live Sticky Offsets (Updated Dynamically via ResizeObserver in core-shell.js) */
+  --gpn-topbar-h: 140px;
+  --gpn-subnav-top: var(--gpn-topbar-h);
+  --gpn-backbar-h: 44px;
+
+  /* Standardized Z-Index Layers (OBS-22: --z-fab removed) */
+  --z-subnav: 44;
+  --z-topbar: 50;
+  --z-backbar: 58;
+  --z-bottomnav: 60;
+  --z-drawer-backdrop: 120;
+  --z-drawer: 130;
+  --z-modal: 200;
+  --z-popover: 220;
+  --z-confirm: 240;
+  --z-toast: 300;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --gpn-topbar-h: 152px;
+  }
+}
+
+/* ============================================================================
+ * 02. BASE RESET, CANVAS, PUBLICATION TYPOGRAPHY & ARROW LIST SYSTEM (»)
+ * ============================================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  overflow-x: clip;
+  max-width: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--gpn-bg);
+  background-image: var(--gpn-bg-grad);
+  background-attachment: fixed;
+  color: var(--gpn-text);
+  font-family: var(--gpn-font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.62;
+  min-height: 100dvh;
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 639px) {
+  body {
+    font-size: 14.5px;
+    line-height: 1.58;
+  }
+}
+
+body.gpn-modal-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Strict White Semi-Bold Emphasis (Eliminates Neon-Green & Dark-Mode Halation) */
+strong, b {
+  color: var(--gpn-text-strong);
+  font-weight: 600;
+}
+
+/* Subtle Muted Teal Non-Clickable Brand Highlight Helper */
+.gpn-teal-accent {
+  color: var(--gpn-teal-soft);
+  font-weight: 500;
+}
+
+/* Global Inline Links — Regular/Medium Gold + Clean Offset Thin Underline */
+a {
+  color: var(--gpn-amber-bright);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 191, 36, 0.54);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.16s var(--gpn-ease), text-decoration-color 0.16s var(--gpn-ease);
+}
+a:hover {
+  color: var(--gpn-gold-bright);
+  text-decoration-color: var(--gpn-gold-bright);
+}
+
+/* Section Eyebrow Headings (PORTALS / STUDY & STORE / QUICK LINKS) */
+.gpn-sec-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--gpn-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gpn-cyan-bright);
+  margin: 18px 0 11px;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+.gpn-sec-label::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gpn-cyan-bright), var(--gpn-teal));
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+  flex-shrink: 0;
+}
+
+.gpn-gold-text {
+  color: var(--gpn-amber-bright);
+  text-shadow: var(--gpn-gold-text-glow);
+}
+
+/* Styled » Chevron Arrow Lists (Help, Login, Contact Hours & Digital Hub) */
+.gpn-arrow-list,
+.gpn-digital-article ul,
+.gpn-info-card ul {
+  list-style: none !important;
+  margin: 0;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gpn-arrow-list li,
+.gpn-digital-article ul li,
+.gpn-info-card ul li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--gpn-text);
+  line-height: 1.6;
+}
+
+.gpn-arrow-list li::before,
+.gpn-digital-article ul li::before,
+.gpn-info-card ul li::before {
+  content: "»";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  color: var(--gpn-cyan-bright);
+  font-weight: 700;
+  font-size: 1.05em;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+.gpn-arrow-list a,
+.gpn-digital-article a:not(.gpn-btn):not(.gpn-social-card):not(.dh-dept-card),
+.gpn-info-card a:not(.gpn-btn) {
+  color: var(--gpn-amber-bright);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 191, 36, 0.56);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.gpn-arrow-list a:hover,
+.gpn-digital-article a:not(.gpn-btn):not(.gpn-social-card):not(.dh-dept-card):hover,
+.gpn-info-card a:not(.gpn-btn):hover {
+  color: var(--gpn-gold-bright);
+  text-decoration-color: var(--gpn-gold-bright);
+}
+.gpn-digital-article a strong,
+.gpn-arrow-list a strong,
+.gpn-info-card a strong {
+  color: inherit;
+  font-weight: 500;
+}
+
+/* ============================================================================
+ * 03. PAINT-READY & SCROLL-REVEAL ENTRANCE ANIMATIONS (.gpn-anim-ready + SPLASH)
+ * ============================================================================ */
+html:not(.gpn-anim-ready) .gpn-domino,
+html.gpn-splash-active .gpn-domino,
+html .gpn-domino.gpn-scroll-reveal:not(.is-inview) {
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: perspective(900px) translate3d(0, 72px, 0) rotateX(8deg) scale(0.92);
+}
+
+html .gpn-domino.gpn-scroll-reveal.gpn-domino-left:not(.is-inview) {
+  transform: perspective(900px) translate3d(-44%, 44px, 0) rotateZ(-2.5deg) scale(0.92);
+}
+html .gpn-domino.gpn-scroll-reveal.gpn-domino-right:not(.is-inview) {
+  transform: perspective(900px) translate3d(44%, 44px, 0) rotateZ(2.5deg) scale(0.92);
+}
+
+html.gpn-splash-active .gpn-domino {
+  opacity: 0 !important;
+  animation: none !important;
+}
+html.gpn-splash-active .gpn-sheen::after,
+html .gpn-domino.gpn-scroll-reveal:not(.is-inview).gpn-sheen::after {
+  animation: none !important;
+}
+
+/* Above-the-Fold Immediate Domino Cascade */
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal) {
+  animation: gpnBoldMobileDrop 0.76s var(--gpn-spring) backwards;
+  animation-delay: calc(var(--domino-i, 0) * 130ms + 40ms);
+}
+
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-left {
+  animation-name: gpnBoldMobileLeft;
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-right {
+  animation-name: gpnBoldMobileRight;
+}
+
+/* Below-the-Fold Scroll-Reveal Cascade (Identical Slide & Sheen on Scroll) */
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview {
+  animation: gpnBoldMobileDrop 0.74s var(--gpn-spring) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 85ms + 25ms);
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-left {
+  animation-name: gpnBoldMobileLeft;
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-right {
+  animation-name: gpnBoldMobileRight;
+}
+
+html.gpn-reveal-fallback .gpn-domino.gpn-scroll-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+@keyframes gpnBoldMobileDrop {
+  0% { opacity: 0; transform: perspective(900px) translate3d(0, 72px, 0) rotateX(9deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1); }
+}
+
+@keyframes gpnBoldMobileLeft {
+  0% { opacity: 0; transform: perspective(900px) translate3d(-44%, 44px, 0) rotateZ(-2.5deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
+}
+
+@keyframes gpnBoldMobileRight {
+  0% { opacity: 0; transform: perspective(900px) translate3d(44%, 44px, 0) rotateZ(2.5deg) scale(0.92); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
+}
+
+@media (min-width: 640px) {
+  html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-left,
+  html.gpn-splash-active .gpn-domino.gpn-domino-left,
+  html .gpn-domino.gpn-scroll-reveal.gpn-domino-left:not(.is-inview) {
+    transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92);
+  }
+  html:not(.gpn-anim-ready) .gpn-domino.gpn-domino-right,
+  html.gpn-splash-active .gpn-domino.gpn-domino-right,
+  html .gpn-domino.gpn-scroll-reveal.gpn-domino-right:not(.is-inview) {
+    transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92);
+  }
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-left,
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-left {
+    animation-name: gpnBoldEdgeFromLeft;
+  }
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino:not(.gpn-scroll-reveal).gpn-domino-right,
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-domino-right {
+    animation-name: gpnBoldEdgeFromRight;
+  }
+}
+
+@keyframes gpnBoldEdgeFromLeft {
+  0% { opacity: 0; transform: translate3d(-80%, 16px, 0) rotateZ(-3deg) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
+}
+
+@keyframes gpnBoldEdgeFromRight {
+  0% { opacity: 0; transform: translate3d(80%, 16px, 0) rotateZ(3deg) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1); }
+}
+
+.gpn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.gpn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 22%, rgba(103, 232, 249, 0.2) 47%, rgba(255, 255, 255, 0.24) 50%, rgba(103, 232, 249, 0.14) 54%, transparent 76%);
+  transform: translateX(-135%);
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen:not(.gpn-scroll-reveal)::after {
+  animation: gpnLandingSheen 0.95s var(--gpn-ease) backwards;
+  animation-delay: calc(var(--domino-i, 0) * 130ms + 460ms);
+}
+html.gpn-anim-ready:not(.gpn-splash-active) .gpn-domino.gpn-scroll-reveal.is-inview.gpn-sheen::after {
+  animation: gpnLandingSheen 0.92s var(--gpn-ease) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 85ms + 400ms);
+}
+@keyframes gpnLandingSheen {
+  0% { transform: translateX(-135%); }
+  100% { transform: translateX(135%); }
+}
+
+@media (hover: hover) {
+  html.gpn-anim-ready:not(.gpn-splash-active) .gpn-sheen:hover::after {
+    animation: gpnHoverSheen 0.72s var(--gpn-ease) backwards;
+    animation-delay: 0ms;
+  }
+}
+@keyframes gpnHoverSheen {
+  0% { transform: translateX(-135%); }
+  100% { transform: translateX(135%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gpn-domino,
+  .gpn-domino.gpn-scroll-reveal {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .gpn-sheen::after,
+  .gpn-yt-play,
+  .gpn-yt-watch,
+  .gpn-live-dot::after {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+ * 04. SHARED UTILITY CLASSES
+ * ============================================================================ */
+.gpn-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gpn-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gpn-mt { margin-top: 12px; }
+.gpn-mt-sm { margin-top: 6px; }
+.gpn-mb { margin-bottom: 12px; }
+.gpn-muted { color: var(--gpn-muted); font-size: 0.86rem; }
+.gpn-center { text-align: center; padding: 18px 10px; }
+.gpn-hidden { display: none !important; }
+.gpn-divider { height: 1px; background: var(--gpn-rim-soft); margin: 14px 0; border: 0; }
+.gpn-nowrap { white-space: nowrap; }
+.gpn-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
