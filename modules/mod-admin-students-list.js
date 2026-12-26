@@ -1,16 +1,20 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.11 — Step E-7 Modular Split)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.20 — Wave 1: Strict
+ * Online/Offline 360° Isolation, Receipt Balance Context & IST Date Picker)
  * File: gpn-hub/modules/mod-admin-students-list.js
  * Sub-Module of admin-students:
- *   - Tab 1: All Students Compact Cards (Paginated 20/50/100 for 10,000+ load),
- *            Monthly Institute Income KPI, Active/Inactive/Total strip, Search
- *            & Collapsible Filters, Bulk Hard Delete (T0001)
- *   - Unified 360° Command Popup (Profile & Actions, Academics & Badges,
- *            Fee Ledger with Receipt & Reverse, E-Store Purchases & Wallet,
- *            Pure-White 360° PDF, 3-Way Welcome Kit PDF)
- *   - Multi-Cycle & Single-Cycle Full-Fee Collector + Combined Receipt PDF
- *   - Backup Payment Reversal Modal (Audit Logged)
- *   - Add / Edit Student Modal + Single-ID Elevation Flow 3 (Live Lookup)
+ * - Tab 1: All Students Compact Cards (Paginated 20/50/100 for 10,000+ load),
+ *          Monthly Institute Income KPI, Active/Inactive/Total strip, Search
+ *          & Collapsible Filters, Bulk Hard Delete (T0001)
+ * - Unified 360° Command Popup (OBS-02/03/04/06 strict ONLINE vs OFFLINE
+ *          isolation: Online hides Center Fees/Fee Ledger & shows Test
+ *          Attendance; Offline hides Online Exam Wallet & Online KPIs),
+ *          Fee Ledger with IST dd-MMM-yyyy Receipt & Reverse,
+ *          Pure-White 360° PDF, 3-Way Welcome Kit PDF
+ * - Multi-Cycle & Single-Cycle Full-Fee Collector + Combined Receipt PDF
+ *   with remaining pending cycles/balance handoff (OBS-07/OBS-08)
+ * - Backup Payment Reversal Modal (Audit Logged)
+ * - Add / Edit Student Modal + Single-ID Elevation Flow 3 + IST DOJ Picker
  * ============================================================================ */
 
 (function () {
@@ -21,7 +25,7 @@
   NS.modals = NS.modals || {};
 
   const {
-    esc, formatINR, todayISTStr, isValidPhone10, cleanPhone10,
+    esc, formatINR, formatDateIST, todayISTStr, isValidPhone10, cleanPhone10,
     classOptionsHtml, statusBadge, toast, openModal, closeModal,
     confirm: confirmDialog, printPureWhitePdf, loading, empty, skeletonCards
   } = GPN.ui;
@@ -30,6 +34,12 @@
     if (node && typeof GPN.ui.sweepBrokenImages === 'function') {
       GPN.ui.sweepBrokenImages(node);
     }
+  }
+
+  function fmtDateSafe(val) {
+    if (!val || val === '-') return '-';
+    if (typeof formatDateIST === 'function') return formatDateIST(val) || String(val);
+    return String(val);
   }
 
   /* ==========================================================================
@@ -157,31 +167,43 @@
     async function openQuickPayModal(s, cycleOverride, knownUnpaidCycles, reopenPopupTab) {
       const feeMeta = NS.getStudentFeeMeta(s);
 
+      let allUnpaidPool = Array.isArray(knownUnpaidCycles) && knownUnpaidCycles.length
+        ? NS.sortUnpaidCyclesAsc(knownUnpaidCycles)
+        : [];
       let unpaidList = [];
+
       if (cycleOverride && cycleOverride.Fee_Cycle_ID) {
         unpaidList = [{
           Fee_Cycle_ID: cycleOverride.Fee_Cycle_ID,
           Cycle_Label: cycleOverride.Cycle_Label || s.Fee_Month || 'Current Cycle',
-          Due_Date: cycleOverride.Due_Date || s.Fee_Due_Date || '-',
+          Due_Date: fmtDateSafe(cycleOverride.Due_Date || s.Fee_Due_Date || '-'),
           Cycle_Fee: Number(cycleOverride.Cycle_Fee != null ? cycleOverride.Cycle_Fee : feeMeta.amount),
           Payment_Status: String(cycleOverride.Payment_Status || 'UNPAID').toUpperCase()
         }];
-      } else if (Array.isArray(knownUnpaidCycles) && knownUnpaidCycles.length) {
-        unpaidList = NS.sortUnpaidCyclesAsc(knownUnpaidCycles);
+        if (!allUnpaidPool.length) {
+          const lr = await GPN.api('fees.cycles.list', { studentId: s.Student_ID, status: 'UNPAID' });
+          if (lr.ok && lr.data && Array.isArray(lr.data.cycles)) {
+            allUnpaidPool = NS.sortUnpaidCyclesAsc(lr.data.cycles);
+          }
+        }
+      } else if (allUnpaidPool.length) {
+        unpaidList = allUnpaidPool.slice();
       } else {
         openModal('Collect GPN Center Fee — ' + s.Student_ID, loading('Checking all pending monthly fee cycles...'), { size: 'sm' });
         const lr = await GPN.api('fees.cycles.list', { studentId: s.Student_ID, status: 'UNPAID' });
         if (lr.ok && lr.data && Array.isArray(lr.data.cycles)) {
           unpaidList = NS.sortUnpaidCyclesAsc(lr.data.cycles);
+          allUnpaidPool = unpaidList.slice();
         }
         if (!unpaidList.length && s.Fee_Cycle_ID && feeMeta.amount > 0) {
           unpaidList = [{
             Fee_Cycle_ID: s.Fee_Cycle_ID,
             Cycle_Label: s.Fee_Month || 'Current DOJ Cycle',
-            Due_Date: s.Fee_Due_Date || '-',
+            Due_Date: fmtDateSafe(s.Fee_Due_Date || '-'),
             Cycle_Fee: feeMeta.amount,
             Payment_Status: 'UNPAID'
           }];
+          allUnpaidPool = unpaidList.slice();
         }
       }
 
@@ -194,10 +216,11 @@
         unpaidList = [{
           Fee_Cycle_ID: s.Fee_Cycle_ID || '',
           Cycle_Label: s.Fee_Month || 'Current DOJ Cycle',
-          Due_Date: s.Fee_Due_Date || '-',
+          Due_Date: fmtDateSafe(s.Fee_Due_Date || '-'),
           Cycle_Fee: feeMeta.amount,
           Payment_Status: 'UNPAID'
         }];
+        allUnpaidPool = unpaidList.slice();
       }
 
       const isMulti = unpaidList.length > 1;
@@ -220,7 +243,7 @@
               '<span class="gpn-mc-left">' +
                 '<input type="checkbox" class="mcCycChk" data-idx="' + idx + '" value="' + esc(c.Fee_Cycle_ID) + '" checked>' +
                 '<span><strong style="color:#F8FAFC">' + esc(c.Cycle_Label) + '</strong>' +
-                  '<div class="gpn-muted" style="font-size:0.74rem">Due ' + esc(c.Due_Date) + '</div></span>' +
+                '<div class="gpn-muted" style="font-size:0.74rem">Due ' + esc(fmtDateSafe(c.Due_Date)) + '</div></span>' +
               '</span>' +
               '<span class="gpn-mc-amt">' + formatINR(c.Cycle_Fee) + '</span>' +
             '</label>'
@@ -266,11 +289,12 @@
         const updateMultiSummary = () => {
           const sel = getSelectedCycles();
           const sum = sel.reduce((a, c) => a + Number(c.Cycle_Fee || 0), 0);
+          const remAmt = Math.max(0, allSum - sum);
           const sumLbl = document.getElementById('mcSelSummary');
           const totEl = document.getElementById('mcSelTotal');
           if (sumLbl) sumLbl.textContent = sel.length === unpaidList.length
             ? ('Pay All (' + sel.length + ' full cycles)')
-            : ('Selected (' + sel.length + ' of ' + unpaidList.length + ' full cycle' + (sel.length === 1 ? '' : 's') + ')');
+            : ('Selected (' + sel.length + ' of ' + unpaidList.length + ' · Rem: ' + formatINR(remAmt) + ')');
           if (totEl) totEl.textContent = formatINR(sum);
           if (confirmBtn) {
             confirmBtn.disabled = sel.length === 0;
@@ -294,6 +318,7 @@
         let r;
         let settledItems = [];
         let receiptSummary = '';
+        const paidDateStr = todayISTStr();
 
         if (sel.length > 1) {
           r = await GPN.api('fees.cycles.markPaidBulk', {
@@ -302,7 +327,11 @@
             paymentMode: payMode
           });
           if (r.ok && r.data) {
-            settledItems = r.data.items || [];
+            settledItems = (r.data.items || []).map((it) => Object.assign({}, it, {
+              Due_Date: fmtDateSafe(it.Due_Date || it.due_date || '-'),
+              Paid_At: fmtDateSafe(it.Paid_At || paidDateStr),
+              Payment_Mode: it.Payment_Mode || payMode
+            }));
             receiptSummary = (r.data.receiptIds || []).join(', ') || 'PAID';
           }
         } else {
@@ -321,9 +350,9 @@
               Fee_Cycle_ID: one.Fee_Cycle_ID,
               Receipt_No: rid,
               Cycle_Label: one.Cycle_Label,
-              Due_Date: one.Due_Date,
+              Due_Date: fmtDateSafe(one.Due_Date),
               Cycle_Fee: one.Cycle_Fee,
-              Paid_At: todayISTStr(),
+              Paid_At: paidDateStr,
               Payment_Mode: payMode
             }];
           }
@@ -336,18 +365,27 @@
           return;
         }
 
+        /* OBS-07 / OBS-08: Compute exact remaining unpaid cycles & balance for the Receipt PDF */
+        const settledIdSet = new Set(settledItems.map((x) => String(x.Fee_Cycle_ID || '').toUpperCase()));
+        const remainingCycles = allUnpaidPool
+          .filter((x) => !settledIdSet.has(String(x.Fee_Cycle_ID || '').toUpperCase()))
+          .map((x) => Object.assign({}, x, { Due_Date: fmtDateSafe(x.Due_Date) }));
+        const remainingBalance = remainingCycles.reduce((acc, x) => acc + Number(x.Cycle_Fee || 0), 0);
+
         closeModal(true);
         toast(s.Student_ID + ' marked PAID (' + settledItems.length + ' cycle' + (settledItems.length > 1 ? 's' : '') + ' • ' + formatINR(selTotal) + ')!', 'ok');
         await fetchStudents();
 
-        const paidDateStr = todayISTStr();
         openModal('Payment Recorded — ' + (settledItems.length > 1 ? (settledItems.length + ' Cycles') : receiptSummary),
           '<div class="gpn-alert gpn-alert-ok" style="margin-top:0">' +
             '<strong>' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ')</strong><br>' +
             (settledItems.length > 1
               ? (settledItems.length + ' cycles settled atomically: <strong>' + formatINR(selTotal) + '</strong> via <strong>' + esc(payMode) + '</strong>.<br>' +
-                 '<span style="font-size:0.8rem">Months: ' + settledItems.map((x) => esc(x.Cycle_Label) + ' (<code>' + esc(x.Receipt_No) + '</code>)').join(' · ') + '</span>')
+                '<span style="font-size:0.8rem">Months: ' + settledItems.map((x) => esc(x.Cycle_Label) + ' (<code>' + esc(x.Receipt_No) + '</code>)').join(' · ') + '</span>')
               : (esc(settledItems[0].Cycle_Label) + ' settled in full: <strong>' + formatINR(selTotal) + '</strong> via <strong>' + esc(payMode) + '</strong> (<code>' + esc(receiptSummary) + '</code>).')) +
+            (remainingCycles.length
+              ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(52,211,153,0.35);font-size:0.82rem;color:#FDE68A"><strong>Remaining Pending Balance:</strong> ' + formatINR(remainingBalance) + ' (' + remainingCycles.length + ' unpaid cycle' + (remainingCycles.length > 1 ? 's' : '') + ': ' + remainingCycles.map((rc) => esc(rc.Cycle_Label)).join(', ') + ')</div>'
+              : '<div style="margin-top:5px;font-size:0.8rem;color:#6EE7B7"><strong>Remaining Pending Balance:</strong> ₹0 (All cycles settled)</div>') +
           '</div>' +
           '<div class="gpn-flex gpn-mt">' +
             '<button type="button" class="gpn-btn gpn-btn-primary" id="btnPrintNewRcpt">' + iconHtml(ICO.print, 'icon-print') + '<span>' + (settledItems.length > 1 ? 'Print Combined Receipt PDF' : 'Print / Save Receipt PDF') + '</span></button>' +
@@ -357,7 +395,7 @@
         );
         sweep(document.getElementById('gpnModalBody'));
         document.getElementById('btnPrintNewRcpt').addEventListener('click', () => {
-          NS.printCombinedFeeReceiptPdf(s, settledItems, selTotal, payMode, paidDateStr);
+          NS.printCombinedFeeReceiptPdf(s, settledItems, selTotal, payMode, paidDateStr, { remainingCycles, remainingBalance });
         });
         document.getElementById('btnDoneNewRcpt').addEventListener('click', () => {
           closeModal(true);
@@ -443,7 +481,7 @@
       });
     }
 
-    /* ---- Unified All-in-One Student 360° Popup (Opens on Card Click) ---- */
+    /* ---- Unified All-in-One Student 360° Popup (OBS-02/03/04/06 Strict Isolation) ---- */
     async function openUnifiedStudentPopup(studentObj, initialTab, sessionLabel) {
       const sid = typeof studentObj === 'string' ? studentObj : studentObj.Student_ID;
       const baseStudent = typeof studentObj === 'object' && studentObj
@@ -451,7 +489,7 @@
         : (rawList.find((x) => x.Student_ID === sid) || { Student_ID: sid, Student_Name: sid });
       let activePopupTab = initialTab || 'profile';
 
-      openModal((baseStudent.Student_Name || sid) + ' (' + sid + ')', loading('Loading complete student profile, academics, badges, fees & purchases...'), {
+      openModal((baseStudent.Student_Name || sid) + ' (' + sid + ')', loading('Loading complete student profile, academics, fees & purchases...'), {
         titleHtml: iconHtml(ICO.students, 'student-portal', 'gpn-r2-ico-sm') + '<span>' + esc(baseStudent.Student_Name || sid) + ' (' + esc(sid) + ')</span>',
         size: 'lg'
       });
@@ -463,9 +501,29 @@
       const d = NS.normalizeSummary360(res.ok ? res.data : {}, baseStudent);
       const s = d.student;
       const feeMeta = NS.getStudentFeeMeta(s);
-      const isOnlineOnly = String(s.Mode || '').toUpperCase() === 'ONLINE';
+      const modeUp = String(s.Mode || 'OFFLINE').toUpperCase();
+      const isOnlineOnly = modeUp === 'ONLINE';
+      const isOfflineOnly = modeUp === 'OFFLINE';
+      const hasOffline = !isOnlineOnly;
+      const hasOnline = !isOfflineOnly;
+
+      if (isOnlineOnly && activePopupTab === 'fees') {
+        activePopupTab = 'profile';
+      }
+
       const wa = NS.waHref(s.Parent_WhatsApp || s.Parent_Phone);
       const totalTests = d.offlineScores.length + d.onlineResults.length;
+
+      /* OBS-02: Compute Online Test Attendance metric for pure ONLINE students */
+      const onlineDone = d.onlineResults.length;
+      const onlineTotal = Number(d.onlineTestsTotal || (res.ok && res.data && (res.data.onlineTestsAssigned || res.data.onlineTotalTests)) || onlineDone);
+      const onlineAttPct = onlineTotal > 0 ? Math.round((onlineDone / onlineTotal) * 100) : 0;
+
+      /* OBS-04: Compute Offline Average % for pure OFFLINE KPI replacement */
+      const offNumScores = d.offlineScores.filter((x) => !isNaN(Number(x.Percentage)));
+      const offAvgPct = offNumScores.length
+        ? Math.round(offNumScores.reduce((acc, x) => acc + Number(x.Percentage || 0), 0) / offNumScores.length)
+        : 0;
 
       const batchOpts = '<option value="">-- Unassigned --</option>' +
         lookups.batches.map((b) => {
@@ -480,6 +538,41 @@
       if (s.Student_Email && s.Student_Email !== s.Parent_Email) emailLines.push('Student: ' + s.Student_Email);
       const emailDisplay = emailLines.length ? emailLines.join(' • ') : '-';
 
+      /* OBS-02, OBS-03, OBS-04: Strictly Mode-Isolated KPI Strip */
+      let kpiGridHtml = '';
+      if (isOnlineOnly) {
+        kpiGridHtml =
+          '<div class="gpn-grid gpn-grid-3 gpn-mb">' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Test Attendance</div><div class="gpn-kpi-value">' + esc(onlineDone) + '/' + esc(onlineTotal) + '</div><div class="gpn-kpi-sub">' + (onlineTotal > 0 ? (onlineAttPct + '% online tests') : '0 tests taken yet') + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Exam Wallet</div><div class="gpn-kpi-value">' + formatINR(d.wallet.balance) + '</div><div class="gpn-kpi-sub">' + esc(d.wallet.status) + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Online Tests &amp; Orders</div><div class="gpn-kpi-value">' + esc(onlineDone) + '</div><div class="gpn-kpi-sub">E-Store Orders: ' + d.orders.length + '</div></div>' +
+          '</div>';
+      } else if (isOfflineOnly) {
+        kpiGridHtml =
+          '<div class="gpn-grid gpn-grid-4 gpn-mb">' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Attendance</div><div class="gpn-kpi-value">' + esc(d.attendance.percentage) + '%</div><div class="gpn-kpi-sub">' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' days</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">GPN Center Fees</div><div class="gpn-kpi-value">' + formatINR(d.fees.paidTotal) + '</div><div class="gpn-kpi-sub">Pending: ' + formatINR(d.fees.pendingTotal) + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Monthly 5-Tests</div><div class="gpn-kpi-value">' + esc(d.offlineScores.length) + '</div><div class="gpn-kpi-sub">' + (offNumScores.length ? ('Avg: ' + offAvgPct + '%') : 'No scores yet') + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">3D Badges &amp; Orders</div><div class="gpn-kpi-value">' + esc(d.badges.length) + '</div><div class="gpn-kpi-sub">E-Store Orders: ' + d.orders.length + '</div></div>' +
+          '</div>';
+      } else {
+        /* BOTH mode shows full unified Offline + Online metrics */
+        kpiGridHtml =
+          '<div class="gpn-grid gpn-grid-4 gpn-mb">' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Attendance</div><div class="gpn-kpi-value">' + esc(d.attendance.percentage) + '%</div><div class="gpn-kpi-sub">' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' days</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">GPN Center Fees</div><div class="gpn-kpi-value">' + formatINR(d.fees.paidTotal) + '</div><div class="gpn-kpi-sub">Pending: ' + formatINR(d.fees.pendingTotal) + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Exam Wallet</div><div class="gpn-kpi-value">' + formatINR(d.wallet.balance) + '</div><div class="gpn-kpi-sub">' + esc(d.wallet.status) + '</div></div>' +
+            '<div class="gpn-kpi"><div class="gpn-kpi-label">Tests &amp; Purchases</div><div class="gpn-kpi-value">' + totalTests + '</div><div class="gpn-kpi-sub">Badges: ' + d.badges.length + ' • Orders: ' + d.orders.length + '</div></div>' +
+          '</div>';
+      }
+
+      const acadTabLabel = isOnlineOnly
+        ? ('Online Exams (' + d.onlineResults.length + ')')
+        : ('Academics &amp; Badges (' + (totalTests + d.badges.length) + ')');
+      const purTabLabel = isOfflineOnly
+        ? ('E-Store Purchases (' + d.orders.length + ')')
+        : ('Purchases &amp; Wallet (' + d.orders.length + ')');
+
       body.innerHTML =
         (!res.ok ? '<div class="gpn-alert gpn-alert-warn" style="margin-top:0">Live 360° metrics partially unavailable (' + esc(res.error || 'network') + '). Showing cached student record.</div>' : '') +
 
@@ -489,7 +582,7 @@
             '<span class="gpn-badge gpn-badge-info">' + esc(s.Class) + ' (' + esc(s.Board || 'CBSE') + ')</span>' +
             '<span class="gpn-badge gpn-badge-info">' + esc(s.Mode) + '</span>' +
             (d.linkedCustomerId ? '<span class="gpn-badge gpn-badge-info">E-Store: ' + esc(d.linkedCustomerId) + '</span>' : '') +
-            '<span class="gpn-sc-pill ' + feeMeta.pillClass + '">' + esc(feeMeta.pillText) + '</span>' +
+            (!isOnlineOnly ? '<span class="gpn-sc-pill ' + feeMeta.pillClass + '">' + esc(feeMeta.pillText) + '</span>' : '') +
           '</div>' +
           '<div class="gpn-flex" style="gap:6px">' +
             '<select class="gpn-select" id="s360Sess" style="max-width:128px;min-height:34px;padding:4px 8px;font-size:0.8rem"><option value="ALL">All Sessions</option>' +
@@ -498,18 +591,15 @@
             '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btn360Print">' + iconHtml(ICO.print, 'icon-print') + '<span>360° PDF</span></button>' +
           '</div></div>' +
 
-        '<div class="gpn-grid gpn-grid-4 gpn-mb">' +
-          '<div class="gpn-kpi"><div class="gpn-kpi-label">Attendance</div><div class="gpn-kpi-value">' + esc(d.attendance.percentage) + '%</div><div class="gpn-kpi-sub">' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' days</div></div>' +
-          '<div class="gpn-kpi"><div class="gpn-kpi-label">GPN Center Fees</div><div class="gpn-kpi-value">' + formatINR(d.fees.paidTotal) + '</div><div class="gpn-kpi-sub">Pending: ' + formatINR(d.fees.pendingTotal) + '</div></div>' +
-          '<div class="gpn-kpi"><div class="gpn-kpi-label">Exam Wallet</div><div class="gpn-kpi-value">' + formatINR(d.wallet.balance) + '</div><div class="gpn-kpi-sub">' + esc(d.wallet.status) + '</div></div>' +
-          '<div class="gpn-kpi"><div class="gpn-kpi-label">Tests &amp; Purchases</div><div class="gpn-kpi-value">' + totalTests + '</div><div class="gpn-kpi-sub">Badges: ' + d.badges.length + ' • Orders: ' + d.orders.length + '</div></div>' +
-        '</div>' +
+        kpiGridHtml +
 
         '<div class="gpn-s360-tabs">' +
           '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'profile' ? ' active' : '') + '" data-ptab="profile">Profile &amp; Actions</button>' +
-          '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'academics' ? ' active' : '') + '" data-ptab="academics">Academics &amp; Badges (' + (totalTests + d.badges.length) + ')</button>' +
-          '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'fees' ? ' active' : '') + '" data-ptab="fees">Fee Ledger (' + d.fees.cycles.length + ')</button>' +
-          '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'purchases' ? ' active' : '') + '" data-ptab="purchases">Purchases &amp; Wallet (' + d.orders.length + ')</button>' +
+          '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'academics' ? ' active' : '') + '" data-ptab="academics">' + acadTabLabel + '</button>' +
+          (hasOffline
+            ? '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'fees' ? ' active' : '') + '" data-ptab="fees">Fee Ledger (' + d.fees.cycles.length + ')</button>'
+            : '') +
+          '<button type="button" class="gpn-s360-tab' + (activePopupTab === 'purchases' ? ' active' : '') + '" data-ptab="purchases">' + purTabLabel + '</button>' +
         '</div>' +
 
         '<div id="s360Pane"></div>';
@@ -526,8 +616,11 @@
             '<div class="gpn-stu-detail-grid">' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Father / Guardian</div><div class="gpn-stu-kv-v">' + esc(s.Father_Name || '-') + (s.Parent_ID ? ' <span class="gpn-muted" style="font-size:0.75rem">(' + esc(s.Parent_ID) + ')</span>' : '') + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Parent Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' + esc(s.Parent_Phone || '-') + (wa ? ' <a class="gpn-sc-pill gpn-sc-pill-wa" style="padding:2px 7px;min-height:22px;font-size:0.72rem" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') + '</div></div>' +
-              '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">DOJ &amp; Assigned Faculty</div><div class="gpn-stu-kv-v">' + esc(s.DOJ || '-') + ' • ' + esc(teacherMap[s.Teacher_ID] || s.Teacher_ID || '-') + '</div></div>' +
-              '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">GPN Center Fees</div><div class="gpn-stu-kv-v">' + (isOnlineOnly ? 'Online Mode (₹0)' : (formatINR(s.Monthly_Fee) + ' / month')) + '</div><div class="gpn-stu-kv-sub">' + esc(feeMeta.cycleNote) + '</div></div>' +
+              '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">DOJ &amp; Assigned Faculty</div><div class="gpn-stu-kv-v">' + esc(fmtDateSafe(s.DOJ)) + ' • ' + esc(teacherMap[s.Teacher_ID] || s.Teacher_ID || '-') + '</div></div>' +
+              /* OBS-03: Hide GPN Center Fees profile tile completely for pure ONLINE students */
+              (hasOffline
+                ? '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">GPN Center Fees</div><div class="gpn-stu-kv-v">' + formatINR(s.Monthly_Fee) + ' / month</div><div class="gpn-stu-kv-sub">' + esc(feeMeta.cycleNote) + '</div></div>'
+                : '') +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">School</div><div class="gpn-stu-kv-v">' + esc(s.School_Name || '-') + '</div></div>' +
               '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Emails</div><div class="gpn-stu-kv-v" style="font-size:0.78rem">' + esc(emailDisplay) + '</div></div>' +
               (s.Mother_Name || s.Father_Occupation
@@ -535,7 +628,7 @@
                 : '') +
               (s.Gender || s.DOB || s.Language_Pref || s.Admission_App_ID
                 ? '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Personal / Admission Ref</div><div class="gpn-stu-kv-v">' +
-                    [s.Gender, s.DOB ? ('DOB ' + s.DOB) : '', s.Language_Pref, s.Admission_App_ID].filter(Boolean).map(esc).join(' · ') +
+                    [s.Gender, s.DOB ? ('DOB ' + fmtDateSafe(s.DOB)) : '', s.Language_Pref, s.Admission_App_ID].filter(Boolean).map(esc).join(' · ') +
                   '</div></div>'
                 : '') +
               (s.Address
@@ -543,7 +636,7 @@
                 : '') +
             '</div>' +
 
-            (!isOnlineOnly
+            (hasOffline
               ? '<div class="gpn-field gpn-mb"><label>Quick Batch Assignment</label>' +
                   '<select class="gpn-select" id="detQuickBatch">' + batchOpts + '</select></div>'
               : '') +
@@ -551,10 +644,10 @@
             (s.Notes ? '<div class="gpn-muted gpn-mb" style="font-size:0.8rem"><strong>Notes:</strong> ' + esc(s.Notes) + '</div>' : '') +
 
             '<div class="gpn-stu-detail-actions">' +
-              (!isOnlineOnly && unpaidCycles.length
+              (hasOffline && unpaidCycles.length
                 ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">' + iconHtml(ICO.finance, 'icon-finance') + '<span>' + (unpaidCycles.length > 1 ? ('Collect Pending (' + unpaidCycles.length + ' mo · ' + formatINR(unpaidSum) + ')') : ('Mark Paid (' + formatINR(unpaidSum) + ')')) + '</span></button>'
-                : (!isOnlineOnly && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">' + iconHtml(ICO.finance, 'icon-finance') + '<span>Mark Paid</span></button>' : '')) +
-              (!isOnlineOnly && latestPaidCycle
+                : (hasOffline && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="detBtnPay">' + iconHtml(ICO.finance, 'icon-finance') + '<span>Mark Paid</span></button>' : '')) +
+              (hasOffline && latestPaidCycle
                 ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="detBtnRcpt">' + iconHtml(ICO.print, 'icon-print') + '<span>Receipt (' + esc(latestPaidCycle.Receipt_No || 'PDF') + ')</span></button>'
                 : '') +
               '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="detBtnWk">' + iconHtml(ICO.print, 'icon-print') + '<span>Welcome Kit PDF</span></button>' +
@@ -583,7 +676,7 @@
           const bPay = pane.querySelector('#detBtnPay');
           if (bPay) bPay.addEventListener('click', () => { closeModal(true); openQuickPayModal(s, null, unpaidCycles, 'profile'); });
           const bRcpt = pane.querySelector('#detBtnRcpt');
-          if (bRcpt && latestPaidCycle) bRcpt.addEventListener('click', () => NS.printFeeReceiptPdf(s, latestPaidCycle));
+          if (bRcpt && latestPaidCycle) bRcpt.addEventListener('click', () => NS.printFeeReceiptPdf(s, latestPaidCycle, { remainingCycles: unpaidCycles, remainingBalance: unpaidSum }));
           pane.querySelector('#detBtnWk').addEventListener('click', () => { closeModal(true); NS.openWelcomeKitLocal(s.Student_ID, s.Student_Name); });
           const bUpg = pane.querySelector('#detBtnUpg');
           if (bUpg) bUpg.addEventListener('click', () => { closeModal(true); openStudentFormModal(null, lookups, fetchStudents, buildMatchFromStudentRow(s)); });
@@ -595,48 +688,57 @@
         }
 
         if (activePopupTab === 'academics') {
-          const allScores = d.offlineScores.concat(d.onlineResults);
+          const allScores = isOnlineOnly ? d.onlineResults : (isOfflineOnly ? d.offlineScores : d.offlineScores.concat(d.onlineResults));
+          const acadHeading = isOnlineOnly
+            ? ('Online Exam Results (' + d.onlineResults.length + ')')
+            : (isOfflineOnly
+              ? ('Offline Monthly 5-Test Performance (' + d.offlineScores.length + ')')
+              : ('Academic Performance — Offline (' + d.offlineScores.length + ') &amp; Online (' + d.onlineResults.length + ')'));
+
           pane.innerHTML =
             '<div class="gpn-card gpn-mb" style="padding:12px">' +
-              '<strong>Academic Performance — Offline (' + d.offlineScores.length + ') &amp; Online (' + d.onlineResults.length + ')</strong>' +
+              '<strong>' + acadHeading + '</strong>' +
               (allScores.length
                 ? '<div class="gpn-table-wrap gpn-mt-sm"><table class="gpn-table"><thead><tr><th>Mode</th><th>Test</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
                   allScores.map((x) =>
                     '<tr><td>' + esc(x.Mode) + '</td>' +
-                    '<td><strong>' + esc(x.Test_Title) + '</strong>' + (x.Date ? '<div class="gpn-muted" style="font-size:0.73rem">' + esc(x.Date) + '</div>' : '') + '</td>' +
+                    '<td><strong>' + esc(x.Test_Title) + '</strong>' + (x.Date ? '<div class="gpn-muted" style="font-size:0.73rem">' + esc(fmtDateSafe(x.Date)) + '</div>' : '') + '</td>' +
                     '<td>' + esc(x.Test_Type) + '</td>' +
                     '<td>' + esc(x.Marks_Obtained) + '/' + esc(x.Max_Marks) + '</td>' +
                     '<td><strong>' + esc(x.Percentage) + '%</strong></td></tr>'
                   ).join('') +
                   '</tbody></table></div>'
-                : '<div class="gpn-mt-sm">' + empty('No offline or online test scores recorded yet.') + '</div>') +
+                : '<div class="gpn-mt-sm">' + empty(isOnlineOnly ? 'No online exam results recorded yet.' : 'No test scores recorded yet.') + '</div>') +
             '</div>' +
 
-            '<div class="gpn-card" style="padding:12px">' +
-              '<strong>Badges &amp; Faculty Remarks (' + d.badges.length + ')</strong>' +
-              (d.badges.length
-                ? '<div class="gpn-mt-sm">' + d.badges.map((b) =>
-                    '<div class="gpn-badge-row">' +
-                      '<div class="gpn-between" style="gap:8px"><strong>' + esc(b.Title) + '</strong><span class="gpn-badge gpn-badge-info">' + esc(b.Type) + '</span></div>' +
-                      (b.Message ? '<div style="font-size:0.82rem;color:#DCE7F7;margin-top:4px">' + esc(b.Message) + '</div>' : '') +
-                      (b.Date || b.Awarded_By ? '<div class="gpn-muted" style="font-size:0.73rem;margin-top:3px">' + [b.Awarded_By, b.Date].filter(Boolean).map(esc).join(' • ') + '</div>' : '') +
-                    '</div>'
-                  ).join('') + '</div>'
-                : '<div class="gpn-mt-sm">' + empty('No badges or faculty remarks awarded yet.') + '</div>') +
-            '</div>';
+            /* Offline 3D Badges & Faculty Remarks strictly for OFFLINE / BOTH students */
+            (hasOffline
+              ? '<div class="gpn-card" style="padding:12px">' +
+                  '<strong>Offline Badges &amp; Faculty Remarks (' + d.badges.length + ')</strong>' +
+                  (d.badges.length
+                    ? '<div class="gpn-mt-sm">' + d.badges.map((b) =>
+                        '<div class="gpn-badge-row">' +
+                          '<div class="gpn-between" style="gap:8px"><strong>' + esc(b.Title) + '</strong><span class="gpn-badge gpn-badge-info">' + esc(b.Type) + '</span></div>' +
+                          (b.Message ? '<div style="font-size:0.82rem;color:#DCE7F7;margin-top:4px">' + esc(b.Message) + '</div>' : '') +
+                          (b.Date || b.Awarded_By ? '<div class="gpn-muted" style="font-size:0.73rem;margin-top:3px">' + [b.Awarded_By, b.Date ? fmtDateSafe(b.Date) : ''].filter(Boolean).map(esc).join(' • ') + '</div>' : '') +
+                        '</div>'
+                      ).join('') + '</div>'
+                    : '<div class="gpn-mt-sm">' + empty('No badges or faculty remarks awarded yet.') + '</div>') +
+                '</div>'
+              : '');
           return;
         }
 
-        if (activePopupTab === 'fees') {
+        if (activePopupTab === 'fees' && hasOffline) {
           pane.innerHTML =
             '<div class="gpn-card" style="padding:12px">' +
               '<div class="gpn-between gpn-mb" style="gap:8px;flex-wrap:wrap"><strong>GPN Center Fee Cycles (' + d.fees.cycles.length + ')</strong>' +
-              (!isOnlineOnly && unpaidCycles.length
-                ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">' + (unpaidCycles.length > 1 ? ('Collect Pending (' + unpaidCycles.length + ' mo · ' + formatINR(unpaidSum) + ')') : ('Collect Fee (' + formatINR(unpaidSum) + ')')) + '</button>'
-                : (!isOnlineOnly && !feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">Collect Fee</button>' : '')) +
+                (unpaidCycles.length
+                  ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">' + (unpaidCycles.length > 1 ? ('Collect Pending (' + unpaidCycles.length + ' mo · ' + formatINR(unpaidSum) + ')') : ('Collect Fee (' + formatINR(unpaidSum) + ')')) + '</button>'
+                  : (!feeMeta.isPaid ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs" id="btnLedgerQuickPay">Collect Fee</button>' : '')) +
               '</div>' +
               (d.fees.cycles.length
-                ? '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Cycle</th><th>Due Date</th><th>Fee</th><th>Status</th><th>Receipt / Action</th></tr></thead><tbody>' +
+                ? '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Cycle</th><th>Due Date (IST)</th><th>Fee</th><th>Status</th><th>Receipt / Action</th></tr></thead><tbody>' +
                   d.fees.cycles.map((c, idx) => {
                     const isUnpaidRow = (c.Payment_Status === 'UNPAID' || c.Payment_Status === 'OVERDUE');
                     const isPaidRow = (c.Payment_Status === 'PAID');
@@ -652,15 +754,15 @@
                         '</div>';
                     }
                     return (
-                      '<tr><td><strong>' + esc(c.Cycle_Label) + '</strong>' + (c.Paid_At ? '<div class="gpn-muted" style="font-size:0.72rem">Paid ' + esc(c.Paid_At) + (c.Payment_Mode ? ' (' + esc(c.Payment_Mode) + ')' : '') + '</div>' : '') + '</td>' +
-                      '<td>' + esc(c.Due_Date) + '</td>' +
+                      '<tr><td><strong>' + esc(c.Cycle_Label) + '</strong>' + (c.Paid_At ? '<div class="gpn-muted" style="font-size:0.72rem">Paid ' + esc(fmtDateSafe(c.Paid_At)) + (c.Payment_Mode ? ' (' + esc(c.Payment_Mode) + ')' : '') + '</div>' : '') + '</td>' +
+                      '<td>' + esc(fmtDateSafe(c.Due_Date)) + '</td>' +
                       '<td>' + formatINR(c.Cycle_Fee) + '</td>' +
                       '<td>' + statusBadge(c.Payment_Status) + '</td>' +
                       '<td>' + actionCell + '</td></tr>'
                     );
                   }).join('') +
                   '</tbody></table></div>'
-                : empty(isOnlineOnly ? 'Online-only student (₹0 GPN Center Fee).' : 'No fee cycles generated yet. Click "Collect Fee" to record payment.')) +
+                : empty('No fee cycles generated yet. Click "Collect Fee" to record payment.')) +
             '</div>';
 
           const lqp = pane.querySelector('#btnLedgerQuickPay');
@@ -669,13 +771,13 @@
             btn.addEventListener('click', () => {
               const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
               closeModal(true);
-              openQuickPayModal(s, cyc, null, 'fees');
+              openQuickPayModal(s, cyc, unpaidCycles, 'fees');
             });
           });
           pane.querySelectorAll('.btnPrintCycRcpt').forEach((btn) => {
             btn.addEventListener('click', () => {
               const cyc = d.fees.cycles[Number(btn.dataset.cidx)];
-              if (cyc) NS.printFeeReceiptPdf(s, cyc);
+              if (cyc) NS.printFeeReceiptPdf(s, cyc, { remainingCycles: unpaidCycles, remainingBalance: unpaidSum });
             });
           });
           pane.querySelectorAll('.btnRevCycRow').forEach((btn) => {
@@ -691,12 +793,12 @@
           pane.innerHTML =
             '<div class="gpn-card gpn-mb" style="padding:12px">' +
               '<div class="gpn-between"><strong>E-Store Purchases (' + d.orders.length + ')</strong>' +
-              (d.linkedCustomerId ? '<span class="gpn-badge gpn-badge-info">Linked ' + esc(d.linkedCustomerId) + '</span>' : '') + '</div>' +
+                (d.linkedCustomerId ? '<span class="gpn-badge gpn-badge-info">Linked ' + esc(d.linkedCustomerId) + '</span>' : '') + '</div>' +
               (d.orders.length
                 ? '<div class="gpn-table-wrap gpn-mt-sm"><table class="gpn-table"><thead><tr><th>Order ID</th><th>Date</th><th>Item(s)</th><th>Paid</th><th>Status</th></tr></thead><tbody>' +
                   d.orders.map((o) =>
                     '<tr><td><code>' + esc(o.Order_ID) + '</code></td>' +
-                    '<td>' + esc(o.Order_Date) + '</td>' +
+                    '<td>' + esc(fmtDateSafe(o.Order_Date)) + '</td>' +
                     '<td>' + esc(o.Product_Name) + '</td>' +
                     '<td><strong>' + formatINR(o.Amount_Paid) + '</strong></td>' +
                     '<td>' + statusBadge(o.Status) + '</td></tr>'
@@ -705,20 +807,23 @@
                 : '<div class="gpn-mt-sm">' + empty('No E-Store purchases recorded for this student yet.') + '</div>') +
             '</div>' +
 
-            '<div class="gpn-card" style="padding:12px">' +
-              '<div class="gpn-between"><strong>Online Exam Wallet</strong><span class="gpn-badge gpn-badge-info">' + formatINR(d.wallet.balance) + ' • ' + esc(d.wallet.status) + '</span></div>' +
-              (d.wallet.ledger.length
-                ? '<div class="gpn-table-wrap gpn-mt-sm"><table class="gpn-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance</th><th>Reason</th></tr></thead><tbody>' +
-                  d.wallet.ledger.slice(0, 15).map((w) =>
-                    '<tr><td>' + esc(w.Date || (w.created_at ? String(w.created_at).slice(0, 10) : '-')) + '</td>' +
-                    '<td>' + esc(w.Type || w.txn_type || '-') + '</td>' +
-                    '<td><strong>' + formatINR(w.Amount ?? w.amount ?? 0) + '</strong></td>' +
-                    '<td>' + formatINR(w.After_Balance ?? w.balance_after ?? 0) + '</td>' +
-                    '<td>' + esc(w.Reason || w.reason || '-') + '</td></tr>'
-                  ).join('') +
-                  '</tbody></table></div>'
-                : '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem">No wallet transactions recorded yet.</div>') +
-            '</div>';
+            /* OBS-06: Restrict Online Exam Wallet strictly to ONLINE and BOTH students */
+            (hasOnline
+              ? '<div class="gpn-card" style="padding:12px">' +
+                  '<div class="gpn-between"><strong>Online Exam Wallet</strong><span class="gpn-badge gpn-badge-info">' + formatINR(d.wallet.balance) + ' • ' + esc(d.wallet.status) + '</span></div>' +
+                  (d.wallet.ledger.length
+                    ? '<div class="gpn-table-wrap gpn-mt-sm"><table class="gpn-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance</th><th>Reason</th></tr></thead><tbody>' +
+                      d.wallet.ledger.slice(0, 15).map((w) =>
+                        '<tr><td>' + esc(fmtDateSafe(w.Date || w.created_at)) + '</td>' +
+                        '<td>' + esc(w.Type || w.txn_type || '-') + '</td>' +
+                        '<td><strong>' + formatINR(w.Amount ?? w.amount ?? 0) + '</strong></td>' +
+                        '<td>' + formatINR(w.After_Balance ?? w.balance_after ?? 0) + '</td>' +
+                        '<td>' + esc(w.Reason || w.reason || '-') + '</td></tr>'
+                      ).join('') +
+                      '</tbody></table></div>'
+                    : '<div class="gpn-muted gpn-mt-sm" style="font-size:0.8rem">No wallet transactions recorded yet.</div>') +
+                '</div>'
+              : '');
         }
       }
 
@@ -734,14 +839,30 @@
 
       body.querySelector('#s360Sess').addEventListener('change', (e) => openUnifiedStudentPopup(s, activePopupTab, e.target.value));
       body.querySelector('#btn360Print').addEventListener('click', () => {
+        const pdfSummaryParts = [];
+        if (isOnlineOnly) {
+          pdfSummaryParts.push('<strong>Test Attendance:</strong> ' + onlineDone + '/' + onlineTotal);
+          pdfSummaryParts.push('<strong>Exam Wallet:</strong> ' + formatINR(d.wallet.balance));
+        } else if (isOfflineOnly) {
+          pdfSummaryParts.push('<strong>Attendance:</strong> ' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' (' + d.attendance.percentage + '%)');
+          pdfSummaryParts.push('<strong>GPN Center Fees Paid:</strong> ' + formatINR(d.fees.paidTotal) + ' (Pending: ' + formatINR(d.fees.pendingTotal) + ')');
+        } else {
+          pdfSummaryParts.push('<strong>Attendance:</strong> ' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' (' + d.attendance.percentage + '%)');
+          pdfSummaryParts.push('<strong>GPN Center Fees Paid:</strong> ' + formatINR(d.fees.paidTotal) + ' (Pending: ' + formatINR(d.fees.pendingTotal) + ')');
+          pdfSummaryParts.push('<strong>Exam Wallet:</strong> ' + formatINR(d.wallet.balance));
+        }
+        const pdfScores = isOnlineOnly ? d.onlineResults : (isOfflineOnly ? d.offlineScores : d.offlineScores.concat(d.onlineResults));
+
         const html =
-          '<div class="hdr"><div class="hdr-left"><img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN"><div><h2>Guided Path Noida — Student 360° Summary</h2><div class="meta">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ') • ' + esc(s.Class) + ' • Session: ' + esc(d.sessionFilter) + ' • ' + esc(d.generatedAt) + '</div></div></div></div>' +
-          '<div class="box"><strong>Attendance:</strong> ' + d.attendance.presentDays + '/' + d.attendance.totalDays + ' (' + d.attendance.percentage + '%) &nbsp;|&nbsp; <strong>GPN Center Fees Paid:</strong> ' + formatINR(d.fees.paidTotal) + ' (Pending: ' + formatINR(d.fees.pendingTotal) + ') &nbsp;|&nbsp; <strong>Wallet:</strong> ' + formatINR(d.wallet.balance) + '</div>' +
+          '<div class="hdr"><div class="hdr-left"><img src="' + esc(GPN.URLS.LOGO) + '" alt="GPN"><div><h2>Guided Path Noida — Student 360° Summary</h2><div class="meta">' + esc(s.Student_Name) + ' (' + esc(s.Student_ID) + ') • ' + esc(s.Class) + ' • ' + esc(s.Mode) + ' • Session: ' + esc(d.sessionFilter) + ' • ' + esc(fmtDateSafe(d.generatedAt)) + '</div></div></div></div>' +
+          '<div class="box">' + pdfSummaryParts.join(' &nbsp;|&nbsp; ') + '</div>' +
           '<div class="box"><h3>Academic Scores</h3><table><thead><tr><th>Mode</th><th>Test</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
-          d.offlineScores.concat(d.onlineResults).map((x) => '<tr><td>' + esc(x.Mode) + '</td><td>' + esc(x.Test_Title) + '</td><td>' + esc(x.Marks_Obtained) + '/' + esc(x.Max_Marks) + '</td><td>' + esc(x.Percentage) + '%</td></tr>').join('') +
+          (pdfScores.length
+            ? pdfScores.map((x) => '<tr><td>' + esc(x.Mode) + '</td><td>' + esc(x.Test_Title) + '</td><td>' + esc(x.Marks_Obtained) + '/' + esc(x.Max_Marks) + '</td><td>' + esc(x.Percentage) + '%</td></tr>').join('')
+            : '<tr><td colspan="4">No scores recorded yet.</td></tr>') +
           '</tbody></table></div>' +
-          (d.badges.length ? '<div class="box"><h3>Badges &amp; Remarks</h3><ul>' + d.badges.map((b) => '<li><strong>' + esc(b.Title) + '</strong>: ' + esc(b.Message) + '</li>').join('') + '</ul></div>' : '') +
-          (d.orders.length ? '<div class="box"><h3>E-Store Purchases</h3><table><thead><tr><th>Order</th><th>Date</th><th>Item</th><th>Paid</th></tr></thead><tbody>' + d.orders.map((o) => '<tr><td>' + esc(o.Order_ID) + '</td><td>' + esc(o.Order_Date) + '</td><td>' + esc(o.Product_Name) + '</td><td>' + formatINR(o.Amount_Paid) + '</td></tr>').join('') + '</tbody></table></div>' : '');
+          (hasOffline && d.badges.length ? '<div class="box"><h3>Badges &amp; Remarks</h3><ul>' + d.badges.map((b) => '<li><strong>' + esc(b.Title) + '</strong>: ' + esc(b.Message) + '</li>').join('') + '</ul></div>' : '') +
+          (d.orders.length ? '<div class="box"><h3>E-Store Purchases</h3><table><thead><tr><th>Order</th><th>Date</th><th>Item</th><th>Paid</th></tr></thead><tbody>' + d.orders.map((o) => '<tr><td>' + esc(o.Order_ID) + '</td><td>' + esc(fmtDateSafe(o.Order_Date)) + '</td><td>' + esc(o.Product_Name) + '</td><td>' + formatINR(o.Amount_Paid) + '</td></tr>').join('') + '</tbody></table></div>' : '');
         printPureWhitePdf('Student 360 — ' + s.Student_ID, html);
       });
 
@@ -846,7 +967,7 @@
               '<div class="gpn-sc-meta">' +
                 '<span>' + esc(s.Class || '-') + '</span>' +
                 '<span class="sep">·</span>' +
-                '<span>Joined: ' + esc(s.DOJ || '-') + '</span>' +
+                '<span>Joined: ' + esc(fmtDateSafe(s.DOJ)) + '</span>' +
                 '<span class="sep">·</span>' +
                 '<span class="phone-num">' + esc(phone) + '</span>' +
                 '<span class="sep">·</span>' +
@@ -1078,7 +1199,7 @@
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Assigned Faculty *</label><select class="gpn-select" id="msTeacher">' + teacherOpts + '</select></div>' +
-          '<div class="gpn-field"><label>Date of Joining (dd-MMM-yyyy)</label><input class="gpn-input" id="msDoj" value="' + esc(s.DOJ || todayISTStr()) + '" required></div>' +
+          '<div class="gpn-field"><label>Date of Joining (dd-MMM-yyyy)</label><input class="gpn-input" id="msDoj" data-gpn-date="1" placeholder="dd-MMM-yyyy" value="' + esc(fmtDateSafe(s.DOJ || todayISTStr())) + '" required></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Batch (Optional / Decoupled)</label><select class="gpn-select" id="msBatch">' + batchOpts + '</select></div>' +
@@ -1376,12 +1497,12 @@
         openModal('Account Upgraded to Offline — ' + d.Student_ID,
           '<div class="gpn-alert gpn-alert-ok">' + esc(d.message || (payload.Student_Name + ' is now unified on one Student ID!')) + '</div>' +
           '<div class="gpn-table-wrap"><table class="gpn-table"><tbody>' +
-            '<tr><th>Unified Student ID</th><td><strong>' + esc(d.Student_ID) + '</strong> <span class="gpn-badge gpn-badge-info">' + esc(d.Mode || 'BOTH') + '</span></td></tr>' +
-            (d.Customer_ID ? '<tr><th>Linked E-Store ID</th><td><code>' + esc(d.Customer_ID) + '</code>' + (d.inheritedOrdersCount ? (' (' + d.inheritedOrdersCount + ' past order(s) linked)') : ' (orders inherited)') + '</td></tr>' : '') +
-            (d.Batch_Name ? '<tr><th>Offline Batch</th><td>' + esc(d.Batch_Name) + '</td></tr>' : '') +
-            '<tr><th>Student Password</th><td>' + (d.Onboarding_Temp_PW ? ('<strong>' + esc(d.Onboarding_Temp_PW) + '</strong> (One-Time Code)') : '<span class="gpn-muted">Preserved existing login password</span>') + '</td></tr>' +
-            (d.Parent ? '<tr><th>Parent ID</th><td><strong>' + esc(d.Parent.parentId) + '</strong>' + (d.Parent.created ? ' (New)' : ' (Linked Existing)') + '</td></tr>' : '') +
-            (d.Parent && d.Parent.tempPassword ? '<tr><th>Parent One-Time Code</th><td><strong>' + esc(d.Parent.tempPassword) + '</strong></td></tr>' : '') +
+          '<tr><th>Unified Student ID</th><td><strong>' + esc(d.Student_ID) + '</strong> <span class="gpn-badge gpn-badge-info">' + esc(d.Mode || 'BOTH') + '</span></td></tr>' +
+          (d.Customer_ID ? '<tr><th>Linked E-Store ID</th><td><code>' + esc(d.Customer_ID) + '</code>' + (d.inheritedOrdersCount ? (' (' + d.inheritedOrdersCount + ' past order(s) linked)') : ' (orders inherited)') + '</td></tr>' : '') +
+          (d.Batch_Name ? '<tr><th>Offline Batch</th><td>' + esc(d.Batch_Name) + '</td></tr>' : '') +
+          '<tr><th>Student Password</th><td>' + (d.Onboarding_Temp_PW ? ('<strong>' + esc(d.Onboarding_Temp_PW) + '</strong> (One-Time Code)') : '<span class="gpn-muted">Preserved existing login password</span>') + '</td></tr>' +
+          (d.Parent ? '<tr><th>Parent ID</th><td><strong>' + esc(d.Parent.parentId) + '</strong>' + (d.Parent.created ? ' (New)' : ' (Linked Existing)') + '</td></tr>' : '') +
+          (d.Parent && d.Parent.tempPassword ? '<tr><th>Parent One-Time Code</th><td><strong>' + esc(d.Parent.tempPassword) + '</strong></td></tr>' : '') +
           '</tbody></table></div>' +
           '<div class="gpn-flex gpn-mt">' +
             '<button type="button" class="gpn-btn gpn-btn-primary" id="btnUpgStWk">' + iconHtml(ICO.print, 'icon-print') + '<span>Print 3-Way Welcome Kit PDF</span></button>' +
@@ -1404,11 +1525,11 @@
       openModal('Student Registered — ' + cr.Student_ID,
         '<div class="gpn-alert gpn-alert-ok"><strong>' + esc(payload.Student_Name) + '</strong> registered cleanly!</div>' +
         '<div class="gpn-table-wrap"><table class="gpn-table"><tbody>' +
-          '<tr><th>Student ID</th><td><strong>' + esc(cr.Student_ID) + '</strong></td></tr>' +
-          '<tr><th>Student One-Time Code</th><td><strong>' + esc(cr.Onboarding_Temp_PW || cr.Default_Password) + '</strong></td></tr>' +
-          (cr.Parent ? '<tr><th>Parent ID</th><td><strong>' + esc(cr.Parent.parentId) + '</strong>' + (cr.Parent.created ? ' (New)' : ' (Linked Existing)') + '</td></tr>' : '') +
-          (cr.Parent && cr.Parent.tempPassword ? '<tr><th>Parent One-Time Code</th><td><strong>' + esc(cr.Parent.tempPassword) + '</strong></td></tr>' : '') +
-          (bf ? '<tr><th>Mid-Season Backfill</th><td>' + esc(bf.paidCount || 0) + ' PAID (MIGRATED) • ' + esc(bf.unpaidCount || 0) + ' UNPAID</td></tr>' : '') +
+        '<tr><th>Student ID</th><td><strong>' + esc(cr.Student_ID) + '</strong></td></tr>' +
+        '<tr><th>Student One-Time Code</th><td><strong>' + esc(cr.Onboarding_Temp_PW || cr.Default_Password) + '</strong></td></tr>' +
+        (cr.Parent ? '<tr><th>Parent ID</th><td><strong>' + esc(cr.Parent.parentId) + '</strong>' + (cr.Parent.created ? ' (New)' : ' (Linked Existing)') + '</td></tr>' : '') +
+        (cr.Parent && cr.Parent.tempPassword ? '<tr><th>Parent One-Time Code</th><td><strong>' + esc(cr.Parent.tempPassword) + '</strong></td></tr>' : '') +
+        (bf ? '<tr><th>Mid-Season Backfill</th><td>' + esc(bf.paidCount || 0) + ' PAID (MIGRATED) • ' + esc(bf.unpaidCount || 0) + ' UNPAID</td></tr>' : '') +
         '</tbody></table></div>' +
         '<div class="gpn-flex gpn-mt">' +
           '<button type="button" class="gpn-btn gpn-btn-primary" id="btnNewStWk">' + iconHtml(ICO.print, 'icon-print') + '<span>Print 3-Way Welcome Kit PDF</span></button>' +
