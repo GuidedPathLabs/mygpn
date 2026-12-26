@@ -1,12 +1,13 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19 — 4-File Static Core
- * Split, Central R2_ICON_VER, 16 Gaming Badges, Web Push & App Icon Badging)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.20 — Wave 1 Patch Batch,
+ * 4-File Static Core Split, Central R2_ICON_VER, 16 Gaming Badges, Web Push &
+ * App Icon Badging)
  * File: gpn-hub/sw.js
  * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
  * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.6.2';
+const CACHE_NAME = 'gpn-hub-v3.6.3';
 
 const CORE_ASSETS = [
   '/',

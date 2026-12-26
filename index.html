@@ -632,7 +632,17 @@
         if (subAd) subAd.textContent = isHi ? 'सेक्टर 62 ऑफ़लाइन केंद्र बैच (Nursery–Class 12) प्रवेश' : 'Enroll for Sector 62 Offline Center Batches (Nursery–Class 12)';
       }
 
-      /* 3. Active Session Resume Banner (SessionStorage Only) */
+      /* 3. Active Session Resume Banner (SessionStorage Only — Full Name + ID) */
+      function formatResumeLabel(user) {
+        if (!user || !user.userId) return '';
+        const uid = String(user.userId).trim();
+        const rawName = String(user.fullName || user.displayName || user.name || '').trim();
+        if (rawName && rawName.toUpperCase() !== uid.toUpperCase()) {
+          return rawName + ' (' + uid + ')';
+        }
+        return uid;
+      }
+
       function renderSessionResume() {
         const banner = document.getElementById('homeResumeBanner');
         const txt = document.getElementById('homeResumeText');
@@ -652,8 +662,22 @@
         if (isEmb) {
           banner.setAttribute('target', '_top');
         }
-        txt.textContent = GPN.t('continue_as', 'Continue as') + ' ' + (user.displayName || user.userId);
+        txt.textContent = GPN.t('continue_as', 'Continue as') + ' ' + formatResumeLabel(user);
         banner.classList.remove('gpn-hidden');
+
+        /* Auto-hydrate full name once if stale sessionStorage only held raw userId */
+        const curName = String(user.fullName || user.displayName || user.name || '').trim();
+        if ((!curName || curName.toUpperCase() === String(user.userId).trim().toUpperCase()) && !banner.dataset.hydrated) {
+          banner.dataset.hydrated = '1';
+          GPN.api('auth.me', {}, { silentAuthRedirect: true }).then((res) => {
+            if (!res || !res.ok || !res.data) return;
+            const freshUser = (res.data.user && typeof res.data.user === 'object') ? res.data.user : res.data;
+            if (freshUser && freshUser.userId) {
+              if (typeof GPN.auth.setUser === 'function') GPN.auth.setUser(freshUser);
+              txt.textContent = GPN.t('continue_as', 'Continue as') + ' ' + formatResumeLabel(freshUser);
+            }
+          }).catch(() => {});
+        }
       }
 
       /* 4. Render "At a Glance" Counters (Label_EN / Label_HI & Display_Order) */
@@ -683,8 +707,8 @@
           const ico = String(c.Icon || '').trim();
           const icoHtml = ico
             ? (/^https:\/\//i.test(ico)
-                ? '<div class="gpn-stat-ico" aria-hidden="true">' + r2Icon(GPN.r2Url(ico), 'logo', 'gpn-r2-ico-md') + '</div>'
-                : '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>')
+              ? '<div class="gpn-stat-ico" aria-hidden="true">' + r2Icon(GPN.r2Url(ico), 'logo', 'gpn-r2-ico-md') + '</div>'
+              : '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>')
             : '';
           return (
             '<div class="gpn-stat-box">' +

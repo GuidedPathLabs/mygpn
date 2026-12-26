@@ -70,15 +70,23 @@
     }
     .google-slot {
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
       min-height: 46px;
     }
     .staff-foot-nav {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 16px;
+    }
+    .staff-foot-nav .gpn-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-width: 122px;
     }
   </style>
 </head>
@@ -164,10 +172,19 @@
       </p>
 
       <hr class="gpn-divider">
-      <div class="staff-foot-nav">
+      <!-- OBS-11: Quick-Switch Portal Buttons Flanking Back to Home -->
+      <div class="staff-foot-nav" aria-label="Portal Switcher Navigation">
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./login.html?role=student" id="btnSwitchStudent">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.5.19" alt="" data-fallback-key="student-portal">
+          <span id="lblSwitchStudent">Student Portal</span>
+        </a>
         <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html">
           <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=2026.5.19" alt="" data-fallback-key="nav-home">
           <span data-i18n="back_home">&laquo; Back to Home</span>
+        </a>
+        <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./login.html?role=parent" id="btnSwitchParent">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/parent-portal.png?v=2026.5.19" alt="" data-fallback-key="parent-portal">
+          <span id="lblSwitchParent">Parent Portal</span>
         </a>
       </div>
     </section>
@@ -236,6 +253,10 @@
         document.getElementById('staffGoogleNote').textContent = isHi
           ? 'अपने अधिकृत GPN स्टाफ Google खाते से साइन-इन करें'
           : 'Sign in with your authorized GPN staff Google account';
+        const lblStu = document.getElementById('lblSwitchStudent');
+        const lblPar = document.getElementById('lblSwitchParent');
+        if (lblStu) lblStu.textContent = isHi ? 'छात्र पोर्टल' : 'Student Portal';
+        if (lblPar) lblPar.textContent = isHi ? 'अभिभावक पोर्टल' : 'Parent Portal';
       }
 
       syncStaffLanguageCopy();
