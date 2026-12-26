@@ -9,7 +9,10 @@
       "SUPER_ADMIN",
       "ADMIN"
     ],
-    "script": "mod-admin-overview.js"
+    "script": "mod-admin-overview.js",
+    "scripts": [
+      "mod-admin-overview.js"
+    ]
   },
   {
     "id": "admin-students",
@@ -21,7 +24,10 @@
       "SUPER_ADMIN",
       "ADMIN"
     ],
-    "script": "mod-admin-students.js"
+    "script": "mod-admin-students.js",
+    "scripts": [
+      "mod-admin-students.js"
+    ]
   },
   {
     "id": "admin-offline",
@@ -34,7 +40,10 @@
       "ADMIN",
       "TEACHER"
     ],
-    "script": "mod-admin-offline.js"
+    "script": "mod-admin-offline.js",
+    "scripts": [
+      "mod-admin-offline.js"
+    ]
   },
   {
     "id": "admin-online",
@@ -47,7 +56,10 @@
       "ADMIN",
       "TEACHER"
     ],
-    "script": "mod-admin-online.js"
+    "script": "mod-admin-online.js",
+    "scripts": [
+      "mod-admin-online.js"
+    ]
   },
   {
     "id": "admin-fees",
@@ -59,7 +71,10 @@
       "SUPER_ADMIN",
       "ADMIN"
     ],
-    "script": "mod-admin-fees.js"
+    "script": "mod-admin-fees.js",
+    "scripts": [
+      "mod-admin-fees.js"
+    ]
   },
   {
     "id": "admin-estore-promos",
@@ -71,7 +86,13 @@
       "SUPER_ADMIN",
       "ADMIN"
     ],
-    "script": "mod-admin-estore-promos.js"
+    "aliases": [
+      "estore-promos"
+    ],
+    "script": "mod-admin-estore-promos.js",
+    "scripts": [
+      "mod-admin-estore-promos.js"
+    ]
   },
   {
     "id": "admin-discussions",
@@ -84,7 +105,10 @@
       "ADMIN",
       "TEACHER"
     ],
-    "script": "mod-admin-discussions.js"
+    "script": "mod-admin-discussions.js",
+    "scripts": [
+      "mod-admin-discussions.js"
+    ]
   },
   {
     "id": "portal-student",
@@ -95,7 +119,10 @@
     "roles": [
       "STUDENT"
     ],
-    "script": "mod-portal-student.js"
+    "script": "mod-portal-student.js",
+    "scripts": [
+      "mod-portal-student.js"
+    ]
   },
   {
     "id": "portal-parent",
@@ -106,7 +133,10 @@
     "roles": [
       "PARENT"
     ],
-    "script": "mod-portal-parent.js"
+    "script": "mod-portal-parent.js",
+    "scripts": [
+      "mod-portal-parent.js"
+    ]
   },
   {
     "id": "portal-exam",
@@ -117,6 +147,9 @@
     "roles": [
       "STUDENT"
     ],
-    "script": "mod-portal-exam.js"
+    "script": "mod-portal-exam.js",
+    "scripts": [
+      "mod-portal-exam.js"
+    ]
   }
 ]
