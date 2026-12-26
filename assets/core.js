@@ -1,12 +1,13 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19 — 4-File Static Core
- * Split, Central R2_ICON_VER Registry & 16 Gaming Achievement Badges)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.20 — Wave 1 Auth,
+ * Portal-Isolated Google Sign-In & Date Picker Wiring)
  * File: gpn-hub/assets/core.js
  * Role: File 4 of 4 Static Core Split — Auth, Cart, VPS api() + examApi,
- *       Web Push (GPN.push), App Icon Badge (GPN.badge), Google OAuth,
- *       Razorpay Checkout, Password/Profile/Report Modals, Support FAB,
- *       PWA Install & Service Worker Registration, Lifecycle Hooks, and
- *       Full Backwards-Compatible window.GPN Assembly.
+ *       Web Push (GPN.push), App Icon Badge (GPN.badge), Google OAuth
+ *       (STAFF / ESTORE / STUDENT / PARENT), Razorpay Checkout,
+ *       Password/Profile/Report Modals, Support FAB, PWA Install &
+ *       Service Worker Registration, Lifecycle Hooks, and Full
+ *       Backwards-Compatible window.GPN Assembly.
  * Requires (loaded synchronously immediately above core.js):
  *   1. assets/core-registry.js?v=2026.5.19 (window.GPN_REGISTRY)
  *   2. assets/core-i18n.js?v=2026.5.19     (window.GPN_I18N)
@@ -78,6 +79,7 @@
   const schedulePaintReadyAnimations = UI_MOD.schedulePaintReadyAnimations || (() => {});
   const triggerPaintReadyAnimations = UI_MOD.triggerPaintReadyAnimations || (() => {});
   const initScrollReveal = UI_MOD.initScrollReveal || (() => {});
+  const initDatePickers = UI_MOD.initDatePickers || (() => {});
   const backGuard = UI_MOD.backGuard || { init: () => {}, rearm: () => {}, disable: () => {}, enable: () => {}, isArmed: () => false };
 
   /* ==========================================================================
@@ -128,6 +130,9 @@
     getUser() {
       try { return JSON.parse(sessionStorage.getItem(SES_USER_KEY) || 'null'); }
       catch (e) { return null; }
+    },
+    setUser(user) {
+      sessionStorage.setItem(SES_USER_KEY, JSON.stringify(user || null));
     },
     setSession(token, user) {
       const prev = auth.getUser();
@@ -673,7 +678,7 @@
   };
 
   /* ==========================================================================
-   * 06. GOOGLE IDENTITY SERVICES (STAFF / ESTORE / STUDENT) & RAZORPAY ENGINE
+   * 06. GOOGLE IDENTITY SERVICES (STAFF / ESTORE / STUDENT / PARENT) & RAZORPAY
    * ========================================================================== */
   let _gisLoadPromise = null;
   function loadGisScript() {
@@ -694,11 +699,18 @@
     return _gisLoadPromise;
   }
 
+  function isIosChromeBrowser() {
+    try {
+      const ua = String(navigator.userAgent || '');
+      return /CriOS/i.test(ua) && (/iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1));
+    } catch (e) { return false; }
+  }
+
   async function renderGoogleButton(container, opts) {
     opts = opts || {};
     const intent = String(opts.intent || '').toUpperCase();
-    if (intent !== 'STAFF' && intent !== 'ESTORE' && intent !== 'STUDENT') {
-      throw new Error('Google Sign-In intent must be STAFF, ESTORE, or STUDENT.');
+    if (!['STAFF', 'ESTORE', 'STUDENT', 'PARENT'].includes(intent)) {
+      throw new Error('Google Sign-In intent must be STAFF, ESTORE, STUDENT, or PARENT.');
     }
     const el = (typeof container === 'string') ? document.getElementById(container) : container;
     if (!el) return { ok: false };
@@ -715,16 +727,25 @@
     try {
       await loadGisScript();
       el.innerHTML = '';
+
+      /* OBS-09 iPad Chrome WKWebView Guard:
+       * Disable FedCM prompt auto-hijack and pin ux_mode: 'popup' + itp_support: true
+       * so Google Identity Services does not trip WKWebView origin_mismatch loops. */
       global.google.accounts.id.initialize({
         client_id: clientId,
+        ux_mode: 'popup',
+        itp_support: true,
+        use_fedcm_for_prompt: false,
+        use_fedcm_for_button: false,
         callback: async (response) => {
           if (!response || !response.credential) {
             if (opts.onError) opts.onError('Google sign-in was cancelled.');
             return;
           }
+          const rawIdToken = response.credential;
           if (opts.onStart) opts.onStart();
           const res = await api('auth.google.login', {
-            idToken: response.credential,
+            idToken: rawIdToken,
             intent: intent,
             phone: opts.phone || ''
           }, { silentAuthRedirect: true });
@@ -734,21 +755,35 @@
             else toast(res.error || 'Google Sign-In failed.', 'err');
             return;
           }
-          if (res.data && res.data.needsDisambiguation) {
-            if (opts.onSuccess) opts.onSuccess(res.data);
+          if (res.data && (res.data.needsDisambiguation || res.data.needsPasswordVerification || !res.data.token)) {
+            if (opts.onSuccess) opts.onSuccess(res.data, rawIdToken);
             return;
           }
           auth.setSession(res.data.token, res.data.user);
-          if (opts.onSuccess) opts.onSuccess(res.data);
+          if (opts.onSuccess) opts.onSuccess(res.data, rawIdToken);
         }
       });
-      global.google.accounts.id.renderButton(el, {
+
+      const btnHost = document.createElement('div');
+      el.appendChild(btnHost);
+
+      global.google.accounts.id.renderButton(btnHost, {
         theme: opts.theme || 'filled_blue',
         size: opts.size || 'large',
         shape: 'rectangular',
         text: opts.text || 'continue_with',
         width: Math.min(340, Math.max(240, el.clientWidth || 300))
       });
+
+      /* OBS-09 Helpful iPad Chrome Fallback Note if Apple WKWebView blocks third-party popup origin */
+      if (isIosChromeBrowser()) {
+        const note = document.createElement('div');
+        note.className = 'gpn-muted';
+        note.style.cssText = 'font-size:0.74rem;margin-top:6px;text-align:center;line-height:1.4';
+        note.textContent = 'Using iPad Chrome? If Google shows an origin popup warning, use ID/Mobile + Password below or open in Safari.';
+        el.appendChild(note);
+      }
+
       return { ok: true };
     } catch (err) {
       el.innerHTML = '<div class="gpn-alert gpn-alert-err" style="margin:0;font-size:0.82rem">' + esc(err.message) + '</div>';
@@ -815,7 +850,7 @@
         image: URLS.LOGO,
         order_id: od.razorpayOrderId,
         prefill: {
-          name: user.displayName || '',
+          name: user.fullName || user.displayName || '',
           email: user.email || '',
           contact: user.phone || ''
         },
@@ -880,14 +915,14 @@
     const html =
       note +
       '<form id="gpnChangePwForm">' +
-      (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
-      pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
-      pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-      '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-      (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
-      '</div>' +
+        (skipCurrent ? '' : pwFieldHtml('gpnCurPw', 'Current / Temporary Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnNewPw', 'New Password (min 8 chars)', 'Create a strong password', { mt: !skipCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnPwSubmitBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+          (forced ? '<button type="button" class="gpn-btn gpn-btn-danger" id="gpnPwLogoutBtn">' + esc(t('logout', 'Logout')) + '</button>' : '') +
+        '</div>' +
       '</form>';
 
     openModal(forced ? 'Set New Password Required' : 'Change Password', html, { locked: Boolean(forced), size: 'sm' });
@@ -940,37 +975,38 @@
     const isCustomer = role === 'CUSTOMER';
     const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(role);
     const activeTab = opts.tab === 'password' ? 'password' : 'contact';
+    const shownName = user.fullName || user.displayName || user.name || user.userId;
 
     const contactFields =
       '<div class="gpn-alert" style="margin-bottom:12px">' +
-      '<strong>' + esc(user.displayName) + '</strong> (' + esc(user.userId) + ') &middot; ' + statusBadge(role) +
-      (user.className ? ' &middot; <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
+        '<strong>' + esc(shownName) + '</strong> (' + esc(user.userId) + ') &middot; ' + statusBadge(role) +
+        (user.className ? ' &middot; <span class="gpn-badge gpn-badge-info">' + esc(user.className) + '</span>' : '') +
       '</div>' +
       (isStudent
         ? '<p class="gpn-muted" style="margin-top:0">You can update your own Student Email. Parent Mobile stays protected and can be changed only via the Parent Portal or GPN Admin.</p>'
         : '') +
       '<form id="gpnProfContactForm">' +
-      (isCustomer || isStaff
-        ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(user.displayName || '') + '" required></div>'
-        : '') +
-      (isCustomer
-        ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
-          classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
-          '</select></div>'
-        : '') +
-      '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
-      '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
-      ((isParent || isCustomer || isStaff)
-        ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
-          '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
-        : '') +
-      (isParent && !isGoogle
-        ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
-        : '') +
-      '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
-      '</div>' +
+        (isCustomer || isStaff
+          ? '<div class="gpn-field"><label>' + (isCustomer ? 'Full Name' : 'Display Name') + '</label><input class="gpn-input" id="gpnProfName" value="' + esc(shownName || '') + '" required></div>'
+          : '') +
+        (isCustomer
+          ? '<div class="gpn-field gpn-mt-sm"><label>Class / Target</label><select class="gpn-select" id="gpnProfClass" required>' +
+              classOptionsHtml(user.className || '', { placeholder: 'Select Class or Parent / General', includeParentGeneral: true }) +
+            '</select></div>'
+          : '') +
+        '<div class="gpn-field gpn-mt-sm"><label>' + (isStudent ? 'Student Email' : 'Email Address') + '</label>' +
+          '<input class="gpn-input" type="email" id="gpnProfEmail" value="' + esc(user.email || '') + '" placeholder="name@example.com"></div>' +
+        ((isParent || isCustomer || isStaff)
+          ? '<div class="gpn-field gpn-mt-sm"><label>10-Digit Mobile Number</label>' +
+            '<input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="gpnProfPhone" value="' + esc(user.phone || '') + '" placeholder="e.g. 9876543210"' + (isParent ? ' required' : '') + '></div>'
+          : '') +
+        (isParent && !isGoogle
+          ? pwFieldHtml('gpnProfCurPw', 'Current Password (to confirm contact changes)', 'Enter current password', { mt: true, autocomplete: 'current-password' })
+          : '') +
+        '<div id="gpnProfErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfSaveBtn">' + esc(t('save_changes', 'Save Changes')) + '</button>' +
+        '</div>' +
       '</form>' +
       '<hr class="gpn-divider">' +
       '<div class="gpn-between">' +
@@ -984,22 +1020,22 @@
     const pwNoCurrent = isGoogle || user.hasDirectPassword === false;
     const pwPanel =
       '<form id="gpnProfPwForm">' +
-      (pwNoCurrent
-        ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
-        : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
-      pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
-      pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
-      '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
-      '<div class="gpn-flex gpn-mt">' +
-      '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
-      '</div>' +
+        (pwNoCurrent
+          ? '<div class="gpn-alert">Setting a direct password lets you sign in with your ID + Password anytime.</div>'
+          : pwFieldHtml('gpnProfOldPw', 'Current Password', 'Enter current password', { autocomplete: 'current-password' })) +
+        pwFieldHtml('gpnProfNewPw', 'New Password (min 8 chars)', 'At least 8 characters', { mt: !pwNoCurrent, minlength: 8, autocomplete: 'new-password' }) +
+        pwFieldHtml('gpnProfConfPw', 'Confirm New Password', 'Re-enter new password', { mt: true, minlength: 8, autocomplete: 'new-password' }) +
+        '<div id="gpnProfPwErr" class="gpn-muted gpn-mt-sm" style="color:#FCA5A5;font-weight:600"></div>' +
+        '<div class="gpn-flex gpn-mt">' +
+          '<button type="submit" class="gpn-btn gpn-btn-primary" id="gpnProfPwBtn">' + esc(t('update_password', 'Update Password')) + '</button>' +
+        '</div>' +
       '</form>';
 
     const body =
       '<div class="gpn-tabs">' +
-      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
-      '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">' + r2Icon(URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_password', 'Change Password')) + '</button>' +
-      helpIcon('profile') +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'contact' ? 'active' : '') + '" data-proftab="contact">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_contact', 'Contact & Profile')) + '</button>' +
+        '<button type="button" class="gpn-tab-btn ' + (activeTab === 'password' ? 'active' : '') + '" data-proftab="password">' + r2Icon(URLS.ICON_INFO_PRIVACY, 'info-privacy', 'gpn-r2-ico-xs') + ' ' + esc(t('tab_password', 'Change Password')) + '</button>' +
+        helpIcon('profile') +
       '</div>' +
       '<div id="gpnProfTabContact" class="' + (activeTab === 'contact' ? '' : 'gpn-hidden') + '">' + contactFields + '</div>' +
       '<div id="gpnProfTabPassword" class="' + (activeTab === 'password' ? '' : 'gpn-hidden') + '">' + pwPanel + '</div>';
@@ -1102,7 +1138,10 @@
           } else {
             if (res.data.email !== undefined) u.email = res.data.email;
             if (res.data.phone !== undefined) u.phone = res.data.phone;
-            if (res.data.displayName) u.displayName = res.data.displayName;
+            if (res.data.displayName) {
+              u.displayName = res.data.displayName;
+              u.fullName = res.data.displayName;
+            }
           }
           auth.setSession(auth.getToken(), u);
         }
@@ -1148,9 +1187,9 @@
     const html =
       '<p class="gpn-muted" style="margin-top:0">Facing a display issue, wrong data, or broken button? Send a quick note directly to Guided Path Noida support.</p>' +
       '<form id="gpnErrRepForm">' +
-      '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
-      '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
-      '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
+        '<div class="gpn-field"><label>Page / Section</label><input class="gpn-input" id="gpnErrPage" value="' + esc((pageName || document.title) + ' — ' + (tabName || 'General')) + '" readonly></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Describe what happened</label><textarea class="gpn-textarea" id="gpnErrDesc" required minlength="5" placeholder="Briefly describe what you tapped and what went wrong..."></textarea></div>' +
+        '<div class="gpn-mt"><button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block" id="gpnErrSendBtn">' + esc(t('submit_report', 'Submit Report')) + '</button></div>' +
       '</form>';
 
     const titleText = t('report_issue_title', 'Report an Issue');
@@ -1205,12 +1244,12 @@
     btn.addEventListener('click', () => {
       const items = res.data.contacts.map((c) =>
         '<div class="gpn-card" style="margin-bottom:10px">' +
-        '<div style="font-weight:700;color:var(--gpn-cyan-bright)">' + esc(c.fullName || c.displayName) + '</div>' +
-        '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' &middot; ' + esc(c.email || '') + '</div>' +
-        '<div class="gpn-btn-pair gpn-mt-sm">' +
-        '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener noreferrer" href="' + esc(c.whatsappUrl) + '">Chat on WhatsApp</a>' +
-        '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(resolvePage('digital/#about')) + '">About Faculty</a>' +
-        '</div>' +
+          '<div style="font-weight:700;color:var(--gpn-cyan-bright)">' + esc(c.fullName || c.displayName) + '</div>' +
+          '<div class="gpn-muted" style="font-size:0.8rem">' + esc(c.displayName) + ' &middot; ' + esc(c.email || '') + '</div>' +
+          '<div class="gpn-btn-pair gpn-mt-sm">' +
+            '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" target="_blank" rel="noopener noreferrer" href="' + esc(c.whatsappUrl) + '">Chat on WhatsApp</a>' +
+            '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(resolvePage('digital/#about')) + '">About Faculty</a>' +
+          '</div>' +
         '</div>'
       ).join('');
       openModal('Guided Path Noida Support', items, { size: 'sm', centeredZoom: true });
@@ -1320,6 +1359,7 @@
     syncTopbarHeightVar();
     schedulePaintReadyAnimations();
     initScrollReveal(document);
+    initDatePickers(document);
     backGuard.init();
     badge.clear();
   });
@@ -1420,6 +1460,7 @@
     initFooter: UI_MOD.initFooter,
     hydrateDynamicSocials: UI_MOD.hydrateDynamicSocials,
     initScrollReveal,
+    initDatePickers,
     registerSW
   };
 })(window);

@@ -1,15 +1,16 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.19)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.20)
  * File: gpn-hub/assets/core-ui.js
  * Role: File 3 of 4 Static Core Split — Path Resolvers, SVG Fallback Engine,
  *       XSS/IST/Formatting Utilities, Topbar, App Shell/Drawer, Modals,
  *       Help & Teacher Popovers, 3-Zone Widgets & Marquee, Dynamic Socials,
  *       2-Line Footer Anchor, Pure-White A4 PDF Engine, SVG Trend Chart,
  *       Paint-Ready Domino + IntersectionObserver Scroll-Reveal, Ripple,
- *       Diagonal Arrow Guard & PWA Back-Guard.
+ *       Diagonal Arrow Guard, PWA Back-Guard, and App-Wide IST Calendar
+ *       Date Picker (OBS-16).
  * Requires: assets/core-registry.js (window.GPN_REGISTRY)
- *           assets/core-i18n.js     (window.GPN_I18N)
- * Exposes:  window.GPN_UI
+ *           assets/core-i18n.js (window.GPN_I18N)
+ * Exposes: window.GPN_UI
  * ============================================================================ */
 
 (function (global) {
@@ -180,6 +181,39 @@
 
   function todayISTStr() {
     return formatDateIST(new Date());
+  }
+
+  function istToIsoDate(val) {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return iso[1] + '-' + iso[2] + '-' + iso[3];
+    const m = s.match(/^(\d{1,2})[-/\s]([A-Za-z]{3})[-/\s](\d{4})$/);
+    if (m) {
+      const mi = MONTHS_SHORT.findIndex((x) => x.toLowerCase() === m[2].toLowerCase());
+      if (mi >= 0) {
+        return m[3] + '-' + String(mi + 1).padStart(2, '0') + '-' + String(parseInt(m[1], 10)).padStart(2, '0');
+      }
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      const ist = new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000);
+      return ist.getFullYear() + '-' + String(ist.getMonth() + 1).padStart(2, '0') + '-' + String(ist.getDate()).padStart(2, '0');
+    }
+    return '';
+  }
+
+  function isoToIstDate(val) {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const moIdx = parseInt(m[2], 10) - 1;
+      if (moIdx >= 0 && moIdx < 12) {
+        return m[3] + '-' + MONTHS_SHORT[moIdx] + '-' + m[1];
+      }
+    }
+    return formatDateIST(s);
   }
 
   function parseISTDateMs(str) {
@@ -372,16 +406,16 @@
     opts = opts || {};
     return (
       '<div class="gpn-field' + (opts.mt ? ' gpn-mt' : '') + '">' +
-      '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
-      '<div class="gpn-pw-wrap">' +
-      '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
-      (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
-      (opts.required !== false ? ' required' : '') +
-      (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
-      (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
-      '>' +
-      '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">' + SVG_EYE_OPEN + '</button>' +
-      '</div>' +
+        '<label for="' + esc(id) + '">' + esc(label) + '</label>' +
+        '<div class="gpn-pw-wrap">' +
+          '<input class="gpn-input" type="password" id="' + esc(id) + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+            (opts.required !== false ? ' required' : '') +
+            (opts.minlength ? ' minlength="' + esc(opts.minlength) + '"' : '') +
+            (opts.autocomplete ? ' autocomplete="' + esc(opts.autocomplete) + '"' : '') +
+          '>' +
+          '<button type="button" class="gpn-pw-toggle" data-pw-toggle="' + esc(id) + '" aria-label="Show or hide password" title="Show/Hide Password">' + SVG_EYE_OPEN + '</button>' +
+        '</div>' +
       '</div>'
     );
   }
@@ -519,24 +553,24 @@
     bd.className = 'gpn-teacher-pop-backdrop gpn-no-print';
     bd.innerHTML =
       '<div class="gpn-teacher-pop" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">' +
-      '<button type="button" class="gpn-teacher-pop-close" id="gpnTeacherPopClose" aria-label="Close">✕</button>' +
-      '<div class="gpn-teacher-pop-head">' +
-      imgWithFallback(prof.photo, prof.fallbackKey, name, 'gpn-teacher-pop-photo') +
-      '<div style="min-width:0">' +
-      '<div class="dh-faculty-name">' + esc(name) + '</div>' +
-      '<div class="dh-faculty-role" style="margin:2px 0 0">' + esc(role) + '</div>' +
-      '</div>' +
-      '</div>' +
-      '<div class="dh-faculty-creds">' +
-      '<span class="gpn-badge gpn-badge-info">' + esc(prof.qualification) + '</span>' +
-      '<span class="gpn-row-dot">&middot;</span>' +
-      '<span class="gpn-badge gpn-badge-ok">' + esc(exp) + '</span>' +
-      '</div>' +
-      '<p style="margin:0 0 12px;font-size:0.86rem;line-height:1.58;color:var(--gpn-text)">' + esc(intro) + '</p>' +
-      '<div class="gpn-flex" style="justify-content:space-between">' +
-      '<a href="' + esc(aboutHref) + '" onclick="GPN.ui.closeTeacherPopover()">' + (isHi ? 'पूरा परिचय देखें »' : 'View Full Profile »') + '</a>' +
-      '<a href="' + esc(prof.profileUrl) + '" target="_blank" rel="noopener noreferrer">' + (isHi ? 'वेबसाइट पर पढ़ें' : 'Read on Website') + '</a>' +
-      '</div>' +
+        '<button type="button" class="gpn-teacher-pop-close" id="gpnTeacherPopClose" aria-label="Close">✕</button>' +
+        '<div class="gpn-teacher-pop-head">' +
+          imgWithFallback(prof.photo, prof.fallbackKey, name, 'gpn-teacher-pop-photo') +
+          '<div style="min-width:0">' +
+            '<div class="dh-faculty-name">' + esc(name) + '</div>' +
+            '<div class="dh-faculty-role" style="margin:2px 0 0">' + esc(role) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dh-faculty-creds">' +
+          '<span class="gpn-badge gpn-badge-info">' + esc(prof.qualification) + '</span>' +
+          '<span class="gpn-row-dot">&middot;</span>' +
+          '<span class="gpn-badge gpn-badge-ok">' + esc(exp) + '</span>' +
+        '</div>' +
+        '<p style="margin:0 0 12px;font-size:0.86rem;line-height:1.58;color:var(--gpn-text)">' + esc(intro) + '</p>' +
+        '<div class="gpn-flex" style="justify-content:space-between">' +
+          '<a href="' + esc(aboutHref) + '" onclick="GPN.ui.closeTeacherPopover()">' + (isHi ? 'पूरा परिचय देखें »' : 'View Full Profile »') + '</a>' +
+          '<a href="' + esc(prof.profileUrl) + '" target="_blank" rel="noopener noreferrer">' + (isHi ? 'वेबसाइट पर पढ़ें' : 'Read on Website') + '</a>' +
+        '</div>' +
       '</div>';
 
     document.body.appendChild(bd);
@@ -570,16 +604,17 @@
 
     bd.innerHTML =
       '<div class="gpn-modal' + sizeCls + '" role="dialog" aria-modal="true">' +
-      '<div class="gpn-modal-head">' +
-      '<h3 class="gpn-card-title">' + titleHtml + '</h3>' +
-      (opts.locked ? '' : '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnModalCloseBtn" aria-label="Close">✕</button>') +
-      '</div>' +
-      '<div class="gpn-modal-body" id="gpnModalBody">' + bodyHtml + '</div>' +
-      footHtml +
+        '<div class="gpn-modal-head">' +
+          '<h3 class="gpn-card-title">' + titleHtml + '</h3>' +
+          (opts.locked ? '' : '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnModalCloseBtn" aria-label="Close">✕</button>') +
+        '</div>' +
+        '<div class="gpn-modal-body" id="gpnModalBody">' + bodyHtml + '</div>' +
+        footHtml +
       '</div>';
 
     document.body.appendChild(bd);
     sweepBrokenImages(bd);
+    initDatePickers(bd);
     syncBodyScrollLock();
 
     if (!opts.locked) {
@@ -605,21 +640,21 @@
 
       bd.innerHTML =
         '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true">' +
-        '<div class="gpn-modal-head">' +
-        '<h3 class="gpn-card-title">' + esc(title || 'Confirm Action') + '</h3>' +
-        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfClose">✕</button>' +
-        '</div>' +
-        '<div class="gpn-modal-body">' +
-        '<p style="margin:0 0 10px">' + esc(message || 'Are you sure?') + '</p>' +
-        (needType
-          ? '<div class="gpn-field gpn-mt"><label>Type <strong>' + esc(needType) + '</strong> to confirm:</label>' +
-            '<input class="gpn-input" id="gpnConfInput" autocomplete="off" placeholder="' + esc(needType) + '"></div>'
-          : '') +
-        '</div>' +
-        '<div class="gpn-modal-foot">' +
-        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfCancel">' + esc(opts.cancelText || 'Cancel') + '</button>' +
-        '<button type="button" class="gpn-btn ' + dangerCls + ' gpn-btn-sm" id="gpnConfOk"' + (needType ? ' disabled' : '') + '>' + esc(opts.okText || 'Confirm') + '</button>' +
-        '</div>' +
+          '<div class="gpn-modal-head">' +
+            '<h3 class="gpn-card-title">' + esc(title || 'Confirm Action') + '</h3>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfClose">✕</button>' +
+          '</div>' +
+          '<div class="gpn-modal-body">' +
+            '<p style="margin:0 0 10px">' + esc(message || 'Are you sure?') + '</p>' +
+            (needType
+              ? '<div class="gpn-field gpn-mt"><label>Type <strong>' + esc(needType) + '</strong> to confirm:</label>' +
+                '<input class="gpn-input" id="gpnConfInput" autocomplete="off" placeholder="' + esc(needType) + '"></div>'
+              : '') +
+          '</div>' +
+          '<div class="gpn-modal-foot">' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnConfCancel">' + esc(opts.cancelText || 'Cancel') + '</button>' +
+            '<button type="button" class="gpn-btn ' + dangerCls + ' gpn-btn-sm" id="gpnConfOk"' + (needType ? ' disabled' : '') + '>' + esc(opts.okText || 'Confirm') + '</button>' +
+          '</div>' +
         '</div>';
 
       document.body.appendChild(bd);
@@ -662,15 +697,15 @@
       items.map((line) => '<li>' + line + '</li>').join('') +
       '</ul>' +
       '<div class="gpn-policy-inline gpn-mt" style="padding-top:11px;border-top:1px solid rgba(56,189,248,0.2)">' +
-      '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a>' +
-      '<span>•</span>' +
-      '<a href="' + esc(resolvePage('digital/#courses')) + '">' + (isHi ? 'कोर्स व फीस' : 'Courses') + '</a>' +
-      '<span>•</span>' +
-      '<a href="' + esc(resolvePage('digital/#contact')) + '">' + (isHi ? 'संपर्क करें' : 'Contact Us') + '</a>' +
-      '<span>•</span>' +
-      '<a href="' + esc(resolvePage('digital/#locate')) + '">' + (isHi ? 'लोकेशन' : 'Locate Us') + '</a>' +
-      '<span>•</span>' +
-      '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + esc(URLS.WEBSITE_LABEL) + '</a>' +
+        '<a href="' + esc(resolvePage('digital/#about')) + '">' + (isHi ? 'हमारे बारे में' : 'About GPN') + '</a>' +
+        '<span>•</span>' +
+        '<a href="' + esc(resolvePage('digital/#courses')) + '">' + (isHi ? 'कोर्स व फीस' : 'Courses') + '</a>' +
+        '<span>•</span>' +
+        '<a href="' + esc(resolvePage('digital/#contact')) + '">' + (isHi ? 'संपर्क करें' : 'Contact Us') + '</a>' +
+        '<span>•</span>' +
+        '<a href="' + esc(resolvePage('digital/#locate')) + '">' + (isHi ? 'लोकेशन' : 'Locate Us') + '</a>' +
+        '<span>•</span>' +
+        '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + esc(URLS.WEBSITE_LABEL) + '</a>' +
       '</div>';
     const bd = openModal(title, html, {
       titleHtml: r2Icon(URLS.NAV_HELP, 'nav-help', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span>',
@@ -694,15 +729,15 @@
     const html = isHi
       ? '<p class="gpn-muted" style="margin-top:0">iPhone और iPad में ब्राउज़र का ऑटो-इंस्टॉल पॉपअप नहीं आता। नीचे दिए 3 आसान चरणों से इसे फुल-स्क्रीन ऐप की तरह जोड़ें:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-        '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
-        '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
-        '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
+          '<li>ब्राउज़र बार में <strong>Share आइकन (□↑)</strong> पर टैप करें <em>(iPad में ऊपर दाईं ओर / iPhone Safari में नीचे)</em>।</li>' +
+          '<li>यदि विकल्प तुरंत न दिखे, तो <strong>"More"</strong> पर टैप करें और नीचे स्क्रॉल करके <strong>"Add to Home Screen"</strong> चुनें।</li>' +
+          '<li>ऊपर दाईं ओर <strong>"Add"</strong> पर टैप करें — अब <strong>GPN Central HUB</strong> आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</li>' +
         '</ol>'
       : '<p class="gpn-muted" style="margin-top:0">iPhone and iPad do not show an automatic install popup. Add GPN Central HUB to your Home Screen in 3 quick taps for the full-screen app experience:</p>' +
         '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--gpn-text);font-size:0.89rem">' +
-        '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
-        '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
-        '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
+          '<li>Tap the <strong>Share icon (□↑)</strong> in your browser bar <em>(top-right on iPad / bottom bar on iPhone Safari)</em>.</li>' +
+          '<li>Tap <strong>"More"</strong> (if hidden), scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>' +
+          '<li>Tap <strong>"Add"</strong> in the top-right corner — <strong>GPN Central HUB</strong> will now launch full-screen from your Home Screen.</li>' +
         '</ol>';
     const foot = '<button type="button" class="gpn-btn gpn-btn-special gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (isHi ? 'समझ गया' : 'Got It') + '</button>';
     openModal(title, html, {
@@ -950,7 +985,7 @@
         const durSec = Math.max(18, Math.min(55, Math.round((plainLen + 20) * 0.24)));
         block.innerHTML =
           '<div class="gpn-marquee-bar" style="--gpn-marquee-dur:' + durSec + 's">' +
-          '<div class="gpn-marquee-track"><span class="gpn-marquee-item">' + rawCode + '</span></div>' +
+            '<div class="gpn-marquee-track"><span class="gpn-marquee-item">' + rawCode + '</span></div>' +
           '</div>';
         sweepBrokenImages(block);
       } else {
@@ -1021,10 +1056,10 @@
       approxChars += title.length + String(a.Message || '').replace(/<[^>]+>/g, '').length + ctaLabel.length + 12;
       return (
         '<span class="gpn-marquee-item">' +
-        badgeHtml +
-        (title ? '<strong>' + esc(title) + ':</strong> ' : '') +
-        '<span>' + msgHtml + '</span>' +
-        ctaHtml +
+          badgeHtml +
+          (title ? '<strong>' + esc(title) + ':</strong> ' : '') +
+          '<span>' + msgHtml + '</span>' +
+          ctaHtml +
         '</span>'
       );
     });
@@ -1126,11 +1161,11 @@
             : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Label || s.Platform || 'Channel') + '" loading="lazy" decoding="async">';
           return (
             '<a class="gpn-social-card" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer">' +
-            imgHtml +
-            '<div style="min-width:0">' +
-            '<span class="gpn-social-card-title">' + esc(s.Label || s.Platform) + '</span>' +
-            '<span class="gpn-social-card-desc">' + esc(s.Platform || 'Official Channel') + '</span>' +
-            '</div>' +
+              imgHtml +
+              '<div style="min-width:0">' +
+                '<span class="gpn-social-card-title">' + esc(s.Label || s.Platform) + '</span>' +
+                '<span class="gpn-social-card-desc">' + esc(s.Platform || 'Official Channel') + '</span>' +
+              '</div>' +
             '</a>'
           );
         }).join('') +
@@ -1146,8 +1181,8 @@
             : '<img src="' + svgFallback(pKey) + '" alt="' + esc(s.Platform || 'Social') + '" loading="lazy" decoding="async">';
           return (
             '<a class="gpn-social-pill" href="' + esc(s.URL) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.Label || s.Platform) + '">' +
-            imgHtml +
-            '<span>' + esc(s.Label || s.Platform) + '</span>' +
+              imgHtml +
+              '<span>' + esc(s.Label || s.Platform) + '</span>' +
             '</a>'
           );
         }).join('') +
@@ -1200,17 +1235,17 @@
 
     el.innerHTML =
       '<div class="gpn-fixed-footer-anchor">' +
-      (showReport
-        ? '<div class="gpn-report-strip">' +
-          '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">' +
-          r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-xs') +
-          '<span data-i18n="menu_report">' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</span>' +
-          '</button>' +
-          '</div>'
-        : '') +
-      '<div class="gpn-serving-line">' +
-      '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">Guided Path Noida</a>, serving since 2019' +
-      '</div>' +
+        (showReport
+          ? '<div class="gpn-report-strip">' +
+              '<button type="button" class="gpn-report-link" data-gpn-report-trigger="Footer">' +
+                r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-xs') +
+                '<span data-i18n="menu_report">' + esc(t('menu_report', 'Having trouble? Report an issue')) + '</span>' +
+              '</button>' +
+            '</div>'
+          : '') +
+        '<div class="gpn-serving-line">' +
+          '<a href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">Guided Path Noida</a>, serving since 2019' +
+        '</div>' +
       '</div>';
     sweepBrokenImages(el);
   }
@@ -1255,13 +1290,13 @@
         if (it.href) {
           railHtml +=
             '<a class="gpn-nav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+              renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
             '</a>';
         } else {
           railHtml +=
             '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(it.id) + '">' +
-            renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
-            (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+              renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+              (it.badge ? '<span class="gpn-nav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
             '</button>';
         }
       });
@@ -1271,12 +1306,12 @@
           if (ex.href) {
             railHtml +=
               '<a class="gpn-nav-btn" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+                renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</a>';
           } else if (ex.id) {
             railHtml +=
               '<button type="button" class="gpn-nav-btn" data-shell-id="' + esc(ex.id) + '">' +
-              renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+                renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
               '</button>';
           }
         });
@@ -1301,16 +1336,16 @@
       if (it.href) {
         return (
           '<a class="gpn-bnav-btn" href="' + esc(it.href) + '"' + (it.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-          icoHtml +
-          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+            icoHtml +
+            '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
           '</a>'
         );
       }
       return (
         '<button type="button" class="gpn-bnav-btn" data-shell-id="' + esc(it.id) + '">' +
-        icoHtml +
-        '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
-        (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
+          icoHtml +
+          '<span class="gpn-bnav-lbl">' + esc(it.shortLabel || it.label) + '</span>' +
+          (it.badge ? '<span class="gpn-bnav-badge" data-badge-for="' + esc(it.id) + '">' + esc(it.badge) + '</span>' : '') +
         '</button>'
       );
     }).join('');
@@ -1318,8 +1353,8 @@
     const fifthLabel = cfg.moreLabel || t('nav_menu', 'Menu');
     bHtml +=
       '<button type="button" class="gpn-bnav-btn" id="gpnOpenMenuBtn">' +
-      '<span class="gpn-bnav-ico">☰</span>' +
-      '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
+        '<span class="gpn-bnav-ico">☰</span>' +
+        '<span class="gpn-bnav-lbl">' + esc(fifthLabel) + '</span>' +
       '</button>';
     bnav.innerHTML = bHtml;
     document.body.appendChild(bnav);
@@ -1341,7 +1376,7 @@
     if (overflowItems.length) {
       dItemsHtml += overflowItems.map((it) =>
         '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(it.id) + '">' +
-        renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
+          renderAppShellIcon(it) + '<span>' + esc(it.label) + '</span>' +
         '</button>'
       ).join('');
       dItemsHtml += '<hr class="gpn-divider">';
@@ -1351,12 +1386,12 @@
       if (ex.href) {
         dItemsHtml +=
           '<a class="gpn-drawer-item" href="' + esc(ex.href) + '"' + (ex.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+            renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</a>';
       } else if (ex.id) {
         dItemsHtml +=
           '<button type="button" class="gpn-drawer-item" data-shell-id="' + esc(ex.id) + '">' +
-          renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
+            renderAppShellIcon(ex) + '<span>' + esc(ex.label) + '</span>' +
           '</button>';
       }
     });
@@ -1392,15 +1427,15 @@
       '<a class="gpn-drawer-item" href="' + esc(URLS.WEBSITE) + '" target="_blank" rel="noopener noreferrer">' + r2Icon(URLS.NAV_WEBSITE, 'nav-website', 'gpn-r2-ico-sm') + '<span>' + esc(URLS.WEBSITE_LABEL) + '</span></a>' +
       (user && user.userId
         ? '<button type="button" class="gpn-drawer-item" id="gpnDrawerPushBtn">' +
-          r2Icon(URLS.ICON_ANNOUNCEMENTS, 'icon-announcements', 'gpn-r2-ico-sm') +
-          '<span style="flex:1">' + esc(t('menu_alerts', 'App Notifications')) + '</span>' +
-          '<span id="gpnDrawerPushTag" class="gpn-txt-muted" style="font-size:0.74rem;font-weight:700">...</span>' +
+            r2Icon(URLS.ICON_ANNOUNCEMENTS, 'icon-announcements', 'gpn-r2-ico-sm') +
+            '<span style="flex:1">' + esc(t('menu_alerts', 'App Notifications')) + '</span>' +
+            '<span id="gpnDrawerPushTag" class="gpn-txt-muted" style="font-size:0.74rem;font-weight:700">...</span>' +
           '</button>' +
           '<button type="button" class="gpn-drawer-item" id="gpnDrawerProfileBtn">' + r2Icon(URLS.ICON_PROFILE, 'icon-profile', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_profile', 'My Profile & Password')) + '</span></button>'
         : '') +
       '<div class="gpn-between" style="padding:6px 2px">' +
-      '<span class="gpn-muted" style="font-weight:600">Language / भाषा</span>' +
-      renderLangSwitchHtml() +
+        '<span class="gpn-muted" style="font-weight:600">Language / भाषा</span>' +
+        renderLangSwitchHtml() +
       '</div>' +
       '<button type="button" class="gpn-drawer-item" id="gpnDrawerHelpBtn">' + r2Icon(URLS.NAV_HELP, 'nav-help', 'gpn-r2-ico-sm') + '<span>' + esc(t('menu_help', 'Quick Help Guide')) + '</span></button>' +
       (!isStaff
@@ -1412,20 +1447,20 @@
 
     drawer.innerHTML =
       '<div class="gpn-drawer-head">' +
-      '<a class="gpn-brand gpn-brand-home" href="' + esc(homeHref()) + '" style="text-decoration:none">' +
-      '<img src="' + esc(resolveAsset(URLS.HUB_EMBLEM || 'assets/icons/hub-emblem.png')) + '" alt="GPN Central HUB" data-fallback-key="logo">' +
-      '<div class="gpn-brand-text"><div class="gpn-brand-title">GPN Central HUB</div><div class="gpn-brand-sub">v' + esc(VERSION) + '</div></div>' +
-      '</a>' +
-      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnDrawerCloseBtn" aria-label="Close menu">✕</button>' +
+        '<a class="gpn-brand gpn-brand-home" href="' + esc(homeHref()) + '" style="text-decoration:none">' +
+          '<img src="' + esc(resolveAsset(URLS.HUB_EMBLEM || 'assets/icons/hub-emblem.png')) + '" alt="GPN Central HUB" data-fallback-key="logo">' +
+          '<div class="gpn-brand-text"><div class="gpn-brand-title">GPN Central HUB</div><div class="gpn-brand-sub">v' + esc(VERSION) + '</div></div>' +
+        '</a>' +
+        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnDrawerCloseBtn" aria-label="Close menu">✕</button>' +
       '</div>' +
       '<div class="gpn-drawer-body">' +
-      (user && user.userId
-        ? '<div class="gpn-drawer-profile">' +
-          '<div style="font-weight:700;color:var(--gpn-cyan-bright);font-size:1rem">' + esc(user.displayName || user.userId) + '</div>' +
-          '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' &middot; ' + esc(humanLabel(user.role)) + (user.className ? ' &middot; ' + esc(user.className) : '') + '</div>' +
-          '</div>'
-        : '') +
-      dItemsHtml +
+        (user && user.userId
+          ? '<div class="gpn-drawer-profile">' +
+              '<div style="font-weight:700;color:var(--gpn-cyan-bright);font-size:1rem">' + esc(user.fullName || user.displayName || user.name || user.userId) + '</div>' +
+              '<div class="gpn-muted" style="font-size:0.8rem;margin-top:2px">' + esc(user.userId) + ' &middot; ' + esc(humanLabel(user.role)) + (user.className ? ' &middot; ' + esc(user.className) : '') + '</div>' +
+            '</div>'
+          : '') +
+        dItemsHtml +
       '</div>';
 
     document.body.appendChild(backdrop);
@@ -1550,8 +1585,8 @@
       '<title>' + esc(title || 'Guided Path Noida Document') + '</title>' +
       '<style>' + css + (opts.extraCss || '') + '</style></head><body>' +
       '<div class="no-print">' +
-      '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
-      '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
+        '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
+        '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
       '</div>' +
       '<div class="wrap">' + bodyHtml + '</div>' +
       '</body></html>'
@@ -1610,16 +1645,16 @@
 
     return (
       '<div style="width:100%;overflow:hidden">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
-      grid +
-      '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
-      (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
-      dots + xLabels +
-      '</svg>' +
-      '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
-      '</div>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Minor and Major Test Performance Chart">' +
+          grid +
+          '<polyline fill="none" stroke="' + minorClr + '" stroke-opacity="0.45" stroke-width="2" points="' + allLine + '"/>' +
+          (majorPts.length > 1 ? '<polyline fill="none" stroke="' + majorClr + '" stroke-width="2.5" stroke-dasharray="5,3" points="' + majorPts.join(' ') + '"/>' : '') +
+          dots + xLabels +
+        '</svg>' +
+        '<div style="display:flex;gap:14px;justify-content:center;font-size:0.78rem;color:' + textClr + ';margin-top:4px">' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + minorClr + ';margin-right:4px"></span>Minor Tests</span>' +
+          '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + majorClr + ';margin-right:4px"></span>Major Tests</span>' +
+        '</div>' +
       '</div>'
     );
   }
@@ -2013,20 +2048,20 @@
       bd.className = 'gpn-modal-backdrop gpn-confirm-backdrop is-centered-zoom gpn-no-print';
       bd.innerHTML =
         '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true" aria-label="' + esc(title) + '">' +
-        '<div class="gpn-modal-head">' +
-        '<h3 class="gpn-card-title">' + r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span></h3>' +
-        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitCloseX" aria-label="Close">✕</button>' +
-        '</div>' +
-        '<div class="gpn-modal-body">' +
-        '<p style="margin:0;font-size:0.9rem;line-height:1.52">' + esc(msg) + '</p>' +
-        '</div>' +
-        '<div class="gpn-modal-foot" style="flex-wrap:wrap;gap:7px">' +
-        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="gpnExitStayBtn">' + esc(stayLabel) + '</button>' +
-        (!onHome && !inExam
-          ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitHomeBtn">' + r2Icon(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + '<span>' + esc(homeLabel) + '</span></button>'
-          : '') +
-        '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="gpnExitLeaveBtn">' + esc(exitLabel) + '</button>' +
-        '</div>' +
+          '<div class="gpn-modal-head">' +
+            '<h3 class="gpn-card-title">' + r2Icon(URLS.ICON_ERROR_REPORTS, 'icon-error-reports', 'gpn-r2-ico-sm') + '<span>' + esc(title) + '</span></h3>' +
+            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitCloseX" aria-label="Close">✕</button>' +
+          '</div>' +
+          '<div class="gpn-modal-body">' +
+            '<p style="margin:0;font-size:0.9rem;line-height:1.52">' + esc(msg) + '</p>' +
+          '</div>' +
+          '<div class="gpn-modal-foot" style="flex-wrap:wrap;gap:7px">' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="gpnExitStayBtn">' + esc(stayLabel) + '</button>' +
+            (!onHome && !inExam
+              ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="gpnExitHomeBtn">' + r2Icon(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + '<span>' + esc(homeLabel) + '</span></button>'
+              : '') +
+            '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="gpnExitLeaveBtn">' + esc(exitLabel) + '</button>' +
+          '</div>' +
         '</div>';
 
       document.body.appendChild(bd);
@@ -2152,6 +2187,174 @@
   })();
 
   /* ==========================================================================
+   * 11B. APP-WIDE IST CALENDAR DATE PICKER ENGINE (OBS-16)
+   * Auto-enhances every dd-MMM-yyyy date input across static pages, dynamic
+   * admin/portal tabs, and modals using an iPad/Android-native overlaid
+   * <input type="date"> picker while keeping strict IST dd-MMM-yyyy values.
+   * ========================================================================== */
+  const SVG_CALENDAR_ICO =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
+      '<line x1="16" y1="2" x2="16" y2="6"/>' +
+      '<line x1="8" y1="2" x2="8" y2="6"/>' +
+      '<line x1="3" y1="10" x2="21" y2="10"/>' +
+    '</svg>';
+
+  const DATE_ID_REGEX = /(?:^|[^a-z])(attDate|otDate|plFrom|plTo|lvFrom|lvTo|doj|dob|startDate|endDate|fromDate|toDate|dueDate|paidDate|validFrom|validUntil|expiryDate|testDate|examDate|dateOfJoining|dateOfBirth)(?:$|[^a-z])/i;
+
+  function injectDatePickerStyles() {
+    if (document.getElementById('gpnDatePickerStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'gpnDatePickerStyles';
+    st.textContent =
+      '.gpn-date-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0}' +
+      '.gpn-date-wrap>.gpn-input,.gpn-date-wrap>input{width:100%;padding-right:42px !important}' +
+      '.gpn-date-trigger{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:6px;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(180deg,#122B4F 0%,#09182E 100%);color:var(--gpn-cyan-bright,#38BDF8);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-shrink:0;transition:border-color 0.15s ease,color 0.15s ease}' +
+      '.gpn-date-trigger:hover,.gpn-date-trigger:focus-within{border-color:var(--gpn-amber-bright,#FBBF24);color:var(--gpn-amber-bright,#FBBF24)}' +
+      '.gpn-date-trigger svg{width:17px;height:17px;pointer-events:none}' +
+      '.gpn-date-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;margin:0;padding:0;font-size:16px;-webkit-appearance:none;appearance:none}' +
+      '.gpn-date-native::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function getAssociatedLabelText(inp) {
+    if (!inp) return '';
+    if (inp.id) {
+      const byFor = document.querySelector('label[for="' + CSS.escape(inp.id) + '"]');
+      if (byFor) return String(byFor.textContent || '');
+    }
+    const field = inp.closest('.gpn-field');
+    if (field) {
+      const lbl = field.querySelector('label');
+      if (lbl) return String(lbl.textContent || '');
+    }
+    return '';
+  }
+
+  function isIstDateInput(inp) {
+    if (!inp || inp.tagName !== 'INPUT') return false;
+    if (inp.dataset.gpnDateEnhanced === '1' || inp.dataset.gpnNoDatepicker === '1') return false;
+    if (inp.classList.contains('gpn-date-native')) return false;
+    const rawType = String(inp.getAttribute('type') || 'text').toLowerCase();
+    if (rawType !== 'text' && rawType !== '') return false;
+    if (inp.readOnly || inp.disabled) return false;
+
+    if (inp.hasAttribute('data-gpn-date') || inp.classList.contains('gpn-date-input')) return true;
+
+    const ph = String(inp.getAttribute('placeholder') || '');
+    if (/dd[-\s/]?mmm[-\s/]?yyyy/i.test(ph)) return true;
+
+    const val = String(inp.value || '').trim();
+    if (/^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(val)) return true;
+
+    const lbl = getAssociatedLabelText(inp);
+    if (/dd[-\s/]?mmm[-\s/]?yyyy/i.test(lbl)) return true;
+
+    const idAndName = String(inp.id || '') + ' ' + String(inp.name || '');
+    if (DATE_ID_REGEX.test(idAndName)) return true;
+
+    return false;
+  }
+
+  function enhanceDateInput(inp) {
+    if (!inp || inp.dataset.gpnDateEnhanced === '1') return null;
+    if (!inp.parentNode) return null;
+    injectDatePickerStyles();
+
+    inp.dataset.gpnDateEnhanced = '1';
+    if (!inp.getAttribute('placeholder')) inp.setAttribute('placeholder', 'dd-MMM-yyyy');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'gpn-date-wrap';
+    if (inp.style && inp.style.flex) {
+      wrap.style.flex = inp.style.flex;
+    }
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+
+    const trigger = document.createElement('span');
+    trigger.className = 'gpn-date-trigger';
+    trigger.title = 'Choose date from calendar';
+    trigger.innerHTML = SVG_CALENDAR_ICO;
+
+    const nativeInp = document.createElement('input');
+    nativeInp.type = 'date';
+    nativeInp.className = 'gpn-date-native';
+    nativeInp.tabIndex = -1;
+    nativeInp.setAttribute('aria-label', (inp.getAttribute('aria-label') || 'Choose date from calendar'));
+
+    const syncNativeFromText = () => {
+      const iso = istToIsoDate(inp.value);
+      nativeInp.value = iso || istToIsoDate(todayISTStr());
+    };
+    syncNativeFromText();
+
+    nativeInp.addEventListener('pointerdown', syncNativeFromText, { passive: true });
+    nativeInp.addEventListener('focus', syncNativeFromText);
+    nativeInp.addEventListener('click', () => {
+      syncNativeFromText();
+      try {
+        if (typeof nativeInp.showPicker === 'function') nativeInp.showPicker();
+      } catch (e) {}
+    });
+
+    nativeInp.addEventListener('change', () => {
+      if (!nativeInp.value) return;
+      const formatted = isoToIstDate(nativeInp.value);
+      if (formatted) {
+        inp.value = formatted;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    inp.addEventListener('change', syncNativeFromText);
+    inp.addEventListener('blur', () => {
+      const v = String(inp.value || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        inp.value = isoToIstDate(v);
+      }
+      syncNativeFromText();
+    });
+
+    trigger.appendChild(nativeInp);
+    wrap.appendChild(trigger);
+    return wrap;
+  }
+
+  function initDatePickers(root) {
+    try {
+      const scope = root || document.body;
+      if (!scope || !scope.querySelectorAll) return;
+      scope.querySelectorAll('input').forEach((inp) => {
+        if (isIstDateInput(inp)) enhanceDateInput(inp);
+      });
+    } catch (e) {}
+  }
+
+  let _datePickerMo = null;
+  let _datePickerRaf = null;
+  function startDatePickerObserver() {
+    if (!document.body) return;
+    initDatePickers(document.body);
+    if (_datePickerMo || typeof MutationObserver !== 'function') return;
+    _datePickerMo = new MutationObserver(() => {
+      if (_datePickerRaf) return;
+      _datePickerRaf = requestAnimationFrame(() => {
+        _datePickerRaf = null;
+        initDatePickers(document.body);
+      });
+    });
+    _datePickerMo.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startDatePickerObserver, { once: true });
+  } else {
+    startDatePickerObserver();
+  }
+
+  /* ==========================================================================
    * 12. EXPORT GLOBAL GPN_UI NAMESPACE
    * ========================================================================== */
   const uiMethods = {
@@ -2160,6 +2363,10 @@
     formatINR,
     formatDateIST,
     todayISTStr,
+    istToIsoDate,
+    isoToIstDate,
+    enhanceDateInput,
+    initDatePickers,
     computeDailyRangeValue,
     resolveCounterValue,
     isValidPhone10,
@@ -2224,6 +2431,8 @@
     schedulePaintReadyAnimations,
     initScrollReveal,
     initDiagonalArrowGuard,
+    initDatePickers,
+    enhanceDateInput,
     backGuard,
     ui: uiMethods
   };
