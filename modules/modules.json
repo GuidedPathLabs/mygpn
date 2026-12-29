@@ -11,6 +11,9 @@
     ],
     "script": "mod-admin-overview.js",
     "scripts": [
+      "mod-admin-overview-maint.js",
+      "mod-admin-overview-pdf.js",
+      "mod-admin-overview-settings.js",
       "mod-admin-overview.js"
     ]
   },
@@ -27,6 +30,22 @@
     "script": "mod-admin-students.js",
     "scripts": [
       "mod-admin-students.js"
+    ]
+  },
+  {
+    "id": "admin-admissions",
+    "shell": "admin-sub",
+    "label": "Offline Admissions",
+    "shortLabel": "Admissions",
+    "icon": "📋",
+    "roles": [
+      "SUPER_ADMIN",
+      "ADMIN"
+    ],
+    "script": "mod-admin-admissions.js",
+    "scripts": [
+      "mod-admin-admissions-modals.js",
+      "mod-admin-admissions.js"
     ]
   },
   {
@@ -121,6 +140,9 @@
     ],
     "script": "mod-portal-student.js",
     "scripts": [
+      "mod-portal-student-docs.js",
+      "mod-portal-student-academics.js",
+      "mod-portal-student-views.js",
       "mod-portal-student.js"
     ]
   },
@@ -135,6 +157,8 @@
     ],
     "script": "mod-portal-parent.js",
     "scripts": [
+      "mod-portal-parent-docs.js",
+      "mod-portal-parent-views.js",
       "mod-portal-parent.js"
     ]
   },

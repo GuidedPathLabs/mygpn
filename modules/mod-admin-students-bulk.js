@@ -1,25 +1,22 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.16 — Intelligent Bulk Register)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/modules/mod-admin-students-bulk.js
- * Sub-Module of admin-students:
- * - Tab 3: 3-Layer Intelligent Bulk Student Registration
- *   * 20 rows / call chunked registration (safe for large batches)
- *   * 10-column CSV/TSV parser (optional 10th Teacher_ID column with fallback)
- *   * Locked Nursery-Class 12 & 10-digit Indian mobile validation
- *   * Live Patch 3P pre-flight check (master.students.bulkValidate):
- *     - NEW_STUDENT (new student + new parent Pxxxx)
- *     - SIBLING_AUTO_PAIR (links under existing parent Pxxxx)
- *     - ELEVATE_TO_BOTH (existing OFFLINE <-> ONLINE -> single-ID BOTH)
- *     - DUPLICATE_BLOCKED (existing same-mode or intra-batch duplicate)
- *   * Sleek mobile-first full-width preview & result rows (zero DOJ wrap,
- *     zero Paid Till right-edge clipping, zero mid-word splitting)
- *   * Credentials CSV download + Super-Admin Undo This Batch (newly created only)
+ * Role: Pass 3 (File 15) — 3-Layer Intelligent Bulk Student Registration
+ *   - 20 rows / call chunked registration (safe for large batches)
+ *   - 10-column CSV/TSV parser (optional 10th Teacher_ID column with fallback)
+ *   - Locked Nursery–Class 12 & 10-digit Indian mobile validation
+ *   - Live Patch 3P pre-flight check (master.students.bulkValidate):
+ *       NEW_STUDENT | SIBLING_AUTO_PAIR | ELEVATE_TO_BOTH | DUPLICATE_BLOCKED
+ *   - Credentials CSV download + Super-Admin Undo This Batch (newly created only)
+ * Pass 3 Cleanup Applied:
+ *   - Stripped JS-injected #gpnBulkStyles (all .bk-* rules live in 07-pages-app.css)
+ *   - Zero visual inline style attributes; 4 honest button variants only (OBS-21)
  * ============================================================================ */
 
-(function () {
+(function (global) {
   'use strict';
 
-  const NS = window.GPN_ADMIN_STUDENTS = window.GPN_ADMIN_STUDENTS || {};
+  const NS = global.GPN_ADMIN_STUDENTS = global.GPN_ADMIN_STUDENTS || {};
   NS.tabs = NS.tabs || {};
 
   const {
@@ -41,48 +38,6 @@
     return String(v || '').trim().toLowerCase();
   }
 
-  /* Inject compact page-scoped styles once (keeps assets/app.css untouched) */
-  function ensureBulkStyles() {
-    if (document.getElementById('gpnBulkStyles')) return;
-    const st = document.createElement('style');
-    st.id = 'gpnBulkStyles';
-    st.textContent =
-      '.bk-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:11px;}' +
-      '@media (max-width:600px){.bk-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}' +
-      '.bk-stat{padding:9px 10px;border-radius:var(--gpn-radius);border:1px solid rgba(56,189,248,0.3);background:rgba(7,19,38,0.9);text-align:center;}' +
-      '.bk-stat-val{font-family:var(--gpn-font-display);font-size:1.18rem;font-weight:800;line-height:1.15;color:var(--gpn-cyan-bright);}' +
-      '.bk-stat-lbl{font-size:0.72rem;font-weight:600;color:var(--gpn-muted);margin-top:2px;}' +
-      '.bk-stat.is-ok .bk-stat-val{color:#6EE7B7;}' +
-      '.bk-stat.is-ok{border-color:rgba(16,185,129,0.45);}' +
-      '.bk-stat.is-gold .bk-stat-val{color:var(--gpn-amber-bright);}' +
-      '.bk-stat.is-gold{border-color:rgba(251,191,36,0.52);}' +
-      '.bk-stat.is-err .bk-stat-val{color:#FCA5A5;}' +
-      '.bk-stat.is-err{border-color:rgba(239,68,68,0.48);}' +
-      '.bk-scroll{max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;}' +
-      '.bk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}' +
-      '.bk-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:3px;border:1px solid rgba(56,189,248,0.24);background:rgba(6,16,32,0.92);font-size:0.75rem;color:#DCE7F7;white-space:nowrap;font-variant-numeric:tabular-nums;}' +
-      '.bk-chip strong{color:#67E8F9;font-weight:700;}' +
-      '.bk-chip.is-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}' +
-      '.bk-chip.is-gold{border-color:rgba(251,191,36,0.48);color:#FDE68A;}' +
-      '.bk-chip.is-gold strong{color:#FBBF24;}' +
-      '.bk-reason{margin-top:6px;font-size:0.78rem;line-height:1.4;color:#9BB4D6;}' +
-      '.bk-reason.is-gold{color:#FDE68A;}' +
-      '.bk-reason.is-err{color:#FCA5A5;}' +
-      '.bk-reason.is-ok{color:#A7F3D0;}' +
-      '.bk-opt-row{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:var(--gpn-radius);border:1px solid rgba(251,191,36,0.34);background:rgba(16,36,64,0.62);font-size:0.83rem;color:#E2ECF9;cursor:pointer;margin-top:10px;}' +
-      '.bk-opt-row input{width:17px;height:17px;flex-shrink:0;accent-color:#F59E0B;}' +
-      '.bk-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;}' +
-      '@media (max-width:440px){.bk-actions{grid-template-columns:minmax(0,1fr);}}' +
-      '.bk-actions .gpn-btn{width:100%;justify-content:center;}' +
-      '.bk-res-head{margin:14px 0 8px;font-family:var(--gpn-font-display);font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gpn-cyan-bright);}' +
-      '.bk-res-head.is-gold{color:var(--gpn-amber-bright);}' +
-      '.bk-res-head.is-err{color:#FCA5A5;}' +
-      '.bk-row-blocked{opacity:0.88;}' +
-      '.bk-row-blocked .gpn-row-title{text-decoration:line-through;text-decoration-color:rgba(248,113,113,0.65);}' +
-      '.bk-hint-stale{margin-top:8px;font-size:0.8rem;color:#FCD34D;}';
-    document.head.appendChild(st);
-  }
-
   function svgIco(paths) {
     return '<svg class="gpn-svg-ico gpn-svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
   }
@@ -96,8 +51,6 @@
    * TAB 3: 3-LAYER INTELLIGENT BULK REGISTER
    * ========================================================================== */
   function renderBulkTab(el, ctx) {
-    ensureBulkStyles();
-
     const isSuper = Boolean(ctx && ctx.isSuper);
     const lookups = (ctx && ctx.lookups) || { admins: [], batches: [] };
     const ICO = NS.ICO || {};
@@ -123,7 +76,7 @@
           '<h3 class="gpn-card-title">' + iconHtml(ICO.bulk, 'icon-study-files', 'gpn-r2-ico-md') + '<span>3-Layer Intelligent Bulk Registration</span></h3>' +
           '<span class="gpn-badge gpn-badge-info">Duplicate Guard &middot; 20/call</span>' +
         '</div>' +
-        '<p class="gpn-muted" style="margin-top:0;font-size:0.84rem;line-height:1.52">' +
+        '<p class="gpn-muted gpn-mt-0 gpn-text-sm">' +
           'Paste comma or tab-separated rows from Excel/CSV. Columns (10th column optional): ' +
           '<code>Student_Name, Father_Name, Parent_Phone, Class, Monthly_Fee, DOJ, Parent_Email, Paid_Till_Month, Unpaid_Months, Teacher_ID</code>. ' +
           'Blank <code>Teacher_ID</code> automatically uses the Default Faculty below. Step 1 checks live records for ' +
@@ -135,7 +88,7 @@
             '<label for="bkMode">Default Mode</label>' +
             '<select class="gpn-select" id="bkMode">' +
               '<option value="OFFLINE">OFFLINE</option>' +
-              '<option value="ONLINE">ONLINE (Fee forced &#8377;0)</option>' +
+              '<option value="ONLINE">ONLINE (Fee forced ₹0)</option>' +
               '<option value="BOTH">BOTH</option>' +
             '</select>' +
           '</div>' +
@@ -172,7 +125,7 @@
         '</label>' +
 
         '<div class="bk-actions">' +
-          '<button type="button" class="gpn-btn gpn-btn-outline" id="btnBkValidate">' + SVG_CHECK + '<span>1. Validate Preview</span></button>' +
+          '<button type="button" class="gpn-btn" id="btnBkValidate">' + SVG_CHECK + '<span>1. Validate Preview</span></button>' +
           '<button type="button" class="gpn-btn gpn-btn-primary" id="btnBkRun" disabled>' + SVG_RUN + '<span>2. Run Chunked Register</span></button>' +
         '</div>' +
 
@@ -213,8 +166,8 @@
       }
       if (u === 'ELEVATE_TO_BOTH') {
         return validatedAutoElevate
-          ? { accent: 'is-gold', badgeCls: 'gpn-badge-gold', label: 'Upgrade → BOTH', reasonCls: 'is-gold' }
-          : { accent: 'is-warn', badgeCls: 'gpn-badge-warn', label: 'Existing (Skip)', reasonCls: 'is-gold' };
+          ? { accent: 'is-cyan', badgeCls: 'gpn-badge-gold', label: 'Upgrade -> BOTH', reasonCls: 'is-accent' }
+          : { accent: 'is-warn', badgeCls: 'gpn-badge-warn', label: 'Existing (Skip)', reasonCls: 'is-accent' };
       }
       if (u === 'SIBLING_AUTO_PAIR') {
         return { accent: 'is-ok', badgeCls: 'gpn-badge-ok', label: 'Sibling Auto-Pair', reasonCls: 'is-ok' };
@@ -255,19 +208,19 @@
           'Preview complete: <strong>' + actionable.length + ' actionable row(s)</strong>' +
           (cBlk ? ' &middot; <strong>' + cBlk + ' duplicate(s) blocked</strong>' : '') +
           (syntaxErrs.length ? ' &middot; <strong>' + syntaxErrs.length + ' invalid line(s)</strong>' : '') +
-          (usedFallback ? '<div class="gpn-muted gpn-mt-sm" style="font-size:0.78rem;color:#FDE68A">Server pre-check unavailable right now; Step 2 will still enforce duplicate &amp; upgrade rules on the server.</div>' : '') +
+          (usedFallback ? '<div class="gpn-text-xs gpn-text-warn gpn-mt-sm">Server pre-check unavailable right now; Step 2 will still enforce duplicate &amp; upgrade rules on the server.</div>' : '') +
         '</div>' +
 
         '<div class="bk-summary-grid">' +
           '<div class="bk-stat"><div class="bk-stat-val">' + cNew + '</div><div class="bk-stat-lbl">New Students</div></div>' +
           '<div class="bk-stat is-ok"><div class="bk-stat-val">' + cSib + '</div><div class="bk-stat-lbl">Sibling Auto-Pair</div></div>' +
-          '<div class="bk-stat is-gold"><div class="bk-stat-val">' + cElev + '</div><div class="bk-stat-lbl">Upgrade &rarr; BOTH</div></div>' +
+          '<div class="bk-stat is-elev"><div class="bk-stat-val">' + cElev + '</div><div class="bk-stat-lbl">Upgrade &rarr; BOTH</div></div>' +
           '<div class="bk-stat is-err"><div class="bk-stat-val">' + cBlk + '</div><div class="bk-stat-lbl">Duplicates Blocked</div></div>' +
         '</div>' +
 
         (syntaxErrs.length
-          ? '<div class="gpn-alert gpn-alert-err" style="font-size:0.81rem"><strong>Invalid / Skipped Lines:</strong>' +
-              '<ul style="margin:6px 0 0 18px">' + syntaxErrs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+          ? '<div class="gpn-alert gpn-alert-err gpn-text-sm"><strong>Invalid / Skipped Lines:</strong>' +
+              '<ul class="gpn-arrow-list gpn-mt-sm">' + syntaxErrs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
             '</div>'
           : '') +
 
@@ -280,7 +233,7 @@
                 const feeDisplay = (it.intelStatus === 'ELEVATE_TO_BOTH' && it.existingMode === 'OFFLINE' && validatedMode === 'ONLINE')
                   ? 'Keep Offline Fee'
                   : formatINR(v.Monthly_Fee);
-                const facultyLbl = v.Teacher_ID + (teacherNameMap[v.Teacher_ID] ? (' · ' + teacherNameMap[v.Teacher_ID]) : '');
+                const facultyLbl = v.Teacher_ID + (teacherNameMap[v.Teacher_ID] ? (' &middot; ' + teacherNameMap[v.Teacher_ID]) : '');
 
                 return (
                   '<div class="gpn-row ' + meta.accent + (isBlocked ? ' bk-row-blocked' : '') + '">' +
@@ -293,15 +246,15 @@
                         '</div>' +
                         '<div class="gpn-row-meta">' +
                           '<span>Guardian: <strong>' + esc(v.Father_Name || '-') + '</strong></span>' +
-                          (v.Parent_Email ? '<span class="gpn-row-dot">&middot;</span><span style="overflow-wrap:anywhere">' + esc(v.Parent_Email) + '</span>' : '') +
+                          (v.Parent_Email ? '<span class="gpn-row-dot">&middot;</span><span class="gpn-break">' + esc(v.Parent_Email) + '</span>' : '') +
                         '</div>' +
                         '<div class="bk-chips">' +
                           '<span class="bk-chip">Class: <strong>' + esc(v.Class) + '</strong></span>' +
                           '<span class="bk-chip is-mono">Mobile: <strong>' + esc(v.Parent_Phone) + '</strong></span>' +
-                          '<span class="bk-chip' + (v.Monthly_Fee > 0 ? ' is-gold' : '') + '">GPN Center Fee: <strong>' + esc(feeDisplay) + '</strong></span>' +
+                          '<span class="bk-chip' + (v.Monthly_Fee > 0 ? ' is-accent' : '') + '">GPN Center Fee: <strong>' + esc(feeDisplay) + '</strong></span>' +
                           '<span class="bk-chip">DOJ: <strong>' + esc(v.DOJ) + '</strong></span>' +
                           '<span class="bk-chip">Paid Till / Unpaid: <strong>' + esc(paidTillTxt(v)) + '</strong></span>' +
-                          '<span class="bk-chip">Faculty: <strong>' + esc(facultyLbl) + '</strong></span>' +
+                          '<span class="bk-chip">Faculty: <strong>' + facultyLbl + '</strong></span>' +
                         '</div>' +
                         (it.reason ? '<div class="bk-reason ' + meta.reasonCls + '">' + esc(it.reason) + '</div>' : '') +
                       '</div>' +
@@ -377,7 +330,7 @@
         runBtn.disabled = true;
         out.innerHTML =
           '<div class="gpn-alert gpn-alert-err"><strong>0 valid rows found.</strong>' +
-            '<ul style="margin:6px 0 0 18px">' + syntaxErrs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+            '<ul class="gpn-arrow-list gpn-mt-sm">' + syntaxErrs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
           '</div>';
         return;
       }
@@ -385,7 +338,7 @@
       const valBtn = el.querySelector('#btnBkValidate');
       valBtn.disabled = true;
       runBtn.disabled = true;
-      out.innerHTML = loading('Checking live records for duplicates, siblings & Offline ↔ Online matches...');
+      out.innerHTML = loading('Checking live records for duplicates, siblings & Offline <-> Online matches...');
 
       let usedFallback = false;
       const items = valid.map((row) => ({
@@ -515,7 +468,7 @@
 
       out.innerHTML =
         '<div class="gpn-alert ' + alertCls + '">' +
-          '<div class="gpn-between" style="flex-wrap:wrap;gap:8px">' +
+          '<div class="gpn-between">' +
             '<span>' +
               'Created: <strong>' + lastCreatedBatch.length + '</strong>' +
               ' &middot; Elevated to BOTH: <strong>' + elevatedBatch.length + '</strong>' +
@@ -524,7 +477,7 @@
             '</span>' +
             '<div class="gpn-flex">' +
               (lastCreatedBatch.length
-                ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnBkCsv">' + SVG_DL + '<span>Credentials CSV</span></button>'
+                ? '<button type="button" class="gpn-btn gpn-btn-sm" id="btnBkCsv">' + SVG_DL + '<span>Credentials CSV</span></button>'
                 : '') +
               (isSuper && lastCreatedBatch.length
                 ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="btnBkUndo">' + SVG_UNDO + '<span>Undo New (' + lastCreatedBatch.length + ')</span></button>'
@@ -534,10 +487,10 @@
         '</div>' +
 
         (elevatedBatch.length
-          ? '<div class="bk-res-head is-gold">Elevated to Unified BOTH Master Dashboard (' + elevatedBatch.length + ')</div>' +
+          ? '<div class="bk-res-head is-accent">Elevated to Unified BOTH Master Dashboard (' + elevatedBatch.length + ')</div>' +
             '<div class="gpn-row-list">' +
               elevatedBatch.map((ev) =>
-                '<div class="gpn-row is-gold">' +
+                '<div class="gpn-row is-cyan">' +
                   '<div class="gpn-row-main"><div class="gpn-row-body">' +
                     '<div class="gpn-row-head">' +
                       '<span class="gpn-row-id">' + esc(ev.Student_ID) + '</span>' +
@@ -568,7 +521,7 @@
                     '</div>' +
                     '<div class="bk-chips">' +
                       '<span class="bk-chip is-mono">Faculty: <strong>' + esc(c.Teacher_ID || '-') + '</strong></span>' +
-                      '<span class="bk-chip is-mono is-gold">Student Code: <strong>' + esc(c.Onboarding_Temp_PW || '-') + '</strong></span>' +
+                      '<span class="bk-chip is-mono is-accent">Student Code: <strong>' + esc(c.Onboarding_Temp_PW || '-') + '</strong></span>' +
                       '<span class="bk-chip is-mono">Parent ID: <strong>' + esc(c.Parent_ID || '-') + '</strong></span>' +
                       '<span class="bk-chip is-mono">Parent Code: <strong>' + esc(c.Parent_Temp_PW || 'Linked existing') + '</strong></span>' +
                     '</div>' +
@@ -597,8 +550,8 @@
           : '') +
 
         (allErrors.length
-          ? '<div class="gpn-alert gpn-alert-err gpn-mt" style="font-size:0.81rem"><strong>Processing Errors:</strong>' +
-              '<ul style="margin:6px 0 0 18px">' +
+          ? '<div class="gpn-alert gpn-alert-err gpn-mt gpn-text-sm"><strong>Processing Errors:</strong>' +
+              '<ul class="gpn-arrow-list gpn-mt-sm">' +
                 allErrors.map((er) => '<li>Row ' + esc(er.row || '?') + (er.name ? (' (' + esc(er.name) + ')') : '') + ': ' + esc(er.error || 'Failed') + '</li>').join('') +
               '</ul>' +
             '</div>'
@@ -637,4 +590,4 @@
   }
 
   NS.tabs.bulk = renderBulkTab;
-})();
+})(window);
