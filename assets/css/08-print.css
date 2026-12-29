@@ -1,0 +1,276 @@
+/* ============================================================================
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * File: gpn-hub/assets/css/08-print.css [Pass 1 — File 8 of 9]
+ *
+ * SCOPE — OFFICIAL PURE-WHITE A4 PRINT STANDARD & EXAM PRINT LOCK:
+ *   - Strict #FFFFFF page, card, table, and thead th surfaces (zero dark fills)
+ *   - High-contrast #111827 body ink, #0A192F headings & 1px/2px print borders
+ *   - Hides all app chrome, sticky bars, OBS-30 Back bar, drawers & actions
+ *   - Expands scroll frames & tables cleanly for multi-page A4 output
+ *   - Blocks printing completely while body.exam-room-active is set
+ * ============================================================================ */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* Strict Exam Security Lock: Never allow printing active Online Exam Room */
+  body.exam-room-active * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Force Pure-White Canvas & Surfaces Across All Components */
+  html,
+  body,
+  .gpn-card,
+  .gpn-kpi,
+  .gpn-row,
+  .gpn-act-summary,
+  .gpn-cal-slot,
+  .gpn-info-card,
+  .gpn-glance-card,
+  .gpn-stat-box,
+  .gpn-alert,
+  .dh-info-box,
+  .dh-faculty-card,
+  .dh-dept-card,
+  .dh-dept-note,
+  .adm-hero,
+  .adm-sec-card,
+  .adm-help-strip,
+  .adm-hours-box,
+  .adm-time-badge,
+  .adm-done-id,
+  .purchase-card,
+  .purchase-item-row,
+  .sch-card,
+  .gpn-podium-slot,
+  .bk-stat,
+  .bk-chip,
+  .gpn-table-wrap,
+  .gpn-scroll-frame,
+  .gpn-table,
+  .gpn-table thead th,
+  .gpn-table tbody td {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+
+  body {
+    font-size: 12.5px !important;
+    line-height: 1.48 !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Collapse App Shell Grids & Remove Bottom Bar Clearance */
+  body.gpn-has-bottom-nav,
+  body.gpn-has-back-bar,
+  body.gpn-has-standalone-backbar,
+  .gpn-has-bottom-nav .gpn-app-main,
+  .gpn-has-bottom-nav .gpn-main {
+    padding-bottom: 0 !important;
+  }
+
+  .gpn-app-shell,
+  .gpn-digital-shell {
+    display: block !important;
+  }
+
+  .gpn-app-main,
+  .gpn-main,
+  .dh-main,
+  .adm-wrap,
+  .gpn-home-wrap {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Hide All App Chrome, Sticky Navigation, Interactive Toolbars & Overlays */
+  .gpn-no-print,
+  .gpn-topbar-wrap,
+  .gpn-topbar,
+  .gpn-install-tray,
+  .gpn-widget-zone,
+  .gpn-marquee-bar,
+  .gpn-tabs,
+  .gpn-cat-bar,
+  .dh-rail-wrap,
+  .gpn-channel-rail,
+  .gpn-bottom-nav,
+  .gpn-back-bar,
+  .gpn-standalone-backbar,
+  .gpn-rail,
+  .gpn-drawer,
+  .gpn-drawer-backdrop,
+  .gpn-child-switcher-wrap,
+  .gpn-footer,
+  .gpn-toast-wrap,
+  .gpn-help-btn,
+  .gpn-modal-backdrop,
+  .gpn-teacher-pop-backdrop,
+  .gpn-search-bar,
+  .gpn-filter-bar,
+  .admin-identity-actions,
+  .portal-id-actions,
+  .store-hero-actions,
+  .res-hero-actions,
+  .res-foot-nav,
+  .sch-hero-actions,
+  .sch-sub-foot,
+  .sch-nav-strip,
+  .lb-header-actions,
+  .lb-nav-strip,
+  .dh-stage-actions,
+  .dh-stage-foot,
+  .adm-quick-bar,
+  .adm-redirect-strip,
+  .adm-actions,
+  .adm-help-links-wrap {
+    display: none !important;
+  }
+
+  /* Expand Scroll Containers So Nothing Clips on Paper */
+  .gpn-table-wrap,
+  .gpn-scroll-frame,
+  .gpn-att-window,
+  .bk-scroll,
+  .dh-faculty-bio {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+  }
+
+  .gpn-table-sticky-col th:first-child,
+  .gpn-table-sticky-col td:first-child,
+  .gpn-table thead th {
+    position: static !important;
+  }
+
+  /* High-Contrast Typography & Native Clickable Print Links */
+  h1,
+  h2,
+  h3,
+  h4,
+  .gpn-card-title,
+  .gpn-row-title,
+  .gpn-kpi-value,
+  .gpn-stat-val,
+  .dh-stage-title,
+  .dh-faculty-name,
+  .adm-title,
+  .adm-sec-title,
+  .sch-card-title {
+    color: #0A192F !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  strong,
+  b {
+    color: #111827 !important;
+    font-weight: 700 !important;
+  }
+
+  .gpn-muted,
+  .gpn-kpi-label,
+  .gpn-row-meta,
+  .dh-stage-meta,
+  .dh-faculty-role,
+  .adm-hero-sub {
+    color: #334155 !important;
+  }
+
+  a {
+    color: #0A192F !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0A192F !important;
+  }
+
+  .gpn-arrow-list li::before,
+  .gpn-digital-article ul li::before,
+  .gpn-info-card ul li::before {
+    color: #0A192F !important;
+  }
+
+  .gpn-badge,
+  .gpn-meta-tag {
+    color: #0A192F !important;
+    font-weight: 700 !important;
+  }
+
+  /* Crisp Borders & Page-Break Protection */
+  .gpn-card,
+  .gpn-kpi,
+  .gpn-row,
+  .gpn-cal-slot,
+  .gpn-alert,
+  .dh-info-box,
+  .dh-faculty-card,
+  .adm-hero,
+  .adm-sec-card,
+  .adm-help-strip,
+  .purchase-card,
+  .sch-card {
+    border: 1px solid #94A3B8 !important;
+    border-radius: 4px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .gpn-table,
+  .adm-summary-tbl {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 12px !important;
+  }
+
+  .gpn-table thead,
+  .adm-summary-tbl thead {
+    display: table-header-group;
+  }
+
+  .gpn-table tr,
+  .adm-summary-tbl tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .gpn-table th,
+  .gpn-table td,
+  .adm-summary-tbl th,
+  .adm-summary-tbl td {
+    border: 1px solid #CBD5E1 !important;
+    padding: 6px 8px !important;
+    color: #111827 !important;
+  }
+
+  .gpn-table thead th {
+    border-bottom: 2px solid #0A192F !important;
+    color: #0A192F !important;
+    font-weight: 800 !important;
+  }
+
+  .gpn-domino,
+  .gpn-domino.gpn-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .gpn-sheen::after {
+    display: none !important;
+  }
+}
