@@ -16,28 +16,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="digital-sub">
 
   <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
-  <div id="gpnTopbarSlot"></div>
+  <div id="gpnTopbarSlot" class="embed-hide"></div>
 
-  <div class="gpn-main" style="max-width:960px">
+  <div class="gpn-main gpn-maxw-lg">
     <div class="gpn-card">
       <div class="dh-stage-head gpn-no-print">
         <div class="dh-stage-title-wrap">
-          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png?v=2026.5.19" alt="Online Exam Rules" data-fallback-key="info-exam-rules">
-          <div>
-            <h1 class="gpn-card-title" style="font-size:1.16rem">Online Exam Rules</h1>
-            <div class="gpn-muted" style="font-size:0.78rem">Dual-Window Tokens • Answer Uploads • Strict No Auto-Refund • 90-Day Rule</div>
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-exam-rules.png?v=2026.6.0" data-gpn-icon="ICON_INFO_EXAM_RULES" alt="Online Exam Rules" data-fallback-key="info-exam-rules">
+          <div class="dh-stage-title-copy">
+            <h1 class="gpn-card-title dh-stage-title">Online Exam Rules</h1>
+            <div class="dh-stage-meta">Dual-Window Tokens • Answer Uploads • Strict No Auto-Refund • 90-Day Rule</div>
           </div>
         </div>
         <div class="dh-stage-actions">
-          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#exam-rules" data-i18n="back_hub">&laquo; Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website">
+          <a class="gpn-btn gpn-btn-xs" href="./index.html#exam-rules" data-i18n="back_hub">&laquo; Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
             <span>View on Website &raquo;</span>
           </a>
         </div>
@@ -52,7 +52,7 @@
         <div data-lang-block="en">
           <div class="dh-info-box cyan">
             <h2>Online Exam Rules &amp; Dual-Window Protocol</h2>
-            <p class="gpn-muted" style="margin:0">Applies to All GPN Online Assessments • Strict Isolation • Transparent Evaluation</p>
+            <p class="gpn-muted gpn-m-0">Applies to All GPN Online Assessments • Strict Isolation • Transparent Evaluation</p>
           </div>
 
           <h3>1. Eligibility &amp; Programme Access</h3>
@@ -92,12 +92,12 @@
           </ul>
 
           <div class="gpn-btn-pair gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm" href="../login.html?role=student">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.5.19" alt="" data-fallback-key="student-portal">
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="../login.html?role=student">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.6.0" data-gpn-icon="ICON_STUDENT_PORTAL" alt="" data-fallback-key="student-portal">
               <span>Open Student Portal &raquo;</span>
             </a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png?v=2026.5.19" alt="" data-fallback-key="info-refunds">
+            <a class="gpn-btn gpn-btn-sm" href="./index.html#refunds">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png?v=2026.6.0" data-gpn-icon="ICON_INFO_REFUNDS" alt="" data-fallback-key="info-refunds">
               <span>Refund &amp; Cancellation Policy &raquo;</span>
             </a>
           </div>
@@ -107,7 +107,7 @@
         <div data-lang-block="hi" class="gpn-hidden">
           <div class="dh-info-box cyan">
             <h2>ऑनलाइन परीक्षा नियम और डुअल-विंडो प्रोटोकॉल</h2>
-            <p class="gpn-muted" style="margin:0">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम • निष्पक्ष मूल्यांकन</p>
+            <p class="gpn-muted gpn-m-0">सभी GPN ऑनलाइन टेस्ट के लिए अनिवार्य नियम • निष्पक्ष मूल्यांकन</p>
           </div>
 
           <h3>1. पात्रता और प्रोग्राम</h3>
@@ -146,12 +146,12 @@
           </ul>
 
           <div class="gpn-btn-pair gpn-mt">
-            <a class="gpn-btn gpn-btn-special gpn-btn-sm" href="../login.html?role=student">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.5.19" alt="" data-fallback-key="student-portal">
+            <a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="../login.html?role=student">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/student-portal.png?v=2026.6.0" data-gpn-icon="ICON_STUDENT_PORTAL" alt="" data-fallback-key="student-portal">
               <span>छात्र पोर्टल खोलें &raquo;</span>
             </a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#refunds">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png?v=2026.5.19" alt="" data-fallback-key="info-refunds">
+            <a class="gpn-btn gpn-btn-sm" href="./index.html#refunds">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-refunds.png?v=2026.6.0" data-gpn-icon="ICON_INFO_REFUNDS" alt="" data-fallback-key="info-refunds">
               <span>रिफंड और रद्दीकरण नीति &raquo;</span>
             </a>
           </div>
@@ -162,30 +162,9 @@
   </div>
 
   <!-- Fixed 2-Line Bottom Anchor -->
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="../assets/core-registry.js?v=2026.5.19"></script>
-  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="../assets/core-ui.js?v=2026.5.19"></script>
-  <script src="../assets/core.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
-      GPN.initFooter('gpnFooter');
-      GPN.registerSW();
-
-      function syncLang() {
-        const lang = GPN.i18n.getLang();
-        document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
-          el.classList.toggle('gpn-hidden', el.getAttribute('data-lang-block') !== lang);
-        });
-      }
-      window.addEventListener('gpn:langchange', syncLang);
-      syncLang();
-      GPN.ui.sweepBrokenImages(document);
-    })();
-  </script>
+  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-digital-sub.js) -->
+  <script src="../assets/gpn-boot.js?v=2026.6.0" data-gpn-page="digital-sub"></script>
 </body>
 </html>

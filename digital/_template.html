@@ -16,29 +16,29 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="digital-sub">
 
   <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
-  <div id="gpnTopbarSlot"></div>
+  <div id="gpnTopbarSlot" class="embed-hide"></div>
 
-  <div class="gpn-main" style="max-width:960px">
+  <div class="gpn-main gpn-maxw-lg">
     <div class="gpn-card">
       <!-- Standalone Stage Header (Ignored When Extracted Inside digital/index.html) -->
       <div class="dh-stage-head gpn-no-print">
         <div class="dh-stage-title-wrap">
-          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png?v=2026.5.19" alt="Channel Title" data-fallback-key="info-about">
-          <div>
-            <h1 class="gpn-card-title" style="font-size:1.18rem">Channel Title</h1>
-            <div class="gpn-muted" style="font-size:0.78rem">Short channel subtitle • Guided Path Noida</div>
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-about.png?v=2026.6.0" data-gpn-icon="ICON_INFO_ABOUT" alt="Channel Title" data-fallback-key="info-about">
+          <div class="dh-stage-title-copy">
+            <h1 class="gpn-card-title dh-stage-title">Channel Title</h1>
+            <div class="dh-stage-meta">Short channel subtitle • Guided Path Noida</div>
           </div>
         </div>
         <div class="dh-stage-actions">
-          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html" data-i18n="back_hub">&laquo; Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website">
+          <a class="gpn-btn gpn-btn-xs" href="./index.html" data-i18n="back_hub">&laquo; Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="https://www.guidedpathnoida.in" target="_blank" rel="noopener noreferrer">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
             <span>View on Official Website &raquo;</span>
           </a>
         </div>
@@ -47,16 +47,16 @@
       <!-- ====================================================================
            REQUIRED WRAPPER: digital/index.html extracts ONLY #gpnDigitalContent
            HOW TO ADD A NEW CHANNEL (Zero CSS / JS / Backend Edits Needed):
-           1. Duplicate _template.html as digital/<slug>.html
-           2. Replace the EN & HI copy below inside #gpnDigitalContent
-           3. Append 1 entry inside digital/pages.json
+             1. Duplicate _template.html as digital/<slug>.html
+             2. Replace the EN & HI copy below inside #gpnDigitalContent
+             3. Append 1 entry inside digital/pages.json
            ==================================================================== -->
       <main id="gpnDigitalContent" class="gpn-digital-article">
 
         <!-- ENGLISH CONTENT -->
         <div data-lang-block="en">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">Channel Heading</h2>
+          <div class="dh-info-box cyan">
+            <h2 class="gpn-mb-xs">Channel Heading</h2>
             <div class="gpn-muted">Effective Date: 01-Apr-2026 • Guided Path Noida (Sector 62, Noida)</div>
           </div>
 
@@ -76,8 +76,8 @@
 
         <!-- HINDI CONTENT -->
         <div data-lang-block="hi" class="gpn-hidden">
-          <div class="dh-info-box gold">
-            <h2 style="margin-bottom:4px">चैनल शीर्षक</h2>
+          <div class="dh-info-box cyan">
+            <h2 class="gpn-mb-xs">चैनल शीर्षक</h2>
             <div class="gpn-muted">प्रभावी तिथि: 01-Apr-2026 • गाइडेड पाथ नोएडा (सेक्टर 62, नोएडा)</div>
           </div>
 
@@ -100,30 +100,9 @@
   </div>
 
   <!-- Fixed 2-Line Bottom Anchor -->
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="../assets/core-registry.js?v=2026.5.19"></script>
-  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="../assets/core-ui.js?v=2026.5.19"></script>
-  <script src="../assets/core.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
-      GPN.initFooter('gpnFooter');
-      GPN.registerSW();
-
-      function syncLang() {
-        const lang = GPN.i18n.getLang();
-        document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
-          el.classList.toggle('gpn-hidden', el.getAttribute('data-lang-block') !== lang);
-        });
-      }
-      window.addEventListener('gpn:langchange', syncLang);
-      syncLang();
-      GPN.ui.sweepBrokenImages(document);
-    })();
-  </script>
+  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-digital-sub.js) -->
+  <script src="../assets/gpn-boot.js?v=2026.6.0" data-gpn-page="digital-sub"></script>
 </body>
 </html>

@@ -16,28 +16,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="digital-sub">
 
   <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
-  <div id="gpnTopbarSlot"></div>
+  <div id="gpnTopbarSlot" class="embed-hide"></div>
 
-  <div class="gpn-main" style="max-width:960px">
+  <div class="gpn-main gpn-maxw-lg">
     <div class="gpn-card">
       <div class="dh-stage-head gpn-no-print">
         <div class="dh-stage-title-wrap">
-          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="Contact Us" data-fallback-key="contact-us" loading="eager" decoding="async">
-          <div style="min-width:0">
-            <h1 class="gpn-card-title" style="font-size:1.18rem;line-height:1.24">Contact Guided Path Noida</h1>
-            <div class="gpn-muted" style="font-size:0.8rem;margin-top:3px">Department Enquiry Form &middot; Official Emails &middot; WhatsApp Helpdesk &middot; Sector 62, Noida</div>
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.6.0" data-gpn-icon="NAV_CONTACT" alt="Contact Us" data-fallback-key="contact-us" loading="eager" decoding="async">
+          <div class="dh-stage-title-copy">
+            <h1 class="gpn-card-title dh-stage-title">Contact Guided Path Noida</h1>
+            <div class="dh-stage-meta">Department Enquiry Form &middot; Official Emails &middot; WhatsApp Helpdesk &middot; Sector 62, Noida</div>
           </div>
         </div>
         <div class="dh-stage-actions">
-          <a class="gpn-btn gpn-btn-back gpn-btn-sm" href="./index.html#contact" data-i18n="back_hub">&laquo; Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer">
-            <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website">
+          <a class="gpn-btn gpn-btn-sm" href="./index.html#contact" data-i18n="back_hub">&laquo; Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer">
+            <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
             <span>View on Website</span>
           </a>
         </div>
@@ -45,7 +45,6 @@
 
       <!-- ====================================================================
            #gpnDigitalContent — Extracted Cleanly by digital/index.html
-           (Inline spacing & app.css classes survive extraction verbatim)
            ==================================================================== -->
       <main id="gpnDigitalContent" class="gpn-digital-article">
 
@@ -53,20 +52,20 @@
         <div class="dh-info-box cyan">
           <div data-lang-block="en">
             <h2>We Are Here to Help</h2>
-            <p style="margin:0 0 10px">
+            <p class="gpn-mt-0 gpn-mb">
               Send a direct message to the exact Guided Path Noida department below, connect on WhatsApp, or visit our Sector 62 center during Office Hours.
             </p>
-            <ul class="gpn-arrow-list" style="font-size:0.87rem">
+            <ul class="gpn-arrow-list gpn-text-sm">
               <li><strong>Mon&ndash;Sat:</strong> 8:00 AM &ndash; 10:00 PM</li>
               <li><strong>Sunday:</strong> 10:00 AM &ndash; 8:00 PM</li>
             </ul>
           </div>
           <div data-lang-block="hi" class="gpn-hidden">
             <h2>संपर्क और सहायता केंद्र</h2>
-            <p style="margin:0 0 10px">
+            <p class="gpn-mt-0 gpn-mb">
               नीचे दिए गए फॉर्म से सीधे संबंधित विभाग को संदेश भेजें, WhatsApp पर जुड़ें, या कार्यालय समय में हमारे सेक्टर 62 केंद्र पर पधारें।
             </p>
-            <ul class="gpn-arrow-list" style="font-size:0.87rem">
+            <ul class="gpn-arrow-list gpn-text-sm">
               <li><strong>सोम&ndash;शनि:</strong> सुबह 8:00 &ndash; रात 10:00</li>
               <li><strong>रविवार:</strong> सुबह 10:00 &ndash; रात 8:00</li>
             </ul>
@@ -75,21 +74,21 @@
 
         <!-- ==================================================================
              1. DEPARTMENT-ROUTED QUICK ENQUIRY FORM (Zero Duplicate IDs)
-             Wired automatically by both digital/index.html and standalone contact.html
+             Wired automatically by both page-digital.js and page-digital-sub.js
              ================================================================== -->
         <div class="dh-info-box">
-          <h3 style="margin-top:0;margin-bottom:8px;display:flex;align-items:center;gap:11px">
-            <img class="gpn-r2-ico gpn-r2-ico-md" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us" style="width:42px;height:42px;min-width:42px;min-height:42px;border-radius:10px;border:none;padding:0;object-fit:cover;flex-shrink:0">
-            <span data-lang-block="en" style="min-width:0;line-height:1.28">Send a Direct Enquiry (Department Routed)</span>
-            <span data-lang-block="hi" class="gpn-hidden" style="min-width:0;line-height:1.28">सीधा संदेश भेजें (विभाग अनुसार ईमेल)</span>
+          <h3 class="gpn-flex gpn-mt-0 gpn-mb-sm">
+            <img class="gpn-r2-ico gpn-r2-ico-md" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.6.0" data-gpn-icon="NAV_CONTACT" alt="" data-fallback-key="contact-us">
+            <span data-lang-block="en" class="gpn-minw-0">Send a Direct Enquiry (Department Routed)</span>
+            <span data-lang-block="hi" class="gpn-hidden gpn-minw-0">सीधा संदेश भेजें (विभाग अनुसार ईमेल)</span>
           </h3>
-          <p class="gpn-muted" style="margin:0 0 12px;font-size:0.84rem">
+          <p class="gpn-muted gpn-mt-0 gpn-mb gpn-text-sm">
             <span data-lang-block="en">Select the right department so your message lands directly in the concerned official @guidedpathnoida.in inbox.</span>
             <span data-lang-block="hi" class="gpn-hidden">सही विभाग चुनें ताकि आपका संदेश सीधे संबंधित आधिकारिक @guidedpathnoida.in ईमेल पर पहुँचे।</span>
           </p>
 
           <form id="gpnContactForm" autocomplete="on">
-            <div class="gpn-grid gpn-grid-2" style="gap:10px">
+            <div class="gpn-grid gpn-grid-2">
               <div class="gpn-field">
                 <label for="cntDept">
                   <span data-lang-block="en">Select Department *</span>
@@ -143,16 +142,15 @@
 
             <div class="gpn-mt">
               <button type="submit"
-                      class="gpn-btn gpn-btn-special gpn-btn-block gpn-btn-wrap"
-                      id="btnCntSubmit"
-                      style="white-space:normal;line-height:1.35;gap:10px;padding:10px 14px;min-height:48px">
+                      class="gpn-btn gpn-btn-primary gpn-btn-lg gpn-btn-block gpn-btn-wrap"
+                      id="btnCntSubmit">
                 <img class="gpn-r2-ico gpn-r2-ico-sm"
-                     src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19"
+                     src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.6.0"
+                     data-gpn-icon="NAV_CONTACT"
                      alt=""
-                     data-fallback-key="contact-us"
-                     style="flex-shrink:0;border:none;padding:0;object-fit:cover;margin:0">
-                <span data-lang-block="en" style="line-height:1.35">Send Message to Selected Department &raquo;</span>
-                <span data-lang-block="hi" class="gpn-hidden" style="line-height:1.35">चयनित विभाग को संदेश भेजें &raquo;</span>
+                     data-fallback-key="contact-us">
+                <span data-lang-block="en">Send Message to Selected Department &raquo;</span>
+                <span data-lang-block="hi" class="gpn-hidden">चयनित विभाग को संदेश भेजें &raquo;</span>
               </button>
             </div>
           </form>
@@ -164,31 +162,31 @@
         <div data-lang-block="en">
           <h3>Direct Support Channels &amp; Office Hours</h3>
           <div class="dh-info-box cyan">
-            <p style="margin:0 0 8px;font-size:0.88rem">
+            <p class="gpn-mt-0 gpn-mb-sm gpn-text-sm">
               <strong>Guided Path Noida (GPN Education Center)</strong><br>
               Sector 62, Nawada (Near Govt. School), Noida, Uttar Pradesh &mdash; 201301
             </p>
-            <ul class="gpn-arrow-list" style="margin-bottom:13px;font-size:0.86rem">
+            <ul class="gpn-arrow-list gpn-mb gpn-text-sm">
               <li><strong>Mon&ndash;Sat:</strong> 8:00 AM &ndash; 10:00 PM</li>
               <li><strong>Sunday:</strong> 10:00 AM &ndash; 8:00 PM</li>
             </ul>
             <div class="gpn-btn-pair">
-              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.6.0" data-gpn-social="whatsapp.png" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async">
                 <span>WhatsApp Helpdesk</span>
               </a>
-              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.6.0" data-gpn-social="whatsapp.png" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async">
                 <span>Fee Catalogue</span>
               </a>
             </div>
             <div class="gpn-btn-pair gpn-mt-sm">
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/google-maps.png?v=2026.5.19" alt="" data-fallback-key="google-maps" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#locate">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/google-maps.png?v=2026.6.0" data-gpn-social="google-maps.png" alt="" data-fallback-key="google-maps" loading="lazy" decoding="async">
                 <span>Locate Us (Map) &raquo;</span>
               </a>
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website" style="margin:0">
+              <a class="gpn-btn gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
                 <span>Website Contact</span>
               </a>
             </div>
@@ -197,32 +195,32 @@
           <h3>Official Department Email Directory</h3>
           <div class="dh-dept-grid">
             <a class="dh-dept-card" href="mailto:admissions@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">admissions@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">Admissions &amp; enrolment enquiries</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">admissions@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">Admissions &amp; enrolment enquiries</span>
             </a>
             <a class="dh-dept-card" href="mailto:admin@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">admin@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">General enquiries &amp; administration</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">admin@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">General enquiries &amp; administration</span>
             </a>
             <a class="dh-dept-card" href="mailto:academic@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">academic@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">Academic enquiries &amp; curriculum</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">academic@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">Academic enquiries &amp; curriculum</span>
             </a>
             <a class="dh-dept-card" href="mailto:support@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">support@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">Technical, app &amp; website support</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">support@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">Technical, app &amp; website support</span>
             </a>
             <a class="dh-dept-card" href="mailto:business@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">business@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">Business enquiries &amp; partnerships</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">business@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">Business enquiries &amp; partnerships</span>
             </a>
             <a class="dh-dept-card" href="mailto:youtube@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">youtube@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">YouTube &amp; creator communication</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">youtube@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">YouTube &amp; creator communication</span>
             </a>
             <a class="dh-dept-card is-full" href="mailto:report@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">report@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">Reports &amp; formal complaints</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">report@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">Reports &amp; formal complaints</span>
             </a>
           </div>
 
@@ -243,31 +241,31 @@
         <div data-lang-block="hi" class="gpn-hidden">
           <h3>प्रत्यक्ष सहायता माध्यम एवं कार्यालय समय</h3>
           <div class="dh-info-box cyan">
-            <p style="margin:0 0 8px;font-size:0.88rem">
+            <p class="gpn-mt-0 gpn-mb-sm gpn-text-sm">
               <strong>गाइडेड पाथ नोएडा (GPN Education Center)</strong><br>
               सेक्टर 62, नवादा (सरकारी स्कूल के पास), नोएडा, उत्तर प्रदेश &mdash; 201301
             </p>
-            <ul class="gpn-arrow-list" style="margin-bottom:13px;font-size:0.86rem">
+            <ul class="gpn-arrow-list gpn-mb gpn-text-sm">
               <li><strong>सोम&ndash;शनि:</strong> सुबह 8:00 &ndash; रात 10:00</li>
               <li><strong>रविवार:</strong> सुबह 10:00 &ndash; रात 8:00</li>
             </ul>
             <div class="gpn-btn-pair">
-              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/guidedpathnoida" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.6.0" data-gpn-social="whatsapp.png" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async">
                 <span>WhatsApp हेल्पडेस्क</span>
               </a>
-              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.6.0" data-gpn-social="whatsapp.png" alt="" data-fallback-key="whatsapp" loading="lazy" decoding="async">
                 <span>फीस कैटलॉग</span>
               </a>
             </div>
             <div class="gpn-btn-pair gpn-mt-sm">
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate" style="min-height:44px;gap:9px">
-                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/google-maps.png?v=2026.5.19" alt="" data-fallback-key="google-maps" loading="lazy" decoding="async" style="margin:0">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#locate">
+                <img class="gpn-btn-ico-img" src="https://assets.guidedpathnoida.in/social/google-maps.png?v=2026.6.0" data-gpn-social="google-maps.png" alt="" data-fallback-key="google-maps" loading="lazy" decoding="async">
                 <span>लोकेशन (Map) &raquo;</span>
               </a>
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer" style="min-height:44px;gap:9px">
-                <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website" style="margin:0">
+              <a class="gpn-btn gpn-btn-sm" href="https://www.guidedpathnoida.in/contact" target="_blank" rel="noopener noreferrer">
+                <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
                 <span>वेबसाइट संपर्क</span>
               </a>
             </div>
@@ -276,32 +274,32 @@
           <h3>आधिकारिक विभागीय ईमेल निर्देशिका</h3>
           <div class="dh-dept-grid">
             <a class="dh-dept-card" href="mailto:admissions@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">admissions@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">प्रवेश और नामांकन (Admissions)</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">admissions@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">प्रवेश और नामांकन (Admissions)</span>
             </a>
             <a class="dh-dept-card" href="mailto:admin@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">admin@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">सामान्य पूछताछ व प्रशासन</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">admin@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">सामान्य पूछताछ व प्रशासन</span>
             </a>
             <a class="dh-dept-card" href="mailto:academic@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">academic@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">शैक्षणिक व पाठ्यक्रम सहायता</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">academic@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">शैक्षणिक व पाठ्यक्रम सहायता</span>
             </a>
             <a class="dh-dept-card" href="mailto:support@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">support@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">तकनीकी, ऐप व वेबसाइट सहायता</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">support@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">तकनीकी, ऐप व वेबसाइट सहायता</span>
             </a>
             <a class="dh-dept-card" href="mailto:business@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">business@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">व्यावसायिक पूछताछ व साझेदारी</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">business@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">व्यावसायिक पूछताछ व साझेदारी</span>
             </a>
             <a class="dh-dept-card" href="mailto:youtube@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">youtube@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">YouTube और क्रिएटर संवाद</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">youtube@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">YouTube और क्रिएटर संवाद</span>
             </a>
             <a class="dh-dept-card is-full" href="mailto:report@guidedpathnoida.in">
-              <span style="color:var(--gpn-amber-bright);font-weight:600;font-size:0.87rem;overflow-wrap:anywhere">report@guidedpathnoida.in</span>
-              <span class="gpn-muted" style="font-size:0.79rem">रिपोर्ट और शिकायत निवारण</span>
+              <span class="gpn-text-warn gpn-fw-600 gpn-text-sm gpn-break">report@guidedpathnoida.in</span>
+              <span class="gpn-muted gpn-text-xs">रिपोर्ट और शिकायत निवारण</span>
             </a>
           </div>
 
@@ -324,105 +322,9 @@
   </div>
 
   <!-- Fixed 2-Line Bottom Anchor -->
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="../assets/core-registry.js?v=2026.5.19"></script>
-  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="../assets/core-ui.js?v=2026.5.19"></script>
-  <script src="../assets/core.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-      const { esc, toast, cleanPhone10 } = GPN.ui;
-
-      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
-      GPN.initFooter('gpnFooter');
-      GPN.registerSW();
-
-      function syncLang() {
-        const lang = GPN.i18n.getLang();
-        document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
-          el.classList.toggle('gpn-hidden', el.getAttribute('data-lang-block') !== lang);
-        });
-      }
-      window.addEventListener('gpn:langchange', syncLang);
-      syncLang();
-      GPN.ui.sweepBrokenImages(document);
-
-      /* Standalone Contact Form Handler (Matches digital/index.html wiring 1-to-1) */
-      const form = document.getElementById('gpnContactForm');
-      if (form && form.dataset.gpnWired !== '1') {
-        form.dataset.gpnWired = '1';
-        form.addEventListener('submit', async (ev) => {
-          ev.preventDefault();
-          const deptEl = document.getElementById('cntDept');
-          const name = document.getElementById('cntName').value.trim();
-          const phoneRaw = document.getElementById('cntPhone').value.trim();
-          const phone = phoneRaw ? cleanPhone10(phoneRaw) : '';
-          const email = document.getElementById('cntEmail').value.trim();
-          const message = document.getElementById('cntMessage').value.trim();
-          const statusEl = document.getElementById('cntStatus');
-          const btn = document.getElementById('btnCntSubmit');
-          const dept = deptEl.value;
-          const isHi = GPN.i18n.getLang() === 'hi';
-
-          if (name.length < 2) {
-            statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
-            statusEl.textContent = isHi ? 'कृपया अपना पूरा नाम दर्ज करें।' : 'Please enter your full name.';
-            return;
-          }
-          if (phoneRaw && !phone) {
-            statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
-            statusEl.textContent = isHi ? 'कृपया सही 10-अंकों का भारतीय मोबाइल नंबर दर्ज करें।' : 'Please enter a valid 10-digit Indian mobile number.';
-            return;
-          }
-          if (!phone && !email) {
-            statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
-            statusEl.textContent = isHi ? 'उत्तर प्राप्त करने के लिए कृपया मोबाइल नंबर या ईमेल पता दर्ज करें।' : 'Please provide at least a 10-digit mobile number or email address so we can reply.';
-            return;
-          }
-          if (message.length < 8) {
-            statusEl.className = 'gpn-alert gpn-alert-err gpn-mt-sm';
-            statusEl.textContent = isHi ? 'कृपया कम से कम 8 अक्षरों का संदेश लिखें।' : 'Please enter a short message (at least 8 characters).';
-            return;
-          }
-
-          btn.disabled = true;
-          const origHtml = btn.innerHTML;
-          btn.textContent = isHi ? 'संदेश भेजा जा रहा है...' : 'Sending Enquiry...';
-          statusEl.classList.add('gpn-hidden');
-
-          const res = await GPN.api('public.contact.submit', {
-            departmentEmail: dept,
-            departmentLabel: deptEl.selectedOptions[0] ? deptEl.selectedOptions[0].textContent : dept,
-            senderName: name,
-            senderPhone: phone,
-            senderEmail: email,
-            message: message
-          }, { silentAuthRedirect: true });
-
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-          syncLang();
-
-          if (res.ok) {
-            form.reset();
-            statusEl.className = 'gpn-alert gpn-alert-ok gpn-mt-sm';
-            statusEl.innerHTML = '<strong>' + (isHi ? 'संदेश भेजा गया!' : 'Enquiry Sent!') + '</strong> ' +
-              esc((res.data && res.data.message) || (isHi ? ('आपका संदेश सीधे ' + dept + ' को भेजा गया है।') : ('Routed directly to ' + dept + '. We will respond during Office Hours (Mon–Sat 8:00 AM–10:00 PM | Sun 10:00 AM–8:00 PM).')));
-            toast((isHi ? 'संदेश भेजा गया: ' : 'Enquiry sent to ') + dept + '!', 'ok');
-          } else {
-            const mailHref = 'mailto:' + encodeURIComponent(dept) +
-              '?subject=' + encodeURIComponent('GPN Enquiry from ' + name) +
-              '&body=' + encodeURIComponent('Name: ' + name + '\nPhone: ' + (phone || '-') + '\nEmail: ' + (email || '-') + '\n\n' + message);
-            statusEl.className = 'gpn-alert gpn-alert-warn gpn-mt-sm';
-            statusEl.innerHTML = esc(res.error || (isHi ? 'अभी संदेश नहीं भेजा जा सका।' : 'Could not send directly right now.')) +
-              ' <a href="' + esc(mailHref) + '" style="margin-left:6px">' + (isHi ? 'ईमेल ऐप में खोलें &raquo;' : 'Open in Email App &raquo;') + '</a>';
-          }
-        });
-      }
-    })();
-  </script>
+  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-digital-sub.js) -->
+  <script src="../assets/gpn-boot.js?v=2026.6.0" data-gpn-page="digital-sub"></script>
 </body>
 </html>

@@ -16,28 +16,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="../assets/app.css?v=2026.5.19">
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="../assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="digital-sub">
 
   <!-- Unified 2-Row Frameless Sticky Topbar (Standalone View Only — Ignored Inside digital/index.html) -->
-  <div id="gpnTopbarSlot"></div>
+  <div id="gpnTopbarSlot" class="embed-hide"></div>
 
-  <div class="gpn-main" style="max-width:960px">
+  <div class="gpn-main gpn-maxw-lg">
     <div class="gpn-card">
       <div class="dh-stage-head gpn-no-print">
         <div class="dh-stage-title-wrap">
-          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2026.5.19" alt="About Guided Path Noida" data-fallback-key="about-us">
-          <div>
-            <h1 class="gpn-card-title" style="font-size:1.16rem">About Guided Path Noida</h1>
-            <div class="gpn-muted" style="font-size:0.78rem">Institution Profile &middot; Sector 62, Noida &middot; Serving since 2019</div>
+          <img class="dh-stage-icon" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/about-us.png?v=2026.6.0" data-gpn-icon="NAV_ABOUT" alt="About Guided Path Noida" data-fallback-key="about-us">
+          <div class="dh-stage-title-copy">
+            <h1 class="gpn-card-title dh-stage-title">About Guided Path Noida</h1>
+            <div class="dh-stage-meta">Institution Profile &middot; Sector 62, Noida &middot; Serving since 2019</div>
           </div>
         </div>
         <div class="dh-stage-actions">
-          <a class="gpn-btn gpn-btn-back gpn-btn-xs" href="./index.html#about" data-i18n="back_hub">&laquo; Back to Info Hub</a>
-          <a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="https://www.guidedpathnoida.in/about" target="_blank" rel="noopener noreferrer">
-            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.5.19" alt="" data-fallback-key="nav-website">
+          <a class="gpn-btn gpn-btn-xs" href="./index.html#about" data-i18n="back_hub">&laquo; Back to Info Hub</a>
+          <a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="https://www.guidedpathnoida.in/about" target="_blank" rel="noopener noreferrer">
+            <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-website.png?v=2026.6.0" data-gpn-topbar="NAV_WEBSITE" alt="" data-fallback-key="nav-website">
             <span>View on Website</span>
           </a>
         </div>
@@ -52,7 +52,7 @@
         <div data-lang-block="en">
           <div class="dh-info-box cyan">
             <h2>Guided Path Noida — Learn &middot; Practice &middot; Grow</h2>
-            <p style="margin:0">
+            <p class="gpn-m-0">
               <strong>Guided Path Noida (GPN Education Center)</strong> — serving students since <strong>2019</strong> — is a dedicated academic mentoring and structured assessment institution located in <strong>Sector 62, Nawada (Near Govt. School), Noida 201301</strong>. Our motive is to guide every learner from <strong>Nursery to Class 12</strong> with <span class="gpn-teal-accent">clarity, consistency, and care</span> so education stays meaningful and measurable.
             </p>
           </div>
@@ -69,11 +69,12 @@
           <div class="gpn-grid gpn-grid-2">
             <article class="dh-faculty-card">
               <img class="dh-faculty-photo"
-                   src="https://assets.guidedpathnoida.in/admin/admin.webp"
+                   src="https://assets.guidedpathnoida.in/admin/admin.webp?v=2026.6.0"
+                   data-gpn-icon="PHOTO_ADMIN"
                    alt="Dr. Abhishek Tripathi — Founder, Principal Mentor &amp; Director"
                    data-fallback-key="admin"
                    loading="lazy" decoding="async">
-              <div style="min-width:0;flex:1">
+              <div class="gpn-flex-1">
                 <h4 class="dh-faculty-name">Dr. Abhishek Tripathi</h4>
                 <div class="dh-faculty-role">Founder, Principal Mentor &amp; Director</div>
                 <div class="dh-faculty-creds">
@@ -89,11 +90,12 @@
 
             <article class="dh-faculty-card">
               <img class="dh-faculty-photo"
-                   src="https://assets.guidedpathnoida.in/admin/academic_head.webp"
+                   src="https://assets.guidedpathnoida.in/admin/academic_head.webp?v=2026.6.0"
+                   data-gpn-icon="PHOTO_ACADEMIC_HEAD"
                    alt="Mrs. Rishu Tripathi — Co-Founder &amp; Academic Head"
                    data-fallback-key="academic_head"
                    loading="lazy" decoding="async">
-              <div style="min-width:0;flex:1">
+              <div class="gpn-flex-1">
                 <h4 class="dh-faculty-name">Mrs. Rishu Tripathi</h4>
                 <div class="dh-faculty-role">Co-Founder &amp; Academic Head</div>
                 <div class="dh-faculty-creds">
@@ -109,12 +111,12 @@
           </div>
 
           <div class="gpn-btn-pair gpn-mt">
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/profile" target="_blank" rel="noopener noreferrer">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png?v=2026.5.19" alt="" data-fallback-key="icon-profile">
+            <a class="gpn-btn gpn-btn-sm" href="https://www.guidedpathnoida.in/profile" target="_blank" rel="noopener noreferrer">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png?v=2026.6.0" data-gpn-icon="ICON_PROFILE" alt="" data-fallback-key="icon-profile">
               <span>Detailed Faculty Profile</span>
             </a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#courses">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+            <a class="gpn-btn gpn-btn-sm" href="./index.html#courses">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.6.0" data-gpn-icon="ICON_INFO_FEES" alt="" data-fallback-key="info-fees">
               <span>Courses &amp; Fee Structure &raquo;</span>
             </a>
           </div>
@@ -128,24 +130,24 @@
           </ul>
 
           <div class="dh-info-box cyan gpn-mt">
-            <h3 style="margin-top:0;margin-bottom:8px;display:flex;align-items:center;gap:7px">
-              <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png?v=2026.5.19" alt="" data-fallback-key="icon-class-schedules">
+            <h3 class="gpn-flex gpn-mt-0 gpn-mb-sm">
+              <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png?v=2026.6.0" data-gpn-icon="ICON_CLASS_SCHEDULES" alt="" data-fallback-key="icon-class-schedules">
               <span>Office Hours &amp; Center Desk (Sector 62, Noida)</span>
             </h3>
-            <ul class="gpn-arrow-list" style="margin-bottom:10px;font-size:0.87rem">
+            <ul class="gpn-arrow-list gpn-mb gpn-text-sm">
               <li><strong>Mon&ndash;Sat:</strong> 8:00 AM &ndash; 10:00 PM</li>
               <li><strong>Sunday:</strong> 10:00 AM &ndash; 8:00 PM</li>
             </ul>
-            <p class="gpn-muted" style="margin:0 0 12px;font-size:0.8rem">
+            <p class="gpn-muted gpn-mt-0 gpn-mb gpn-text-xs">
               Individual class timings vary by batch and are displayed live on our <a href="../schedule.html">Live Class Schedule</a> and inside enrolled Offline Student &amp; Parent portals.
             </p>
             <div class="gpn-btn-pair">
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#contact">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.6.0" data-gpn-icon="NAV_CONTACT" alt="" data-fallback-key="contact-us">
                 <span>Contact Us &raquo;</span>
               </a>
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2026.5.19" alt="" data-fallback-key="locate-us">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#locate">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2026.6.0" data-gpn-icon="NAV_LOCATE" alt="" data-fallback-key="locate-us">
                 <span>Locate Us (Sector 62) &raquo;</span>
               </a>
             </div>
@@ -156,7 +158,7 @@
         <div data-lang-block="hi" class="gpn-hidden">
           <div class="dh-info-box cyan">
             <h2>गाइडेड पाथ नोएडा — सीखें &middot; अभ्यास करें &middot; आगे बढ़ें</h2>
-            <p style="margin:0">
+            <p class="gpn-m-0">
               <strong>गाइडेड पाथ नोएडा (GPN Education Center)</strong> — <strong>2019 से सेवारत</strong> — सेक्टर 62, नवादा (सरकारी स्कूल के पास), नोएडा 201301 में स्थित एक समर्पित शैक्षणिक मार्गदर्शन और मूल्यांकन संस्थान है। हमारा उद्देश्य <strong>Nursery से Class 12</strong> तक के हर छात्र को <span class="gpn-teal-accent">स्पष्टता, निरंतरता और देखभाल</span> के साथ आगे बढ़ने में मदद करना है।
             </p>
           </div>
@@ -173,11 +175,12 @@
           <div class="gpn-grid gpn-grid-2">
             <article class="dh-faculty-card">
               <img class="dh-faculty-photo"
-                   src="https://assets.guidedpathnoida.in/admin/admin.webp"
+                   src="https://assets.guidedpathnoida.in/admin/admin.webp?v=2026.6.0"
+                   data-gpn-icon="PHOTO_ADMIN"
                    alt="डॉ. अभिषेक त्रिपाठी — संस्थापक, मुख्य मार्गदर्शक एवं निदेशक"
                    data-fallback-key="admin"
                    loading="lazy" decoding="async">
-              <div style="min-width:0;flex:1">
+              <div class="gpn-flex-1">
                 <h4 class="dh-faculty-name">डॉ. अभिषेक त्रिपाठी</h4>
                 <div class="dh-faculty-role">संस्थापक, मुख्य मार्गदर्शक एवं निदेशक</div>
                 <div class="dh-faculty-creds">
@@ -193,11 +196,12 @@
 
             <article class="dh-faculty-card">
               <img class="dh-faculty-photo"
-                   src="https://assets.guidedpathnoida.in/admin/academic_head.webp"
+                   src="https://assets.guidedpathnoida.in/admin/academic_head.webp?v=2026.6.0"
+                   data-gpn-icon="PHOTO_ACADEMIC_HEAD"
                    alt="श्रीमती ऋषु त्रिपाठी — सह-संस्थापक एवं शैक्षणिक प्रमुख"
                    data-fallback-key="academic_head"
                    loading="lazy" decoding="async">
-              <div style="min-width:0;flex:1">
+              <div class="gpn-flex-1">
                 <h4 class="dh-faculty-name">श्रीमती ऋषु त्रिपाठी</h4>
                 <div class="dh-faculty-role">सह-संस्थापक एवं शैक्षणिक प्रमुख</div>
                 <div class="dh-faculty-creds">
@@ -213,12 +217,12 @@
           </div>
 
           <div class="gpn-btn-pair gpn-mt">
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="https://www.guidedpathnoida.in/profile" target="_blank" rel="noopener noreferrer">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png?v=2026.5.19" alt="" data-fallback-key="icon-profile">
+            <a class="gpn-btn gpn-btn-sm" href="https://www.guidedpathnoida.in/profile" target="_blank" rel="noopener noreferrer">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-profile.png?v=2026.6.0" data-gpn-icon="ICON_PROFILE" alt="" data-fallback-key="icon-profile">
               <span>विस्तृत शिक्षक प्रोफ़ाइल</span>
             </a>
-            <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#courses">
-              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+            <a class="gpn-btn gpn-btn-sm" href="./index.html#courses">
+              <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.6.0" data-gpn-icon="ICON_INFO_FEES" alt="" data-fallback-key="info-fees">
               <span>कोर्स और फीस विवरण &raquo;</span>
             </a>
           </div>
@@ -232,24 +236,24 @@
           </ul>
 
           <div class="dh-info-box cyan gpn-mt">
-            <h3 style="margin-top:0;margin-bottom:8px;display:flex;align-items:center;gap:7px">
-              <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png?v=2026.5.19" alt="" data-fallback-key="icon-class-schedules">
+            <h3 class="gpn-flex gpn-mt-0 gpn-mb-sm">
+              <img class="gpn-r2-ico gpn-r2-ico-sm" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-class-schedules.png?v=2026.6.0" data-gpn-icon="ICON_CLASS_SCHEDULES" alt="" data-fallback-key="icon-class-schedules">
               <span>कार्यालय समय एवं केंद्र सहायता (सेक्टर 62, नोएडा)</span>
             </h3>
-            <ul class="gpn-arrow-list" style="margin-bottom:10px;font-size:0.87rem">
+            <ul class="gpn-arrow-list gpn-mb gpn-text-sm">
               <li><strong>सोम&ndash;शनि:</strong> सुबह 8:00 &ndash; रात 10:00</li>
               <li><strong>रविवार:</strong> सुबह 10:00 &ndash; रात 8:00</li>
             </ul>
-            <p class="gpn-muted" style="margin:0 0 12px;font-size:0.8rem">
+            <p class="gpn-muted gpn-mt-0 gpn-mb gpn-text-xs">
               बैच अनुसार कक्षा का समय बदलता है और <a href="../schedule.html">लाइव क्लास शेड्यूल</a> तथा नामांकित ऑफ़लाइन छात्रों व अभिभावकों के पोर्टल में लाइव दिखाई देता है।
             </p>
             <div class="gpn-btn-pair">
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#contact">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#contact">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.6.0" data-gpn-icon="NAV_CONTACT" alt="" data-fallback-key="contact-us">
                 <span>संपर्क करें &raquo;</span>
               </a>
-              <a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="./index.html#locate">
-                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2026.5.19" alt="" data-fallback-key="locate-us">
+              <a class="gpn-btn gpn-btn-sm" href="./index.html#locate">
+                <img class="gpn-r2-ico gpn-r2-ico-xs" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/locate-us.png?v=2026.6.0" data-gpn-icon="NAV_LOCATE" alt="" data-fallback-key="locate-us">
                 <span>लोकेशन और पता &raquo;</span>
               </a>
             </div>
@@ -261,30 +265,9 @@
   </div>
 
   <!-- Fixed 2-Line Bottom Anchor -->
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="../assets/core-registry.js?v=2026.5.19"></script>
-  <script src="../assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="../assets/core-ui.js?v=2026.5.19"></script>
-  <script src="../assets/core.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'digital-hub' });
-      GPN.initFooter('gpnFooter');
-      GPN.registerSW();
-
-      function syncLang() {
-        const lang = GPN.i18n.getLang();
-        document.querySelectorAll('#gpnDigitalContent [data-lang-block]').forEach((el) => {
-          el.classList.toggle('gpn-hidden', el.getAttribute('data-lang-block') !== lang);
-        });
-      }
-      window.addEventListener('gpn:langchange', syncLang);
-      syncLang();
-      GPN.ui.sweepBrokenImages(document);
-    })();
-  </script>
+  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-digital-sub.js) -->
+  <script src="../assets/gpn-boot.js?v=2026.6.0" data-gpn-page="digital-sub"></script>
 </body>
 </html>
