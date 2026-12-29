@@ -1,10 +1,12 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/assets/gpn-manifest.js
- * Role: Phase 2 (File 1 of 8) — Single-Source Control Plane Manifest
- *       Central registry for APP_VERSION, R2_ICON_VER, ordered CORE_SCRIPTS,
- *       PAGE_SCRIPTS map, and shell metadata consumed by assets/gpn-boot.js,
- *       assets/core-urls.js, and assets/core-api.js.
+ * Role: Final Cutover — Single-Source Control Plane Manifest
+ *   Central registry for APP_VERSION, CSS_VERSION, R2_ICON_VER, SW_CACHE_NAME,
+ *   ordered CORE_SCRIPTS (10 modular Pass 2 core files), complete PAGE_SCRIPTS
+ *   map (all 12 page keys / 24 split page controllers verified in gpn-hub/pages/),
+ *   and shell metadata consumed by assets/gpn-boot.js, assets/core-urls.js,
+ *   assets/core-shell.js, and assets/core-api.js.
  * Exposes: window.GPN_MANIFEST
  * ============================================================================ */
 
@@ -12,42 +14,77 @@
   'use strict';
 
   var APP_VERSION = '2026.6.0';
-  var CSS_VERSION = '2026.6.1';
+  var CSS_VERSION = '2026.6.2';
   var R2_ICON_VER = '2026.6.0';
   var SW_CACHE_NAME = 'gpn-hub-v4.0.0';
   var MODULES_MANIFEST = 'modules/modules.json';
 
   /* Ordered core runtime scripts loaded sequentially (script.async = false)
-   * by assets/gpn-boot.js on every HTML shell.
-   * NOTE: core-urls.js + core-badges.js populate window.GPN_REGISTRY BEFORE
-   * untouched core-i18n.js executes so zero regression occurs. */
+   * by assets/gpn-boot.js on every HTML shell — zero HTML edits needed. */
   var CORE_SCRIPTS = [
     'assets/core-urls.js',
     'assets/core-badges.js',
     'assets/core-i18n.js',
+    'assets/core-ui-utils.js',
     'assets/core-ui.js',
+    'assets/core-modals.js',
+    'assets/core-shell-fx.js',
     'assets/core-shell.js',
+    'assets/core-services.js',
     'assets/core-api.js'
   ];
 
   /* Page-specific controller scripts keyed by <body data-gpn-page="...">.
-   * Loaded strictly in listed order after all CORE_SCRIPTS complete.
-   * Keeping staff as an empty array allows staff.html to run its tiny
-   * GPN_READY() initializer without 404s, while enabling future extraction
-   * with zero HTML edits. */
+   * Loaded strictly in listed dependency order after all CORE_SCRIPTS finish. */
   var PAGE_SCRIPTS = {
-    'home': ['pages/page-home.js'],
-    'login': ['pages/page-login-register.js', 'pages/page-login.js'],
-    'staff': [],
-    'portal': ['pages/page-portal.js'],
-    'admin': ['pages/page-admin.js'],
-    'estore': ['pages/page-estore-checkout.js', 'pages/page-estore.js'],
-    'leaderboard': ['pages/page-leaderboard-guide.js', 'pages/page-leaderboard.js'],
-    'admission': ['pages/page-admission.js'],
-    'schedule': ['pages/page-schedule.js'],
-    'resources': ['pages/page-resources.js'],
-    'digital-hub': ['pages/page-digital.js'],
-    'digital-sub': ['pages/page-digital-sub.js']
+    'home': [
+      'pages/page-home.js'
+    ],
+    'login': [
+      'pages/page-login-claim.js',
+      'pages/page-login-register.js',
+      'pages/page-login-gis.js',
+      'pages/page-login.js'
+    ],
+    'staff': [
+      'pages/page-staff.js'
+    ],
+    'portal': [
+      'pages/page-portal.js'
+    ],
+    'admin': [
+      'pages/page-admin.js'
+    ],
+    'estore': [
+      'pages/page-estore-auth.js',
+      'pages/page-estore-perks.js',
+      'pages/page-estore-elevate.js',
+      'pages/page-estore-checkout.js',
+      'pages/page-estore-purchases.js',
+      'pages/page-estore-catalog.js',
+      'pages/page-estore.js'
+    ],
+    'leaderboard': [
+      'pages/page-leaderboard-guide.js',
+      'pages/page-leaderboard-peek.js',
+      'pages/page-leaderboard.js'
+    ],
+    'admission': [
+      'pages/page-admission-docs.js',
+      'pages/page-admission.js'
+    ],
+    'schedule': [
+      'pages/page-schedule.js'
+    ],
+    'resources': [
+      'pages/page-resources.js'
+    ],
+    'digital-hub': [
+      'pages/page-digital.js'
+    ],
+    'digital-sub': [
+      'pages/page-digital-sub.js'
+    ]
   };
 
   /* Optional per-file version overrides for surgical hotfixes without

@@ -1,7 +1,15 @@
 @charset "UTF-8";
-@import url('./css/gpn-tokens.css?v=2026.6.1');
-@import url('./css/gpn-buttons.css?v=2026.6.1');
-@import url('./css/gpn-shell.css?v=2026.6.1');
-@import url('./css/gpn-components.css?v=2026.6.1');
-@import url('./css/gpn-pages.css?v=2026.6.1');
-/* Guided Path Noida — GPN Central System 2026 (v2026.6.1 Modular CSS Manifest) */
+/* ============================================================================
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * File: gpn-hub/assets/app.css [Pass 1 — File 9 of 9]
+ * Thin @import manifest loading all 8 modular stylesheets in cascade order.
+ * ============================================================================ */
+
+@import url('./css/01-tokens-base.css?v=2026.6.2');
+@import url('./css/02-controls.css?v=2026.6.2');
+@import url('./css/03-shell.css?v=2026.6.2');
+@import url('./css/04-components.css?v=2026.6.2');
+@import url('./css/05-pages-public.css?v=2026.6.2');
+@import url('./css/06-pages-hub.css?v=2026.6.2');
+@import url('./css/07-pages-app.css?v=2026.6.2');
+@import url('./css/08-print.css?v=2026.6.2');
