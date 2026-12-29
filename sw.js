@@ -1,13 +1,20 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.20 — Wave 1 Patch Batch,
- * 4-File Static Core Split, Central R2_ICON_VER, 16 Gaming Badges, Web Push &
- * App Icon Badging)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/sw.js
- * Root-Scope Network-First Service Worker (/sw.js, scope: '/')
- * Strictly Same-Origin Guard First — Zero Interception of External APIs/Workers
+ * Role: Final Cutover — Root-Scope Network-First Service Worker (/sw.js, scope: '/')
+ *   - Cache Version: gpn-hub-v4.0.0 (purges all legacy v3.x caches on activate)
+ *   - Precaches all 9 modular CSS files (app.css + css/01..08), gpn-splash.css,
+ *     all 12 modular Core JS files (gpn-boot, gpn-manifest, core-urls,
+ *     core-badges, core-i18n, core-ui-utils, core-ui, core-modals,
+ *     core-shell-fx, core-shell, core-services, core-api), root HTML shells,
+ *     digital/ hub & subpages, icons, manifest & modules/modules.json.
+ *   - Strictly Same-Origin Guard First: Zero interception of Contabo VPS API,
+ *     Cloudflare Workers (download., secure-dl., comments.), Google, or Razorpay.
+ *   - Preserves Web Push notifications, App Icon Badging & tap-to-open routing.
+ *   - OBS-21 P0 compliant OFFLINE_HTML fallback (Obsidian-Navy + Cyan rim/ledge).
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v3.6.3';
+const CACHE_NAME = 'gpn-hub-v4.0.0';
 
 const CORE_ASSETS = [
   '/',
@@ -22,15 +29,39 @@ const CORE_ASSETS = [
   '/portal.html',
   '/admin.html',
   '/manifest.webmanifest',
+
+  /* Modular CSS Architecture (9 Files + Locked Brand Splash) */
   '/assets/app.css',
+  '/assets/css/01-tokens-base.css',
+  '/assets/css/02-controls.css',
+  '/assets/css/03-shell.css',
+  '/assets/css/04-components.css',
+  '/assets/css/05-pages-public.css',
+  '/assets/css/06-pages-hub.css',
+  '/assets/css/07-pages-app.css',
+  '/assets/css/08-print.css',
   '/assets/gpn-splash.css',
-  '/assets/core-registry.js',
+
+  /* Modular Core JS Control Plane & Runtime (12 Files) */
+  '/assets/gpn-boot.js',
+  '/assets/gpn-manifest.js',
+  '/assets/core-urls.js',
+  '/assets/core-badges.js',
   '/assets/core-i18n.js',
+  '/assets/core-ui-utils.js',
   '/assets/core-ui.js',
-  '/assets/core.js',
+  '/assets/core-modals.js',
+  '/assets/core-shell-fx.js',
+  '/assets/core-shell.js',
+  '/assets/core-services.js',
+  '/assets/core-api.js',
+
+  /* PWA Brand Icons */
   '/assets/icons/hub-emblem.png',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
+
+  /* Digital Info & Policy Hub */
   '/digital/index.html',
   '/digital/pages.json',
   '/digital/about.html',
@@ -43,6 +74,8 @@ const CORE_ASSETS = [
   '/digital/privacy.html',
   '/digital/disclaimer.html',
   '/digital/online-presence.html',
+
+  /* Module Registry */
   '/modules/modules.json'
 ];
 
@@ -59,7 +92,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
     .badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#061325;border:1.5px solid #38BDF8;color:#67E8F9;font-weight:700;font-size:1.24rem;margin-bottom:12px;box-shadow:0 0 14px rgba(56,189,248,0.36)}
     h1{margin:0 0 8px;font-size:1.18rem;font-weight:700;color:#67E8F9}
     p{margin:0 0 18px;color:#B8CBE3;font-size:0.9rem;line-height:1.56}
-    button{padding:11px 22px;border-radius:4px;border:1px solid rgba(251,191,36,0.84);background:linear-gradient(180deg,#1A2D4F,#0C1A33);color:#FBBF24;font-weight:700;font-size:0.92rem;cursor:pointer;box-shadow:0 5px 0 #8F5408,0 0 16px rgba(245,158,11,0.24),inset 0 1px 0 rgba(253,224,71,0.26);transition:transform 0.13s ease,box-shadow 0.14s ease}
+    button{padding:11px 22px;border-radius:4px;border:1px solid rgba(103,232,249,0.84);background:linear-gradient(180deg,#103A60,#082038);color:#FFFFFF;font-weight:700;font-size:0.92rem;cursor:pointer;box-shadow:0 5px 0 #103F66,0 0 16px rgba(56,189,248,0.24),inset 0 1px 0 rgba(186,230,253,0.24);transition:transform 0.13s ease,box-shadow 0.14s ease}
     button:active{transform:translateY(5px) scale(0.955);box-shadow:0 0 0 transparent,inset 0 3px 8px rgba(0,0,0,0.65)}
   </style>
 </head>
@@ -107,7 +140,7 @@ function safeSameOriginUrl(rawUrl) {
 }
 
 /* ============================================================================
- * INSTALL & ACTIVATE (Clean Cache Bump & Immediate Takeover)
+ * INSTALL & ACTIVATE (Clean Cache Bump to gpn-hub-v4.0.0 & Immediate Takeover)
  * ============================================================================ */
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -244,7 +277,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // MANDATORY STRICT SAME-ORIGIN GUARD (Zero interception of Contabo VPS API, Google, Razorpay, Cloudflare Workers)
+  /* MANDATORY STRICT SAME-ORIGIN GUARD:
+   * Never intercept Contabo VPS API, Google Sign-In, Razorpay, or Cloudflare Workers */
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname.toLowerCase();
@@ -257,7 +291,7 @@ self.addEventListener('fetch', (event) => {
     path.endsWith('.json') ||
     path.endsWith('.webmanifest');
 
-  // Network-First for all HTML, CSS, JS, JSON, and manifest (prevents stale PWA cache on iPad/Android)
+  /* Network-First for all HTML, CSS, JS, JSON, and manifest (prevents stale PWA cache) */
   if (isCoreCode) {
     event.respondWith(
       fetch(req)
@@ -269,7 +303,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => {
+          caches.match(req, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
             if (isNav) {
               return new Response(OFFLINE_HTML, {
@@ -284,7 +318,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for same-origin static media/icons/fonts
+  /* Stale-While-Revalidate for same-origin static media/icons/fonts */
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req)

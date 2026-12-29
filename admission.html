@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
   <meta name="twitter:card" content="summary">
 
-  <!-- PWA Manifest & Icons -->
+  <!-- PWA Manifest & Icons (Untouched) -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
@@ -27,853 +27,26 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
-
-  <style>
-    /* ========================================================================
-     * OFFLINE ADMISSION FORM — COMPACT PREMIUM 3D OBSIDIAN-CYAN SYSTEM
-     * Version: v2026.5.19 (Above-the-Fold Compact Hero + Privacy-Safe Sibling Check)
-     * ======================================================================== */
-    body.is-embed .embed-hide { display: none !important; }
-
-    .adm-nowrap { white-space: nowrap; }
-
-    .adm-wrap {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 12px 11px 32px;
-    }
-
-    /* ---- 1. COMPACT MERGED HERO CARD (~180px ON MOBILE — FORM VISIBLE ABOVE FOLD) ---- */
-    .adm-hero {
-      position: relative;
-      overflow: hidden;
-      padding: 13px 13px 11px;
-      margin-bottom: 13px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.56);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 56%),
-        linear-gradient(165deg, #122C52 0%, #0A1B35 58%, #071326 100%);
-      box-shadow:
-        0 5px 0 #040B16,
-        0 12px 24px rgba(2, 8, 20, 0.58),
-        0 0 20px rgba(56, 189, 248, 0.14),
-        inset 0 1px 0 rgba(186, 230, 253, 0.28);
-    }
-
-    /* Line 1: Compact horizontal brand row */
-    .adm-hero-top {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .adm-logo-ring {
-      width: 46px;
-      height: 46px;
-      min-width: 46px;
-      padding: 2px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 52%, #F59E0B 100%);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), 0 3px 8px rgba(0, 0, 0, 0.5);
-      flex-shrink: 0;
-    }
-
-    .adm-logo {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-      background: #061325;
-      border: 1.5px solid #061325;
-    }
-
-    .adm-hero-headcopy {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .adm-title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px 8px;
-    }
-
-    .adm-title {
-      margin: 0;
-      font-family: var(--gpn-font-display, inherit);
-      font-size: clamp(1.06rem, 3.6vw, 1.32rem);
-      font-weight: 700;
-      color: #67E8F9;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
-
-    .adm-session-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(251, 191, 36, 0.62);
-      background: rgba(245, 158, 11, 0.16);
-      color: #FDE68A;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .adm-offline-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: rgba(14, 116, 144, 0.24);
-      color: #BAE6FD;
-      font-size: 0.69rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    /* Line 2: Tight 1-line subtitle */
-    .adm-hero-sub {
-      margin: 4px 0 0;
-      font-size: 0.79rem;
-      color: #CBD5E1;
-      line-height: 1.38;
-    }
-
-    /* Line 3: Compact 3-column icon bar INSIDE hero — ALWAYS 1 row even on mobile */
-    .adm-quick-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 10px;
-    }
-
-    .adm-qbtn {
-      font-family: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 38px;
-      padding: 0 8px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.48);
-      background: linear-gradient(180deg, #14325B 0%, #0A1D39 100%);
-      color: #E0F2FE;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 3px 0 #051226, inset 0 1px 0 rgba(186, 230, 253, 0.22);
-      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    @media (hover: hover) {
-      .adm-qbtn:hover {
-        transform: translateY(-1px);
-        border-color: #38BDF8;
-        background: linear-gradient(180deg, #183E70 0%, #0D2548 100%);
-        color: #FFFFFF;
-      }
-    }
-
-    .adm-qbtn:active {
-      transform: translateY(3px) scale(0.97);
-      box-shadow: 0 0 0 transparent, inset 0 2px 5px rgba(0, 0, 0, 0.6);
-    }
-
-    .adm-qbtn.is-wa {
-      border-color: rgba(52, 211, 153, 0.62);
-      background: linear-gradient(180deg, #0D3B34 0%, #06221F 100%);
-      color: #A7F3D0;
-      box-shadow: 0 3px 0 #031512, inset 0 1px 0 rgba(167, 243, 208, 0.22);
-    }
-
-    @media (hover: hover) {
-      .adm-qbtn.is-wa:hover {
-        border-color: #34D399;
-        background: linear-gradient(180deg, #114D43 0%, #082C28 100%);
-        color: #ECFDF5;
-      }
-    }
-
-    .adm-wa-ico {
-      width: 15px;
-      height: 15px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    /* Line 4: Slim redirect strip inside hero for Online / E-Store visitors */
-    .adm-redirect-strip {
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      font-size: 0.75rem;
-      color: #94A3B8;
-    }
-
-    .adm-redirect-links {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .adm-redirect-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(251, 191, 36, 0.44);
-      background: rgba(245, 158, 11, 0.1);
-      color: #FDE68A;
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
-    }
-
-    .adm-redirect-pill:hover {
-      border-color: #FDE047;
-      background: rgba(245, 158, 11, 0.2);
-      color: #FEF08A;
-    }
-
-    /* ---- 2. PREMIUM 3D FORM SECTION CARDS ---- */
-    .adm-sec-card {
-      position: relative;
-      margin-bottom: 14px;
-      padding: 16px 15px 16px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: linear-gradient(180deg, #102444 0%, #09172C 58%, #071224 100%);
-      box-shadow:
-        0 5px 0 #040B16,
-        0 12px 26px rgba(2, 8, 20, 0.56),
-        inset 0 1px 0 rgba(186, 230, 253, 0.22);
-    }
-
-    .adm-sec-head {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding-bottom: 10px;
-      margin-bottom: 13px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.26);
-    }
-
-    .adm-sec-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: var(--gpn-radius, 4px);
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 116, 144, 0.26) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.65);
-      color: #67E8F9;
-      font-size: 0.82rem;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 2px 0 #040B16, 0 0 10px rgba(56, 189, 248, 0.2);
-    }
-
-    .adm-sec-title {
-      margin: 0;
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 4px 8px;
-      font-family: var(--gpn-font-display, inherit);
-      font-size: 1rem;
-      font-weight: 700;
-      color: #67E8F9;
-      line-height: 1.26;
-    }
-
-    .adm-sec-title small {
-      font-weight: 500;
-      color: #94A3B8;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-
-    .adm-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px 14px;
-    }
-
-    .adm-span-2 {
-      grid-column: 1 / -1;
-    }
-
-    /* ---- 3. PREMIUM FORM FIELDS, LABELS & PRIVACY-SAFE SIBLING HINT ---- */
-    .adm-q-label {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 2px 6px;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #F8FAFC;
-      line-height: 1.35;
-    }
-
-    .adm-q-label .q-en { color: #F8FAFC; }
-
-    .adm-q-label .q-hi {
-      font-weight: 500;
-      color: #94A3B8;
-      font-size: 0.78rem;
-    }
-
-    .adm-req {
-      color: #F87171;
-      font-weight: 800;
-      margin-left: 1px;
-    }
-
-    .adm-opt {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 3px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      color: #94A3B8;
-      font-size: 0.69rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .adm-field-hint {
-      margin-top: 5px;
-      font-size: 0.75rem;
-      color: #94A3B8;
-      line-height: 1.4;
-    }
-
-    .adm-sibling-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(52, 211, 153, 0.56);
-      background: linear-gradient(180deg, rgba(6, 78, 59, 0.34) 0%, rgba(4, 47, 46, 0.42) 100%);
-      color: #D1FAE5;
-      font-size: 0.8rem;
-      line-height: 1.48;
-      box-shadow: 0 3px 0 rgba(2, 20, 18, 0.75);
-    }
-
-    .adm-sibling-box strong {
-      color: #6EE7B7;
-    }
-
-    .adm-sibling-chk {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 7px;
-      padding-top: 7px;
-      border-top: 1px solid rgba(52, 211, 153, 0.26);
-      font-weight: 700;
-      color: #ECFDF5;
-      cursor: pointer;
-    }
-
-    .adm-sibling-chk input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: #34D399;
-      margin: 0;
-      flex-shrink: 0;
-    }
-
-    #gpnAdmissionForm .gpn-input,
-    #gpnAdmissionForm .gpn-select,
-    #gpnAdmissionForm .gpn-textarea {
-      width: 100%;
-      min-height: 45px;
-      padding: 10px 12px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: linear-gradient(180deg, #050F20 0%, #071429 100%);
-      color: #F8FAFC;
-      font-size: 0.91rem;
-      font-weight: 500;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(186, 230, 253, 0.12);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-    }
-
-    #gpnAdmissionForm .gpn-textarea {
-      min-height: 80px;
-      line-height: 1.5;
-      resize: vertical;
-    }
-
-    #gpnAdmissionForm .gpn-input::placeholder,
-    #gpnAdmissionForm .gpn-textarea::placeholder {
-      color: #7C93B2;
-      font-weight: 400;
-    }
-
-    #gpnAdmissionForm .gpn-input:hover,
-    #gpnAdmissionForm .gpn-select:hover,
-    #gpnAdmissionForm .gpn-textarea:hover {
-      border-color: rgba(56, 189, 248, 0.72);
-    }
-
-    #gpnAdmissionForm .gpn-input:focus,
-    #gpnAdmissionForm .gpn-select:focus,
-    #gpnAdmissionForm .gpn-textarea:focus {
-      outline: none;
-      border-color: #38BDF8;
-      background: #06152B;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.42),
-        0 0 0 3px rgba(56, 189, 248, 0.24),
-        0 0 16px rgba(56, 189, 248, 0.22);
-    }
-
-    /* ---- 4. 3D RAISED RADIO CHOICE TILES ---- */
-    .adm-radio-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .adm-radio-grid.cols-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .adm-choice {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 10px;
-      min-height: 45px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      background: linear-gradient(180deg, #112647 0%, #09172D 100%);
-      color: #DCE7F7;
-      font-size: 0.86rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #040B16, inset 0 1px 0 rgba(186, 230, 253, 0.16);
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-    }
-
-    @media (hover: hover) {
-      .adm-choice:hover {
-        transform: translateY(-1px);
-        border-color: rgba(56, 189, 248, 0.78);
-        background: linear-gradient(180deg, #16325C 0%, #0C1F3C 100%);
-        color: #FFFFFF;
-      }
-    }
-
-    .adm-choice:active {
-      transform: translateY(3px) scale(0.97);
-      box-shadow: 0 0 0 transparent, inset 0 2px 6px rgba(0, 0, 0, 0.55);
-    }
-
-    .adm-choice input[type="radio"] {
-      width: 17px;
-      height: 17px;
-      accent-color: #22D3EE;
-      margin: 0;
-      flex-shrink: 0;
-    }
-
-    .adm-choice:has(input:checked) {
-      border-color: #38BDF8;
-      background: linear-gradient(180deg, #133A63 0%, #0A2442 100%);
-      color: #67E8F9;
-      box-shadow:
-        0 3px 0 #072544,
-        0 0 16px rgba(56, 189, 248, 0.28),
-        inset 0 1px 0 rgba(186, 230, 253, 0.34);
-    }
-
-    /* ---- 5. POLICY CONSENT BOX & HIGH-CONTRAST 3D ACTION BUTTONS ---- */
-    .adm-policy-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 12px 13px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: linear-gradient(180deg, rgba(12, 32, 60, 0.92) 0%, rgba(7, 19, 38, 0.94) 100%);
-      font-size: 0.83rem;
-      color: #E2E8F0;
-      line-height: 1.54;
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14);
-    }
-
-    .adm-policy-box input[type="checkbox"] {
-      width: 19px;
-      height: 19px;
-      margin-top: 2px;
-      accent-color: #22D3EE;
-      flex-shrink: 0;
-    }
-
-    .adm-policy-box a {
-      color: #FBBF24;
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-thickness: 1px;
-    }
-
-    .adm-actions {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 11px;
-      align-items: stretch;
-      margin-top: 15px;
-      padding-top: 13px;
-      border-top: 1px solid rgba(56, 189, 248, 0.22);
-    }
-
-    .adm-btn-clear {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 48px;
-      padding: 11px 18px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(148, 163, 184, 0.42);
-      background: linear-gradient(180deg, #132541 0%, #0A162B 100%);
-      color: #CBD5E1;
-      font-size: 0.88rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #040B16, inset 0 1px 0 rgba(226, 232, 240, 0.14);
-      transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.14s ease;
-    }
-
-    @media (hover: hover) {
-      .adm-btn-clear:hover {
-        transform: translateY(-1px);
-        border-color: rgba(248, 113, 113, 0.65);
-        color: #FCA5A5;
-      }
-    }
-
-    .adm-btn-clear:active {
-      transform: translateY(4px) scale(0.97);
-      box-shadow: 0 0 0 transparent, inset 0 3px 6px rgba(0, 0, 0, 0.6);
-    }
-
-    .adm-btn-submit {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 50px;
-      padding: 12px 22px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(251, 191, 36, 0.85);
-      background: linear-gradient(180deg, #1B365E 0%, #0D203D 100%);
-      color: #FDE047;
-      font-family: var(--gpn-font-display, inherit);
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow:
-        0 5px 0 #8F5408,
-        0 10px 22px rgba(2, 8, 20, 0.56),
-        0 0 18px rgba(245, 158, 11, 0.24),
-        inset 0 1px 0 rgba(254, 240, 138, 0.34);
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.14s ease, filter 0.15s ease;
-    }
-
-    @media (hover: hover) {
-      .adm-btn-submit:hover:not(:disabled) {
-        transform: translateY(-2px);
-        border-color: #FDE047;
-        color: #FEF08A;
-        box-shadow:
-          0 7px 0 #9E5E0A,
-          0 14px 26px rgba(2, 8, 20, 0.62),
-          0 0 24px rgba(245, 158, 11, 0.36),
-          inset 0 1px 0 rgba(254, 240, 138, 0.44);
-      }
-    }
-
-    .adm-btn-submit:active:not(:disabled) {
-      transform: translateY(5px) scale(0.97);
-      box-shadow: 0 0 0 transparent, inset 0 3px 8px rgba(0, 0, 0, 0.65);
-    }
-
-    .adm-btn-submit:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    .adm-hp {
-      position: absolute !important;
-      left: -9999px !important;
-      width: 1px !important;
-      height: 1px !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    /* ---- 6. CONFIRMATION CARD ---- */
-    .adm-done-id {
-      display: inline-block;
-      margin: 10px 0 6px;
-      padding: 9px 20px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid #38BDF8;
-      background: linear-gradient(180deg, rgba(14, 116, 144, 0.32) 0%, rgba(8, 47, 73, 0.45) 100%);
-      color: #67E8F9;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.36rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      box-shadow: 0 4px 0 #040B16, 0 0 16px rgba(56, 189, 248, 0.24);
-    }
-
-    .adm-summary-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 0.85rem;
-    }
-
-    .adm-summary-tbl th,
-    .adm-summary-tbl td {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .adm-summary-tbl th {
-      width: 36%;
-      color: #7DD3FC;
-      font-weight: 600;
-    }
-
-    .adm-summary-tbl td {
-      color: #F8FAFC;
-      overflow-wrap: anywhere;
-    }
-
-    /* ---- 7. CLEAN STACKED CENTER INFO, HIGHLIGHTED OFFICE HOURS & SEPARATED LINKS ---- */
-    .adm-help-strip {
-      margin-top: 14px;
-      padding: 15px 14px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      background: linear-gradient(180deg, #0D2240 0%, #071427 100%);
-      box-shadow: 0 5px 0 #040B16, inset 0 1px 0 rgba(186, 230, 253, 0.16);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-      text-align: center;
-    }
-
-    .adm-help-brand {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .adm-help-brand strong {
-      font-family: var(--gpn-font-display, inherit);
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #67E8F9;
-      white-space: nowrap;
-    }
-
-    .adm-help-brand span {
-      font-size: 0.8rem;
-      color: #CBD5E1;
-    }
-
-    .adm-hours-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      background: rgba(5, 15, 32, 0.85);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .adm-hours-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #7DD3FC;
-      white-space: nowrap;
-    }
-
-    .adm-hours-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .adm-time-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(251, 191, 36, 0.44);
-      background: rgba(245, 158, 11, 0.11);
-      color: #F8FAFC;
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .adm-time-badge b {
-      color: #FDE68A;
-      font-weight: 700;
-    }
-
-    .adm-help-links-wrap {
-      width: 100%;
-      padding-top: 11px;
-      border-top: 1px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .adm-help-links-label {
-      font-size: 0.71rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #94A3B8;
-      white-space: nowrap;
-    }
-
-    .adm-help-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .adm-help-pill {
-      font-family: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      min-height: 36px;
-      border-radius: var(--gpn-radius, 4px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: linear-gradient(180deg, #132C50 0%, #091930 100%);
-      color: #7DD3FC;
-      font-size: 0.79rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      box-shadow: 0 3px 0 #040B16;
-      transition: transform 0.12s ease, border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
-    }
-
-    @media (hover: hover) {
-      .adm-help-pill:hover {
-        transform: translateY(-1px);
-        border-color: #38BDF8;
-        color: #FFFFFF;
-        background: linear-gradient(180deg, #173764 0%, #0C2242 100%);
-      }
-    }
-
-    .adm-help-pill:active {
-      transform: translateY(3px) scale(0.97);
-      box-shadow: 0 0 0 transparent;
-    }
-
-    .adm-help-pill.is-gold {
-      border-color: rgba(251, 191, 36, 0.56);
-      color: #FDE68A;
-    }
-
-    @media (max-width: 640px) {
-      .adm-wrap { padding: 10px 10px 28px; }
-      .adm-sec-card { padding: 14px 12px 15px; }
-      .adm-grid { grid-template-columns: minmax(0, 1fr); }
-      .adm-radio-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .adm-actions { grid-template-columns: minmax(0, 1fr); }
-      .adm-btn-submit { order: -1; }
-      .adm-qbtn { font-size: 0.74rem; gap: 4px; }
-      .adm-redirect-strip { justify-content: center; text-align: center; }
-    }
-  </style>
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="admission">
 
-  <!-- UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Hidden in ?embed=1) -->
   <div id="gpnTopbarSlot" class="embed-hide gpn-no-print"></div>
 
   <main class="adm-wrap">
 
-    <!-- 1. COMPACT MERGED HERO CARD (All Info + 1-Row Icon Bar + Online/E-Store Redirect) -->
-    <section class="adm-hero" aria-label="Guided Path Noida Offline Admission Header">
-      <!-- Line 1 & 2: Compact Brand Row + Tight 1-Line Subtitle -->
+    <!-- 1. COMPACT MERGED HERO CARD -->
+    <section class="adm-hero gpn-domino gpn-sheen" style="--domino-i:0" aria-label="Guided Path Noida Offline Admission Header">
       <div class="adm-hero-top">
         <div class="adm-logo-ring">
           <img class="adm-logo"
-               src="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg?v=2026.5.19"
+               data-gpn-icon="INSTITUTE_LOGO"
+               data-fallback-key="logo"
                alt="Guided Path Noida"
-               data-fallback-key="logo">
+               loading="eager"
+               decoding="async">
         </div>
         <div class="adm-hero-headcopy">
           <div class="adm-title-row">
@@ -882,37 +55,37 @@
             <span class="adm-offline-tag">Offline Center Only</span>
           </div>
           <p class="adm-hero-sub" id="admHeroSub">
-            Sector 62, Noida (Nursery–Class 12) · Fill in English or हिंदी
+            Sector 62, Noida (Nursery–Class 12) &middot; Fill in English or हिंदी
           </p>
         </div>
       </div>
 
-      <!-- Line 3: Compact 3-Column Icon Bar (Always 1 Row Even on Mobile) -->
+      <!-- Compact 3-Column Icon Bar -->
       <div class="adm-quick-bar" aria-label="Quick Enquiry Options">
         <button type="button" class="adm-qbtn" id="lnkAdmCourses" data-gpn-preview="courses">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png?v=2026.5.19" alt="" data-fallback-key="icon-batches">
+          <img class="adm-wa-ico" data-gpn-icon="ICON_BATCHES" data-fallback-key="icon-batches" alt="">
           <span>Courses</span>
         </button>
         <button type="button" class="adm-qbtn" id="lnkAdmFees" data-gpn-preview="fees">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+          <img class="adm-wa-ico" data-gpn-icon="ICON_INFO_FEES" data-fallback-key="info-fees" alt="">
           <span>Fees</span>
         </button>
         <a class="adm-qbtn is-wa" id="lnkAdmCatalogue" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
+          <img class="adm-wa-ico" data-gpn-social="whatsapp.png" data-fallback-key="whatsapp" alt="">
           <span>Catalogue</span>
         </a>
       </div>
 
-      <!-- Line 4: Slim Redirect Strip for Online Students & E-Store Customers -->
+      <!-- Slim Redirect Strip for Online Students & E-Store Visitors -->
       <div class="adm-redirect-strip">
         <span>For classroom batches only. Online Tests or Study E-Store?</span>
         <div class="adm-redirect-links">
           <a class="adm-redirect-pill" href="./login.html">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-online-board.png?v=2026.5.19" alt="" data-fallback-key="icon-online-board">
+            <img class="adm-wa-ico" data-gpn-icon="ICON_ONLINE_BOARD" data-fallback-key="icon-online-board" alt="">
             <span>Online Portal &raquo;</span>
           </a>
           <a class="adm-redirect-pill" href="./estore.html">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/estore-shop.png?v=2026.5.19" alt="" data-fallback-key="estore-shop">
+            <img class="adm-wa-ico" data-gpn-icon="ICON_ESTORE" data-fallback-key="estore-shop" alt="">
             <span>E-Store &raquo;</span>
           </a>
         </div>
@@ -920,19 +93,22 @@
     </section>
 
     <!-- ADMISSIONS PAUSED NOTICE (Shown Only When Admin Sets ADMISSION_FORM_OPEN = FALSE) -->
-    <section id="admClosedCard" class="adm-sec-card gpn-hidden" aria-live="polite" style="text-align:center">
-      <img class="gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-gold" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-admission-form.png?v=2026.5.19" alt="" data-fallback-key="icon-admission-form" style="margin:0 auto">
-      <h2 class="adm-title" style="margin-top:8px">Admission Submissions Paused</h2>
-      <p id="admClosedMsg" class="gpn-muted" style="margin:10px auto 16px;max-width:540px;font-size:0.9rem;line-height:1.55">
+    <section id="admClosedCard" class="adm-sec-card gpn-ta-center gpn-hidden" aria-live="polite">
+      <img class="gpn-r2-ico gpn-r2-ico-lg gpn-r2-ico-cyan gpn-mx-auto"
+           data-gpn-icon="ICON_ADMISSION_FORM"
+           data-fallback-key="icon-admission-form"
+           alt="">
+      <h2 class="adm-title gpn-mt-sm">Admission Submissions Paused</h2>
+      <p id="admClosedMsg" class="gpn-muted adm-closed-msg">
         Online admission submissions are currently paused. Please visit our Sector 62, Noida center or enquire via WhatsApp.
       </p>
-      <div class="gpn-flex" style="justify-content:center;flex-wrap:wrap;gap:9px">
-        <a class="adm-qbtn is-wa" style="padding:0 14px" id="lnkClosedCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-          <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
+      <div class="gpn-flex gpn-jc-center">
+        <a class="gpn-btn gpn-btn-ok gpn-btn-sm" id="lnkClosedCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+          <img class="adm-wa-ico" data-gpn-social="whatsapp.png" data-fallback-key="whatsapp" alt="">
           <span>Enquire on WhatsApp Catalogue</span>
         </a>
         <button type="button" class="adm-help-pill" data-gpn-preview="contact">Contact &amp; Directions</button>
-        <a class="adm-help-pill" href="./index.html">&laquo; Back to Home</a>
+        <a class="adm-help-pill embed-hide" href="./index.html">&laquo; Back to Home</a>
       </div>
     </section>
 
@@ -945,7 +121,7 @@
       </div>
 
       <!-- SECTION 1: PERSONAL INFORMATION -->
-      <section class="adm-sec-card">
+      <section class="adm-sec-card gpn-domino" style="--domino-i:1">
         <div class="adm-sec-head">
           <span class="adm-sec-num">1</span>
           <h2 class="adm-sec-title"><span>Personal Information</span> <small>(व्यक्तिगत जानकारी)</small></h2>
@@ -1013,7 +189,7 @@
       </section>
 
       <!-- SECTION 2: ACADEMIC INFORMATION -->
-      <section class="adm-sec-card">
+      <section class="adm-sec-card gpn-domino" style="--domino-i:2">
         <div class="adm-sec-head">
           <span class="adm-sec-num">2</span>
           <h2 class="adm-sec-title"><span>Academic Information</span> <small>(शैक्षिक जानकारी)</small></h2>
@@ -1081,7 +257,7 @@
       </section>
 
       <!-- SECTION 3: COMMUNICATION DETAILS -->
-      <section class="adm-sec-card">
+      <section class="adm-sec-card gpn-domino" style="--domino-i:3">
         <div class="adm-sec-head">
           <span class="adm-sec-num">3</span>
           <h2 class="adm-sec-title"><span>Communication Details</span> <small>(संचार विवरण)</small></h2>
@@ -1105,18 +281,6 @@
             <input class="gpn-input" id="admWhatsapp" name="parentWhatsapp" type="tel" inputmode="numeric" maxlength="10" placeholder="Leave blank if same as mobile">
           </div>
 
-          <!-- Privacy-Safe Boolean Existing Family / Sibling Hint (Zero Names/IDs Leaked) -->
-          <div id="admSiblingHint" class="adm-span-2 adm-sibling-box gpn-hidden" role="status" aria-live="polite">
-            <div>
-              <strong>Existing GPN Family Mobile Recognized:</strong>
-              This mobile number is already registered with a Guided Path Noida family account. If you are enrolling a sibling, your child will be automatically grouped under your existing Parent Portal login after center verification.
-            </div>
-            <label class="adm-sibling-chk">
-              <input type="checkbox" id="admIsSibling">
-              <span>Yes, this is a sibling admission (हाँ, यह भाई/बहन का एडमिशन है)</span>
-            </label>
-          </div>
-
           <div class="gpn-field adm-span-2">
             <label class="adm-q-label" for="admEmail">
               <span class="q-en">12. Email<span class="adm-req">*</span></span>
@@ -1124,6 +288,22 @@
             </label>
             <input class="gpn-input" id="admEmail" name="parentEmail" type="email" maxlength="140" required placeholder="parent@example.com" autocomplete="email">
             <div class="adm-field-hint">Use your existing GPN mobile &amp; email if you already have a Parent, Online, or E-Store account.</div>
+          </div>
+
+          <!-- OBS-20: Privacy-Safe Boolean Family & Existing Online Student Recognition (Zero PII Leaked) -->
+          <div id="admSiblingHint" class="adm-span-2 adm-sibling-box gpn-hidden" role="status" aria-live="polite">
+            <div id="admFamilyNoticeText">
+              <strong>Existing GPN Family Mobile Recognized:</strong>
+              This mobile number is already registered with a Guided Path Noida family account. If you are enrolling a sibling, your child will be automatically grouped under your existing Parent Portal login after center verification.
+            </div>
+            <label class="adm-sibling-chk gpn-hidden" id="admOnlineUpgradeRow">
+              <input type="checkbox" id="admIsOnlineUpgrade">
+              <span>Yes, upgrade existing Online Student to Offline + Online (BOTH) (हाँ, मौजूदा ऑनलाइन छात्र को ऑफ़लाइन + ऑनलाइन में अपग्रेड करें)</span>
+            </label>
+            <label class="adm-sibling-chk">
+              <input type="checkbox" id="admIsSibling">
+              <span>Yes, this is a sibling admission (हाँ, यह भाई/बहन का एडमिशन है)</span>
+            </label>
           </div>
 
           <div class="gpn-field adm-span-2">
@@ -1151,7 +331,7 @@
                 <a id="lnkPolicyFees" href="javascript:void(0)" data-gpn-preview="fees">GPN Center Fee Guide</a>,
                 <a href="javascript:void(0)" data-gpn-preview="refunds">Refund Policy</a>, and
                 <a href="javascript:void(0)" data-gpn-preview="privacy">Privacy Policy</a>.
-                <br><span class="gpn-muted" style="font-size:0.78rem">मैं पुष्टि करता/करती हूँ कि ऊपर दी गई जानकारी सही है और मैं गाइडेड पाथ नोएडा के नियमों से सहमत हूँ।</span>
+                <br><span class="gpn-muted gpn-text-xs">मैं पुष्टि करता/करती हूँ कि ऊपर दी गई जानकारी सही है और मैं गाइडेड पाथ नोएडा के नियमों से सहमत हूँ।</span>
               </span>
             </label>
           </div>
@@ -1169,7 +349,7 @@
     <!-- 3. CONFIRMATION CARD (SHOWN AFTER SUBMIT) -->
     <section id="admSuccessCard" class="adm-sec-card gpn-hidden" aria-live="polite"></section>
 
-    <!-- 4. CLEAN STACKED CENTER INFO, HIGHLIGHTED OFFICE HOURS & SEPARATED LINKS -->
+    <!-- 4. CLEAN STACKED CENTER INFO, OFFICE HOURS & QUICK NAVIGATION -->
     <section class="adm-help-strip embed-hide" aria-label="Guided Path Noida Office Hours and Links">
       <div class="adm-help-brand">
         <strong>Guided Path Noida</strong>
@@ -1188,23 +368,23 @@
         <div class="adm-help-links-label">Quick Navigation</div>
         <nav class="adm-help-links" aria-label="Admission Quick Links">
           <button type="button" class="adm-help-pill" id="lnkFootCourses" data-gpn-preview="courses">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-batches.png?v=2026.5.19" alt="" data-fallback-key="icon-batches">
+            <img class="adm-wa-ico" data-gpn-icon="ICON_BATCHES" data-fallback-key="icon-batches" alt="">
             <span>Courses</span>
           </button>
           <button type="button" class="adm-help-pill" id="lnkFootFees" data-gpn-preview="fees">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/info-fees.png?v=2026.5.19" alt="" data-fallback-key="info-fees">
+            <img class="adm-wa-ico" data-gpn-icon="ICON_INFO_FEES" data-fallback-key="info-fees" alt="">
             <span>Fee Guide</span>
           </button>
-          <a class="adm-help-pill is-gold" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/social/whatsapp.png?v=2026.5.19" alt="" data-fallback-key="whatsapp">
+          <a class="adm-help-pill" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
+            <img class="adm-wa-ico" data-gpn-social="whatsapp.png" data-fallback-key="whatsapp" alt="">
             <span>WhatsApp Catalogue</span>
           </a>
           <button type="button" class="adm-help-pill" data-gpn-preview="contact">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/contact-us.png?v=2026.5.19" alt="" data-fallback-key="contact-us">
+            <img class="adm-wa-ico" data-gpn-icon="NAV_CONTACT" data-fallback-key="contact-us" alt="">
             <span>Contact &amp; Directions</span>
           </button>
           <a class="adm-help-pill" href="./index.html">
-            <img class="adm-wa-ico" src="https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/nav-home.png?v=2026.5.19" alt="" data-fallback-key="nav-home">
+            <img class="adm-wa-ico" data-gpn-topbar="NAV_HOME" data-fallback-key="nav-home" alt="">
             <span>Back to Home</span>
           </a>
         </nav>
@@ -1212,499 +392,10 @@
     </section>
   </main>
 
-  <!-- FIXED BOTTOM ANCHOR -->
+  <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer embed-hide gpn-no-print"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="./assets/core-registry.js?v=2026.5.19"></script>
-  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="./assets/core-ui.js?v=2026.5.19"></script>
-  <script src="./assets/core.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-
-      const {
-        esc, isValidPhone10, cleanPhone10, classOptionsHtml,
-        printPureWhitePdf, todayISTStr, toast, openModal, closeModal, loading, r2Icon, sweepBrokenImages
-      } = GPN.ui;
-
-      const qs = new URLSearchParams(window.location.search || '');
-      const isEmbed = qs.get('embed') === '1';
-      if (isEmbed) document.body.classList.add('is-embed');
-
-      if (!isEmbed) {
-        GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'admission' });
-        GPN.initFooter('gpnFooter');
-      }
-      GPN.registerSW();
-
-      const WA_ICO = typeof GPN.r2SocialUrl === 'function' ? GPN.r2SocialUrl('whatsapp.png') : 'https://assets.guidedpathnoida.in/social/whatsapp.png';
-      const PRINT_ICO = GPN.URLS.ICON_PRINT || GPN.r2IconUrl('icon-print.png');
-
-      // In-Page Digital Preview Modal (Zero PWA Splash, Zero Page Leave, Zero Form Loss)
-      const PREVIEW_TITLES = {
-        courses: 'Courses & Batches',
-        fees: 'GPN Center Fee Guide',
-        refunds: 'Refund & Cancellation Policy',
-        privacy: 'Privacy Policy',
-        contact: 'Contact & Directions'
-      };
-
-      async function openDigitalPreviewModal(channel) {
-        const safeCh = String(channel || '').toLowerCase().replace(/[^a-z0-9\-]/g, '');
-        if (!safeCh) return;
-        const title = PREVIEW_TITLES[safeCh] || 'Guided Path Noida Info';
-        openModal(title, loading('Loading ' + title + '...'), { size: 'lg' });
-        try {
-          const resp = await fetch('./digital/' + safeCh + '.html', { cache: 'no-cache' });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const rawHtml = await resp.text();
-          const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-          doc.querySelectorAll('script, style, #gpnTopbarSlot, footer, .gpn-no-print').forEach((n) => n.remove());
-          const inner = (doc.querySelector('main') || doc.body).innerHTML;
-          const body = document.getElementById('gpnModalBody');
-          if (!body) return;
-          body.innerHTML =
-            '<div style="max-height:66vh;overflow-y:auto;padding-right:4px">' + inner + '</div>' +
-            '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.22)">' +
-              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackToForm">&laquo; Back to Admission Form</button>' +
-              '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                r2Icon(WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>WhatsApp Fee Catalogue</span>' +
-              '</a>' +
-            '</div>';
-          sweepBrokenImages(body);
-          const backBtn = document.getElementById('btnPrevBackToForm');
-          if (backBtn) backBtn.addEventListener('click', () => closeModal(true));
-        } catch (err) {
-          const body = document.getElementById('gpnModalBody');
-          if (body) {
-            const fallbackBody = safeCh === 'fees'
-              ? '<div class="gpn-card" style="padding:12px;margin:0"><strong>GPN Center Fee Guide (Offline Coaching)</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Anchored to student Date of Joining (DOJ) with 10-day IST grace period.</li><li>Full monthly cycle settlement only (zero partial installments).</li><li>Online-only accounts have &#8377;0 GPN Center Fee.</li><li>Use WhatsApp Fee Catalogue for class-wise enquiries.</li></ul></div>'
-              : '<div class="gpn-card" style="padding:12px;margin:0"><strong>Courses &amp; Batches</strong><ul style="margin:8px 0 0 18px;font-size:0.85rem;line-height:1.6"><li>Classes: Nursery – Class 12 (CBSE, UP Board, ICSE, NIOS).</li><li>Office Hours: Mon–Sat 8:00 AM – 10:00 PM | Sun 10:00 AM – 8:00 PM.</li><li>Sector 62, Noida center.</li></ul></div>';
-            body.innerHTML =
-              fallbackBody +
-              '<div class="gpn-flex gpn-mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
-                '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrevBackErr">&laquo; Back to Admission Form</button>' +
-                '<a class="gpn-btn gpn-btn-outline gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                  r2Icon(WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>WhatsApp Fee Catalogue</span>' +
-                '</a>' +
-              '</div>';
-            sweepBrokenImages(body);
-            const b = document.getElementById('btnPrevBackErr');
-            if (b) b.addEventListener('click', () => closeModal(true));
-          }
-        }
-      }
-
-      document.addEventListener('click', (e) => {
-        const link = e.target && e.target.closest ? e.target.closest('[data-gpn-preview]') : null;
-        if (!link) return;
-        const ch = link.getAttribute('data-gpn-preview');
-        if (!ch) return;
-        e.preventDefault();
-        openDigitalPreviewModal(ch);
-      });
-
-      // Dynamic Admin-Controlled Admission Config (hydrated from VPS settings)
-      let activeCfg = {
-        isOpen: true,
-        sessionLabel: '',
-        title: 'GPN Offline Admission Form',
-        subtitleEn: 'Sector 62, Noida (Nursery–Class 12) · Fill in English or हिंदी',
-        subtitleHi: '',
-        closedMessage: 'Online admission submissions are currently paused. Please visit our Sector 62, Noida center or enquire via WhatsApp.',
-        coursesUrl: './digital/#courses',
-        feesUrl: './digital/#fees',
-        catalogueUrl: (GPN.URLS && GPN.URLS.WHATSAPP_CATALOGUE) || 'https://wa.me/c/919599411511'
-      };
-
-      const formEl = document.getElementById('gpnAdmissionForm');
-      const closedCard = document.getElementById('admClosedCard');
-      const errBox = document.getElementById('admErrBox');
-      const successCard = document.getElementById('admSuccessCard');
-      const submitBtn = document.getElementById('btnAdmSubmit');
-
-      function formatTitleHtml(rawTitle, sessionLabel) {
-        let base = String(rawTitle || 'GPN Offline Admission Form').trim();
-        if (sessionLabel) {
-          const reTrail = new RegExp('\\s*' + sessionLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i');
-          if (reTrail.test(base) && base.replace(reTrail, '').trim().length >= 4) {
-            base = base.replace(reTrail, '').trim();
-          }
-        }
-        return esc(base).replace(/(\d{4})-(\d{2,4})/g, '<span class="adm-nowrap">$1&#8209;$2</span>');
-      }
-
-      function applyAdmissionConfig(cfg) {
-        if (!cfg || typeof cfg !== 'object') return;
-        activeCfg = Object.assign({}, activeCfg, cfg);
-
-        const sessClean = String(activeCfg.sessionLabel || '').trim();
-        let rawTitle = String(activeCfg.title || 'GPN Offline Admission Form').trim();
-        if (/^gpn admission form/i.test(rawTitle) && !/offline/i.test(rawTitle)) {
-          rawTitle = rawTitle.replace(/^gpn admission form/i, 'GPN Offline Admission Form');
-        }
-        document.title = (sessClean && !rawTitle.includes(sessClean) ? (rawTitle + ' ' + sessClean) : rawTitle) + ' — Guided Path Noida';
-
-        const titleEl = document.getElementById('admHeroTitle');
-        if (titleEl) titleEl.innerHTML = formatTitleHtml(rawTitle, sessClean);
-
-        const sessPill = document.getElementById('admSessionPill');
-        if (sessPill) {
-          if (sessClean) {
-            sessPill.innerHTML = 'Session ' + esc(sessClean).replace(/-/g, '&#8209;');
-            sessPill.classList.remove('gpn-hidden');
-          } else {
-            sessPill.classList.add('gpn-hidden');
-          }
-        }
-
-        const subEl = document.getElementById('admHeroSub');
-        if (subEl) {
-          const isDefaultBilingual = /^you can fill the answers/i.test(String(activeCfg.subtitleEn || ''));
-          if (activeCfg.subtitleEn && !isDefaultBilingual) {
-            subEl.textContent = activeCfg.subtitleEn + (activeCfg.subtitleHi ? (' · ' + activeCfg.subtitleHi) : '');
-          } else {
-            subEl.textContent = 'Sector 62, Noida (Nursery–Class 12) · Fill in English or हिंदी';
-          }
-        }
-
-        const setHref = (id, url) => {
-          const el = document.getElementById(id);
-          if (!el || !url) return;
-          const isExternalCustom = /^https?:\/\//i.test(url) && !url.includes(window.location.host + '/digital/');
-          const hm = url.match(/#([a-z0-9\-]+)/i);
-          const previewKey = hm ? hm[1].toLowerCase() : (id.toLowerCase().includes('course') ? 'courses' : 'fees');
-          if (el.tagName === 'BUTTON') {
-            if (isExternalCustom) {
-              el.removeAttribute('data-gpn-preview');
-              el.onclick = () => window.open(url, '_blank', 'noopener,noreferrer');
-            } else {
-              el.setAttribute('data-gpn-preview', previewKey);
-              el.onclick = null;
-            }
-            return;
-          }
-          if (isExternalCustom) {
-            el.href = url;
-            el.removeAttribute('data-gpn-preview');
-            el.target = '_blank';
-            el.rel = 'noopener noreferrer';
-          } else {
-            el.href = 'javascript:void(0)';
-            el.setAttribute('data-gpn-preview', previewKey);
-            el.removeAttribute('target');
-          }
-        };
-        setHref('lnkAdmCourses', activeCfg.coursesUrl);
-        setHref('lnkFootCourses', activeCfg.coursesUrl);
-        setHref('lnkAdmFees', activeCfg.feesUrl);
-        setHref('lnkPolicyFees', activeCfg.feesUrl);
-        setHref('lnkFootFees', activeCfg.feesUrl);
-        setHref('lnkAdmCatalogue', activeCfg.catalogueUrl);
-        setHref('lnkClosedCat', activeCfg.catalogueUrl);
-        setHref('lnkFootCat', activeCfg.catalogueUrl);
-
-        const closedMsgEl = document.getElementById('admClosedMsg');
-        if (closedMsgEl && activeCfg.closedMessage) closedMsgEl.textContent = activeCfg.closedMessage;
-
-        if (activeCfg.isOpen === false) {
-          formEl.classList.add('gpn-hidden');
-          closedCard.classList.remove('gpn-hidden');
-        } else {
-          closedCard.classList.add('gpn-hidden');
-          if (successCard.classList.contains('gpn-hidden')) {
-            formEl.classList.remove('gpn-hidden');
-          }
-        }
-      }
-
-      GPN.api('public.admissions.config', {}, { silentAuthRedirect: true })
-        .then((r) => { if (r && r.ok && r.data) applyAdmissionConfig(r.data); })
-        .catch(() => {});
-
-      const clsSel = document.getElementById('admClass');
-      if (clsSel) {
-        clsSel.innerHTML = classOptionsHtml('', { placeholder: '-- Select Class / क्लास चुनें --' });
-      }
-
-      // Digits-only helper + Privacy-Safe Boolean Family Check (zero names/IDs exposed)
-      const phoneInp = document.getElementById('admPhone');
-      const waInp = document.getElementById('admWhatsapp');
-      const siblingBox = document.getElementById('admSiblingHint');
-      const siblingChk = document.getElementById('admIsSibling');
-      let famTimer = null;
-      let famSeq = 0;
-      let lastCheckedPhone = '';
-
-      async function checkExistingFamily(ph) {
-        if (!isValidPhone10(ph)) {
-          lastCheckedPhone = '';
-          if (siblingBox) siblingBox.classList.add('gpn-hidden');
-          if (siblingChk) siblingChk.checked = false;
-          return;
-        }
-        const cleanPh = cleanPhone10(ph);
-        if (cleanPh === lastCheckedPhone) return;
-        lastCheckedPhone = cleanPh;
-        const seq = ++famSeq;
-        const res = await GPN.api('public.admissions.checkFamily', { phone: cleanPh }, { silentAuthRedirect: true });
-        if (seq !== famSeq) return;
-        const exists = Boolean(res && res.ok && res.data && res.data.existingFamily);
-        if (siblingBox) siblingBox.classList.toggle('gpn-hidden', !exists);
-        if (!exists && siblingChk) siblingChk.checked = false;
-      }
-
-      if (phoneInp) {
-        phoneInp.addEventListener('input', () => {
-          phoneInp.value = phoneInp.value.replace(/\D/g, '').slice(0, 10);
-          clearTimeout(famTimer);
-          if (phoneInp.value.length === 10) {
-            famTimer = setTimeout(() => checkExistingFamily(phoneInp.value), 220);
-          } else {
-            lastCheckedPhone = '';
-            if (siblingBox) siblingBox.classList.add('gpn-hidden');
-            if (siblingChk) siblingChk.checked = false;
-          }
-        });
-        phoneInp.addEventListener('blur', () => {
-          if (phoneInp.value.length === 10) checkExistingFamily(phoneInp.value);
-        });
-      }
-
-      if (waInp) {
-        waInp.addEventListener('input', () => {
-          waInp.value = waInp.value.replace(/\D/g, '').slice(0, 10);
-        });
-      }
-
-      let lastSubmitted = null;
-
-      function showErr(msg) {
-        errBox.className = 'gpn-mt gpn-alert gpn-alert-err';
-        errBox.textContent = msg;
-        errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-
-      function clearErr() {
-        errBox.classList.add('gpn-hidden');
-        errBox.textContent = '';
-      }
-
-      function getCheckedVal(name) {
-        const r = formEl.querySelector('input[name="' + name + '"]:checked');
-        return r ? r.value : '';
-      }
-
-      function formatIsoToIstDisplay(iso) {
-        const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (!m) return iso || '-';
-        const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return m[3] + '-' + MON[Number(m[2]) - 1] + '-' + m[1];
-      }
-
-      function buildAdmissionSlipHtml(appId, submittedAt, sessionLabel, data) {
-        const logoUrl = (GPN.URLS && GPN.URLS.INSTITUTE_LOGO) || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
-        const portalUrl = (GPN.URLS && GPN.URLS.PORTAL) || 'https://my.guidedpathnoida.in/';
-        const refundUrl = (GPN.URLS && GPN.URLS.REFUNDS) || 'https://my.guidedpathnoida.in/digital/#refunds';
-        return (
-          '<div class="hdr">' +
-            '<div class="hdr-left">' +
-              '<img src="' + esc(logoUrl) + '" alt="Guided Path Noida">' +
-              '<div>' +
-                '<h2>Guided Path Noida — Admission Application Slip</h2>' +
-                '<div class="meta">Sector 62, Noida, Uttar Pradesh' + (sessionLabel ? (' • Session ' + esc(sessionLabel)) : '') + '</div>' +
-                '<div class="meta">Application ID: <strong>' + esc(appId) + '</strong> &nbsp;•&nbsp; Submitted: <strong>' + esc(submittedAt || todayISTStr()) + '</strong></div>' +
-              '</div></div>' +
-            '<div style="text-align:right;font-size:12px">' +
-              '<div><strong>Status:</strong> PENDING VERIFICATION</div>' +
-              '<div><strong>Portal:</strong> ' + esc(portalUrl) + '</div>' +
-            '</div></div>' +
-
-          '<div class="box">' +
-            '<h3>1. Personal Information</h3>' +
-            '<table><tbody>' +
-              '<tr><th>Student Name</th><td><strong>' + esc(data.studentName) + '</strong></td><th>Sex / DOB</th><td>' + esc(data.gender) + ' • ' + esc(formatIsoToIstDisplay(data.dob)) + '</td></tr>' +
-              '<tr><th>Father / Guardian</th><td>' + esc(data.fatherName) + '</td><th>Mother Name</th><td>' + esc(data.motherName) + '</td></tr>' +
-              '<tr><th>Father Occupation</th><td colspan="3">' + esc(data.fatherOccupation || '-') + '</td></tr>' +
-            '</tbody></table></div>' +
-
-          '<div class="box">' +
-            '<h3>2. Academic Information</h3>' +
-            '<table><tbody>' +
-              '<tr><th>Class</th><td><strong>' + esc(data.className) + '</strong></td><th>Board</th><td>' + esc(data.board) + '</td></tr>' +
-              '<tr><th>School Name</th><td>' + esc(data.schoolName) + '</td><th>Language Preference</th><td>' + esc(data.languagePref) + '</td></tr>' +
-            '</tbody></table></div>' +
-
-          '<div class="box">' +
-            '<h3>3. Communication Details</h3>' +
-            '<table><tbody>' +
-              '<tr><th>Mobile</th><td>' + esc(data.parentPhone) + '</td><th>WhatsApp</th><td>' + esc(data.parentWhatsapp || data.parentPhone) + '</td></tr>' +
-              '<tr><th>Email</th><td colspan="3">' + esc(data.parentEmail) + '</td></tr>' +
-              '<tr><th>Current Address</th><td colspan="3">' + esc(data.currentAddress) + '</td></tr>' +
-              (data.queries ? '<tr><th>Queries</th><td colspan="3">' + esc(data.queries) + '</td></tr>' : '') +
-            '</tbody></table></div>' +
-
-          '<div class="box" style="font-size:11.5px;color:#475569">' +
-            '<div><strong>Office Hours:</strong> Mon–Sat: 8:00 AM – 10:00 PM &nbsp;|&nbsp; Sun: 10:00 AM – 8:00 PM</div>' +
-            '<div style="margin-top:4px"><strong>Fee &amp; Refund Policy:</strong> <a href="' + esc(refundUrl) + '">' + esc(refundUrl) + '</a></div>' +
-            '<div style="margin-top:6px">Please share Application ID <strong>' + esc(appId) + '</strong> at the Sector 62 Noida center desk to complete batch allotment and receive your Student &amp; Parent Welcome Kit.</div>' +
-          '</div>'
-        );
-      }
-
-      document.getElementById('btnAdmClear').addEventListener('click', () => {
-        if (!window.confirm('Clear all entered form fields?')) return;
-        formEl.reset();
-        clearErr();
-        lastCheckedPhone = '';
-        if (clsSel) clsSel.value = '';
-        if (siblingBox) siblingBox.classList.add('gpn-hidden');
-        if (siblingChk) siblingChk.checked = false;
-      });
-
-      formEl.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        clearErr();
-
-        const studentName = document.getElementById('admStudentName').value.trim();
-        const fatherName = document.getElementById('admFatherName').value.trim();
-        const motherName = document.getElementById('admMotherName').value.trim();
-        const fatherOccupation = document.getElementById('admFatherOcc').value.trim();
-        const gender = getCheckedVal('gender');
-        const dob = document.getElementById('admDob').value.trim();
-        const schoolName = document.getElementById('admSchool').value.trim();
-        const className = document.getElementById('admClass').value.trim();
-        const board = getCheckedVal('board');
-        const languagePref = getCheckedVal('languagePref');
-        const rawPhone = document.getElementById('admPhone').value.trim();
-        const rawWa = document.getElementById('admWhatsapp').value.trim();
-        const parentEmail = document.getElementById('admEmail').value.trim().toLowerCase();
-        const currentAddress = document.getElementById('admAddress').value.trim();
-        const queries = document.getElementById('admQueries').value.trim();
-        const policyAccepted = document.getElementById('admPolicy').checked;
-        const isSiblingClaim = Boolean(siblingChk && siblingChk.checked);
-        const website = document.getElementById('admWebsite').value.trim();
-
-        if (studentName.length < 2) return showErr("Please enter the Student's full name (विद्यार्थी का नाम).");
-        if (fatherName.length < 2) return showErr("Please enter Father's / Guardian's name (पिता / संरक्षक का नाम).");
-        if (motherName.length < 2) return showErr("Please enter Mother's name (माता का नाम).");
-        if (!gender) return showErr('Please select Sex — Boy or Girl (लिंग चुनें).');
-        if (!dob) return showErr('Please select Date of Birth (जन्म तिथि चुनें).');
-        if (schoolName.length < 2) return showErr("Please enter School's name (स्कूल का नाम).");
-        if (!className) return showErr('Please select Class from the dropdown (कृपया क्लास चुनें).');
-        if (!board) return showErr('Please select your Education Board (अपना बोर्ड चुनें).');
-        if (!languagePref) return showErr('Please select Language Preference (भाषा वरीयता चुनें).');
-        if (!isValidPhone10(rawPhone)) return showErr('Please enter a valid 10-digit Indian mobile number (starts with 6–9).');
-        if (rawWa && !isValidPhone10(rawWa)) return showErr('Please enter a valid 10-digit WhatsApp number or leave it blank.');
-        if (!parentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) return showErr('Please enter a valid email address (ईमेल अनिवार्य है — फीस रसीद व खाता लिंकिंग हेतु).');
-        if (currentAddress.length < 5) return showErr('Please enter your current residential address (वर्तमान पता).');
-        if (!policyAccepted) return showErr('Please tick the confirmation checkbox before submitting.');
-
-        const payload = {
-          studentName,
-          fatherName,
-          motherName,
-          fatherOccupation,
-          gender,
-          dob,
-          schoolName,
-          className,
-          board,
-          languagePref,
-          parentPhone: cleanPhone10(rawPhone),
-          parentWhatsapp: rawWa ? cleanPhone10(rawWa) : cleanPhone10(rawPhone),
-          parentEmail,
-          currentAddress,
-          queries,
-          isSiblingClaim,
-          policyAccepted: true,
-          website
-        };
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting Application...';
-
-        const res = await GPN.api('public.admissions.submit', payload, { silentAuthRedirect: true });
-
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Submit Admission Form &raquo;';
-
-        if (!res.ok) {
-          showErr(res.error || 'Could not submit application. Please check your connection and try again.');
-          return;
-        }
-
-        const rd = res.data || {};
-        lastSubmitted = {
-          applicationId: rd.applicationId || 'AD0001',
-          submittedAt: rd.submittedAt || todayISTStr(),
-          sessionLabel: rd.sessionLabel || activeCfg.sessionLabel || '',
-          duplicate: Boolean(rd.duplicate),
-          message: rd.message || 'Application submitted successfully!',
-          payload
-        };
-
-        formEl.classList.add('gpn-hidden');
-        successCard.classList.remove('gpn-hidden');
-        successCard.innerHTML =
-          '<div style="text-align:center">' +
-            '<div style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(16,185,129,0.18);border:1.5px solid #34D399;color:#6EE7B7;font-size:1.5rem;font-weight:800">&#10003;</div>' +
-            '<h2 class="adm-title" style="margin-top:8px">' + (lastSubmitted.duplicate ? 'Application Already Received' : 'Admission Application Submitted!') + '</h2>' +
-            '<div class="adm-done-id">' + esc(lastSubmitted.applicationId) + '</div>' +
-            '<p class="gpn-muted" style="margin:6px auto 0;max-width:540px;font-size:0.87rem;line-height:1.54">' +
-              esc(lastSubmitted.message) + '<br>' +
-              'कृपया अपना Application ID सुरक्षित रखें। हमारे सेक्टर 62, नोएडा केंद्र से शीघ्र ही संपर्क किया जाएगा।' +
-            '</p>' +
-          '</div>' +
-
-          '<table class="adm-summary-tbl"><tbody>' +
-            '<tr><th>Application ID</th><td><strong>' + esc(lastSubmitted.applicationId) + '</strong>' + (lastSubmitted.sessionLabel ? (' (<span class="adm-nowrap">' + esc(lastSubmitted.sessionLabel).replace(/-/g, '&#8209;') + '</span>)') : '') + '</td></tr>' +
-            '<tr><th>Student Name</th><td><strong>' + esc(payload.studentName) + '</strong> (' + esc(payload.gender) + ' · DOB: ' + esc(formatIsoToIstDisplay(payload.dob)) + ')</td></tr>' +
-            '<tr><th>Class &amp; Board</th><td>' + esc(payload.className) + ' • ' + esc(payload.board) + ' • ' + esc(payload.languagePref) + '</td></tr>' +
-            '<tr><th>School</th><td>' + esc(payload.schoolName) + '</td></tr>' +
-            '<tr><th>Father / Mother</th><td>' + esc(payload.fatherName) + ' / ' + esc(payload.motherName) + '</td></tr>' +
-            '<tr><th>Mobile / Email</th><td>' + esc(payload.parentPhone) + ' · ' + esc(payload.parentEmail) + '</td></tr>' +
-            '<tr><th>Submitted On (IST)</th><td>' + esc(lastSubmitted.submittedAt) + '</td></tr>' +
-          '</tbody></table>' +
-
-          '<div class="gpn-flex gpn-mt" style="justify-content:center;flex-wrap:wrap;gap:9px">' +
-            '<button type="button" class="adm-btn-submit" style="min-height:44px;padding:10px 18px;font-size:0.88rem" id="btnPrintAdmSlip">' +
-              r2Icon(PRINT_ICO, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print / Save Application Slip PDF</span>' +
-            '</button>' +
-            '<a class="adm-qbtn is-wa" style="padding:0 14px;height:42px" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
-              '<img class="adm-wa-ico" src="' + esc(WA_ICO) + '" alt="" data-fallback-key="whatsapp"><span>WhatsApp Fee Catalogue</span>' +
-            '</a>' +
-            '<button type="button" class="adm-help-pill" id="btnAddSibling">+ Submit Sibling Application</button>' +
-            '<a class="adm-help-pill" href="./index.html">&laquo; Back to Home</a>' +
-          '</div>';
-
-        sweepBrokenImages(successCard);
-        successCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        toast('Application ' + lastSubmitted.applicationId + ' submitted!', 'ok');
-
-        document.getElementById('btnPrintAdmSlip').addEventListener('click', () => {
-          const html = buildAdmissionSlipHtml(lastSubmitted.applicationId, lastSubmitted.submittedAt, lastSubmitted.sessionLabel, lastSubmitted.payload);
-          printPureWhitePdf('GPN Admission Application — ' + lastSubmitted.applicationId, html);
-        });
-
-        document.getElementById('btnAddSibling').addEventListener('click', () => {
-          document.getElementById('admStudentName').value = '';
-          document.getElementById('admDob').value = '';
-          document.getElementById('admClass').value = '';
-          document.getElementById('admQueries').value = '';
-          formEl.querySelectorAll('input[name="gender"]').forEach((r) => { r.checked = false; });
-          successCard.classList.add('gpn-hidden');
-          formEl.classList.remove('gpn-hidden');
-          if (phoneInp && phoneInp.value.length === 10) checkExistingFamily(phoneInp.value);
-          document.getElementById('admStudentName').focus();
-          formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-
-      sweepBrokenImages(document);
-    })();
-  </script>
+  <!-- Universal GPN Boot Loader (v2026.6.0) -->
+  <script src="./assets/gpn-boot.js?v=2026.6.0"></script>
 </body>
 </html>

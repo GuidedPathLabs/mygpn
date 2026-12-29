@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>GPN Command Center — Guided Path Noida</title>
 
-  <!-- PWA Manifest & Icons -->
+  <!-- PWA Manifest & Icons (Untouched) -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
@@ -16,187 +16,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Centralized Master Locked UI System (v2026.5.19) -->
-  <link rel="stylesheet" href="./assets/app.css?v=2026.5.19">
-
-  <style>
-    /* ========================================================================
-     * ADMIN COMMAND CENTER — PAGE-SCOPED LAYOUT & OPTION A SVG ICON POLISH
-     * Version: v2026.5.19
-     * ======================================================================== */
-    .admin-identity-wrap {
-      padding: 0 12px;
-    }
-    .admin-identity-bar {
-      max-width: 1240px;
-      margin: 8px auto 0;
-      padding: 11px 14px;
-      border-radius: var(--gpn-radius, 4px);
-      background: linear-gradient(155deg, #0D203B 0%, #071326 100%);
-      border: 1px solid var(--gpn-rim, rgba(56, 189, 248, 0.42));
-      box-shadow: 0 5px 0 #020812, 0 8px 18px rgba(0, 0, 0, 0.4), var(--gpn-spec-top);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .admin-identity-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      flex: 1 1 240px;
-    }
-    .admin-role-crest {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.36));
-    }
-    .admin-identity-copy {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .admin-identity-head {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-    .admin-identity-title {
-      font-family: var(--gpn-font-display);
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: #FFFFFF;
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-    .admin-role-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 3px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.3;
-      white-space: nowrap;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      background: rgba(14, 116, 144, 0.24);
-      color: #7DD3FC;
-    }
-    .admin-role-pill.is-super {
-      border-color: rgba(251, 191, 36, 0.72);
-      background: rgba(245, 158, 11, 0.16);
-      color: #FBBF24;
-    }
-    .admin-identity-sub {
-      font-size: 0.81rem;
-      color: var(--gpn-muted, #9BB4D6);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      line-height: 1.3;
-    }
-    .admin-identity-link {
-      color: var(--gpn-cyan-bright, #67E8F9);
-      text-decoration: none;
-      font-weight: 700;
-    }
-    .admin-identity-link:hover {
-      color: var(--gpn-amber-bright, #FBBF24);
-    }
-    .admin-identity-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
-    }
-    .admin-desktop-only {
-      display: inline-flex;
-    }
-
-    /* Option A: Crisp 2px-Stroke Inline SVG Chrome */
-    .admin-svg-ico {
-      width: 16px;
-      height: 16px;
-      min-width: 16px;
-      flex-shrink: 0;
-      display: inline-block;
-      vertical-align: middle;
-    }
-    #gpnBottomNav .admin-svg-ico {
-      width: 21px;
-      height: 21px;
-      min-width: 21px;
-      margin-bottom: 1px;
-    }
-    #adminRail .admin-svg-ico,
-    #gpnMenuDrawer .admin-svg-ico {
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-    }
-
-    /* Clean Balanced Mobile 2-Row Header (Zero Orphan Wraps / Zero Dead Space) */
-    @media (max-width: 767px) {
-      .admin-desktop-only {
-        display: none !important;
-      }
-      .admin-identity-wrap {
-        padding: 0 10px;
-      }
-      .admin-identity-bar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 11px;
-        gap: 9px;
-      }
-      .admin-identity-left {
-        flex: 0 0 auto;
-        width: 100%;
-        gap: 10px;
-      }
-      .admin-role-crest {
-        width: 40px;
-        height: 40px;
-        min-width: 40px;
-        min-height: 40px;
-      }
-      .admin-identity-title {
-        font-size: 0.94rem;
-      }
-      .admin-identity-sub {
-        font-size: 0.79rem;
-      }
-      .admin-identity-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding-top: 9px;
-        border-top: 1px solid rgba(56, 189, 248, 0.18);
-      }
-      .admin-identity-actions .gpn-btn {
-        width: 100%;
-        justify-content: center;
-        min-height: 36px;
-        font-size: 0.82rem;
-      }
-    }
-  </style>
+  <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
+  <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
 </head>
-<body id="top">
+<body id="top" data-gpn-page="admin">
 
-  <!-- Unified 2-Row Frameless 3D Sticky Topbar (Rendered Centrally by assets/core-ui.js) -->
+  <!-- Unified 2-Row Frameless 3D Sticky Topbar -->
   <div id="gpnTopbarSlot"></div>
 
   <!-- Staff Identity & Always-Visible Profile + Logout Bar -->
@@ -205,9 +30,9 @@
       <div class="admin-identity-left">
         <img class="admin-role-crest"
              id="adminRoleIcon"
-             src="https://assets.guidedpathnoida.in/gpn/gpn-big-merge/icon-super-admin.png?v=2026.5.19"
-             alt="GPN Command Center"
-             data-fallback-key="icon-super-admin">
+             data-gpn-icon="ICON_SUPER_ADMIN"
+             data-fallback-key="icon-super-admin"
+             alt="GPN Command Center">
         <div class="admin-identity-copy">
           <div class="admin-identity-head">
             <div class="admin-identity-title">GPN Command Center</div>
@@ -218,37 +43,37 @@
       </div>
 
       <div class="admin-identity-actions">
-        <a class="gpn-btn gpn-btn-outline gpn-btn-xs admin-desktop-only" href="./resources.html" target="_blank" rel="noopener noreferrer">
-          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <a class="gpn-btn gpn-btn-xs admin-desktop-only" href="./resources.html" target="_blank" rel="noopener noreferrer">
+          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
           <span>Resources</span>
         </a>
-        <a class="gpn-btn gpn-btn-outline gpn-btn-xs admin-desktop-only" href="./schedule.html" target="_blank" rel="noopener noreferrer">
-          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <a class="gpn-btn gpn-btn-xs admin-desktop-only" href="./schedule.html" target="_blank" rel="noopener noreferrer">
+          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           <span>Schedule</span>
         </a>
-        <a class="gpn-btn gpn-btn-outline gpn-btn-xs admin-desktop-only" href="./estore.html" target="_blank" rel="noopener noreferrer">
-          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <a class="gpn-btn gpn-btn-xs admin-desktop-only" href="./estore.html" target="_blank" rel="noopener noreferrer">
+          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
           <span>E-Store</span>
         </a>
-        <button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnAdminProfile">
-          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <button type="button" class="gpn-btn gpn-btn-xs" id="btnAdminProfile">
+          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           <span>Profile</span>
         </button>
         <button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs" id="btnAdminLogout">
-          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           <span>Logout</span>
         </button>
       </div>
     </section>
   </div>
 
-  <!-- Admin App Shell (Desktop Left Rail + Mobile Bottom Nav + Active Module) -->
+  <!-- Admin App Shell (Desktop Left Rail + Mobile Bottom Nav + Active Module Stage) -->
   <div class="gpn-app-shell">
     <aside class="gpn-rail gpn-no-print" id="adminRail" aria-label="Admin Modules"></aside>
     <main class="gpn-app-main" id="adminMain">
       <div class="gpn-card">
-        <div class="gpn-skeleton gpn-skeleton-line" style="width:45%"></div>
-        <div class="gpn-skeleton gpn-skeleton-line" style="width:80%"></div>
+        <div class="gpn-skeleton gpn-skeleton-line"></div>
+        <div class="gpn-skeleton gpn-skeleton-line"></div>
         <div class="gpn-skeleton gpn-skeleton-card"></div>
       </div>
     </main>
@@ -257,275 +82,7 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
 
-  <!-- 4-File Static Core Split (v2026.5.19) -->
-  <script src="./assets/core-registry.js?v=2026.5.19"></script>
-  <script src="./assets/core-i18n.js?v=2026.5.19"></script>
-  <script src="./assets/core-ui.js?v=2026.5.19"></script>
-  <script src="./assets/core.js?v=2026.5.19"></script>
-  <script src="./modules/mod-welcome-kit.js?v=2026.5.19"></script>
-  <script>
-    (function () {
-      'use strict';
-
-      window.GPN_MODULES = window.GPN_MODULES || {};
-      const loadedScripts = {};
-      let activeUser = null;
-      let activeModule = null;
-      let allowedModules = [];
-      let shellCtrl = null;
-
-      /* Option A: Crisp 2px-Stroke Inline SVGs for Bottom Nav, Left Rail & Drawer */
-      function svg(paths) {
-        return '<svg class="admin-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
-      }
-
-      const SHELL_SVGS = {
-        'admin-overview': svg('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
-        'admin-students': svg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
-        'admin-offline': svg('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'),
-        'admin-online': svg('<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'),
-        'admin-fees': svg('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'),
-        'admin-estore-promos': svg('<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
-        'admin-discussions': svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
-        more: svg('<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'),
-        estore: svg('<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
-        leaderboard: svg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>'),
-        home: svg('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'),
-        resources: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'),
-        schedule: svg('<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
-        digital: svg('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'),
-        website: svg('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'),
-        profile: svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
-        help: svg('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
-        logout: svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>')
-      };
-
-      const SHORT_LABELS = {
-        'admin-overview': 'Overview',
-        'admin-students': 'Students',
-        'admin-offline': 'Offline',
-        'admin-online': 'Online',
-        'admin-fees': 'Fees',
-        'admin-estore-promos': 'E-Store',
-        'admin-discussions': 'Discuss'
-      };
-
-      function replaceFirstIcon(containerEl, svgHtml) {
-        if (!containerEl || !svgHtml) return;
-        const oldIco = containerEl.querySelector('img.gpn-r2-ico, .gpn-bnav-ico, span:first-child');
-        if (!oldIco) return;
-        const tmp = document.createElement('span');
-        tmp.innerHTML = svgHtml;
-        const node = tmp.firstElementChild;
-        if (node) oldIco.replaceWith(node);
-      }
-
-      function hydrateShellSvgIcons() {
-        document.querySelectorAll('#adminRail [data-shell-id], #gpnBottomNav [data-shell-id], #gpnMenuDrawer [data-shell-id]').forEach((el) => {
-          const ico = SHELL_SVGS[el.dataset.shellId];
-          if (ico) replaceFirstIcon(el, ico);
-        });
-
-        replaceFirstIcon(document.getElementById('gpnOpenMenuBtn'), SHELL_SVGS.more);
-        replaceFirstIcon(document.getElementById('gpnDrawerProfileBtn'), SHELL_SVGS.profile);
-        replaceFirstIcon(document.getElementById('gpnDrawerHelpBtn'), SHELL_SVGS.help);
-        replaceFirstIcon(document.getElementById('gpnDrawerLogoutBtn'), SHELL_SVGS.logout);
-
-        document.querySelectorAll('#adminRail a.gpn-nav-btn, #gpnMenuDrawer a.gpn-drawer-item').forEach((a) => {
-          const h = String(a.getAttribute('href') || '').toLowerCase();
-          if (h.includes('estore.html')) replaceFirstIcon(a, SHELL_SVGS.estore);
-          else if (h.includes('leaderboard.html')) replaceFirstIcon(a, SHELL_SVGS.leaderboard);
-          else if (h.includes('resources.html')) replaceFirstIcon(a, SHELL_SVGS.resources);
-          else if (h.includes('schedule.html')) replaceFirstIcon(a, SHELL_SVGS.schedule);
-          else if (h.includes('digital/')) replaceFirstIcon(a, SHELL_SVGS.digital);
-          else if (h.includes('www.guidedpathnoida.in')) replaceFirstIcon(a, SHELL_SVGS.website);
-          else if (h.includes('index.html')) replaceFirstIcon(a, SHELL_SVGS.home);
-        });
-      }
-
-      /* 1. Mount Unified Sticky Topbar & Fixed Anchor Footer */
-      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'staff-login' });
-      GPN.initFooter('gpnFooter', { hideReport: true });
-      GPN.registerSW();
-
-      function loadScript(src) {
-        if (loadedScripts[src]) return loadedScripts[src];
-        loadedScripts[src] = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = src + '?v=' + encodeURIComponent(GPN.VERSION);
-          s.onload = () => resolve();
-          s.onerror = () => reject(new Error('Failed to load module script: ' + src));
-          document.body.appendChild(s);
-        });
-        return loadedScripts[src];
-      }
-
-      function roleCanAccess(userRole, modRoles) {
-        if (!Array.isArray(modRoles) || !modRoles.length) return true;
-        if (modRoles.includes(userRole)) return true;
-        if (userRole === 'SUPER_ADMIN' && (modRoles.includes('ADMIN') || modRoles.includes('TEACHER'))) return true;
-        if (userRole === 'ADMIN' && modRoles.includes('TEACHER')) return true;
-        return false;
-      }
-
-      function renderIdentity(u) {
-        const el = document.getElementById('adminIdentity');
-        const badgeEl = document.getElementById('adminRoleBadge');
-        const icoEl = document.getElementById('adminRoleIcon');
-        if (!el || !u) return;
-
-        const role = String(u.role || '').toUpperCase();
-        const uid = String(u.userId || '').toUpperCase();
-
-        if (icoEl) {
-          let src = GPN.URLS.ICON_ADMIN_STAFF || GPN.r2IconUrl('admin-staff.png');
-          let fbKey = 'admin-staff';
-          if (role === 'SUPER_ADMIN' || uid === 'T0001') {
-            src = GPN.URLS.ICON_SUPER_ADMIN || GPN.r2IconUrl('icon-super-admin.png');
-            fbKey = 'icon-super-admin';
-          } else if (role === 'ADMIN' || uid === 'T0002') {
-            src = GPN.URLS.ICON_ACADEMIC_HEAD || GPN.r2IconUrl('icon-academic-head.png');
-            fbKey = 'icon-academic-head';
-          }
-          icoEl.dataset.gpnFbApplied = '0';
-          icoEl.dataset.fallbackKey = fbKey;
-          icoEl.src = src;
-        }
-
-        if (badgeEl) {
-          badgeEl.textContent = role === 'SUPER_ADMIN' ? 'SUPER ADMIN' : role;
-          badgeEl.className = 'admin-role-pill' + (role === 'SUPER_ADMIN' ? ' is-super' : '');
-        }
-
-        el.innerHTML =
-          '<a class="admin-identity-link" href="./digital/#about">' +
-            GPN.ui.esc(u.displayName) + ' (' + GPN.ui.esc(u.userId) + ')' +
-          '</a>';
-      }
-
-      async function openModule(mod) {
-        if (!mod) return;
-        activeModule = mod;
-        if (shellCtrl) shellCtrl.setActive(mod.id);
-
-        try {
-          const nextHash = '#mod=' + encodeURIComponent(mod.id);
-          if (window.location.hash !== nextHash) {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
-          }
-        } catch (e) {}
-
-        const main = document.getElementById('adminMain');
-        main.innerHTML =
-          '<div class="gpn-card">' +
-          '<div class="gpn-muted gpn-mb">Loading ' + GPN.ui.esc(mod.label) + '...</div>' +
-          GPN.ui.skeletonRows(4) +
-          '</div>';
-
-        try {
-          await loadScript('./modules/' + mod.script);
-          const handler = window.GPN_MODULES[mod.id] || window.GPN_MODULES[mod.id.replace(/^admin-/, '')];
-          if (!handler || typeof handler.render !== 'function') {
-            main.innerHTML =
-              '<div class="gpn-alert gpn-alert-err">Module <strong>' + GPN.ui.esc(mod.id) + '</strong> did not register a render handler.</div>';
-            return;
-          }
-          await handler.render(main, activeUser);
-        } catch (err) {
-          main.innerHTML =
-            '<div class="gpn-alert gpn-alert-err">' + GPN.ui.esc(err.message || 'Module failed to load.') + '</div>';
-        }
-      }
-
-      function openModuleById(modId) {
-        const found = allowedModules.find((m) => m.id === modId);
-        if (found) openModule(found);
-      }
-      window.GPN_ADMIN_OPEN_MODULE = openModuleById;
-
-      async function boot() {
-        /* Allow SUPER_ADMIN, ADMIN, and TEACHER (T0003+) */
-        activeUser = await GPN.auth.requireAuth(['SUPER_ADMIN', 'ADMIN', 'TEACHER'], { loginUrl: 'staff.html' });
-        if (!activeUser) return;
-
-        renderIdentity(activeUser);
-
-        document.getElementById('btnAdminProfile').addEventListener('click', () => {
-          GPN.openProfileModal({
-            onUpdated(data) {
-              if (data && data.displayName) {
-                activeUser.displayName = data.displayName;
-                renderIdentity(activeUser);
-              }
-            }
-          });
-        });
-
-        document.getElementById('btnAdminLogout').addEventListener('click', () => GPN.auth.logout('staff.html'));
-
-        if (activeUser.mustChangePassword) return;
-
-        let manifest = [];
-        try {
-          const r = await fetch('./modules/modules.json?v=' + encodeURIComponent(GPN.VERSION));
-          manifest = await r.json();
-        } catch (e) {
-          document.getElementById('adminMain').innerHTML =
-            '<div class="gpn-alert gpn-alert-err">Could not load ./modules/modules.json. Please refresh.</div>';
-          return;
-        }
-
-        allowedModules = manifest.filter((m) => {
-          if (m.shell !== 'admin') return false;
-          return roleCanAccess(activeUser.role, m.roles);
-        });
-
-        if (!allowedModules.length) {
-          document.getElementById('adminMain').innerHTML =
-            '<div class="gpn-alert gpn-alert-warn">No modules are currently assigned to your staff role (' + GPN.ui.esc(activeUser.role) + '). Contact Super Admin.</div>';
-          return;
-        }
-
-        const shellItems = allowedModules.map((m) => ({
-          id: m.id,
-          icon: '•',
-          label: m.label,
-          shortLabel: m.shortLabel || SHORT_LABELS[m.id] || m.label.split(' ')[0]
-        }));
-
-        /* Keep ONLY extras not already rendered by core-ui.js (prevents duplicate Resources Hub / Schedule / Rules Hub) */
-        const drawerExtras = [
-          { icon: '•', label: 'Open E-Store', href: './estore.html', external: true },
-          { icon: '•', label: 'Public Leaderboards', href: './leaderboard.html', external: true }
-        ];
-
-        shellCtrl = GPN.ui.renderAppShell({
-          railId: 'adminRail',
-          railTitle: activeUser.role === 'TEACHER' ? 'Faculty Modules' : 'Command Center',
-          moreLabel: GPN.t('nav_more', 'More'),
-          user: activeUser,
-          items: shellItems,
-          bottomItems: shellItems.slice(0, 4),
-          drawerItems: drawerExtras,
-          pageName: 'GPN Admin Command Center',
-          helpTopic: 'staff-login',
-          onSelect(id) {
-            openModuleById(id);
-          }
-        });
-
-        /* Upgrade bottom nav, left rail & drawer to crisp Option A 2px-stroke SVGs */
-        hydrateShellSvgIcons();
-
-        /* Respect deep-link #mod=<id> if permitted */
-        const hashMatch = String(window.location.hash || '').match(/mod=([^&]+)/);
-        const requestedId = hashMatch ? decodeURIComponent(hashMatch[1]) : '';
-        const initialMod = allowedModules.find((m) => m.id === requestedId) || allowedModules[0];
-        openModule(initialMod);
-      }
-
-      boot();
-    })();
-  </script>
+  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-admin.js) -->
+  <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="admin"></script>
 </body>
 </html>
