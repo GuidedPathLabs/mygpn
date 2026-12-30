@@ -1,10 +1,13 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
- * File: gpn-hub/assets/css/04-components.css [Pass 1 — File 4 of 7]
- * Scope: 3D cards, KPI grids, launcher cards, tables + DEF-04 nowrap actions,
- *        inline status badges, alerts, modals (OBS-30 policy modal & faculty
- *        popover), toasts, skeletons, SVG chart helpers, sleek list rows,
- *        15-row attendance window, flush R2 icons, 16-badge chips & cal slots.
+ * File: gpn-hub/assets/css/04-components.css
+ * Scope: 3D cards, KPI grids, launcher cards, tables + nowrap actions +
+ *        readable Description column widths, inline status badges, alerts,
+ *        modals (policy modal, in-app page popup iframe & faculty popover),
+ *        toasts, skeletons, unclipped SVG trend chart helpers, sleek list
+ *        rows, 15-row attendance window, flush R2 icons, 16-badge chips &
+ *        calendar slots.
+ * Policy: Zero gold borders & zero orange ledges.
  * ============================================================================ */
 
 /* 01. 3D CARDS, RESPONSIVE GRIDS, KPIS & LAUNCHER CARDS */
@@ -97,7 +100,7 @@
 .gpn-launcher-title { font-size: 1.02rem; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
 .gpn-launcher-sub { font-size: 0.79rem; color: #A4BCDD; line-height: 1.35; }
 
-/* 02. TABLES, SCROLL FRAMES & DEF-04 NOWRAP ACTION BUTTONS */
+/* 02. TABLES, SCROLL FRAMES, NOWRAP ACTIONS & WIDE DESCRIPTION COLUMNS */
 .gpn-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -131,12 +134,32 @@
   border-bottom: 1px solid var(--gpn-rim);
   white-space: nowrap;
 }
-.gpn-table tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.14); vertical-align: middle; }
+.gpn-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  vertical-align: middle;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
 .gpn-table tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
 .gpn-table-sticky-col :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: #0D1E38; }
 .gpn-table-sticky-col thead th:first-child { z-index: 3; background: #102546; }
 
-/* DEF-04 LOCK: Prevent vertical text wrapping on table action buttons */
+/* Prevent mid-word wrapping in Description / Details columns */
+.gpn-table :is(th.gpn-col-desc, td.gpn-col-desc, td.gpn-table-desc) {
+  min-width: 240px;
+  max-width: 440px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-height: 1.45;
+}
+.gpn-table td.gpn-col-nowrap,
+.gpn-table th.gpn-col-nowrap {
+  white-space: nowrap;
+}
+
+/* Prevent vertical text wrapping on table action buttons */
 :is(.gpn-table-wrap, .gpn-scroll-frame) .gpn-table td .gpn-btn,
 .gpn-table-actions .gpn-btn {
   white-space: nowrap !important;
@@ -187,7 +210,7 @@
 .gpn-alert-warn { background: rgba(16, 36, 66, 0.88); border-color: rgba(56, 189, 248, 0.46); border-left: 3px solid var(--gpn-cyan-bright); color: #FEF3C7; }
 .gpn-alert-err { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.52); color: #FEE2E2; }
 
-/* 04. MODALS (OBS-30 POLICY MODAL + FACULTY POPOVER), TOASTS, SKELETONS & CHART */
+/* 04. MODALS (POLICY MODAL, IN-APP POPUP FRAME & FACULTY POPOVER), TOASTS & CHART */
 .gpn-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -220,23 +243,44 @@
 .gpn-modal-backdrop.is-centered-zoom .gpn-modal {
   border-radius: var(--gpn-radius) !important;
   border-bottom: 1px solid var(--gpn-rim-strong) !important;
-  max-height: 86dvh !important;
+  max-height: 88dvh !important;
   animation: gpnZoomIn 0.24s var(--gpn-ease) !important;
 }
 .gpn-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 18px; background: #102546; border-bottom: 1px solid var(--gpn-rim-soft); flex-shrink: 0; }
 .gpn-modal-body { padding: 16px 18px; max-height: 82dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; }
+.gpn-modal-body:has(.gpn-popup-frame-wrap) { padding: 8px 10px; overflow: hidden; }
 .gpn-modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px 18px; background: #0B1A33; border-top: 1px solid var(--gpn-rim-soft); flex-shrink: 0; }
 
-/* OBS-30 In-Page Policy Modal Body */
+/* In-Page Policy Modal Body */
 .gpn-policy-modal-body,
 .gpn-policy-modal-content { font-size: 0.9rem; line-height: 1.62; color: var(--gpn-text); }
 :is(.gpn-policy-modal-body, .gpn-policy-modal-content) :is(h2, h3) { color: var(--gpn-cyan-bright); font-family: var(--gpn-font-display); margin: 14px 0 7px; line-height: 1.3; }
 :is(.gpn-policy-modal-body, .gpn-policy-modal-content) :is(h2, h3):first-child { margin-top: 0; }
 
+/* In-App Public Page Popup Frame (Session-Safe Dashboard Previews) */
+.gpn-popup-frame-wrap {
+  width: 100%;
+  height: min(70dvh, 620px);
+  min-height: 360px;
+  border-radius: var(--gpn-radius-xs);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: #050E1D;
+  overflow: hidden;
+}
+.gpn-popup-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #050E1D;
+}
+
 @media (max-width: 639px) {
   .gpn-modal-backdrop:not(.is-centered-zoom) { align-items: flex-end; padding: 0; }
   .gpn-modal-backdrop:not(.is-centered-zoom) .gpn-modal { width: 100%; max-height: 92dvh; border-radius: 4px 4px 0 0; border-bottom: none; animation: gpnSheetUp 0.24s var(--gpn-ease); }
   .gpn-modal-body { padding: 14px 15px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .gpn-modal-body:has(.gpn-popup-frame-wrap) { padding: 6px; }
+  .gpn-popup-frame-wrap { height: 68dvh; min-height: 320px; }
 }
 
 @keyframes gpnFadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -318,7 +362,7 @@
 }
 .gpn-teacher-pop-close:hover { color: #FFFFFF; border-color: var(--gpn-rim-strong); }
 
-/* Toasts, Skeletons & SVG Trend Chart Legend (OBS-27) */
+/* Toasts, Skeletons & Unclipped SVG Trend Chart */
 .gpn-toast-wrap { position: fixed; top: 16px; right: 16px; z-index: var(--z-toast); display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .gpn-toast { pointer-events: auto; padding: 12px 15px; border-radius: var(--gpn-radius); background: #102546; border: 1px solid var(--gpn-cyan-bright); color: #FFFFFF; font-size: 0.88rem; font-weight: 600; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58); animation: gpnModalPop 0.2s var(--gpn-ease); }
 .gpn-toast.ok { border-color: var(--gpn-ok); background: #083328; }
@@ -330,8 +374,8 @@
 .gpn-skeleton-card { height: 110px; }
 @keyframes gpnShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-.gpn-chart-wrap { width: 100%; overflow: hidden; }
-.gpn-chart-svg { width: 100%; height: auto; display: block; }
+.gpn-chart-wrap { width: 100%; overflow: visible; }
+.gpn-chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .gpn-chart-legend { display: flex; gap: 14px; justify-content: center; font-size: 0.78rem; color: #CBD5E1; margin-top: 4px; }
 .gpn-chart-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 .gpn-chart-dot-minor { background: var(--gpn-cyan); }
@@ -491,7 +535,7 @@
   .gpn-badge-chip .gpn-badge-thumb { width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 8px; }
 }
 
-.gpn-live-dot { position: relative; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--dot-clr, #38BDF8); flex-shrink: 0; box-shadow: 0 0 10px var(--dot-clr, #38BDF8); }
+.gpn-live-dot { position: relative; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--dot-clr, #38BDF8); flex-shrink: 0; vertical-align: middle; box-shadow: 0 0 10px var(--dot-clr, #38BDF8); }
 .gpn-live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--dot-clr, #38BDF8); opacity: 0.65; animation: gpnLivePulse 1.8s ease-out infinite; }
 @keyframes gpnLivePulse { 0% { transform: scale(0.75); opacity: 0.85; } 100% { transform: scale(1.75); opacity: 0; } }
 

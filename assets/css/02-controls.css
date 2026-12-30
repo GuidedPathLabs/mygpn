@@ -1,11 +1,13 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
- * File: gpn-hub/assets/css/02-controls.css [Pass 1 — File 2 of 7]
+ * File: gpn-hub/assets/css/02-controls.css
  * Scope: Unified 3D pressable primitive, 4-variant .gpn-btn system, [EN|HI]
- *        toggle, sticky tabs/filters, role/auth tabs, pills, .gpn-help-btn,
- *        ripple keyframes, forms/password toggle & OBS-16 date-picker CSS.
- * OBS-21 P0: Zero gold borders & zero orange/amber ledges. Gold (#FBBF24) is
- *            strictly active selection text ONLY.
+ *        toggle, sticky tabs/filters, role/auth tabs, highlighted Register
+ *        Free strip, pills, .gpn-help-btn, ripple keyframes, dark-locked
+ *        forms & Chrome autofill fix, native date-input overflow fix, and
+ *        IST calendar date-picker controls.
+ * Policy: Zero gold borders & zero orange/amber ledges. Gold (#FBBF24) is
+ *         strictly active selection text ONLY.
  * ============================================================================ */
 
 /* 01. UNIFIED 3D PRESSABLE PRIMITIVE */
@@ -111,7 +113,7 @@
   }
 }
 
-/* OBS-21 P0 Active State (After Base Variants) + Deep Mechanical Press Physics */
+/* Active State (After Base Variants) + Deep Mechanical Press Physics */
 :is(.gpn-btn, .gpn-tab-btn, .gpn-cat-btn, .gpn-pill):is(.active, .is-active, [aria-pressed="true"], [aria-selected="true"]),
 :is(.gpn-day-pill, .gpn-check-pill).checked {
   background: linear-gradient(180deg, #133B60 0%, #092138 100%);
@@ -295,7 +297,7 @@
 .gpn-auth-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .gpn-auth-tabs .gpn-tab-btn { width: 100%; min-width: 0; padding: 8px 6px; font-size: 0.79rem; }
 
-/* 05. PILLS & ACTION STRIPS */
+/* 05. PILLS & HIGHLIGHTED CONVERSION STRIPS (REGISTER FREE) */
 .gpn-day-pills,
 .gpn-check-pills { display: flex; flex-wrap: wrap; gap: 7px; }
 .gpn-pill,
@@ -316,19 +318,50 @@
   white-space: normal;
   box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 10px 22px rgba(2, 8, 20, 0.56), var(--gpn-rim-glow), var(--gpn-spec-top);
 }
+
+/* Highlighted Primary Conversion CTA — Register Free (Obsidian-Navy + Cyan Glow) */
 .gpn-promo-strip {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
   width: 100%;
   padding: 13px 16px;
   margin-bottom: 15px;
-  border-color: var(--gpn-rim-strong);
-  background: linear-gradient(155deg, #0E3754 0%, #081D33 100%);
+  border: 1.5px solid rgba(103, 232, 249, 0.92);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(103, 232, 249, 0.24) 0%, transparent 58%),
+    linear-gradient(135deg, #12446E 0%, #0B2748 54%, #081B35 100%);
+  color: #FFFFFF;
   font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.38;
   white-space: normal;
-  box-shadow: 0 5px 0 var(--gpn-ledge-cyan), var(--gpn-shadow-sm), var(--gpn-rim-glow), var(--gpn-spec-top);
+  text-wrap: balance;
+  box-shadow:
+    0 5px 0 var(--gpn-ledge-cyan),
+    0 10px 24px rgba(2, 8, 20, 0.58),
+    0 0 22px rgba(56, 189, 248, 0.34),
+    inset 0 1px 0 rgba(186, 230, 253, 0.42);
 }
+.gpn-promo-strip > span {
+  min-width: 0;
+  text-wrap: balance;
+}
+@media (hover: hover) {
+  .gpn-promo-strip:not(:disabled):hover {
+    border-color: var(--gpn-cyan-bright);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(103, 232, 249, 0.32) 0%, transparent 60%),
+      linear-gradient(135deg, #165485 0%, #0E3259 54%, #0A2242 100%);
+    box-shadow:
+      0 7px 0 var(--gpn-ledge-cyan),
+      0 14px 28px rgba(6, 182, 212, 0.34),
+      0 0 28px rgba(56, 189, 248, 0.46),
+      inset 0 1px 0 rgba(224, 242, 254, 0.5);
+  }
+}
+
 .gpn-glance-pill {
   padding: 8px 12px;
   min-height: 42px;
@@ -375,17 +408,26 @@
 }
 .gpn-help-btn:is(:active, .is-pressed) { transform: translateY(3px) scale(0.93); box-shadow: 0 0 0 transparent, var(--gpn-press-inset); }
 
-/* 07. FORMS, INPUTS, PASSWORD TOGGLE, OTP ROW & FILTER TOOLBARS */
+/* 07. FORMS, INPUTS, DARK AUTOFILL LOCK, PASSWORD TOGGLE & FILTER TOOLBARS */
 .gpn-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 560px) { .gpn-form-row { grid-template-columns: minmax(0, 1fr); } }
 
-.gpn-field { display: flex; flex-direction: column; gap: 5px; }
+.gpn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
 .gpn-field label { font-size: 0.83rem; font-weight: 600; color: #D6E4FA; }
 
 .gpn-input,
 .gpn-select,
 .gpn-textarea {
+  display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 10px 12px;
   border-radius: var(--gpn-radius);
@@ -394,15 +436,55 @@
   color: var(--gpn-text-strong);
   font-family: var(--gpn-font);
   font-size: 0.93rem;
+  color-scheme: dark;
   outline: none;
   transition: border-color 0.16s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease);
 }
+
+/* Native date/time inputs: prevent mobile/iOS intrinsic-width card overflow */
+input.gpn-input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: 1.35;
+}
+input.gpn-input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.3em;
+}
+input.gpn-input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.88;
+}
+
 .gpn-textarea { min-height: 96px; resize: vertical; }
 :is(.gpn-input, .gpn-select, .gpn-textarea):focus { border-color: var(--gpn-cyan-bright); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); }
 .gpn-input[readonly] { opacity: 0.78; background: #0A182E; }
 .gpn-form-err { color: var(--gpn-err-bright); font-size: 0.84rem; font-weight: 600; min-height: 1.1em; }
 
-.gpn-pw-wrap { position: relative; display: flex; align-items: center; }
+/* Dark Autofill Lock: prevent Chrome/Safari/Edge bright-white autofill flash */
+:is(.gpn-input, .gpn-select, .gpn-textarea):-webkit-autofill,
+:is(.gpn-input, .gpn-select, .gpn-textarea):-webkit-autofill:hover,
+:is(.gpn-input, .gpn-select, .gpn-textarea):-webkit-autofill:focus,
+:is(.gpn-input, .gpn-select, .gpn-textarea):-webkit-autofill:active {
+  -webkit-text-fill-color: var(--gpn-text-strong) !important;
+  caret-color: var(--gpn-text-strong);
+  border-color: rgba(56, 189, 248, 0.54);
+  box-shadow: 0 0 0 1000px #061224 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #061224 inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+:is(.gpn-input, .gpn-select, .gpn-textarea):autofill {
+  background-color: #061224 !important;
+  color: var(--gpn-text-strong) !important;
+  box-shadow: 0 0 0 1000px #061224 inset !important;
+}
+
+.gpn-pw-wrap { position: relative; display: flex; align-items: center; min-width: 0; max-width: 100%; }
 .gpn-pw-wrap .gpn-input { padding-right: 46px; }
 .gpn-pw-toggle {
   position: absolute;
@@ -433,9 +515,9 @@
   .gpn-filter-bar .gpn-filter-full { grid-column: 1 / -1; }
 }
 
-/* 08. OBS-16 IST CALENDAR DATE PICKER (Moved Out of core-ui.js) */
-.gpn-date-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
-.gpn-date-wrap > :is(.gpn-input, input) { width: 100%; padding-right: 42px !important; }
+/* 08. IST CALENDAR DATE PICKER */
+.gpn-date-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; max-width: 100%; }
+.gpn-date-wrap > :is(.gpn-input, input) { width: 100%; min-width: 0; max-width: 100%; padding-right: 42px !important; }
 .gpn-date-trigger {
   position: absolute;
   right: 4px;

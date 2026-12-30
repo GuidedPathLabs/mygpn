@@ -1,13 +1,19 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
- * File: gpn-hub/assets/css/03-shell.css [Pass 1 — File 3 of 7]
- * Scope: 2-row sticky topbar, install bar, marquee, 3 widget zones (empty=0px),
- *        bottom nav (<1024px) & left rail (>=1024px), slide-out drawer (OBS-31),
- *        Parent child switcher row (OBS-23), standalone bottom Back bar (OBS-30),
- *        social strip/cards, policy inline links & 2-line footer.
- * Locks: OBS-21 P0 (zero gold borders/orange ledges; gold active text only),
- *        OBS-22 P0 (floating WhatsApp FAB permanently removed).
+ * File: gpn-hub/assets/css/03-shell.css
+ * Scope: 2-row sticky topbar, highlighted Install App conversion bar, marquee,
+ *        3 widget zones (empty=0px), bottom nav (<1024px) & left rail
+ *        (>=1024px), slide-out drawer, Parent child switcher row, clean
+ *        5-layer layout (pinned bottom Back bar retired), chrome-free embed
+ *        guard, social strip/cards, policy inline links & 2-line footer.
+ * Policy: Zero gold borders & zero orange ledges (gold active text only);
+ *         floating WhatsApp FAB permanently removed.
  * ============================================================================ */
+
+/* 00. CHROME-FREE EMBED GUARD (?embed=1) */
+:is(html.gpn-embed, body.is-embed) :is(.gpn-topbar-wrap, .gpn-topbar, .gpn-install-tray, .gpn-marquee-bar, .gpn-footer, .gpn-bottom-nav, .gpn-rail, .gpn-back-bar, .gpn-standalone-backbar) {
+  display: none !important;
+}
 
 /* 01. UNIFIED 2-ROW FRAMELESS 3D STICKY TOPBAR + STICKY INSTALL BAR */
 .gpn-topbar-wrap,
@@ -152,8 +158,12 @@
   transition: color 0.16s var(--gpn-ease), text-shadow 0.16s var(--gpn-ease);
 }
 .gpn-nav-ico-btn:is(.is-home, .is-ios-install) .gpn-nav-ico-lbl { color: #FFFFFF; font-weight: 700; }
+.gpn-nav-ico-btn.is-ios-install img {
+  filter: drop-shadow(0 5px 9px rgba(2, 8, 20, 0.74)) drop-shadow(0 0 12px rgba(103, 232, 249, 0.52));
+}
+.gpn-nav-ico-btn.is-ios-install .gpn-nav-ico-lbl { color: var(--gpn-cyan-bright); }
 
-/* Active Topbar Nav Item: Cyan underline glow + Gold text ONLY (OBS-21) */
+/* Active Topbar Nav Item: Cyan underline glow + Gold text ONLY */
 .gpn-nav-ico-btn.is-active::after {
   content: "";
   position: absolute;
@@ -178,12 +188,12 @@
 .gpn-nav-ico-btn:is(:active, .is-pressed) { transform: translateY(2px) scale(0.92); }
 .gpn-tb-ios-install.gpn-hidden { display: none !important; }
 
-/* Sticky PWA Install Bar */
+/* Highlighted Sticky PWA Install Bar (Primary Conversion CTA — Obsidian-Navy + Cyan Glow) */
 .gpn-install-tray {
   width: 100%;
-  padding: 6px 10px 9px;
-  border-top: 1px solid rgba(56, 189, 248, 0.22);
-  background: rgba(5, 13, 27, 0.86);
+  padding: 7px 10px 10px;
+  border-top: 1px solid rgba(103, 232, 249, 0.28);
+  background: linear-gradient(180deg, rgba(8, 24, 48, 0.94) 0%, rgba(5, 13, 27, 0.94) 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -200,24 +210,50 @@
   width: 100%;
   max-width: 760px;
   min-height: 48px;
-  padding: 7px 14px;
+  padding: 8px 15px;
   border-radius: var(--gpn-radius);
-  border: 1px solid var(--gpn-rim-strong);
-  background: linear-gradient(180deg, #13355B 0%, #0A1B33 100%);
+  border: 1.5px solid rgba(103, 232, 249, 0.92);
+  background:
+    radial-gradient(circle at 14% 0%, rgba(103, 232, 249, 0.26) 0%, transparent 56%),
+    linear-gradient(135deg, #124670 0%, #0B2A4D 54%, #081C36 100%);
   color: #FFFFFF;
   font-family: var(--gpn-font-display);
   cursor: pointer;
-  box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 0 18px rgba(56, 189, 248, 0.22), var(--gpn-spec-top);
-  transition: transform 0.14s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease), border-color 0.18s var(--gpn-ease);
+  box-shadow:
+    0 5px 0 var(--gpn-ledge-cyan),
+    0 10px 22px rgba(2, 8, 20, 0.56),
+    0 0 22px rgba(56, 189, 248, 0.36),
+    inset 0 1px 0 rgba(186, 230, 253, 0.44);
+  transition: transform 0.14s var(--gpn-ease), box-shadow 0.16s var(--gpn-ease), border-color 0.18s var(--gpn-ease), background 0.18s var(--gpn-ease);
 }
-.gpn-install-ico { width: 34px; height: 34px; min-width: 34px; min-height: 34px; object-fit: cover; border-radius: 8px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65)); }
-.gpn-install-sep { width: 1px; height: 28px; background: linear-gradient(180deg, transparent, rgba(103, 232, 249, 0.56), transparent); flex-shrink: 0; }
+.gpn-install-ico {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(2, 8, 20, 0.65)) drop-shadow(0 0 8px rgba(103, 232, 249, 0.34));
+}
+.gpn-install-sep { width: 1px; height: 28px; background: linear-gradient(180deg, transparent, rgba(103, 232, 249, 0.72), transparent); flex-shrink: 0; }
 .gpn-install-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-width: 0; }
-.gpn-install-title { font-family: var(--gpn-font-display); font-size: 0.9rem; font-weight: 700; line-height: 1.18; letter-spacing: 0.015em; color: #FFFFFF; }
-.gpn-install-sub { font-family: var(--gpn-font); font-size: 0.69rem; font-weight: 500; line-height: 1.2; color: #B8CBE3; letter-spacing: 0.01em; }
+.gpn-install-title { font-family: var(--gpn-font-display); font-size: 0.92rem; font-weight: 700; line-height: 1.18; letter-spacing: 0.015em; color: #FFFFFF; }
+.gpn-install-sub { font-family: var(--gpn-font); font-size: 0.7rem; font-weight: 500; line-height: 1.2; color: #BAE6FD; letter-spacing: 0.01em; }
 .gpn-install-btn svg { width: 20px; height: 20px; flex-shrink: 0; stroke: var(--gpn-cyan-bright); }
 @media (hover: hover) {
-  .gpn-install-btn:hover { transform: translateY(-2px); border-color: var(--gpn-cyan-bright); box-shadow: 0 7px 0 var(--gpn-ledge-cyan), 0 0 24px rgba(56, 189, 248, 0.36), var(--gpn-spec-top); }
+  .gpn-install-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--gpn-cyan-bright);
+    background:
+      radial-gradient(circle at 14% 0%, rgba(103, 232, 249, 0.34) 0%, transparent 58%),
+      linear-gradient(135deg, #165588 0%, #0E345E 54%, #0A2343 100%);
+    box-shadow:
+      0 7px 0 var(--gpn-ledge-cyan),
+      0 14px 26px rgba(6, 182, 212, 0.32),
+      0 0 28px rgba(56, 189, 248, 0.48),
+      inset 0 1px 0 rgba(224, 242, 254, 0.5);
+  }
 }
 .gpn-install-btn:is(:active, .is-pressed) { transform: translateY(5px) scale(0.96); box-shadow: 0 0 0 transparent, var(--gpn-press-inset); }
 
@@ -401,7 +437,7 @@
 .gpn-nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 46px; font-size: 0.88rem; text-align: left; }
 .gpn-nav-badge { margin-left: auto; padding: 2px 7px; border-radius: var(--gpn-radius-xs); font-size: 0.72rem; font-weight: 700; background: rgba(239, 68, 68, 0.92); color: #FFFFFF; }
 
-/* 04. SLIDE-OUT MENU DRAWER (OBS-31 STRICT SORTED ORDER + VERSION SYNC) */
+/* 04. SLIDE-OUT MENU DRAWER (STRICT SORTED ORDER + VERSION SYNC) */
 .gpn-drawer-backdrop { position: fixed; inset: 0; z-index: var(--z-drawer-backdrop); background: rgba(2, 8, 20, 0.78); backdrop-filter: blur(5px); opacity: 0; pointer-events: none; transition: opacity 0.22s var(--gpn-ease); }
 .gpn-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -440,7 +476,7 @@
 .gpn-drawer-push-tag { font-size: 0.74rem; font-weight: 700; margin-left: auto; }
 .gpn-drawer-ver { margin-top: auto; padding: 10px 4px 2px; text-align: center; font-size: 0.74rem; font-weight: 600; color: var(--gpn-muted); letter-spacing: 0.02em; }
 
-/* 05. PARENT CHILD SWITCHER — EQUAL-WIDTH HORIZONTAL ROW (OBS-23 + OBS-21) */
+/* 05. PARENT CHILD SWITCHER — EQUAL-WIDTH HORIZONTAL ROW */
 .gpn-child-switcher-wrap {
   margin: 0 0 14px;
   padding: 10px 11px 12px;
@@ -490,75 +526,13 @@
 .gpn-child-meta { display: block; width: 100%; font-family: var(--gpn-font); font-size: 0.72rem; font-weight: 500; line-height: 1.2; color: var(--gpn-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gpn-child-btn:is(.active, .is-active, [aria-selected="true"]) .gpn-child-meta { color: #BAE6FD; text-shadow: none; }
 
-/* 06. STANDALONE FIXED BOTTOM BACK BAR (OBS-30 — ~42px OBSIDIAN-CYAN) */
-body:is(.gpn-has-back-bar, .gpn-has-standalone-backbar) {
-  padding-bottom: calc(var(--gpn-backbar-h, 44px) + 6px + env(safe-area-inset-bottom, 0px));
-}
+/* 06. PINNED BOTTOM BACK BAR PERMANENTLY RETIRED (CLEAN 5-LAYER LAYOUT) */
 .gpn-back-bar,
 .gpn-standalone-backbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: var(--z-backbar, 58);
-  width: 100%;
-  padding: 0 10px env(safe-area-inset-bottom, 0px);
-  background: linear-gradient(180deg, rgba(12, 28, 54, 0.98) 0%, rgba(6, 15, 31, 0.99) 100%);
-  border-top: 1px solid var(--gpn-rim);
-  box-shadow: 0 -6px 22px rgba(2, 8, 20, 0.68), inset 0 1px 0 rgba(103, 232, 249, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.gpn-back-bar-inner { max-width: 1240px; width: 100%; min-height: 42px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
-.gpn-back-bar-btn,
-.gpn-standalone-backbar > a,
-.gpn-standalone-backbar > a.gpn-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 42px;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #FFFFFF;
-  font-family: var(--gpn-font-display);
-  font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: 0.015em;
-  white-space: nowrap;
-  cursor: pointer;
-  text-decoration: none !important;
-  transition: color 0.15s var(--gpn-ease), background 0.15s var(--gpn-ease), transform 0.12s var(--gpn-ease);
-}
-.gpn-back-bar-chev { color: var(--gpn-cyan-bright); font-size: 1.08rem; font-weight: 800; line-height: 1; transition: transform 0.15s var(--gpn-ease); }
-@media (hover: hover) {
-  .gpn-back-bar-btn:hover,
-  .gpn-standalone-backbar > a:not(:disabled):hover,
-  .gpn-standalone-backbar > a.gpn-btn:not(:disabled):hover {
-    color: var(--gpn-cyan-bright);
-    background: rgba(56, 189, 248, 0.08);
-    transform: none;
-    box-shadow: none;
-  }
-  .gpn-back-bar-btn:hover .gpn-back-bar-chev { transform: translateX(-3px); }
-}
-.gpn-back-bar-btn:is(:active, .is-pressed),
-.gpn-standalone-backbar > a:not(:disabled):is(:active, .is-pressed),
-.gpn-standalone-backbar > a.gpn-btn:not(:disabled):is(:active, .is-pressed) {
-  transform: scale(0.985);
-  background: rgba(56, 189, 248, 0.14);
-  box-shadow: none;
+  display: none !important;
 }
 
-/* Never show Back bar inside ?embed=1 iframes or 5-icon bottom-nav shells */
-html.gpn-embed :is(.gpn-back-bar, .gpn-standalone-backbar),
-body:is(.gpn-embed-mode, .gpn-has-bottom-nav) :is(.gpn-back-bar, .gpn-standalone-backbar) { display: none !important; }
-
-/* 07. SOCIAL CHANNELS, POLICY INLINE LINKS & FIXED 2-LINE FOOTER (OBS-22: ZERO FAB) */
+/* 07. SOCIAL CHANNELS, POLICY INLINE LINKS & FIXED 2-LINE FOOTER (ZERO FAB) */
 .gpn-social-strip,
 .gpn-footer-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0; }
 .gpn-social-pill {

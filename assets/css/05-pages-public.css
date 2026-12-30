@@ -1,18 +1,14 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
- * File: gpn-hub/assets/css/05-pages-public.css [Pass 1 — File 5 of 9]
- *
- * SCOPE — PUBLIC LANDING, AUTH, RESOURCES & SCHEDULE PAGE GEOMETRY:
- *   01. Embed & Peek Mode Helpers
- *   02. Home Page (index.html): Portals, Maroon YouTube Bar, Glance, Quick Links,
- *       Home Announcements
- *   03. Login & Staff Pages (login.html, staff.html): Auth Cards, Google Flow,
- *       OBS-32 Lower-Nav Grid (2-col alternate portals + full-width Back Home)
- *   04. Resources Hub (resources.html): Hero, Search Row, Resource Grid & Cards
- *   05. Live Class Schedule (schedule.html): Hero, Faculty Cards & Subscriptions
- *
- * LOCKS: OBS-21 P0 (zero gold borders / orange ledges), OBS-22 (zero FAB),
- *        OBS-32 (login/staff lower-nav sorting).
+ * File: gpn-hub/assets/css/05-pages-public.css
+ * Scope: Public landing, auth, resources & schedule page geometry:
+ *        01. Embed & peek mode helpers
+ *        02. Home page (portals, YouTube bar, glance, quick links, notices)
+ *        03. Login & staff pages (auth cards, Google flow, lower-nav grid)
+ *        04. Resources hub (hero, search row, resource grid & cards)
+ *        05. Live class schedule (hero, inline live dot, faculty cards)
+ * Policy: Zero gold borders & zero orange ledges; floating WhatsApp FAB
+ *         removed; alternate portals side-by-side + full-width Back Home.
  * ============================================================================ */
 
 /* ============================================================================
@@ -511,7 +507,7 @@ body.is-peek {
 }
 
 /* ============================================================================
- * 03. LOGIN & STAFF PAGES (login.html & staff.html — OBS-32 LOWER-NAV GRID)
+ * 03. LOGIN & STAFF PAGES (login.html & staff.html — LOWER-NAV GRID)
  * ============================================================================ */
 .gpn-login-wrap {
   max-width: 500px;
@@ -718,7 +714,7 @@ body.is-peek {
   background: var(--gpn-rim-soft);
 }
 
-/* OBS-32 LOCK: Row 1 = 2 Alternate Portals Side-by-Side; Row 2 = Full-Width Back Home */
+/* Row 1 = 2 Alternate Portals Side-by-Side; Row 2 = Full-Width Back Home */
 .login-foot-nav,
 .staff-foot-nav {
   display: grid;
@@ -731,6 +727,9 @@ body.is-peek {
 .staff-foot-nav .gpn-btn {
   width: 100%;
   justify-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .login-foot-nav .is-back-home,
@@ -788,6 +787,13 @@ body.is-peek {
   flex-wrap: wrap;
   min-width: 0;
   max-width: 100%;
+}
+
+.res-hero-actions .gpn-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 @media (max-width: 639px) {
@@ -973,6 +979,9 @@ body.is-peek {
 
 .res-foot-nav .gpn-btn {
   width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 /* ============================================================================
@@ -1037,10 +1046,22 @@ body.is-peek {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--gpn-text-strong);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 7px;
+  max-width: 100%;
+}
+
+.sch-hero-date > span:not(.gpn-live-dot) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sch-hero-date .gpn-badge {
+  flex-shrink: 0;
 }
 
 .sch-hero-sub {
@@ -1161,6 +1182,7 @@ body.is-peek {
   min-height: 44px;
   padding: 7px 11px;
   white-space: normal;
+  overflow-wrap: anywhere;
   line-height: 1.26;
 }
 
@@ -1180,6 +1202,9 @@ body.is-peek {
 .sch-nav-strip .gpn-btn {
   width: 100%;
   min-height: 46px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .sch-embed-foot {
