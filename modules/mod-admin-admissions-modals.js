@@ -1,16 +1,16 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-admin-admissions-modals.js
- * Role: Pass 3 (File 9) — Companion Modals for mod-admin-admissions.js
- *   - Shared Parents Directory Cache Loader for Live Contact Sync
- *   - Modal 1: Full Application Details & Pure-White A4 Slip PDF (gpn-logo1.jpg)
- *   - Modal 2: Full 14-Field Admin Edit with Permanent Parent Contact Sync
- *   - Modal 4: Reject Application Modal (with LEAD Contact Auto-Save)
- *   - Modal 5: Live admission.html Form Settings Modal
- *   (Approve & Enroll Modal lives in mod-admin-admissions.js to keep both
- *    files cleanly under 32 KB with generous headroom.)
+ * Role: Companion Modals for mod-admin-admissions.js
+ * - Shared Parents Directory Cache Loader & Batch Tier / Fee Matrix Helpers
+ * - Modal 1: Full Application Details & Pure-White A4 Slip PDF (gpn-logo1.jpg,
+ *   live Office Hours, Batch Tier & Quoted/Matrix Monthly Center Fee)
+ * - Modal 2: Full Admin Edit with Batch Tier, Quoted Fee & Permanent Parent
+ *   Contact Sync
+ * - Modal 4: Reject Application Modal (with LEAD Contact Auto-Save)
+ * - Modal 5: Live admission.html Form Settings Modal
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
- *   4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
+ * 4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_ADMIN_ADMISSIONS_MODALS & GPN_ADMIN_STUDENTS.admModals
  * ============================================================================ */
 
@@ -19,13 +19,20 @@
 
   const NS = global.GPN_ADMIN_STUDENTS = global.GPN_ADMIN_STUDENTS || {};
   const {
-    esc, isValidPhone10, cleanPhone10,
+    esc, formatINR, isValidPhone10, cleanPhone10,
     classOptionsHtml, statusBadge, toast, openModal, closeModal,
     printPureWhitePdf, loading
   } = GPN.ui;
 
   const U = GPN.URLS || {};
-  const OFFICE_HOURS = GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const FALLBACK_OFFICE_HOURS = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+
+  function getLiveOfficeHours() {
+    if (GPN.ui && typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours('en');
+    }
+    return GPN.OFFICE_HOURS || FALLBACK_OFFICE_HOURS;
+  }
 
   function sweep(node) {
     if (node && typeof GPN.ui.sweepBrokenImages === 'function') {
@@ -35,6 +42,53 @@
 
   function isUpgradeFlag(a) {
     return Boolean(a && (a.is_online_upgrade === true || a.isOnlineUpgrade === true || String(a.is_online_upgrade || '').toUpperCase() === 'TRUE'));
+  }
+
+  function normalizeBatchTier(raw) {
+    const val = (raw && typeof raw === 'object')
+      ? (raw.batch_tier || raw.batchTier || raw.Batch_Tier || 'STANDARD')
+      : (raw || 'STANDARD');
+    return String(val).trim().toUpperCase() === 'PREMIUM' ? 'PREMIUM' : 'STANDARD';
+  }
+
+  function batchTierLabel(tier) {
+    return normalizeBatchTier(tier) === 'PREMIUM'
+      ? 'Premium Batch (Max 12)'
+      : 'Standard Batch (20–25)';
+  }
+
+  function resolveApplicationFeeInfo(a) {
+    const tier = normalizeBatchTier(a);
+    const matrixFee = Number((a && (a.matrix_fee ?? a.matrixFee)) || 0);
+    const quotedFee = Number((a && (a.quoted_monthly_fee ?? a.quotedMonthlyFee)) || 0);
+    if (Number.isFinite(matrixFee) && matrixFee > 0) {
+      return {
+        tier,
+        tierLabel: batchTierLabel(tier),
+        amount: Math.round(matrixFee),
+        matrixFee: Math.round(matrixFee),
+        quotedFee: Number.isFinite(quotedFee) && quotedFee > 0 ? Math.round(quotedFee) : 0,
+        source: 'matrix'
+      };
+    }
+    if (Number.isFinite(quotedFee) && quotedFee > 0) {
+      return {
+        tier,
+        tierLabel: batchTierLabel(tier),
+        amount: Math.round(quotedFee),
+        matrixFee: 0,
+        quotedFee: Math.round(quotedFee),
+        source: 'quoted'
+      };
+    }
+    return {
+      tier,
+      tierLabel: batchTierLabel(tier),
+      amount: 0,
+      matrixFee: 0,
+      quotedFee: 0,
+      source: 'none'
+    };
   }
 
   /* ==========================================================================
@@ -64,11 +118,17 @@
     const wa = typeof NS.waHref === 'function' ? NS.waHref(a.parent_whatsapp || a.parent_phone) : '';
     const isPending = String(a.status || '').toUpperCase() === 'PENDING';
     const isUpgrade = isUpgradeFlag(a);
+    const feeInfo = resolveApplicationFeeInfo(a);
+    const feeDisplay = feeInfo.amount > 0
+      ? (formatINR(feeInfo.amount) + ' / month' + (feeInfo.source === 'matrix' ? ' (Session Matrix)' : ' (Quoted on Form)'))
+      : 'To be set at enrollment';
 
     openModal('Admission Application — ' + a.application_id,
       '<div class="gpn-between gpn-mb">' +
         '<div class="gpn-flex gpn-gap-sm">' +
           statusBadge(a.status) +
+          '<span class="gpn-badge ' + (feeInfo.tier === 'PREMIUM' ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(feeInfo.tierLabel) + '</span>' +
+          (feeInfo.amount > 0 ? '<span class="gpn-badge gpn-badge-ok">' + esc(formatINR(feeInfo.amount)) + '/mo</span>' : '') +
           (isUpgrade ? '<span class="gpn-badge gpn-badge-gold">Online Upgrade &rarr; BOTH</span>' : '') +
           '<span class="gpn-badge gpn-badge-info">Session ' + esc(a.session_label || '-') + '</span>' +
           '<span class="gpn-badge gpn-badge-info">Submitted ' + esc(a.submitted_display || '-') + '</span>' +
@@ -88,17 +148,18 @@
         '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">4. Father Occupation</div><div class="gpn-stu-kv-v">' + esc(a.father_occupation || '-') + '</div></div>' +
         '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">7. School Name</div><div class="gpn-stu-kv-v">' + esc(a.school_name) + '</div></div>' +
         '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">8 &amp; 9. Class &amp; Board</div><div class="gpn-stu-kv-v">' + esc(a.class_name) + ' (' + esc(a.board) + ')</div></div>' +
-        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">10. Language Preference</div><div class="gpn-stu-kv-v">' + esc(a.language_pref || 'English') + '</div></div>' +
-        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">11. Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Batch Tier &amp; Center Fee</div><div class="gpn-stu-kv-v">' + esc(feeInfo.tierLabel) + ' &middot; ' + esc(feeDisplay) + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Language Preference</div><div class="gpn-stu-kv-v">' + esc(a.language_pref || 'English') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Mobile / WhatsApp</div><div class="gpn-stu-kv-v">' +
           esc(a.parent_phone) +
           (a.parent_whatsapp && a.parent_whatsapp !== a.parent_phone ? (' &middot; WA: ' + esc(a.parent_whatsapp)) : '') +
           (wa ? ' <a href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') +
         '</div></div>' +
-        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">12. Email</div><div class="gpn-stu-kv-v gpn-text-sm gpn-break">' + esc(a.parent_email || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Parent Email</div><div class="gpn-stu-kv-v gpn-text-sm gpn-break">' + esc(a.parent_email || '-') + '</div></div>' +
       '</div>' +
       '<div class="gpn-stack-sm gpn-mt-sm">' +
-        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">13. Current Address</div><div class="gpn-stu-kv-v gpn-text-sm">' + esc(a.current_address || '-') + '</div></div>' +
-        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">14. Other Queries</div><div class="gpn-stu-kv-v gpn-text-sm">' + esc(a.queries || 'None') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Current Address</div><div class="gpn-stu-kv-v gpn-text-sm">' + esc(a.current_address || '-') + '</div></div>' +
+        '<div class="gpn-stu-kv"><div class="gpn-stu-kv-k">Other Queries</div><div class="gpn-stu-kv-v gpn-text-sm">' + esc(a.queries || 'None') + '</div></div>' +
       '</div>' +
       (a.admin_notes ? '<div class="gpn-muted gpn-text-sm gpn-mt-sm"><strong>Admin Notes:</strong> ' + esc(a.admin_notes) + '</div>' : '') +
       (a.rejection_reason ? '<div class="gpn-alert gpn-alert-err gpn-text-sm gpn-mt-sm"><strong>Rejection Reason:</strong> ' + esc(a.rejection_reason) + ' (' + esc(a.reviewed_by || '') + ' &middot; ' + esc(a.reviewed_display || '') + ')</div>' : ''),
@@ -129,21 +190,23 @@
             '<tr><th>Father / Guardian</th><td>' + esc(a.father_name) + '</td><th>Mother Name</th><td>' + esc(a.mother_name) + '</td></tr>' +
             '<tr><th>Father Occupation</th><td>' + esc(a.father_occupation || '-') + '</td><th>School</th><td>' + esc(a.school_name) + '</td></tr>' +
             '<tr><th>Class / Board</th><td>' + esc(a.class_name) + ' (' + esc(a.board) + ')</td><th>Language</th><td>' + esc(a.language_pref || 'English') + '</td></tr>' +
+            '<tr><th>Batch Tier</th><td><strong>' + esc(feeInfo.tierLabel) + '</strong></td><th>Monthly GPN Center Fee</th><td><strong>' + esc(feeDisplay) + '</strong></td></tr>' +
             '<tr><th>Mobile / WhatsApp</th><td>' + esc(a.parent_phone) + (a.parent_whatsapp && a.parent_whatsapp !== a.parent_phone ? (' / WA ' + esc(a.parent_whatsapp)) : '') + '</td><th>Email</th><td>' + esc(a.parent_email || '-') + '</td></tr>' +
             '<tr><th>Address</th><td colspan="3">' + esc(a.current_address || '-') + '</td></tr>' +
             (a.queries ? '<tr><th>Queries</th><td colspan="3">' + esc(a.queries) + '</td></tr>' : '') +
           '</tbody></table></div>' +
-          '<div class="box"><div class="meta"><strong>Guided Path Noida (GPN Education Center)</strong> — Sector 62, Nawada (Near Govt. School), Noida 201301 &middot; Office Hours: ' + esc(OFFICE_HOURS) + '</div></div>';
+          '<div class="box"><div class="meta"><strong>Guided Path Noida (GPN Education Center)</strong> — Sector 62, Nawada (Near Govt. School), Noida 201301 &middot; Office Hours: ' + esc(getLiveOfficeHours()) + '</div></div>';
         printPureWhitePdf('Admission Application — ' + a.application_id, html);
       });
     }
   }
 
   /* ==========================================================================
-   * 03. MODAL 2: FULL 14-FIELD ADMIN EDIT FOR PENDING ADMISSIONS
+   * 03. MODAL 2: FULL ADMIN EDIT FOR PENDING ADMISSIONS (WITH BATCH TIER)
    * ========================================================================== */
   async function openEditAdmissionModal(app, onSaved) {
     const a = app || {};
+    const feeInfo = resolveApplicationFeeInfo(a);
     openModal('Edit Admission Form — ' + a.application_id, loading('Loading application editor & existing parents...'), { size: 'lg' });
     const parentsList = await loadParentsCacheForAdmissions();
     const body = document.getElementById('gpnModalBody');
@@ -160,7 +223,7 @@
 
     body.innerHTML =
       '<div class="gpn-alert gpn-mt-0 gpn-text-sm">' +
-        'Fix typos (e.g. missing spaces in names, wrong Date of Birth, or alternate parent email) before approving. Selecting an existing Parent ID below automatically syncs their permanent Mobile, WhatsApp &amp; Email.' +
+        'Fix typos (e.g. missing spaces in names, wrong Date of Birth, batch tier, or alternate parent email) before approving. Selecting an existing Parent ID below automatically syncs their permanent Mobile, WhatsApp &amp; Email.' +
       '</div>' +
 
       '<form id="frmAdmEdit">' +
@@ -195,18 +258,25 @@
           '<div class="gpn-field"><label for="aeBoard">9. Board *</label><select class="gpn-select" id="aeBoard" required>' +
             ['CBSE', 'UP Board', 'ICSE', 'NIOS'].map((bd) => '<option value="' + bd + '"' + ((a.board || 'CBSE') === bd ? ' selected' : '') + '>' + bd + '</option>').join('') +
           '</select></div>' +
-          '<div class="gpn-field"><label for="aeLang">10. Language Preference *</label><select class="gpn-select" id="aeLang" required>' +
-            ['English', 'हिंदी'].map((lg) => '<option value="' + lg + '"' + ((a.language_pref || 'English') === lg ? ' selected' : '') + '>' + lg + '</option>').join('') +
+          '<div class="gpn-field"><label for="aeTier">10. Batch Tier *</label><select class="gpn-select" id="aeTier" required>' +
+            '<option value="STANDARD"' + (feeInfo.tier === 'STANDARD' ? ' selected' : '') + '>Standard Batch (20–25 students)</option>' +
+            '<option value="PREMIUM"' + (feeInfo.tier === 'PREMIUM' ? ' selected' : '') + '>Premium Batch (Max 12 students)</option>' +
           '</select></div>' +
         '</div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label for="aePhone">11. Parent 10-Digit Mobile *</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aePhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
+          '<div class="gpn-field"><label for="aeLang">Language Preference *</label><select class="gpn-select" id="aeLang" required>' +
+            ['English', 'हिंदी'].map((lg) => '<option value="' + lg + '"' + ((a.language_pref || 'English') === lg ? ' selected' : '') + '>' + lg + '</option>').join('') +
+          '</select></div>' +
+          '<div class="gpn-field"><label for="aeQuotedFee">Quoted Monthly Center Fee (₹)</label><input class="gpn-input" type="number" min="0" id="aeQuotedFee" value="' + esc(feeInfo.amount > 0 ? feeInfo.amount : '') + '" placeholder="Auto from Session Fee Matrix"></div>' +
+        '</div>' +
+        '<div class="gpn-form-row gpn-mt-sm">' +
+          '<div class="gpn-field"><label for="aePhone">Parent 10-Digit Mobile *</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aePhone" value="' + esc(a.parent_phone || '') + '" required></div>' +
           '<div class="gpn-field"><label for="aeWa">Alternate WhatsApp (10-Digit)</label><input class="gpn-input" type="tel" inputmode="numeric" maxlength="10" id="aeWa" value="' + esc(a.parent_whatsapp || '') + '"></div>' +
         '</div>' +
-        '<div class="gpn-field gpn-mt-sm"><label for="aeEmail">12. Parent Email *</label><input class="gpn-input" type="email" id="aeEmail" value="' + esc(a.parent_email || '') + '" required></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label for="aeAddr">13. Current Address *</label><textarea class="gpn-textarea" id="aeAddr" rows="2" required>' + esc(a.current_address || '') + '</textarea></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label for="aeEmail">Parent Email *</label><input class="gpn-input" type="email" id="aeEmail" value="' + esc(a.parent_email || '') + '" required></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label for="aeAddr">Current Address *</label><textarea class="gpn-textarea" id="aeAddr" rows="2" required>' + esc(a.current_address || '') + '</textarea></div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label for="aeQueries">14. Parent Queries</label><input class="gpn-input" id="aeQueries" value="' + esc(a.queries || '') + '"></div>' +
+          '<div class="gpn-field"><label for="aeQueries">Parent Queries</label><input class="gpn-input" id="aeQueries" value="' + esc(a.queries || '') + '"></div>' +
           '<div class="gpn-field"><label for="aeNotes">Admin Notes</label><input class="gpn-input" id="aeNotes" value="' + esc(a.admin_notes || '') + '"></div>' +
         '</div>' +
 
@@ -251,6 +321,10 @@
       if (wa && !isValidPhone10(wa)) { toast('Enter a valid 10-digit WhatsApp number or leave blank.', 'err'); return; }
       if (typeof NS.isLikelyEmail === 'function' && !NS.isLikelyEmail(em)) { toast('Enter a valid email address.', 'err'); return; }
 
+      const tierVal = normalizeBatchTier(body.querySelector('#aeTier').value);
+      const qFeeRaw = body.querySelector('#aeQuotedFee').value.trim();
+      const qFeeNum = qFeeRaw === '' ? 0 : Math.max(0, Number(qFeeRaw) || 0);
+
       const btn = body.querySelector('#btnAeSave');
       btn.disabled = true;
       btn.textContent = 'Saving...';
@@ -266,6 +340,10 @@
         schoolName: body.querySelector('#aeSchool').value.trim(),
         className: body.querySelector('#aeClass').value,
         board: body.querySelector('#aeBoard').value,
+        batchTier: tierVal,
+        batch_tier: tierVal,
+        quotedMonthlyFee: qFeeNum,
+        quoted_monthly_fee: qFeeNum,
         languagePref: body.querySelector('#aeLang').value,
         parentPhone: cleanPhone10(ph),
         parentWhatsapp: wa ? cleanPhone10(wa) : cleanPhone10(ph),
@@ -402,6 +480,9 @@
    * ========================================================================== */
   const exported = {
     isUpgradeFlag,
+    normalizeBatchTier,
+    batchTierLabel,
+    resolveApplicationFeeInfo,
     loadParentsCacheForAdmissions,
     openAdmissionDetailsModal,
     openEditAdmissionModal,

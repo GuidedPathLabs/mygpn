@@ -1,15 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-admin-overview.js
- * Role: Pass 3 (File 14) — Admin Overview Main Controller & Executive/Finance
+ * Role: Admin Overview Main Controller & Executive/Finance
  * Companions:
- *   - modules/mod-admin-overview-maint.js    (window.GPN_ADMIN_OVERVIEW_MAINT)
- *   - modules/mod-admin-overview-pdf.js      (window.GPN_ADMIN_OVERVIEW_PDF)
- *   - modules/mod-admin-overview-settings.js (window.GPN_ADMIN_OVERVIEW_SETTINGS)
- * Wave 2 Fixes Applied:
- *   - DEF-05: Live stack copy (PostgreSQL 16 gpn_central, Contabo VPS API,
- *     Cloudflare R2 Encrypted Vault, VPS PostgreSQL webhook_log)
- *   - OBS-21 [P0]: 4 honest button variants only; zero gold borders/orange ledges
+ * - modules/mod-admin-overview-maint.js    (window.GPN_ADMIN_OVERVIEW_MAINT)
+ * - modules/mod-admin-overview-pdf.js      (window.GPN_ADMIN_OVERVIEW_PDF)
+ * - modules/mod-admin-overview-settings.js (window.GPN_ADMIN_OVERVIEW_SETTINGS)
+ * Chat B Fixes Applied:
+ * - Instant scroll-to-top on Admin sub-tab switches (Executive, PDF Hub,
+ *   Settings, Errors, Maintenance)
+ * - Formats SUPER_ADMIN -> Super Admin on faculty load cards
+ * - Preserved all Wave 2 fixes: live PostgreSQL stack copy, 4 honest button
+ *   variants only, zero gold borders/orange ledges
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes.
  * ============================================================================ */
 
@@ -22,7 +24,7 @@
   } = GPN.ui;
 
   /* ==========================================================================
-   * 01. DEFENSIVE COMPANION LOADER (Zero-Downtime Before Pass 4 Cutover)
+   * 01. DEFENSIVE COMPANION LOADER
    * ========================================================================== */
   const _companionPromises = Object.create(null);
 
@@ -34,7 +36,7 @@
     } else {
       p = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        const ver = (global.GPN && global.GPN.VERSION) || '2026.6.0';
+        const ver = (global.GPN && global.GPN.VERSION) || '2026.6.1';
         const base = (global.GPN && typeof global.GPN.resolveAsset === 'function')
           ? global.GPN.resolveAsset(relPath)
           : ('./' + relPath);
@@ -72,6 +74,29 @@
   function svgIco(name, cls) {
     const M = global.GPN_ADMIN_OVERVIEW_MAINT;
     return (M && typeof M.svgIco === 'function') ? M.svgIco(name, cls) : '';
+  }
+
+  function formatRoleLabel(roleRaw) {
+    const raw = String(roleRaw || '').trim();
+    if (!raw) return '';
+    const u = raw.toUpperCase();
+    if (u === 'SUPER_ADMIN') return 'Super Admin';
+    if (GPN.ui && typeof GPN.ui.humanLabel === 'function') {
+      return GPN.ui.humanLabel(raw);
+    }
+    return raw.toLowerCase().replace(/_/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  }
+
+  function scrollAdminTopInstant() {
+    try {
+      const main = document.getElementById('adminMain') || document.querySelector('main');
+      if (main && typeof main.scrollTo === 'function') {
+        main.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      global.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    } catch (e) {}
   }
 
   function openMod(modId) {
@@ -128,6 +153,7 @@
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
         container.querySelectorAll('.gpn-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        scrollAdminTopInstant();
         loadTab();
       });
     });
@@ -239,13 +265,17 @@
           '<span class="gpn-muted">Live from PostgreSQL gpn_central</span>' +
         '</div>' +
         '<div class="gpn-grid gpn-grid-3">' +
-          activeAdmins.map((a) =>
-            '<div class="gpn-kpi">' +
-              '<div class="gpn-kpi-label">' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</div>' +
-              '<div class="gpn-kpi-value">' + esc(byT[a.Admin_ID] || 0) + '</div>' +
-              '<div class="gpn-kpi-sub">' + esc(a.Role) + ' &middot; ' + esc(a.Full_Name || a.Email || '') + '</div>' +
-            '</div>'
-          ).join('') +
+          activeAdmins.map((a) => {
+            const roleTxt = formatRoleLabel(a.Role);
+            const subLine = [roleTxt, a.Full_Name || a.Email || ''].filter(Boolean).join(' \u00B7 ');
+            return (
+              '<div class="gpn-kpi">' +
+                '<div class="gpn-kpi-label">' + esc(a.Display_Name) + ' (' + esc(a.Admin_ID) + ')</div>' +
+                '<div class="gpn-kpi-value">' + esc(byT[a.Admin_ID] || 0) + '</div>' +
+                '<div class="gpn-kpi-sub">' + esc(subLine) + '</div>' +
+              '</div>'
+            );
+          }).join('') +
         '</div>' +
       '</div>' +
 
@@ -398,11 +428,11 @@
         '</div>' +
         '<div class="gpn-table-wrap">' +
           '<table class="gpn-table"><thead><tr><th>Class / Segment</th><th>GPN Center Fees</th><th>E-Store Sales</th><th>Exam Wallet</th><th>Total Collected</th></tr></thead><tbody>' +
-            (breakdownRows.length
-              ? breakdownRows.map((r) =>
-                  '<tr><td><strong>' + esc(r.cls) + '</strong></td><td>' + formatINR(r.fees) + '</td><td>' + formatINR(r.estore) + '</td><td>' + formatINR(r.wallet) + '</td><td><strong>' + formatINR(r.fees + r.estore + r.wallet) + '</strong></td></tr>'
-                ).join('')
-              : '<tr><td colspan="5">' + empty('No financial records match the selected slice.') + '</td></tr>') +
+          (breakdownRows.length
+            ? breakdownRows.map((r) =>
+                '<tr><td><strong>' + esc(r.cls) + '</strong></td><td>' + formatINR(r.fees) + '</td><td>' + formatINR(r.estore) + '</td><td>' + formatINR(r.wallet) + '</td><td><strong>' + formatINR(r.fees + r.estore + r.wallet) + '</strong></td></tr>'
+              ).join('')
+            : '<tr><td colspan="5">' + empty('No financial records match the selected slice.') + '</td></tr>') +
           '</tbody></table>' +
         '</div>';
     }

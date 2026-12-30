@@ -1,18 +1,19 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-admin-overview-maint.js
- * Role: Pass 3 (File 11) — Maintenance & Shared Helpers Companion for admin-overview
- *   - Shared Option A 2px-Stroke SVG Icon Helper & Print Utilities
- *   - Tab 5: Super-Admin (T0001) Contabo VPS API & PostgreSQL gpn_central
- *     Diagnostics, Cloudflare D1 / R2 Hygiene Cleaners, Cloudflare R2
- *     Encrypted Vault Backups & Restore, Session Rollover (OBS-16 IST date
- *     pickers), and Pre-Launch Factory Reset
- * Wave 2 Fixes Applied:
- *   - DEF-05: Full live stack copy sweep (PostgreSQL 16 gpn_central, Contabo
- *     VPS API, Cloudflare R2 Encrypted Vault, VPS PostgreSQL webhook_log)
- *   - OBS-21 [P0]: 4 honest button variants only; zero gold borders/orange ledges
- *   - OBS-16: IST dd-MMM-yyyy calendar date pickers on Rollover date inputs
- * Rules: Zero JS-injected stylesheets, zero visual inline style attributes.
+ * Role: Maintenance & Shared Helpers Companion for admin-overview
+ * - Shared Option A 2px-Stroke SVG Icon Helper & Print Utilities
+ * - Tab 5: Super-Admin (T0001) Contabo VPS API & PostgreSQL gpn_central
+ *   Diagnostics, Cloudflare D1 / R2 Hygiene Cleaners, Cloudflare R2
+ *   Encrypted Vault Backups & Restore, Session Rollover (IST date pickers),
+ *   and Pre-Launch Factory Reset
+ * Chat B Fixes Applied:
+ * - Fixed double-escaped &amp; in Diagnostics empty state text ("Worker & R2 health.")
+ * - Fixed clipped last digit on Session Rollover Start/End Date inputs
+ *   (e.g. 31-Mar-2028) by giving each date-picker field full card width
+ * - Live Office Hours getter wired to GPN.ui.getOfficeHours()
+ * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
+ * 4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_ADMIN_OVERVIEW_MAINT
  * ============================================================================ */
 
@@ -24,13 +25,20 @@
   } = GPN.ui;
 
   const U = GPN.URLS || {};
-  const OFFICE_HOURS = GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const FALLBACK_OFFICE_HOURS = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
   const PRINT_PORTRAIT_CSS =
     '@page{size:A4 portrait;margin:11mm;}' +
     'table{width:100%;border-collapse:collapse;table-layout:fixed;}' +
-    'th,td{word-wrap:break-word;overflow-wrap:anywhere;}' +
+    'th,td{word-wrap:break-word;overflow-wrap:break-word;}' +
     '.doc-right{text-align:right;font-size:11px;}' +
     '.doc-hi-note{margin:0;font-size:12px;}';
+
+  function getOfficeHours(lang) {
+    if (GPN.ui && typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(lang || 'en');
+    }
+    return GPN.OFFICE_HOURS || FALLBACK_OFFICE_HOURS;
+  }
 
   function getPrintLogo(brandLogo) {
     return brandLogo || U.INSTITUTE_LOGO || U.LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
@@ -77,7 +85,7 @@
   }
 
   /* ==========================================================================
-   * 02. DIAGNOSTICS RENDERER (DEF-05 LIVE STACK COPY)
+   * 02. DIAGNOSTICS RENDERER
    * ========================================================================== */
   function renderDiagnosticsResult(c) {
     const badge = (ok, yesLbl, noLbl) => ok
@@ -129,9 +137,9 @@
 
     const envHtml = envList.length
       ? '<details class="gpn-mt-sm" open><summary class="gpn-text-sm gpn-text-cyan gpn-fw-700">Contabo VPS API .env Integration Keys (' + envList.filter((p) => p.set).length + '/' + envList.length + ' configured)</summary>' +
-          '<div class="gpn-flex gpn-mt-sm">' +
-            envList.map((p) => '<span class="gpn-badge ' + (p.set ? 'gpn-badge-ok' : 'gpn-badge-warn') + '">' + esc(p.key) + '</span>').join('') +
-          '</div></details>'
+        '<div class="gpn-flex gpn-mt-sm">' +
+        envList.map((p) => '<span class="gpn-badge ' + (p.set ? 'gpn-badge-ok' : 'gpn-badge-warn') + '">' + esc(p.key) + '</span>').join('') +
+        '</div></details>'
       : '';
 
     if (!sections.length && !envHtml) {
@@ -159,7 +167,7 @@
           '</div>' +
         '</div>' +
         '<p class="gpn-muted gpn-mt-0">Verifies Contabo VPS API, PostgreSQL 16 (<code>gpn_central</code>), root-only <code>.env</code> integration keys, Cloudflare Workers (<code>secure-dl</code> &amp; <code>comments</code>/D1), Cloudflare R2 path hygiene, and VPS PostgreSQL <code>webhook_log</code> / <code>n8n</code> bridge.</p>' +
-        '<div id="diagResultWrap">' + empty('Click "Run Diagnostics" to inspect live Contabo VPS API, PostgreSQL gpn_central, Worker &amp; R2 health.') + '</div>' +
+        '<div id="diagResultWrap">' + empty('Click "Run Diagnostics" to inspect live Contabo VPS API, PostgreSQL gpn_central, Worker & R2 health.') + '</div>' +
       '</div>' +
 
       '<div class="gpn-grid gpn-grid-2 gpn-mb">' +
@@ -197,10 +205,8 @@
           '<p class="gpn-muted gpn-mt-0">Saves a PreAction encrypted snapshot to Cloudflare R2 Encrypted Vault first, updates session dates in PostgreSQL <code>gpn_central</code>, and optionally promotes active classes.</p>' +
           '<form id="frmRollover">' +
             '<div class="gpn-field"><label for="roLabel">New Session Label *</label><input class="gpn-input" id="roLabel" placeholder="2027-28" required></div>' +
-            '<div class="gpn-form-row gpn-mt-sm">' +
-              '<div class="gpn-field"><label for="roStart">Start Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="roStart" data-gpn-date="1" placeholder="01-Apr-2027" required></div>' +
-              '<div class="gpn-field"><label for="roEnd">End Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="roEnd" data-gpn-date="1" placeholder="31-Mar-2028" required></div>' +
-            '</div>' +
+            '<div class="gpn-field gpn-mt-sm"><label for="roStart">Start Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="roStart" data-gpn-date="1" placeholder="01-Apr-2027" required></div>' +
+            '<div class="gpn-field gpn-mt-sm"><label for="roEnd">End Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="roEnd" data-gpn-date="1" placeholder="31-Mar-2028" required></div>' +
             '<label class="gpn-flex gpn-mt-sm"><input type="checkbox" id="roPromote"> Auto-promote active students (Nursery &rarr; Class 12)</label>' +
             '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt">Run Session Rollover</button>' +
           '</form>' +
@@ -289,7 +295,7 @@
       if (!r.ok) {
         wrap.innerHTML =
           '<div class="gpn-alert gpn-text-sm">' +
-            'Automated 6-hourly AES-256 encrypted PostgreSQL <code>gpn_central</code> dumps run on the Contabo VPS and sync offsite to Cloudflare R2 Encrypted Vault (<code>gpn-db-backups</code>).' +
+          'Automated 6-hourly AES-256 encrypted PostgreSQL <code>gpn_central</code> dumps run on the Contabo VPS and sync offsite to Cloudflare R2 Encrypted Vault (<code>gpn-db-backups</code>).' +
           '</div>' +
           '<div class="gpn-muted gpn-text-xs">' + esc(r.error || 'Snapshot listing endpoint currently unavailable.') + '</div>';
         return;
@@ -301,10 +307,10 @@
         (flag ? '<div class="gpn-alert gpn-alert-warn gpn-between"><span>Restore Flag: ' + esc(flag) + '</span><button type="button" class="gpn-btn gpn-btn-sm" id="btnClrFlag">Clear Flag</button></div>' : '') +
         (list.length
           ? '<div class="gpn-field"><label for="selBakFile">Select Encrypted Vault Snapshot</label><select class="gpn-select" id="selBakFile">' +
-              list.map((b) => '<option value="' + esc(b.fileId) + '">[' + esc(b.bucket || 'R2 Vault') + '] ' + esc(b.fileName) + ' (' + esc(b.sizeKb) + ' KB)</option>').join('') +
+            list.map((b) => '<option value="' + esc(b.fileId) + '">[' + esc(b.bucket || 'R2 Vault') + '] ' + esc(b.fileName) + ' (' + esc(b.sizeKb) + ' KB)</option>').join('') +
             '</select></div>' +
             '<div class="gpn-field gpn-mt-sm"><label for="selBakWb">Target PostgreSQL Schema Scope</label><select class="gpn-select" id="selBakWb">' +
-              ['MASTER', 'OFFLINE', 'ONLINE', 'FEE_LEDGER', 'ESTORE', 'AUTOMATION', 'PROMOTIONS', 'CONTACT_DIRECTORY'].map((w) => '<option value="' + w + '">' + w + '</option>').join('') +
+            ['MASTER', 'OFFLINE', 'ONLINE', 'FEE_LEDGER', 'ESTORE', 'AUTOMATION', 'PROMOTIONS', 'CONTACT_DIRECTORY'].map((w) => '<option value="' + w + '">' + w + '</option>').join('') +
             '</select></div>' +
             '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm gpn-mt" id="btnRestoreWb">Restore Selected Scope</button>'
           : empty('No snapshots listed yet. Automated 6-hourly AES-256 PostgreSQL dumps sync to Cloudflare R2 Encrypted Vault (gpn-db-backups).'));
@@ -394,7 +400,8 @@
    * ========================================================================== */
   global.GPN_ADMIN_OVERVIEW_MAINT = {
     svgIco,
-    OFFICE_HOURS,
+    get OFFICE_HOURS() { return getOfficeHours('en'); },
+    getOfficeHours,
     PRINT_PORTRAIT_CSS,
     getPrintLogo,
     fmtDateSafe,

@@ -1,15 +1,18 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-portal-student-docs.js
- * Role: Pass 3 (File 5) — Companion to mod-portal-student.js
- *   - Shared Student Portal R2 Icon Registry & 16-Badge Resolver / Detail Modal
- *   - Pure-White A4 PDF Builders (Welcome Kit EN/HI/Both, Fee Receipt, Report Card)
- *     strictly using GPN.URLS.INSTITUTE_LOGO (gpn-logo1.jpg) & IST dd-MMM-yyyy
- *   - Step B App-Only N-Cycle Fee Checkout Modal (OBS-30 in-page policy links)
- *   - Exam Wallet Top-Up Modal, Leave Notice Modal (OBS-16 date picker) &
- *     Online Programme / Study Material Request Modal
+ * Role: Companion to mod-portal-student.js
+ * - Shared Student Portal R2 Icon Registry & 16-Badge Resolver / Detail Modal
+ * - Pure-White A4 PDF Builders (Welcome Kit EN/HI/Both, Fee Receipt, Report
+ *   Card) using GPN.URLS.INSTITUTE_LOGO (gpn-logo1.jpg), IST dd-MMM-yyyy,
+ *   live Admin-editable Office Hours (GPN.ui.getOfficeHours), and updated
+ *   GPN.ui.renderSvgTrendChart with visible % value labels
+ * - App-Only N-Cycle Fee Checkout Modal (targeted promo picker + in-page
+ *   policy popups)
+ * - Exam Wallet Top-Up Modal, Leave Notice Modal (IST date picker) &
+ *   Online Programme / Study Material Request Modal
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
- *   4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
+ * 4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_PORTAL_STUDENT_DOCS
  * ============================================================================ */
 
@@ -18,23 +21,46 @@
 
   const {
     esc, formatINR, formatDateIST, todayISTStr, toast, openModal, closeModal,
-    contextualPolicyLinks, renderSvgTrendChart, printPureWhitePdf,
+    contextualPolicyLinks, printPureWhitePdf,
     imgWithFallback, r2Icon, sweepBrokenImages
   } = GPN.ui;
 
   const U = GPN.URLS || {};
-  const OFFICE_HOURS_EN = GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
-  const OFFICE_HOURS_HI = GPN.OFFICE_HOURS_HI || 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
+  const FALLBACK_OFFICE_HOURS_EN = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const FALLBACK_OFFICE_HOURS_HI = 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
+
+  function getLiveOfficeHours(lang, brand) {
+    const isHi = String(lang || 'en').toLowerCase() === 'hi';
+    if (brand && typeof brand === 'object') {
+      if (
+        typeof GPN.ui.setOfficeHours === 'function' &&
+        (brand.officeHoursEn || brand.officeHoursHi || brand.OFFICE_HOURS_EN || brand.OFFICE_HOURS_HI || brand.officeHours)
+      ) {
+        GPN.ui.setOfficeHours(brand);
+      }
+      const nested = (brand.officeHours && typeof brand.officeHours === 'object') ? brand.officeHours : null;
+      const direct = isHi
+        ? (brand.officeHoursHi || brand.OFFICE_HOURS_HI || (nested && (nested.hi || nested.HI)))
+        : (brand.officeHoursEn || brand.OFFICE_HOURS_EN || (typeof brand.officeHours === 'string' ? brand.officeHours : (nested && (nested.en || nested.EN))));
+      if (direct && String(direct).trim()) return String(direct).trim();
+    }
+    if (typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(isHi ? 'hi' : 'en');
+    }
+    return isHi
+      ? (GPN.OFFICE_HOURS_HI || FALLBACK_OFFICE_HOURS_HI)
+      : (GPN.OFFICE_HOURS || FALLBACK_OFFICE_HOURS_EN);
+  }
 
   const r2Ico = (fn) => (
     typeof GPN.r2IconUrl === 'function'
       ? GPN.r2IconUrl(fn)
-      : ('https://assets.guidedpathnoida.in/gpn/gpn-big-merge/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.6.0'))
+      : ('https://assets.guidedpathnoida.in/gpn/gpn-big-merge/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.6.1'))
   );
   const r2Bdg = (fn) => (
     typeof GPN.r2BadgeUrl === 'function'
       ? GPN.r2BadgeUrl(fn)
-      : ('https://assets.guidedpathnoida.in/gpn/app-badges/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.6.0'))
+      : ('https://assets.guidedpathnoida.in/gpn/app-badges/' + fn + '?v=' + encodeURIComponent(GPN.R2_ICON_VER || GPN.VERSION || '2026.6.1'))
   );
   const r2Any = (u) => (typeof GPN.r2Url === 'function' ? GPN.r2Url(u) : String(u || ''));
 
@@ -167,7 +193,7 @@
   }
 
   /* ==========================================================================
-   * 02. PURE-WHITE A4 PRINT BUILDERS (Branding Lock: INSTITUTE_LOGO)
+   * 02. PURE-WHITE A4 PRINT BUILDERS (gpn-logo1.jpg & Live Office Hours)
    * ========================================================================== */
   const PRINT_DOC_CSS =
     '.doc-p{margin:0 0 8px}' +
@@ -189,6 +215,7 @@
     const origAmt = Number(r.Original_Amount || r.Amount || 0);
     const printLogo = getPrintLogo(b.logo);
     const refundsUrl = b.refundsUrl || U.REFUNDS || 'https://my.guidedpathnoida.in/digital/#refunds';
+    const liveHoursEn = getLiveOfficeHours('en', b);
 
     return (
       '<div class="hdr">' +
@@ -209,7 +236,7 @@
         '<tr><th>Reference</th><td>' + esc(r.Reference || '-') + '</td><th>Net Amount Paid</th><td><strong>' + formatINR(r.Amount) + '</strong> (Full Cycle Paid)</td></tr>' +
       '</tbody></table></div>' +
       '<div class="box">' +
-        '<div class="meta"><strong>Office Hours:</strong> ' + esc(OFFICE_HOURS_EN) + '</div>' +
+        '<div class="meta"><strong>Office Hours:</strong> ' + esc(liveHoursEn) + '</div>' +
         '<div class="meta"><strong>Official Refund Policy:</strong> <a href="' + esc(refundsUrl) + '">' + esc(refundsUrl) + '</a></div>' +
       '</div>'
     );
@@ -224,6 +251,7 @@
     const modeUp = String(st.Mode || 'OFFLINE').toUpperCase();
     const isOnlineOnly = modeUp === 'ONLINE';
     const printLogo = getPrintLogo(b.logo);
+    const liveHoursEn = getLiveOfficeHours('en', b);
 
     const trendPts = offScores.map((sc) => ({
       date: fmtDateSafe(sc.Date || sc.Test_Date || ''),
@@ -231,6 +259,10 @@
       pct: Number(sc.Pct ?? sc.Percentage ?? 0),
       type: sc.Test_Type || 'MINOR'
     }));
+
+    const renderChart = typeof GPN.ui.renderSvgTrendChart === 'function'
+      ? GPN.ui.renderSvgTrendChart
+      : (() => '');
 
     return (
       '<div class="hdr">' +
@@ -249,28 +281,29 @@
         '<td><strong>' + (isOnlineOnly ? esc(onScores.length) : (esc(att.present) + '/' + esc(att.total) + ' (' + esc(att.pct) + '%)')) + '</strong></td></tr>' +
       '</tbody></table></div>' +
       (!isOnlineOnly && trendPts.length
-        ? '<div class="box"><h3>Offline Performance Trend (Minor vs. Major)</h3>' + renderSvgTrendChart(trendPts, { printMode: true }) + '</div>'
+        ? '<div class="box"><h3>Offline Performance Trend (Minor vs. Major)</h3>' + renderChart(trendPts, { printMode: true }) + '</div>'
         : '') +
       (!isOnlineOnly && offScores.length
         ? '<div class="box"><h3>Offline Center Monthly Tests</h3><table><thead><tr><th>Date (IST)</th><th>Test</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
-            offScores.map((s) =>
-              '<tr><td>' + esc(fmtDateSafe(s.Date || s.Test_Date)) + '</td><td>' + esc(s.Title || s.Test_Title || '-') + '</td><td>' + esc(s.Test_Type || 'MINOR') + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>'
-            ).join('') +
+          offScores.map((s) =>
+            '<tr><td>' + esc(fmtDateSafe(s.Date || s.Test_Date)) + '</td><td>' + esc(s.Title || s.Test_Title || '-') + '</td><td>' + esc(s.Test_Type || 'MINOR') + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>'
+          ).join('') +
           '</tbody></table></div>'
         : '') +
       (onScores.length
         ? '<div class="box"><h3>Online Exam Results</h3><table><thead><tr><th>Date (IST)</th><th>Exam</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
-            onScores.map((s) =>
-              '<tr><td>' + esc(fmtDateSafe(s.Date || s.Test_Date)) + '</td><td>' + esc(s.Title || s.Test_Title || '-') + '</td><td>' + esc(s.Test_Type || 'ONLINE') + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>'
-            ).join('') +
+          onScores.map((s) =>
+            '<tr><td>' + esc(fmtDateSafe(s.Date || s.Test_Date)) + '</td><td>' + esc(s.Title || s.Test_Title || '-') + '</td><td>' + esc(s.Test_Type || 'ONLINE') + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>'
+          ).join('') +
           '</tbody></table></div>'
         : '') +
-      '<div class="box"><div class="meta"><strong>Office Hours:</strong> ' + esc(OFFICE_HOURS_EN) + ' &middot; www.GuidedPathNoida.in</div></div>'
+      '<div class="box"><div class="meta"><strong>Office Hours:</strong> ' + esc(liveHoursEn) + ' &middot; www.GuidedPathNoida.in</div></div>'
     );
   }
 
   function buildWelcomeKitSectionEn(stu) {
     const modeUp = String((stu && stu.Mode) || 'OFFLINE').toUpperCase();
+    const liveHoursEn = getLiveOfficeHours('en');
     return (
       '<div class="box">' +
         '<h3>Welcome to Guided Path Noida — Student Onboarding Guide (English)</h3>' +
@@ -294,13 +327,14 @@
       '<div class="box">' +
         '<h4>Center Address &amp; Office Hours</h4>' +
         '<p class="doc-p-last"><strong>Guided Path Noida (GPN Education Center)</strong> — Sector 62, Nawada (Near Govt. School), Noida 201301<br>' +
-        '<strong>Office Hours:</strong> ' + esc(OFFICE_HOURS_EN) + '</p>' +
+        '<strong>Office Hours:</strong> ' + esc(liveHoursEn) + '</p>' +
       '</div>'
     );
   }
 
   function buildWelcomeKitSectionHi(stu) {
     const modeUp = String((stu && stu.Mode) || 'OFFLINE').toUpperCase();
+    const liveHoursHi = getLiveOfficeHours('hi');
     return (
       '<div class="box">' +
         '<h3>गाइडेड पाथ नोएडा में आपका स्वागत है — छात्र वेलकम किट (हिन्दी)</h3>' +
@@ -324,7 +358,7 @@
       '<div class="box">' +
         '<h4>केंद्र का पता एवं कार्यालय समय</h4>' +
         '<p class="doc-p-last"><strong>गाइडेड पाथ नोएडा (GPN Education Center)</strong> — सेक्टर 62, नवादा (सरकारी स्कूल के पास), नोएडा 201301<br>' +
-        '<strong>कार्यालय समय:</strong> ' + esc(OFFICE_HOURS_HI) + '</p>' +
+        '<strong>कार्यालय समय:</strong> ' + esc(liveHoursHi) + '</p>' +
       '</div>'
     );
   }
@@ -378,7 +412,7 @@
   }
 
   /* ==========================================================================
-   * 03. STEP B APP-ONLY FEE CHECKOUT MODAL (Promo Picker + Server Validator)
+   * 03. APP-ONLY FEE CHECKOUT MODAL (Promo Picker + Server Validator)
    * ========================================================================== */
   async function openFeeCheckoutModal(cycle, sid, onPaid) {
     const baseFee = Number(cycle.Cycle_Fee || cycle.amount || 0);
@@ -439,7 +473,7 @@
       if (!clean) { resetPromo(); return; }
       applyBtn.disabled = true;
       applyBtn.textContent = '...';
-      const vr = await GPN.api('fees.promos.validate', { promoCode: clean, feeCycleId: cycle.Cycle_ID });
+      const vr = await GPN.api('fees.promos.validate', { promoCode: clean, feeCycleId: cycle.Cycle_ID, studentId: sid });
       applyBtn.disabled = false;
       applyBtn.textContent = 'Apply';
       if (!vr.ok) {
@@ -482,6 +516,7 @@
             gpnFlow: 'FEE',
             cycleId: cycle.Cycle_ID,
             referenceId: cycle.Cycle_ID,
+            beneficiaryStudentId: sid,
             promoCode: appliedCode || undefined
           },
           {
@@ -504,13 +539,13 @@
     availWrap.innerHTML =
       '<div class="gpn-muted gpn-text-xs gpn-mb-xs">Available App-Only Offers (Tap to Apply):</div>' +
       '<div class="gpn-flex gpn-gap-sm">' +
-        eligible.map((o) => {
-          const code = o.code || o.Code;
-          const lbl = (o.discount_type || o.discountType) === 'PERCENT'
-            ? (Number(o.discount_value ?? o.discountValue) + '% OFF')
-            : (formatINR(o.discount_value ?? o.discountValue) + ' OFF');
-          return '<button type="button" class="gpn-btn gpn-btn-xs btnPickOffer" data-code="' + esc(code) + '"><strong>' + esc(code) + '</strong> &middot; ' + esc(lbl) + '</button>';
-        }).join('') +
+      eligible.map((o) => {
+        const code = o.code || o.Code;
+        const lbl = (o.discount_type || o.discountType) === 'PERCENT'
+          ? (Number(o.discount_value ?? o.discountValue) + '% OFF')
+          : (formatINR(o.discount_value ?? o.discountValue) + ' OFF');
+        return '<button type="button" class="gpn-btn gpn-btn-xs btnPickOffer" data-code="' + esc(code) + '"><strong>' + esc(code) + '</strong> &middot; ' + esc(lbl) + '</button>';
+      }).join('') +
       '</div>';
     availWrap.querySelectorAll('.btnPickOffer').forEach((b) => {
       b.addEventListener('click', () => validateCode(b.dataset.code));
@@ -518,7 +553,7 @@
   }
 
   /* ==========================================================================
-   * 04. WALLET TOP-UP, LEAVE NOTICE (OBS-16) & PROGRAMME REQUEST MODALS
+   * 04. WALLET TOP-UP, LEAVE NOTICE & PROGRAMME REQUEST MODALS
    * ========================================================================== */
   function openWalletTopUpModal(sid, onSuccess) {
     openModal('Top Up Online Exam Wallet',

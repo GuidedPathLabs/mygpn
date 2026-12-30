@@ -1,18 +1,18 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-portal-parent.js
- * Role: Pass 3 (File 4) — Parent Executive Portal Main Controller & Overview
+ * Role: Parent Executive Portal Main Controller & Overview
  * Companions:
- *   - modules/mod-portal-parent-docs.js  (window.GPN_PORTAL_PARENT_DOCS)
- *   - modules/mod-portal-parent-views.js (window.GPN_PORTAL_PARENT_VIEWS)
- * Wave 2 Fixes Applied:
- *   - OBS-21 [P0]: 4 honest button variants only; zero gold borders/orange ledges
- *   - OBS-23: Equal-width horizontal multi-child switcher
- *   - OBS-24: Strict ONLINE mode isolation (hide Offline Trend for pure ONLINE)
- *   - OBS-25: Pass fallbackText to master.parentNotes.send; clean preset rows
- *   - OBS-26: Pass { studentId } to calendar APIs; hide card if empty
- *   - OBS-27: dd-MMM SVG trend chart + compact test-by-test score list below
- *   - OBS-28/29/30: Delegated cleanly to companion views & docs
+ * - modules/mod-portal-parent-docs.js  (window.GPN_PORTAL_PARENT_DOCS)
+ * - modules/mod-portal-parent-views.js (window.GPN_PORTAL_PARENT_VIEWS)
+ * Chat B Fixes Applied:
+ * - Portal <-> E-Store state persistence: saves active Parent Portal tab and
+ *   selected child ID in sessionStorage before jumping to estore.html and
+ *   restores both automatically on return via Portal / Back to My Portal.
+ * - Preserved all Wave 2 fixes: 4 honest button variants only (zero gold
+ *   borders/orange ledges), equal-width horizontal multi-child switcher,
+ *   strict ONLINE mode isolation, encouraging notes fallbackText, student-
+ *   scoped live calendars, and Offline Trend Graph + test-by-test score list.
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes.
  * Sections: home | fees-cart | toppers | hubs | vault
  * ============================================================================ */
@@ -26,7 +26,7 @@
   } = GPN.ui;
 
   /* ==========================================================================
-   * 01. DEFENSIVE COMPANION LOADER (Zero-Downtime Before Pass 4 HTML Cutover)
+   * 01. DEFENSIVE COMPANION LOADER
    * ========================================================================== */
   const _companionPromises = Object.create(null);
 
@@ -38,7 +38,7 @@
     } else {
       p = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        const ver = (global.GPN && global.GPN.VERSION) || '2026.6.0';
+        const ver = (global.GPN && global.GPN.VERSION) || '2026.6.1';
         const base = (global.GPN && typeof global.GPN.resolveAsset === 'function')
           ? global.GPN.resolveAsset(relPath)
           : ('./' + relPath);
@@ -70,7 +70,102 @@
   }
 
   /* ==========================================================================
-   * 02. STALE-WHILE-REVALIDATE CACHE (90s TTL + WRITE INVALIDATION)
+   * 02. PORTAL <-> E-STORE SESSION STATE PERSISTENCE (TAB + SELECTED CHILD)
+   * ========================================================================== */
+  const PORTAL_STATE_KEY = 'gpn_portal_return_state';
+  const PORTAL_STATE_TTL_MS = 6 * 60 * 60 * 1000;
+  const VALID_PARENT_SECTIONS = ['home', 'fees-cart', 'toppers', 'hubs', 'vault'];
+
+  let _bootRestoreChecked = false;
+  let _estoreHookBound = false;
+  let _lastPortalState = { userId: '', section: 'home', childId: '' };
+
+  function normalizeSection(sec) {
+    const clean = String(sec || '').trim().toLowerCase();
+    return VALID_PARENT_SECTIONS.includes(clean) ? clean : 'home';
+  }
+
+  function readPortalReturnState(user) {
+    try {
+      const raw = global.sessionStorage.getItem(PORTAL_STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      const uid = String((user && user.userId) || '').trim();
+      if (parsed.role !== 'PARENT' || (uid && String(parsed.userId || '').trim() !== uid)) {
+        if (uid && parsed.userId && String(parsed.userId).trim() !== uid) {
+          global.sessionStorage.removeItem(PORTAL_STATE_KEY);
+        }
+        return null;
+      }
+      if (parsed.ts && (Date.now() - Number(parsed.ts)) > PORTAL_STATE_TTL_MS) {
+        global.sessionStorage.removeItem(PORTAL_STATE_KEY);
+        return null;
+      }
+      return {
+        role: 'PARENT',
+        userId: String(parsed.userId || uid),
+        section: normalizeSection(parsed.section),
+        childId: String(parsed.childId || '').trim(),
+        pendingRestore: Boolean(parsed.pendingRestore),
+        ts: Number(parsed.ts || Date.now())
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function savePortalReturnState(user, section, childId, pendingRestore) {
+    const uid = String((user && user.userId) || _lastPortalState.userId || '').trim();
+    const sec = normalizeSection(section || _lastPortalState.section);
+    const cid = String(childId || (GPN.auth && GPN.auth.getActiveChildId && GPN.auth.getActiveChildId()) || _lastPortalState.childId || '').trim();
+    _lastPortalState = { userId: uid, section: sec, childId: cid };
+    try {
+      global.sessionStorage.setItem(PORTAL_STATE_KEY, JSON.stringify({
+        role: 'PARENT',
+        userId: uid,
+        section: sec,
+        childId: cid,
+        pendingRestore: Boolean(pendingRestore),
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function markEstoreJump() {
+    if (!_lastPortalState.userId) return;
+    const activeCid = (GPN.auth && typeof GPN.auth.getActiveChildId === 'function' && GPN.auth.getActiveChildId())
+      || _lastPortalState.childId
+      || '';
+    if (activeCid && GPN.auth && typeof GPN.auth.setActiveChildId === 'function') {
+      GPN.auth.setActiveChildId(activeCid);
+    }
+    savePortalReturnState(
+      { userId: _lastPortalState.userId },
+      _lastPortalState.section,
+      activeCid,
+      true
+    );
+  }
+
+  function bindEstoreJumpHook() {
+    if (_estoreHookBound) return;
+    _estoreHookBound = true;
+    document.addEventListener('click', (ev) => {
+      const target = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('a[href]')
+        : null;
+      if (!target) return;
+      const href = String(target.getAttribute('href') || '').trim().toLowerCase();
+      if (!href) return;
+      if (/(^|\/)estore\.html($|[?#])/.test(href)) {
+        markEstoreJump();
+      }
+    }, true);
+  }
+
+  /* ==========================================================================
+   * 03. STALE-WHILE-REVALIDATE CACHE (90s TTL + WRITE INVALIDATION)
    * ========================================================================== */
   const CACHE_TTL_MS = 90000;
   const _cache = Object.create(null);
@@ -109,10 +204,13 @@
     return list;
   }
 
-  function getActiveChild(children) {
+  function getActiveChild(children, preferredId) {
     if (!children.length) return null;
     const saved = GPN.auth.getActiveChildId();
-    const found = children.find((c) => c.Student_ID === saved) || children[0];
+    const found =
+      (saved && children.find((c) => c.Student_ID === saved)) ||
+      (preferredId && children.find((c) => c.Student_ID === preferredId)) ||
+      children[0];
     GPN.auth.setActiveChildId(found.Student_ID);
     return found;
   }
@@ -128,19 +226,23 @@
     childModes,
     getCached,
     setCached,
-    invalidateCache
+    invalidateCache,
+    savePortalState: (user, section, childId, pendingRestore) => savePortalReturnState(user, section, childId, pendingRestore),
+    markEstoreJump
   };
 
   /* ==========================================================================
-   * 03. ENTRY POINT & SECTION ROUTER
+   * 04. ENTRY POINT & SECTION ROUTER
    * ========================================================================== */
   async function render(container, user, opts) {
-    const section = (opts && opts.section) || 'home';
+    const section = normalizeSection((opts && opts.section) || 'home');
     const forceRefresh = Boolean(opts && opts.forceRefresh);
     const needViews = section !== 'home';
     _renderToken++;
     const tok = _renderToken;
     const ctx = { tok, getToken: () => _renderToken, forceRefresh };
+
+    bindEstoreJumpHook();
 
     let companions;
     try {
@@ -164,7 +266,35 @@
       return;
     }
 
-    const child = getActiveChild(children);
+    /* Restore saved Parent Portal tab + selected child when returning from E-Store */
+    let preferredChildId = '';
+    if (!_bootRestoreChecked) {
+      _bootRestoreChecked = true;
+      const savedState = readPortalReturnState(user);
+      if (savedState) {
+        if (savedState.childId && children.some((c) => c.Student_ID === savedState.childId)) {
+          preferredChildId = savedState.childId;
+          const currentActive = GPN.auth.getActiveChildId();
+          if (!currentActive || !children.some((c) => c.Student_ID === currentActive)) {
+            GPN.auth.setActiveChildId(savedState.childId);
+          }
+        }
+        const rawHash = String(global.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        const hasExplicitHash = Boolean(rawHash && VALID_PARENT_SECTIONS.includes(rawHash));
+        if (savedState.pendingRestore) {
+          const targetSection = hasExplicitHash ? section : savedState.section;
+          const resolvedKid = getActiveChild(children, preferredChildId);
+          savePortalReturnState(user, targetSection, resolvedKid ? resolvedKid.Student_ID : preferredChildId, false);
+          if (!hasExplicitHash && targetSection !== section && global.GPN_PORTAL && typeof global.GPN_PORTAL.openSection === 'function') {
+            return global.GPN_PORTAL.openSection(targetSection);
+          }
+        }
+      }
+    }
+
+    const child = getActiveChild(children, preferredChildId);
+    savePortalReturnState(user, section, child.Student_ID, false);
+
     const reload = (force) => render(container, user, Object.assign({}, opts || {}, { forceRefresh: Boolean(force) }));
 
     if (section === 'fees-cart') return VIEWS.renderFeesAndCart(container, user, children, child, reload, ctx, DOCS, sharedHelpers);
@@ -175,7 +305,7 @@
   }
 
   /* ==========================================================================
-   * 04. CHILD OVERVIEW (OBS-21 / OBS-23 / OBS-24 / OBS-25 / OBS-26 / OBS-27)
+   * 05. CHILD OVERVIEW (MODE-ISOLATED TREND, CALENDARS & ENCOURAGING NOTES)
    * ========================================================================== */
   async function renderChildOverview(el, user, children, child, reload, ctx, DOCS) {
     const { ICO, icoHtml, fmtDateSafe, resolveMasterBadge, tierClass } = DOCS;
@@ -204,7 +334,7 @@
         ? (childLbRow.rewards || childLbRow.claimable_rewards)
         : [];
 
-      /* OBS-24 + OBS-27: Offline Trend Chart & Readable Test-by-Test Marks List (OFFLINE / BOTH only) */
+      /* Offline Trend Chart & Readable Test-by-Test Marks List (OFFLINE / BOTH only) */
       const offlineScores = (modes.hasOffline && off && Array.isArray(off.offlineScores))
         ? off.offlineScores.filter((x) => String(x.Absent_Flag || '').toUpperCase() !== 'TRUE')
         : [];
@@ -217,57 +347,57 @@
 
       const scoreListHtml = offlineScores.length
         ? '<div class="gpn-row-list gpn-mt">' +
-            offlineScores.slice().reverse().slice(0, 8).map((s) => {
-              const dt = fmtDateSafe(s.Test_Date || s.Date || s.Month_Label || '-');
-              const ttl = s.Test_Title || s.Title || 'Monthly Test';
-              const tp = String(s.Test_Type || 'MINOR').toUpperCase();
-              const marks = s.Marks_Obtained ?? s.Marks ?? 0;
-              const maxM = s.Max_Marks ?? s.Max ?? 0;
-              const pctVal = Math.round(Number(s.Percentage ?? s.Pct ?? 0));
-              return (
-                '<div class="gpn-row ' + (tp === 'MAJOR' ? 'is-ok' : 'is-cyan') + '">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-head">' +
-                        '<span class="gpn-row-title">' + esc(ttl) + '</span>' +
-                        '<span class="gpn-badge ' + (tp === 'MAJOR' ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(tp) + '</span>' +
-                      '</div>' +
-                      '<div class="gpn-row-meta">' +
-                        '<span>' + esc(dt) + '</span>' +
-                        '<span class="gpn-row-dot">&middot;</span>' +
-                        '<span>Marks: <strong>' + esc(marks) + '/' + esc(maxM) + '</strong></span>' +
-                      '</div>' +
+          offlineScores.slice().reverse().slice(0, 8).map((s) => {
+            const dt = fmtDateSafe(s.Test_Date || s.Date || s.Month_Label || '-');
+            const ttl = s.Test_Title || s.Title || 'Monthly Test';
+            const tp = String(s.Test_Type || 'MINOR').toUpperCase();
+            const marks = s.Marks_Obtained ?? s.Marks ?? 0;
+            const maxM = s.Max_Marks ?? s.Max ?? 0;
+            const pctVal = Math.round(Number(s.Percentage ?? s.Pct ?? 0));
+            return (
+              '<div class="gpn-row ' + (tp === 'MAJOR' ? 'is-ok' : 'is-cyan') + '">' +
+                '<div class="gpn-row-main">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-head">' +
+                      '<span class="gpn-row-title">' + esc(ttl) + '</span>' +
+                      '<span class="gpn-badge ' + (tp === 'MAJOR' ? 'gpn-badge-gold' : 'gpn-badge-info') + '">' + esc(tp) + '</span>' +
                     '</div>' +
-                    '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(pctVal) + '%</span></div>' +
+                    '<div class="gpn-row-meta">' +
+                      '<span>' + esc(dt) + '</span>' +
+                      '<span class="gpn-row-dot">&middot;</span>' +
+                      '<span>Marks: <strong>' + esc(marks) + '/' + esc(maxM) + '</strong></span>' +
+                    '</div>' +
                   '</div>' +
-                '</div>'
-              );
-            }).join('') +
+                  '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(pctVal) + '%</span></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') +
           '</div>'
         : '';
 
       const childBadgeHtml = childBadges.length
         ? '<div class="gpn-badge-strip gpn-mt-sm">' +
-            childBadges.map((bg, idx) =>
-              '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParBadgeTap" data-bidx="' + idx + '" title="Tap for badge details">' +
-                icoHtml(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 'gpn-badge-thumb') +
-                '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
-              '</button>'
-            ).join('') +
+          childBadges.map((bg, idx) =>
+            '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParBadgeTap" data-bidx="' + idx + '" title="Tap for badge details">' +
+              icoHtml(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 'gpn-badge-thumb') +
+              '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
+            '</button>'
+          ).join('') +
           '</div>'
         : '';
 
       const childRewardHtml = childRewards.length
         ? '<div class="gpn-badge-strip gpn-mt-sm">' +
-            childRewards.map((rw) => {
-              const code = rw.coupon_code || rw.couponCode || '';
-              const lbl = rw.reward_label || rw.label || 'Unlocked Reward Coupon';
-              return '<span class="gpn-coupon-chip">' + esc(lbl) + (code ? ': <strong>' + esc(code) + '</strong>' : '') + '</span>';
-            }).join('') +
+          childRewards.map((rw) => {
+            const code = rw.coupon_code || rw.couponCode || '';
+            const lbl = rw.reward_label || rw.label || 'Unlocked Reward Coupon';
+            return '<span class="gpn-coupon-chip">' + esc(lbl) + (code ? ': <strong>' + esc(code) + '</strong>' : '') + '</span>';
+          }).join('') +
           '</div>'
         : '';
 
-      /* OBS-26: Calendar card shown strictly for OFFLINE/BOTH and hidden when empty */
+      /* Calendar card shown strictly for OFFLINE/BOTH and hidden when empty */
       const calSubscribeHtml = modes.hasOffline && (pubCals.length || calEvents.length)
         ? '<div class="gpn-card gpn-mb">' +
             '<div class="gpn-card-header">' +
@@ -276,32 +406,32 @@
             '</div>' +
             (pubCals.length
               ? '<div class="gpn-row-list">' +
-                  pubCals.map((c) => {
-                    const gUrl = c.googleSubscribeUrl || c.google_subscribe_url || '';
-                    const iUrl = c.icsUrl || c.ics_url || '';
-                    return (
-                      '<div class="gpn-row is-cyan">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-title">' + esc(c.title || c.Title || 'Faculty Schedule') + '</div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(c.subtitle || c.Subtitle || 'Live IST Class Calendar') + '</span></div>' +
-                          '<div class="gpn-flex gpn-mt-sm gpn-gap-sm">' +
-                            (gUrl ? '<a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="' + esc(gUrl) + '" target="_blank" rel="noopener noreferrer">' + icoHtml(ICO.cal, 'icon-class-schedules', 'gpn-r2-ico-xs') + '<span>Add to Google Calendar</span></a>' : '') +
-                            (iUrl ? '<a class="gpn-btn gpn-btn-xs" href="' + esc(iUrl) + '" target="_blank" rel="noopener noreferrer">Apple / Outlook (.ics)</a>' : '') +
-                          '</div>' +
+                pubCals.map((c) => {
+                  const gUrl = c.googleSubscribeUrl || c.google_subscribe_url || '';
+                  const iUrl = c.icsUrl || c.ics_url || '';
+                  return (
+                    '<div class="gpn-row is-cyan">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title">' + esc(c.title || c.Title || 'Faculty Schedule') + '</div>' +
+                        '<div class="gpn-row-meta"><span>' + esc(c.subtitle || c.Subtitle || 'Live IST Class Calendar') + '</span></div>' +
+                        '<div class="gpn-flex gpn-mt-sm gpn-gap-sm">' +
+                          (gUrl ? '<a class="gpn-btn gpn-btn-primary gpn-btn-xs" href="' + esc(gUrl) + '" target="_blank" rel="noopener noreferrer">' + icoHtml(ICO.cal, 'icon-class-schedules', 'gpn-r2-ico-xs') + '<span>Add to Google Calendar</span></a>' : '') +
+                          (iUrl ? '<a class="gpn-btn gpn-btn-xs" href="' + esc(iUrl) + '" target="_blank" rel="noopener noreferrer">Apple / Outlook (.ics)</a>' : '') +
                         '</div>' +
-                      '</div>'
-                    );
-                  }).join('') +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('') +
                 '</div>'
               : '') +
             (calEvents.length
               ? '<div class="gpn-row-list gpn-mt-sm">' +
-                  calEvents.slice(0, 6).map((ev) =>
-                    '<div class="gpn-cal-slot">' +
-                      '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
-                      '<div class="gpn-cal-slot-time">' + esc(ev.dateIst) + ' &middot; ' + esc(ev.startTimeIst) + (ev.endTimeIst ? ' &ndash; ' + esc(ev.endTimeIst) : '') + '</div>' +
-                    '</div>'
-                  ).join('') +
+                calEvents.slice(0, 6).map((ev) =>
+                  '<div class="gpn-cal-slot">' +
+                    '<div class="gpn-cal-slot-title">' + esc(ev.title) + '</div>' +
+                    '<div class="gpn-cal-slot-time">' + esc(ev.dateIst) + ' &middot; ' + esc(ev.startTimeIst) + (ev.endTimeIst ? ' &ndash; ' + esc(ev.endTimeIst) : '') + '</div>' +
+                  '</div>'
+                ).join('') +
                 '</div>'
               : '') +
           '</div>'
@@ -360,7 +490,7 @@
 
         calSubscribeHtml +
 
-        /* OBS-24: Offline Academic Trend strictly hidden for pure ONLINE students */
+        /* Offline Academic Trend strictly hidden for pure ONLINE students */
         (modes.hasOffline
           ? '<div class="gpn-card gpn-mb">' +
               '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>' + esc(child.Student_Name) + '\'s Academic Trend (Minor vs. Major)</span></h3>' +
@@ -371,66 +501,69 @@
             ? '<div class="gpn-card gpn-mb">' +
                 '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.online, 'icon-online-board', 'gpn-r2-ico-sm') + '<span>' + esc(child.Student_Name) + '\'s Recent Online Exams</span></h3>' +
                 '<div class="gpn-row-list">' +
-                  onResults.slice(0, 6).map((r) =>
-                    '<div class="gpn-row is-cyan">' +
-                      '<div class="gpn-row-main">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-title">' + esc(r.Test_Title || r.Title || 'Online Exam') + '</div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(fmtDateSafe(r.Test_Date || r.Date || '-')) + '</span><span class="gpn-row-dot">&middot;</span><span>Marks: <strong>' + esc(r.Marks_Obtained ?? r.Marks ?? 0) + '/' + esc(r.Max_Marks ?? r.Max ?? 0) + '</strong></span></div>' +
-                        '</div>' +
-                        '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(Math.round(Number(r.Percentage ?? r.Pct ?? 0))) + '%</span></div>' +
+                onResults.slice(0, 6).map((r) =>
+                  '<div class="gpn-row is-cyan">' +
+                    '<div class="gpn-row-main">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title">' + esc(r.Test_Title || r.Title || 'Online Exam') + '</div>' +
+                        '<div class="gpn-row-meta"><span>' + esc(fmtDateSafe(r.Test_Date || r.Date || '-')) + '</span><span class="gpn-row-dot">&middot;</span><span>Marks: <strong>' + esc(r.Marks_Obtained ?? r.Marks ?? 0) + '/' + esc(r.Max_Marks ?? r.Max ?? 0) + '</strong></span></div>' +
                       '</div>' +
-                    '</div>'
-                  ).join('') +
+                      '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(Math.round(Number(r.Percentage ?? r.Pct ?? 0))) + '%</span></div>' +
+                    '</div>' +
+                  '</div>'
+                ).join('') +
                 '</div>' +
               '</div>'
             : '')) +
 
-        /* OBS-25: Clean encouraging notes preset list + fallbackText wiring */
+        /* Clean encouraging notes preset list + fallbackText wiring */
         '<div class="gpn-card">' +
           '<h3 class="gpn-card-title gpn-mb-xs">' + icoHtml(ICO.ann, 'icon-announcements', 'gpn-r2-ico-sm') + '<span>Send an Encouraging Note to ' + esc(child.Student_Name) + '</span></h3>' +
           '<p class="gpn-muted gpn-mt-0 gpn-text-sm">Tap any curated warm note below — it appears right at the top of your child\'s portal home with a Seen confirmation.</p>' +
           (presets.length
             ? '<div class="gpn-row-list">' +
-                presets.map((p, idx) => {
-                  const txt = (isHi && (p.Text_HI || p.body_hi)) ? (p.Text_HI || p.body_hi) : (p.Text_EN || p.body_en || '');
-                  const hiTxt = p.Text_HI || p.body_hi || '';
-                  const pid = p.Preset_ID || p.preset_id || '';
-                  return (
-                    '<button type="button" class="gpn-row is-cyan is-clickable gpn-ta-left gpn-w-full btnSendPreset" data-pid="' + esc(pid) + '" data-pidx="' + idx + '">' +
-                      '<div class="gpn-row-main">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-title gpn-text-cyan">' + esc(p.Category || p.label_en || 'Encouragement') + '</div>' +
-                          '<div class="gpn-text-sm gpn-mt-xs">' + esc(txt) + '</div>' +
-                          (hiTxt && !isHi ? '<div class="gpn-muted gpn-text-xs gpn-mt-xs">' + esc(hiTxt) + '</div>' : '') +
-                        '</div>' +
-                        '<span class="gpn-badge gpn-badge-info">Send &raquo;</span>' +
+              presets.map((p, idx) => {
+                const txt = (isHi && (p.Text_HI || p.body_hi)) ? (p.Text_HI || p.body_hi) : (p.Text_EN || p.body_en || '');
+                const hiTxt = p.Text_HI || p.body_hi || '';
+                const pid = p.Preset_ID || p.preset_id || '';
+                return (
+                  '<button type="button" class="gpn-row is-cyan is-clickable gpn-ta-left gpn-w-full btnSendPreset" data-pid="' + esc(pid) + '" data-pidx="' + idx + '">' +
+                    '<div class="gpn-row-main">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title gpn-text-cyan">' + esc(p.Category || p.label_en || 'Encouragement') + '</div>' +
+                        '<div class="gpn-text-sm gpn-mt-xs">' + esc(txt) + '</div>' +
+                        (hiTxt && !isHi ? '<div class="gpn-muted gpn-text-xs gpn-mt-xs">' + esc(hiTxt) + '</div>' : '') +
                       '</div>' +
-                    '</button>'
-                  );
-                }).join('') +
+                      '<span class="gpn-badge gpn-badge-info">Send &raquo;</span>' +
+                    '</div>' +
+                  '</button>'
+                );
+              }).join('') +
               '</div>'
             : empty('No encouraging note presets are available right now.')) +
           (sentNotes.length
             ? '<hr class="gpn-divider"><div class="gpn-text-sm"><strong>Recent Notes Sent:</strong>' +
-                '<div class="gpn-stack-xs gpn-mt-sm">' +
-                  sentNotes.slice(0, 5).map((n) => {
-                    const seen = String(n.Status || '').toUpperCase() === 'SEEN';
-                    return (
-                      '<div class="gpn-between">' +
-                        '<span>' + esc(n.Message_Text || n.message_text || '') + '</span>' +
-                        '<span class="gpn-badge ' + (seen ? 'gpn-badge-ok' : 'gpn-badge-info') + '">' +
-                          (seen ? ('Seen ' + esc(fmtDateSafe(n.Seen_At || n.seen_at))) : ('Sent ' + esc(fmtDateSafe(n.Sent_At || n.sent_at)))) +
-                        '</span>' +
-                      '</div>'
-                    );
-                  }).join('') +
-                '</div></div>'
+              '<div class="gpn-stack-xs gpn-mt-sm">' +
+              sentNotes.slice(0, 5).map((n) => {
+                const seen = String(n.Status || '').toUpperCase() === 'SEEN';
+                return (
+                  '<div class="gpn-between">' +
+                    '<span>' + esc(n.Message_Text || n.message_text || '') + '</span>' +
+                    '<span class="gpn-badge ' + (seen ? 'gpn-badge-ok' : 'gpn-badge-info') + '">' +
+                      (seen ? ('Seen ' + esc(fmtDateSafe(n.Seen_At || n.seen_at))) : ('Sent ' + esc(fmtDateSafe(n.Sent_At || n.sent_at)))) +
+                    '</span>' +
+                  '</div>'
+                );
+              }).join('') +
+              '</div></div>'
             : '') +
         '</div>';
 
       sweepBrokenImages(el);
-      DOCS.wireChildSwitcher(el, () => reload(false));
+      DOCS.wireChildSwitcher(el, (nextId) => {
+        if (nextId) savePortalReturnState(user, 'home', nextId, false);
+        reload(false);
+      });
 
       if (GPN.push && typeof GPN.push.renderPromptBar === 'function') {
         GPN.push.renderPromptBar(el.querySelector('#parPushPromptHost'));
@@ -469,7 +602,6 @@
         });
       }
 
-      /* OBS-25: Send preset with explicit fallbackText */
       el.querySelectorAll('.btnSendPreset').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const pObj = presets[Number(btn.dataset.pidx)] || {};
@@ -498,7 +630,6 @@
     if (cached) paint(cached);
     else el.innerHTML = skeletonCards(3);
 
-    /* OBS-26: Pass { studentId: sid } to calendars APIs so only assigned faculty calendars return */
     const [offRes, onRes, feeRes, cartRes, presetRes, notesRes, lbRes, pubCalRes, calEvRes] = await Promise.all([
       modes.hasOffline ? GPN.api('offline.portalSummary', { studentId: sid }) : Promise.resolve({ ok: false }),
       modes.hasOnline ? GPN.api('online.portalSummary', { studentId: sid }) : Promise.resolve({ ok: false }),

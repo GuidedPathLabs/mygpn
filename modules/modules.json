@@ -92,6 +92,8 @@
     ],
     "script": "mod-admin-fees.js",
     "scripts": [
+      "mod-admin-fees-matrix.js",
+      "mod-admin-fees-promos.js",
       "mod-admin-fees.js"
     ]
   },

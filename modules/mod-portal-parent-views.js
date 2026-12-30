@@ -1,16 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-portal-parent-views.js
- * Role: Pass 3 — Parent Portal Secondary Views Companion
- *   - renderFeesAndCart (Saved E-Store Cart, GPN Center Fees + Step B Promo,
- *     Child Exam Wallet Top-Up & Private R2 Study Material Downloads)
- *   - renderToppers (OBS-28 zero #0/Rank 0 guard + OBS-29 4 view tabs,
- *     Class/Test-Type filters & Class Wise grouped sections)
- *   - renderHubs (Admin-controlled Official Resources)
- *   - renderVault (Welcome Kit PDF, Report Card PDF, Receipts & E-Store Orders)
+ * Role: Parent Portal Secondary Views Companion
+ * - renderFeesAndCart (Saved E-Store Cart, GPN Center Fees + Step B Promo,
+ *   Paid (Prior) badge for migrated pre-app cycles without receipt rows,
+ *   Child Exam Wallet Top-Up & Private R2 Study Material Downloads)
+ * - renderToppers (Zero #0/Rank 0 guard + 4 view tabs, Class/Test-Type
+ *   filters & Class Wise grouped sections)
+ * - renderHubs (Admin-controlled Official Resources)
+ * - renderVault (Welcome Kit PDF, Report Card PDF, Receipts & E-Store Orders)
  * Companion: modules/mod-portal-parent-docs.js (window.GPN_PORTAL_PARENT_DOCS)
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
- *   4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
+ * 4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_PORTAL_PARENT_VIEWS
  * ============================================================================ */
 
@@ -23,8 +24,51 @@
     sweepBrokenImages, empty, skeletonCards, skeletonRows
   } = GPN.ui;
 
+  const SYNTHETIC_RECEIPT_RE = /^(prior|migrated|pre[-_ ]?app|legacy|none|n\/a|-+)$/i;
+  const PRIOR_METHODS = new Set(['PRIOR', 'MIGRATED', 'PRE_APP', 'PRE-APP', 'LEGACY']);
+
+  function buildReceiptLookup(fee) {
+    const hasReceiptsList = Boolean(fee && Array.isArray(fee.receipts));
+    const byNo = new Map();
+    const byCycle = new Map();
+    if (hasReceiptsList) {
+      fee.receipts.forEach((rc) => {
+        if (!rc) return;
+        const rno = String(rc.Receipt_No || rc.receipt_no || '').trim();
+        if (!rno || SYNTHETIC_RECEIPT_RE.test(rno)) return;
+        byNo.set(rno.toUpperCase(), rno);
+        const cid = String(rc.Cycle_ID || rc.cycle_id || '').trim().toUpperCase();
+        if (cid && !byCycle.has(cid)) byCycle.set(cid, rno);
+      });
+    }
+    return { hasReceiptsList, byNo, byCycle };
+  }
+
+  function resolvePrintableReceiptNo(cycle, lookup) {
+    if (!cycle) return '';
+    if (cycle.Has_Receipt === false || cycle.has_receipt === false) return '';
+    const methodUp = String(cycle.Payment_Method || cycle.payment_method || '').trim().toUpperCase();
+    if (PRIOR_METHODS.has(methodUp)) return '';
+
+    const rawNo = String(cycle.Receipt_No || cycle.receipt_no || '').trim();
+    const isSynthetic = !rawNo || SYNTHETIC_RECEIPT_RE.test(rawNo);
+    const cidUp = String(cycle.Cycle_ID || cycle.cycle_id || '').trim().toUpperCase();
+
+    if (lookup && lookup.hasReceiptsList) {
+      if (!isSynthetic) {
+        const verified = lookup.byNo.get(rawNo.toUpperCase());
+        if (verified) return verified;
+      }
+      if (cidUp && lookup.byCycle.has(cidUp)) {
+        return lookup.byCycle.get(cidUp);
+      }
+      return '';
+    }
+    return isSynthetic ? '' : rawNo;
+  }
+
   /* ==========================================================================
-   * 01. FEES (STEP B PROMO), SAVED CHILD CART & EXAM WALLET
+   * 01. FEES (STEP B PROMO & PAID PRIOR BADGE), SAVED CHILD CART & EXAM WALLET
    * ========================================================================== */
   async function renderFeesAndCart(el, user, children, child, reload, ctx, DOCS, helpers) {
     const { ICO, icoHtml, fmtDateSafe } = DOCS;
@@ -38,6 +82,7 @@
       const fee = b.fee || { cycles: [], unpaidTotal: 0 };
       const savedCart = b.savedCart || { items: [], subtotal: 0, couponCode: '' };
       const on = b.on || null;
+      const receiptLookup = buildReceiptLookup(fee);
 
       el.innerHTML =
         DOCS.renderChildSwitcherHtml(children, child) +
@@ -45,18 +90,18 @@
         '<div class="gpn-card is-spotlight gpn-mb">' +
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + icoHtml(ICO.cart, 'icon-cart', 'gpn-r2-ico-sm') + '<span>' + esc(child.Student_Name) + '\'s Saved E-Store Cart</span></h3>' +
-            '<a class="gpn-btn gpn-btn-xs" href="./estore.html">Browse E-Store &raquo;</a>' +
+            '<a class="gpn-btn gpn-btn-xs" id="btnParBrowseStore" href="./estore.html">Browse E-Store &raquo;</a>' +
           '</div>' +
           (savedCart.items && savedCart.items.length
             ? '<div class="gpn-row-list">' +
-                savedCart.items.map((it) =>
-                  '<div class="gpn-row is-cyan">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(it.name) + ' &times; ' + esc(it.qty || 1) + '</div></div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-metric">' + formatINR(it.lineTotal || (it.unitPrice * (it.qty || 1))) + '</span></div>' +
-                    '</div>' +
-                  '</div>'
-                ).join('') +
+              savedCart.items.map((it) =>
+                '<div class="gpn-row is-cyan">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(it.name) + ' &times; ' + esc(it.qty || 1) + '</div></div>' +
+                    '<div class="gpn-row-right"><span class="gpn-row-metric">' + formatINR(it.lineTotal || (it.unitPrice * (it.qty || 1))) + '</span></div>' +
+                  '</div>' +
+                '</div>'
+              ).join('') +
               '</div>' +
               '<div class="gpn-between gpn-mt">' +
                 '<strong class="gpn-text-gold">Cart Total: ' + formatINR(savedCart.subtotal) + '</strong>' +
@@ -81,26 +126,36 @@
               '<div class="gpn-mb">' + contextualPolicyLinks(['fees', 'refunds']) + '</div>' +
               ((fee.cycles || []).length
                 ? '<div class="gpn-row-list">' +
-                    fee.cycles.map((c) => {
-                      const st = String(c.Payment_Status || '').toUpperCase();
-                      const paid = st === 'PAID';
-                      const unpaid = st === 'UNPAID' || st === 'OVERDUE';
-                      return (
-                        '<div class="gpn-row ' + (paid ? 'is-ok' : (st === 'OVERDUE' ? 'is-err' : 'is-cyan')) + '">' +
-                          '<div class="gpn-row-main">' +
-                            '<div class="gpn-row-body">' +
-                              '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(c.Cycle_Label) + '</span>' + statusBadge(st) + (c.Promo_Code ? '<span class="gpn-badge gpn-badge-gold">' + esc(c.Promo_Code) + '</span>' : '') + '</div>' +
-                              '<div class="gpn-row-meta"><span>Due (IST): ' + esc(fmtDateSafe(c.Due_Date)) + '</span><span class="gpn-row-dot">&middot;</span><span><strong>' + formatINR(paid ? (c.Paid_Amount || c.Cycle_Fee) : c.Cycle_Fee) + '</strong></span></div>' +
+                  fee.cycles.map((c) => {
+                    const st = String(c.Payment_Status || '').toUpperCase();
+                    const paid = st === 'PAID';
+                    const unpaid = st === 'UNPAID' || st === 'OVERDUE';
+                    const printableRcp = paid ? resolvePrintableReceiptNo(c, receiptLookup) : '';
+                    const isPaidPrior = paid && !printableRcp;
+                    return (
+                      '<div class="gpn-row ' + (paid ? 'is-ok' : (st === 'OVERDUE' ? 'is-err' : 'is-cyan')) + '">' +
+                        '<div class="gpn-row-main">' +
+                          '<div class="gpn-row-body">' +
+                            '<div class="gpn-row-head">' +
+                              '<span class="gpn-row-title">' + esc(c.Cycle_Label) + '</span>' +
+                              (isPaidPrior ? '' : statusBadge(st)) +
+                              (c.Promo_Code ? '<span class="gpn-badge gpn-badge-gold">' + esc(c.Promo_Code) + '</span>' : '') +
                             '</div>' +
-                            '<div class="gpn-row-right">' +
-                              (paid && c.Receipt_No
-                                ? '<button type="button" class="gpn-btn gpn-btn-xs btnParRcp" data-rcp="' + esc(c.Receipt_No) + '">' + icoHtml(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Receipt</span></button>'
-                                : (unpaid ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnParPayFee" data-cid="' + esc(c.Cycle_ID) + '">Pay ' + formatINR(c.Cycle_Fee) + '</button>' : '')) +
-                            '</div>' +
+                            '<div class="gpn-row-meta"><span>Due (IST): ' + esc(fmtDateSafe(c.Due_Date)) + '</span><span class="gpn-row-dot">&middot;</span><span><strong>' + formatINR(paid ? (c.Paid_Amount || c.Cycle_Fee) : c.Cycle_Fee) + '</strong></span></div>' +
                           '</div>' +
-                        '</div>'
-                      );
-                    }).join('') +
+                          '<div class="gpn-row-right">' +
+                            (paid
+                              ? (printableRcp
+                                ? '<button type="button" class="gpn-btn gpn-btn-xs btnParRcp" data-rcp="' + esc(printableRcp) + '">' + icoHtml(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Receipt</span></button>'
+                                : '<span class="gpn-badge gpn-badge-ok">Paid (Prior)</span>')
+                              : (unpaid
+                                ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnParPayFee" data-cid="' + esc(c.Cycle_ID) + '">Pay ' + formatINR(c.Cycle_Fee) + '</button>'
+                                : '')) +
+                          '</div>' +
+                        '</div>' +
+                      '</div>'
+                    );
+                  }).join('') +
                   '</div>'
                 : empty('No fee cycles generated yet.')) +
             '</div>'
@@ -120,23 +175,33 @@
               '</div>' +
               ((on.studyMaterials || []).length
                 ? '<hr class="gpn-divider"><div class="gpn-row-list">' +
-                    on.studyMaterials.map((m) =>
-                      '<div class="gpn-row is-cyan">' +
-                        '<div class="gpn-row-main">' +
-                          '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(m.Title) + '</div></div>' +
-                          '<div class="gpn-row-right">' +
-                            (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-xs btnParMatDl" data-mid="' + esc(m.Material_ID) + '">Download</button>' : '') +
-                          '</div>' +
+                  on.studyMaterials.map((m) =>
+                    '<div class="gpn-row is-cyan">' +
+                      '<div class="gpn-row-main">' +
+                        '<div class="gpn-row-body"><div class="gpn-row-title">' + esc(m.Title) + '</div></div>' +
+                        '<div class="gpn-row-right">' +
+                          (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-xs btnParMatDl" data-mid="' + esc(m.Material_ID) + '">Download</button>' : '') +
                         '</div>' +
-                      '</div>'
-                    ).join('') +
+                      '</div>' +
+                    '</div>'
+                  ).join('') +
                   '</div>'
                 : '') +
             '</div>'
           : '');
 
       sweepBrokenImages(el);
-      DOCS.wireChildSwitcher(el, () => reload(false));
+      DOCS.wireChildSwitcher(el, (nextId) => {
+        if (nextId && typeof helpers.savePortalState === 'function') {
+          helpers.savePortalState(user, 'fees-cart', nextId, false);
+        }
+        reload(false);
+      });
+
+      const browseStoreBtn = el.querySelector('#btnParBrowseStore');
+      if (browseStoreBtn && typeof helpers.markEstoreJump === 'function') {
+        browseStoreBtn.addEventListener('click', () => helpers.markEstoreJump());
+      }
 
       const btnCartRzp = el.querySelector('#btnPayCartRzp');
       if (btnCartRzp) {
@@ -240,7 +305,7 @@
   }
 
   /* ==========================================================================
-   * 02. DUAL-BOARD LEADERBOARD (OBS-28 ZERO #0 + OBS-29 FILTERS & CLASS WISE)
+   * 02. DUAL-BOARD LEADERBOARD (ZERO #0 GUARD, FILTERS & CLASS WISE)
    * ========================================================================== */
   async function renderToppers(el, children, child, reload, ctx, DOCS, helpers) {
     const { ICO, icoHtml, resolveMasterBadge, tierClass } = DOCS;
@@ -262,7 +327,7 @@
       '<div class="gpn-card is-spotlight">' +
         '<div class="gpn-card-header">' +
           '<h3 class="gpn-card-title">' + icoHtml(ICO.toppers, 'icon-toppers-leaderboard', 'gpn-r2-ico-sm') + '<span>Hall of Excellence</span>' + helpIcon('leaderboard') + '</h3>' +
-          '<a class="gpn-btn gpn-btn-xs" href="./leaderboard.html" target="_blank" rel="noopener noreferrer">Full Board</a>' +
+          '<a class="gpn-btn gpn-btn-xs" href="./leaderboard.html">Full Board</a>' +
         '</div>' +
         (modes.hasOffline && modes.hasOnline
           ? '<div class="gpn-tabs gpn-mb-sm">' +
@@ -294,7 +359,12 @@
       '</div>';
 
     sweepBrokenImages(el);
-    DOCS.wireChildSwitcher(el, () => reload(false));
+    DOCS.wireChildSwitcher(el, (nextId) => {
+      if (nextId && typeof helpers.savePortalState === 'function') {
+        helpers.savePortalState(null, 'toppers', nextId, false);
+      }
+      reload(false);
+    });
 
     const viewTabsEl = el.querySelector('#pTopViewTabs');
     const classSel = el.querySelector('#pTopClassSel');
@@ -312,58 +382,58 @@
     function renderRowsHtml(rows, tapBadgePool) {
       return (
         '<div class="gpn-row-list">' +
-          rows.map((x) => {
-            const xSid = String(x.student_id || x.Student_ID || '');
-            const isChild = xSid.toUpperCase() === String(child.Student_ID).toUpperCase();
-            const rk = Number(x.rank ?? x.Rank ?? 1);
-            const nm = x.display_name || x.Display_Name || x.Student_Name || 'Student';
-            const cls = x.class_name || x.Class || '';
-            const cnt = Number(x.tests_count ?? x.Tests_Count ?? 1);
-            const pct = Number(x.score_percent ?? x.Avg_Percentage ?? 0).toFixed(1);
-            const rawBadges = board === 'offline'
-              ? (Array.isArray(x.badges) ? x.badges : (Array.isArray(x.Auto_Badges) ? x.Auto_Badges : []))
-              : [];
-            const badges = rawBadges.map((bg) => resolveMasterBadge(bg)).filter(Boolean);
-            const rewards = (board === 'offline' && isChild && Array.isArray(x.rewards || x.claimable_rewards))
-              ? (x.rewards || x.claimable_rewards)
-              : [];
+        rows.map((x) => {
+          const xSid = String(x.student_id || x.Student_ID || '');
+          const isChild = xSid.toUpperCase() === String(child.Student_ID).toUpperCase();
+          const rk = Number(x.rank ?? x.Rank ?? 1);
+          const nm = x.display_name || x.Display_Name || x.Student_Name || 'Student';
+          const cls = x.class_name || x.Class || '';
+          const cnt = Number(x.tests_count ?? x.Tests_Count ?? 1);
+          const pct = Number(x.score_percent ?? x.Avg_Percentage ?? 0).toFixed(1);
+          const rawBadges = board === 'offline'
+            ? (Array.isArray(x.badges) ? x.badges : (Array.isArray(x.Auto_Badges) ? x.Auto_Badges : []))
+            : [];
+          const badges = rawBadges.map((bg) => resolveMasterBadge(bg)).filter(Boolean);
+          const rewards = (board === 'offline' && isChild && Array.isArray(x.rewards || x.claimable_rewards))
+            ? (x.rewards || x.claimable_rewards)
+            : [];
 
-            return (
-              '<div class="gpn-row ' + (isChild ? 'is-ok' : 'is-cyan') + '">' +
-                '<div class="gpn-row-main">' +
-                  '<div class="gpn-row-body">' +
-                    '<div class="gpn-row-head">' +
-                      '<span class="gpn-badge ' + (rk === 1 ? 'gpn-badge-gold' : 'gpn-badge-info') + '">#' + esc(rk) + '</span>' +
-                      '<span class="gpn-row-title">' + esc(nm) + (isChild ? ' (Your Child)' : '') + '</span>' +
-                    '</div>' +
-                    '<div class="gpn-row-meta">' +
-                      (cls ? '<span>' + esc(cls) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
-                      '<span>' + esc(cnt) + ' Test(s)</span>' +
-                    '</div>' +
-                    (badges.length
-                      ? '<div class="gpn-badge-strip">' +
-                          badges.map((bg) => {
-                            const idx = tapBadgePool.push(bg) - 1;
-                            return (
-                              '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParTopBadgeTap" data-tbidx="' + idx + '" title="Tap for badge details">' +
-                                icoHtml(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 'gpn-badge-thumb') +
-                                '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
-                              '</button>'
-                            );
-                          }).join('') +
-                        '</div>'
-                      : '') +
-                    (rewards.length
-                      ? '<div class="gpn-badge-strip">' +
-                          rewards.map((rw) => '<span class="gpn-coupon-chip">' + esc(rw.reward_label || 'Reward') + (rw.coupon_code ? ': <strong>' + esc(rw.coupon_code) + '</strong>' : '') + '</span>').join('') +
-                        '</div>'
-                      : '') +
+          return (
+            '<div class="gpn-row ' + (isChild ? 'is-ok' : 'is-cyan') + '">' +
+              '<div class="gpn-row-main">' +
+                '<div class="gpn-row-body">' +
+                  '<div class="gpn-row-head">' +
+                    '<span class="gpn-badge ' + (rk === 1 ? 'gpn-badge-gold' : 'gpn-badge-info') + '">#' + esc(rk) + '</span>' +
+                    '<span class="gpn-row-title">' + esc(nm) + (isChild ? ' (Your Child)' : '') + '</span>' +
                   '</div>' +
-                  '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(pct) + '%</span></div>' +
+                  '<div class="gpn-row-meta">' +
+                    (cls ? '<span>' + esc(cls) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                    '<span>' + esc(cnt) + ' Test(s)</span>' +
+                  '</div>' +
+                  (badges.length
+                    ? '<div class="gpn-badge-strip">' +
+                      badges.map((bg) => {
+                        const idx = tapBadgePool.push(bg) - 1;
+                        return (
+                          '<button type="button" class="gpn-badge-chip ' + tierClass(bg.tier) + ' btnParTopBadgeTap" data-tbidx="' + idx + '" title="Tap for badge details">' +
+                            icoHtml(bg.iconUrl || ICO.star, bg.filename || bg.badge_key || 'badge-faculty-star', 'gpn-badge-thumb') +
+                            '<span>' + esc(bg.shortTitle || bg.title) + '</span>' +
+                          '</button>'
+                        );
+                      }).join('') +
+                      '</div>'
+                    : '') +
+                  (rewards.length
+                    ? '<div class="gpn-badge-strip">' +
+                      rewards.map((rw) => '<span class="gpn-coupon-chip">' + esc(rw.reward_label || 'Reward') + (rw.coupon_code ? ': <strong>' + esc(rw.coupon_code) + '</strong>' : '') + '</span>').join('') +
+                      '</div>'
+                    : '') +
                 '</div>' +
-              '</div>'
-            );
-          }).join('') +
+                '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(pct) + '%</span></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
         '</div>'
       );
     }
@@ -503,25 +573,30 @@
           '</div>' +
           (hubs.length
             ? '<div class="gpn-row-list">' +
-                hubs.map((h) =>
-                  '<a class="gpn-row is-cyan is-clickable" href="' + esc(h.URL) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-left">' +
-                        icoHtml(h.Icon_URL ? r2Any(h.Icon_URL) : ICO.files, h.Platform || 'icon-study-files', 'gpn-r2-ico-md') +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-title">' + esc(isHi && h.Title_HI ? h.Title_HI : h.Title) + '</div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(h.Subtitle || 'Free CBSE/NCERT Study Resource') + '</span></div>' +
-                        '</div>' +
+              hubs.map((h) =>
+                '<a class="gpn-row is-cyan is-clickable" href="' + esc(h.URL) + '" target="_blank" rel="noopener noreferrer">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-left">' +
+                      icoHtml(h.Icon_URL ? r2Any(h.Icon_URL) : ICO.files, h.Platform || 'icon-study-files', 'gpn-r2-ico-md') +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-title">' + esc(isHi && h.Title_HI ? h.Title_HI : h.Title) + '</div>' +
+                        '<div class="gpn-row-meta"><span>' + esc(h.Subtitle || 'Free CBSE/NCERT Study Resource') + '</span></div>' +
                       '</div>' +
-                      '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
                     '</div>' +
-                  '</a>'
-                ).join('') +
+                    '<span class="gpn-row-chev" aria-hidden="true">&rsaquo;</span>' +
+                  '</div>' +
+                '</a>'
+              ).join('') +
               '</div>'
             : empty('Official hubs coming soon.')) +
         '</div>';
       sweepBrokenImages(el);
-      DOCS.wireChildSwitcher(el, () => reload(false));
+      DOCS.wireChildSwitcher(el, (nextId) => {
+        if (nextId && typeof helpers.savePortalState === 'function') {
+          helpers.savePortalState(null, 'hubs', nextId, false);
+        }
+        reload(false);
+      });
     }
 
     if (cached) paint(cached);
@@ -543,7 +618,10 @@
     const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
 
     function paint(b) {
-      const receipts = b.receipts || [];
+      const receipts = (b.receipts || []).filter((rc) => {
+        const rno = String((rc && (rc.Receipt_No || rc.receipt_no)) || '').trim();
+        return Boolean(rno) && !SYNTHETIC_RECEIPT_RE.test(rno);
+      });
       const purchases = b.purchases || [];
 
       el.innerHTML =
@@ -568,19 +646,19 @@
           '<h4 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.finance, 'icon-finance', 'gpn-r2-ico-sm') + '<span>Official Fee Receipts (' + receipts.length + ')</span></h4>' +
           (receipts.length
             ? '<div class="gpn-row-list">' +
-                receipts.map((rc) =>
-                  '<div class="gpn-row is-ok">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(rc.Receipt_No) + '</span><span class="gpn-badge gpn-badge-ok">' + formatINR(rc.Amount) + '</span></div>' +
-                        '<div class="gpn-row-meta"><span>' + esc(rc.Cycle_Label) + '</span><span class="gpn-row-dot">&middot;</span><span>Paid (IST): ' + esc(fmtDateSafe(rc.Paid_At)) + '</span></div>' +
-                      '</div>' +
-                      '<div class="gpn-row-right">' +
-                        '<button type="button" class="gpn-btn gpn-btn-xs btnVltRcp" data-rcp="' + esc(rc.Receipt_No) + '">' + icoHtml(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print</span></button>' +
-                      '</div>' +
+              receipts.map((rc) =>
+                '<div class="gpn-row is-ok">' +
+                  '<div class="gpn-row-main">' +
+                    '<div class="gpn-row-body">' +
+                      '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(rc.Receipt_No) + '</span><span class="gpn-badge gpn-badge-ok">' + formatINR(rc.Amount) + '</span></div>' +
+                      '<div class="gpn-row-meta"><span>' + esc(rc.Cycle_Label) + '</span><span class="gpn-row-dot">&middot;</span><span>Paid (IST): ' + esc(fmtDateSafe(rc.Paid_At)) + '</span></div>' +
                     '</div>' +
-                  '</div>'
-                ).join('') +
+                    '<div class="gpn-row-right">' +
+                      '<button type="button" class="gpn-btn gpn-btn-xs btnVltRcp" data-rcp="' + esc(rc.Receipt_No) + '">' + icoHtml(ICO.print, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print</span></button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              ).join('') +
               '</div>'
             : empty('No fee receipts issued yet.')) +
         '</div>' +
@@ -589,26 +667,31 @@
           '<h4 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.purchases, 'icon-purchases', 'gpn-r2-ico-sm') + '<span>E-Store Purchases (' + purchases.length + ')</span></h4>' +
           (purchases.length
             ? '<div class="gpn-row-list">' +
-                purchases.map((o) =>
-                  '<div class="gpn-row is-cyan">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-between"><strong>' + esc(o.Order_ID) + ' &middot; ' + esc(fmtDateSafe(o.Order_Date)) + '</strong><strong>' + formatINR(o.Amount_Paid) + '</strong></div>' +
-                      (o.Items || []).map((it) =>
-                        '<div class="gpn-between gpn-mt-sm gpn-text-sm"><span>' + esc(it.name) + '</span>' +
+              purchases.map((o) =>
+                '<div class="gpn-row is-cyan">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-between"><strong>' + esc(o.Order_ID) + ' &middot; ' + esc(fmtDateSafe(o.Order_Date)) + '</strong><strong>' + formatINR(o.Amount_Paid) + '</strong></div>' +
+                    (o.Items || []).map((it) =>
+                      '<div class="gpn-between gpn-mt-sm gpn-text-sm"><span>' + esc(it.name) + '</span>' +
                         (it.hasDownload
                           ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnVltDl" data-oid="' + esc(o.Order_ID) + '" data-pid="' + esc(it.productId) + '">Download</button>'
                           : '<span class="gpn-muted">' + esc(it.productType || '') + '</span>') +
-                        '</div>'
-                      ).join('') +
-                    '</div>' +
-                  '</div>'
-                ).join('') +
+                      '</div>'
+                    ).join('') +
+                  '</div>' +
+                '</div>'
+              ).join('') +
               '</div>'
             : empty('No E-Store purchases yet.')) +
         '</div>';
 
       sweepBrokenImages(el);
-      DOCS.wireChildSwitcher(el, () => reload(false));
+      DOCS.wireChildSwitcher(el, (nextId) => {
+        if (nextId && typeof helpers.savePortalState === 'function') {
+          helpers.savePortalState(user, 'vault', nextId, false);
+        }
+        reload(false);
+      });
 
       const wkBtn = el.querySelector('#btnVltWk');
       if (wkBtn) wkBtn.addEventListener('click', () => DOCS.openWelcomeKitModal(child, user));

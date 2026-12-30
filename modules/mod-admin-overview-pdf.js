@@ -1,15 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-admin-overview-pdf.js
- * Role: Pass 3 (File 12) — PDF Hub & Logs Companion for mod-admin-overview.js
- *   - Shared Pure-White A4 Print Builders (Welcome Kit fallback, Student Report
- *     Card, and window.GPN_ADMIN_PDF export using INSTITUTE_LOGO gpn-logo1.jpg)
- *   - Tab 2: Official Pure-White A4 PDF Hub (Welcome Kit, Report Card, Fee
- *     Summary, Attendance Register with OBS-16 IST date pickers, E-Store Sales)
- *   - Tab 4: User Error Reports (DEF-04 nowrap action buttons) & System
- *     Activity Audit Log (DEF-05 PostgreSQL gpn_central / R2 Vault copy)
+ * Role: PDF Hub & Logs Companion for mod-admin-overview.js
+ * - Shared Pure-White A4 Print Builders (Welcome Kit fallback, Student Report
+ *   Card, and window.GPN_ADMIN_PDF export using INSTITUTE_LOGO gpn-logo1.jpg
+ *   and live Admin-editable Office Hours via GPN.ui.getOfficeHours)
+ * - Tab 2: Official Pure-White A4 PDF Hub (Welcome Kit, Report Card, Fee
+ *   Summary, Attendance Register with IST date pickers, E-Store Sales)
+ * - Tab 4: User Error Reports & System Activity Audit Log with readable
+ *   .gpn-col-desc Description/Details columns (zero mid-word wrapping) and
+ *   nowrap table action buttons
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
- *   4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
+ * 4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_ADMIN_OVERVIEW_PDF & window.GPN_ADMIN_PDF
  * ============================================================================ */
 
@@ -19,15 +21,16 @@
   const {
     esc, formatINR, formatDateIST, todayISTStr, statusBadge, classOptionsHtml,
     toast, openModal, closeModal, confirm: confirmDialog,
-    printPureWhitePdf, renderSvgTrendChart, loading, empty, skeletonCards
+    printPureWhitePdf, loading, empty, skeletonCards
   } = GPN.ui;
 
   const U = GPN.URLS || {};
-  const OFFICE_HOURS = GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const FALLBACK_OFFICE_HOURS_EN = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const FALLBACK_OFFICE_HOURS_HI = 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
   const PRINT_PORTRAIT_CSS =
     '@page{size:A4 portrait;margin:11mm;}' +
     'table{width:100%;border-collapse:collapse;table-layout:fixed;}' +
-    'th,td{word-wrap:break-word;overflow-wrap:anywhere;}' +
+    'th,td{word-wrap:break-word;overflow-wrap:break-word;}' +
     '.doc-right{text-align:right;font-size:11px;}' +
     '.doc-hi-note{margin:0;font-size:12px;}';
 
@@ -39,6 +42,37 @@
 
   function getPrintLogo(brandLogo) {
     return brandLogo || U.INSTITUTE_LOGO || U.LOGO || 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg';
+  }
+
+  function getLiveOfficeHours(lang, brand) {
+    const isHi = String(lang || 'en').toLowerCase() === 'hi';
+    if (brand && typeof brand === 'object') {
+      if (
+        typeof GPN.ui.setOfficeHours === 'function' &&
+        (brand.officeHoursEn || brand.officeHoursHi || brand.OFFICE_HOURS_EN || brand.OFFICE_HOURS_HI || brand.officeHours)
+      ) {
+        GPN.ui.setOfficeHours(brand);
+      }
+      const nested = (brand.officeHours && typeof brand.officeHours === 'object') ? brand.officeHours : null;
+      const direct = isHi
+        ? (brand.officeHoursHi || brand.OFFICE_HOURS_HI || (nested && (nested.hi || nested.HI)))
+        : (brand.officeHoursEn || brand.OFFICE_HOURS_EN || (typeof brand.officeHours === 'string' ? brand.officeHours : (nested && (nested.en || nested.EN))));
+      if (direct && String(direct).trim()) return String(direct).trim();
+    }
+    if (typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(isHi ? 'hi' : 'en');
+    }
+    return isHi
+      ? (GPN.OFFICE_HOURS_HI || FALLBACK_OFFICE_HOURS_HI)
+      : (GPN.OFFICE_HOURS || FALLBACK_OFFICE_HOURS_EN);
+  }
+
+  function formatRoleLabel(roleRaw) {
+    const raw = String(roleRaw || '').trim();
+    if (!raw) return '';
+    if (raw.toUpperCase() === 'SUPER_ADMIN') return 'Super Admin';
+    if (GPN.ui && typeof GPN.ui.humanLabel === 'function') return GPN.ui.humanLabel(raw);
+    return raw.toLowerCase().replace(/_/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
   }
 
   function fmtDateSafe(val) {
@@ -68,6 +102,7 @@
     const portalUrl = b.portalUrl || U.PORTAL || 'https://my.guidedpathnoida.in/';
     const portalBase = String(portalUrl).replace(/\/+$/, '');
     const dojStr = fmtDateSafe(st.DOJ || '-');
+    const liveHoursEn = getLiveOfficeHours('en', b);
 
     return (
       '<div class="hdr"><div class="hdr-left"><img src="' + esc(getPrintLogo(b.logo)) + '" alt="Guided Path Noida">' +
@@ -92,7 +127,7 @@
       (showHi
         ? '<div class="box"><h3>पोर्टल लॉगिन विवरण (हिन्दी)</h3><p class="doc-hi-note">Student ID: <strong>' + esc(lg.studentId || st.Student_ID || '-') + '</strong>' + (pr ? ' | Parent ID: <strong>' + esc(pr.Parent_ID || '-') + '</strong>' : '') + ' — पहली बार लॉगिन पर अपना 8+ अक्षरों का नया निजी पासवर्ड सेट करें।</p></div>'
         : '') +
-      '<div class="box"><div class="meta"><strong>Official Links:</strong> <a href="' + esc(portalBase + '/schedule.html') + '">Live Schedule</a> &middot; <a href="' + esc(portalBase + '/resources.html') + '">Resources Hub</a> &middot; <a href="' + esc(pol.refundsUrl || U.REFUNDS) + '">Refund Policy</a> &middot; Sector 62, Noida | ' + esc(OFFICE_HOURS) + '</div></div>'
+      '<div class="box"><div class="meta"><strong>Official Links:</strong> <a href="' + esc(portalBase + '/schedule.html') + '">Live Schedule</a> &middot; <a href="' + esc(portalBase + '/resources.html') + '">Resources Hub</a> &middot; <a href="' + esc(pol.refundsUrl || U.REFUNDS) + '">Refund Policy</a> &middot; Sector 62, Noida | ' + esc(liveHoursEn) + '</div></div>'
     );
   }
 
@@ -138,6 +173,10 @@
     const onScores = Array.isArray(d && d.onlineScores) ? d.onlineScores : [];
     const remarks = Array.isArray(d && d.remarks) ? d.remarks : [];
     const isOnlineOnly = String(st.Mode || 'OFFLINE').toUpperCase() === 'ONLINE';
+    const liveHoursEn = getLiveOfficeHours('en', b);
+    const renderChart = typeof GPN.ui.renderSvgTrendChart === 'function'
+      ? GPN.ui.renderSvgTrendChart
+      : (() => '');
 
     const trendPts = offScores.map((sc) => ({
       date: fmtDateSafe(sc.Date || sc.Test_Date || ''),
@@ -157,30 +196,30 @@
         '<tr><th>Father / Guardian</th><td>' + esc(st.Father_Name || '-') + '</td><th>' + (isOnlineOnly ? 'Online Exams' : 'Attendance') + '</th><td><strong>' + (isOnlineOnly ? esc(onScores.length) : (esc(att.present) + '/' + esc(att.total) + ' (' + esc(att.pct) + '%)')) + '</strong></td></tr>' +
       '</tbody></table></div>' +
       (!isOnlineOnly && trendPts.length
-        ? '<div class="box"><h3>Offline Performance Trend (Minor vs. Major Tests)</h3>' + renderSvgTrendChart(trendPts, { printMode: true }) + '</div>'
+        ? '<div class="box"><h3>Offline Performance Trend (Minor vs. Major Tests)</h3>' + renderChart(trendPts, { printMode: true }) + '</div>'
         : '') +
       (!isOnlineOnly
         ? '<div class="box"><h3>Offline Center Monthly 5-Test Scores (' + offScores.length + ')</h3>' +
-            (offScores.length
-              ? '<table><thead><tr><th>Date (IST)</th><th>Month</th><th>Test</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
-                  offScores.map((s) => '<tr><td>' + esc(fmtDateSafe(s.Date)) + '</td><td>' + esc(s.Month_Label || '-') + '</td><td>' + esc(s.Title) + '</td><td>' + esc(s.Test_Type) + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>').join('') +
-                '</tbody></table>'
-              : '<div class="meta">No offline test scores recorded for this session.</div>') +
+          (offScores.length
+            ? '<table><thead><tr><th>Date (IST)</th><th>Month</th><th>Test</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
+              offScores.map((s) => '<tr><td>' + esc(fmtDateSafe(s.Date)) + '</td><td>' + esc(s.Month_Label || '-') + '</td><td>' + esc(s.Title) + '</td><td>' + esc(s.Test_Type) + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>').join('') +
+              '</tbody></table>'
+            : '<div class="meta">No offline test scores recorded for this session.</div>') +
           '</div>'
         : '') +
       '<div class="box"><h3>Online Assessment Results (' + onScores.length + ')</h3>' +
         (onScores.length
           ? '<table><thead><tr><th>Date (IST)</th><th>Assessment</th><th>Type</th><th>Marks</th><th>%</th></tr></thead><tbody>' +
-              onScores.map((s) => '<tr><td>' + esc(fmtDateSafe(s.Date)) + '</td><td>' + esc(s.Title) + '</td><td>' + esc(s.Test_Type) + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>').join('') +
+            onScores.map((s) => '<tr><td>' + esc(fmtDateSafe(s.Date)) + '</td><td>' + esc(s.Title) + '</td><td>' + esc(s.Test_Type) + '</td><td>' + esc(s.Marks) + '/' + esc(s.Max) + '</td><td><strong>' + esc(s.Pct) + '%</strong></td></tr>').join('') +
             '</tbody></table>'
           : '<div class="meta">No published online exam results for this session.</div>') +
       '</div>' +
       (remarks.length
         ? '<div class="box"><h3>Faculty Badges &amp; Remarks</h3><ul>' +
-            remarks.slice(0, 12).map((r) => '<li><strong>' + esc(r.Title) + '</strong> (' + esc(r.Type) + '): ' + esc(r.Message || '') + '</li>').join('') +
+          remarks.slice(0, 12).map((r) => '<li><strong>' + esc(r.Title) + '</strong> (' + esc(r.Type) + '): ' + esc(r.Message || '') + '</li>').join('') +
           '</ul></div>'
         : '') +
-      '<div class="box"><div class="meta"><strong>Office Hours:</strong> ' + esc(OFFICE_HOURS) + ' &middot; www.GuidedPathNoida.in</div></div>'
+      '<div class="box"><div class="meta"><strong>Office Hours:</strong> ' + esc(liveHoursEn) + ' &middot; www.GuidedPathNoida.in</div></div>'
     );
   }
 
@@ -346,7 +385,7 @@
   }
 
   /* ==========================================================================
-   * 03. TAB 4: USER ERROR REPORTS & SYSTEM ACTIVITY AUDIT LOG (DEF-04 & DEF-05)
+   * 03. TAB 4: USER ERROR REPORTS & SYSTEM ACTIVITY AUDIT LOG
    * ========================================================================== */
   async function renderErrorsAndActivity(el, isSuper) {
     el.innerHTML =
@@ -381,15 +420,15 @@
       if (!list.length) { wrap.innerHTML = empty('No error reports in this view.'); return; }
 
       wrap.innerHTML =
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>ID &amp; Time</th><th>User</th><th>Page / Section</th><th>Description</th><th>Status</th><th class="gpn-col-actions">Action</th></tr></thead><tbody>' +
+        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>ID &amp; Time</th><th>User</th><th>Page / Section</th><th class="gpn-col-desc">Description</th><th>Status</th><th class="gpn-col-actions">Action</th></tr></thead><tbody>' +
         list.map((r) => {
           const isOpen = String(r.Status || 'OPEN').toUpperCase() === 'OPEN';
           return (
             '<tr>' +
               '<td><strong>' + esc(r.Report_ID) + '</strong><div class="gpn-muted gpn-text-xs">' + esc(r.Reported_At) + '</div></td>' +
-              '<td>' + esc(r.User_ID || 'Guest') + '<div class="gpn-muted gpn-text-xs">' + esc(r.User_Role || '') + '</div></td>' +
+              '<td>' + esc(r.User_ID || 'Guest') + '<div class="gpn-muted gpn-text-xs">' + esc(formatRoleLabel(r.User_Role)) + '</div></td>' +
               '<td>' + esc(r.Page || '-') + '<div class="gpn-muted gpn-text-xs">' + esc(r.Tab_Module || '') + '</div></td>' +
-              '<td class="gpn-break">' + esc(r.Description) + '</td>' +
+              '<td class="gpn-col-desc">' + esc(r.Description) + '</td>' +
               '<td>' + statusBadge(r.Status) + (r.Resolved_At ? '<div class="gpn-muted gpn-text-xs">' + esc(r.Resolved_By) + ' &middot; ' + esc(r.Resolved_At) + '</div>' : '') + '</td>' +
               '<td class="gpn-col-actions"><div class="gpn-table-actions">' +
                 '<button type="button" class="gpn-btn ' + (isOpen ? 'gpn-btn-ok' : '') + ' gpn-btn-xs btnResErr" data-id="' + esc(r.Report_ID) + '" data-next="' + (isOpen ? 'RESOLVED' : 'OPEN') + '">' + (isOpen ? 'Resolve' : 'Reopen') + '</button>' +
@@ -429,9 +468,9 @@
       if (!list.length) { wrap.innerHTML = empty('No activity log entries match your filter.'); return; }
 
       wrap.innerHTML =
-        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Timestamp (IST)</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead><tbody>' +
+        '<div class="gpn-table-wrap"><table class="gpn-table"><thead><tr><th>Timestamp (IST)</th><th>Actor</th><th>Action</th><th class="gpn-col-desc">Details</th></tr></thead><tbody>' +
         list.map((a) =>
-          '<tr><td class="gpn-nowrap">' + esc(a.Timestamp) + '</td><td><strong>' + esc(a.User_ID) + '</strong> <span class="gpn-muted">(' + esc(a.Role) + ')</span></td><td><code>' + esc(a.Action) + '</code></td><td class="gpn-break">' + esc(a.Details) + '</td></tr>'
+          '<tr><td class="gpn-nowrap">' + esc(a.Timestamp) + '</td><td><strong>' + esc(a.User_ID) + '</strong> <span class="gpn-muted">(' + esc(formatRoleLabel(a.Role)) + ')</span></td><td><code>' + esc(a.Action) + '</code></td><td class="gpn-col-desc">' + esc(a.Details) + '</td></tr>'
         ).join('') +
         '</tbody></table></div>';
     }
