@@ -1,14 +1,15 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/assets/core-services.js
- * Role: Pass 2 (File 4A — Split Companion to core-api.js) — App Icon Badging,
- *       Web Push Notification Engine, Google Sign-In (STAFF/ESTORE/STUDENT/
- *       PARENT, OBS-09/12/14), Razorpay Checkout, PWA Install Manager, and
+ * Role: Core Platform Services (Split Companion to core-api.js) — App Icon
+ *       Badging, Native Web Push Notification Engine, Google Sign-In
+ *       (STAFF / ESTORE / STUDENT / PARENT with context-accurate iPad Chrome
+ *       guidance), Razorpay Checkout, PWA Install Manager, and Root-Scope
  *       Service Worker Registration.
  * Requires: assets/core-urls.js, assets/core-i18n.js, assets/core-ui.js,
  *           assets/core-shell.js
- * Runtime:  window.GPN (api, auth, getBootstrap) from assets/core-api.js
- * Exposes:  window.GPN_SERVICES
+ * Runtime: window.GPN (api, auth, getBootstrap) from assets/core-api.js
+ * Exposes: window.GPN_SERVICES
  * ============================================================================ */
 
 (function (global) {
@@ -254,7 +255,7 @@
   };
 
   /* ==========================================================================
-   * 03. GOOGLE IDENTITY SERVICES (STAFF/ESTORE/STUDENT/PARENT, OBS-09/12/14)
+   * 03. GOOGLE IDENTITY SERVICES (STAFF / ESTORE / STUDENT / PARENT)
    * ========================================================================== */
   let _gisLoadPromise = null;
 
@@ -284,6 +285,23 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function getIosChromeNoteText(intent) {
+    const isHi = getLang() === 'hi';
+    if (intent === 'STAFF') {
+      return isHi
+        ? 'iPad Chrome उपयोग कर रहे हैं? यदि Google पॉपअप चेतावनी दिखे, तो ऊपर Staff ID / Email + Password से लॉगिन करें या Safari में खोलें।'
+        : 'Using iPad Chrome? If Google shows an origin popup warning, use Staff ID / Email + Password above or open in Safari.';
+    }
+    if (intent === 'ESTORE') {
+      return isHi
+        ? 'iPad Chrome उपयोग कर रहे हैं? यदि Google पॉपअप चेतावनी दिखे, तो ऊपर Register या Sign In टैब का उपयोग करें या Safari में खोलें।'
+        : 'Using iPad Chrome? If Google shows an origin popup warning, use the Register or Sign In tab above or open in Safari.';
+    }
+    return isHi
+      ? 'iPad Chrome उपयोग कर रहे हैं? यदि Google पॉपअप चेतावनी दिखे, तो ऊपर ID / Mobile + Password से लॉगिन करें या Safari में खोलें।'
+      : 'Using iPad Chrome? If Google shows an origin popup warning, use ID / Mobile + Password above or open in Safari.';
   }
 
   async function renderGoogleButton(container, opts = {}) {
@@ -352,7 +370,8 @@
       if (isIosChromeBrowser()) {
         const note = document.createElement('div');
         note.className = 'gpn-muted gpn-text-xs gpn-mt-sm gpn-ta-center';
-        note.textContent = 'Using iPad Chrome? If Google shows an origin popup warning, use ID/Mobile + Password below or open in Safari.';
+        note.dataset.gpnIosNoteIntent = intent;
+        note.textContent = getIosChromeNoteText(intent);
         el.appendChild(note);
       }
       return { ok: true };
@@ -361,6 +380,14 @@
       return { ok: false };
     }
   }
+
+  global.addEventListener('gpn:langchange', () => {
+    try {
+      document.querySelectorAll('[data-gpn-ios-note-intent]').forEach((node) => {
+        node.textContent = getIosChromeNoteText(node.dataset.gpnIosNoteIntent);
+      });
+    } catch (e) {}
+  });
 
   /* ==========================================================================
    * 04. RAZORPAY CHECKOUT ENGINE (TEST / LIVE MODE VIA BACKEND)

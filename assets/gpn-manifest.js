@@ -1,22 +1,22 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/gpn-manifest.js
- * Role: Final Cutover — Single-Source Control Plane Manifest
- *   Central registry for APP_VERSION, CSS_VERSION, R2_ICON_VER, SW_CACHE_NAME,
- *   ordered CORE_SCRIPTS (10 modular Pass 2 core files), complete PAGE_SCRIPTS
- *   map (all 12 page keys / 24 split page controllers verified in gpn-hub/pages/),
- *   and shell metadata consumed by assets/gpn-boot.js, assets/core-urls.js,
- *   assets/core-shell.js, and assets/core-api.js.
+ * Role: Single-Source Control Plane Manifest (Chat A + Chat B Cache Bump)
+ * Central registry for APP_VERSION, CSS_VERSION, R2_ICON_VER, SW_CACHE_NAME,
+ * ordered CORE_SCRIPTS (10 modular core files), complete PAGE_SCRIPTS map
+ * (all 12 page keys / 24 split page controllers verified in gpn-hub/pages/),
+ * and shell metadata consumed by assets/gpn-boot.js, assets/core-urls.js,
+ * assets/core-shell.js, and assets/core-api.js.
  * Exposes: window.GPN_MANIFEST
  * ============================================================================ */
 
 (function (global) {
   'use strict';
 
-  var APP_VERSION = '2026.6.0';
-  var CSS_VERSION = '2026.6.2';
-  var R2_ICON_VER = '2026.6.0';
-  var SW_CACHE_NAME = 'gpn-hub-v4.0.0';
+  var APP_VERSION = '2026.6.1';
+  var CSS_VERSION = '2026.6.3';
+  var R2_ICON_VER = '2026.6.1';
+  var SW_CACHE_NAME = 'gpn-hub-v4.0.1';
   var MODULES_MANIFEST = 'modules/modules.json';
 
   /* Ordered core runtime scripts loaded sequentially (script.async = false)
@@ -92,8 +92,7 @@
   var SCRIPT_VERSION_OVERRIDES = {};
 
   /* Pages that render their own 5-icon bottom navigation bar or act as the
-   * root launcher (core-shell.js suppresses the OBS-30 standalone fixed
-   * bottom Back bar on these pages and whenever ?embed=1 is active). */
+   * root launcher (standalone fixed bottom Back bar permanently retired). */
   var NO_STANDALONE_BACKBAR_PAGES = ['home', 'portal', 'admin', 'estore'];
 
   function getVersionFor(relPath) {

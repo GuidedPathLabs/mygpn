@@ -1,14 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/core-urls.js
- * Role: Phase 2 (File 3 of 8) — Single-Source URL, R2 Asset & Constant Registry
- *       Central source for VERSION, R2_ICON_VER, API_ORIGIN/API_URL, R2 URL
- *       builders, URLS, permanent OFFICE_HOURS, OFFICIAL_CHANNELS,
- *       FACULTY_PROFILES, CLASSES (Nursery–Class 12), WIDGET_PAGES/ZONES,
- *       POLICY_MAP, STORAGE_KEYS, MONTHS_SHORT, SVG_META, HUMAN_LABEL_MAP,
- *       path resolvers, and GPN.hydrateAssets() DOM hydrator.
- * Requires: assets/gpn-manifest.js (optional fallback to 2026.6.0)
- * Exposes: window.GPN_URLS & populates window.GPN_REGISTRY (for core-i18n.js)
+ * Role: Single-Source URL, Central Cloudflare R2 Versioning & Constant Registry
+ * - Reads APP_VERSION & R2_ICON_VER centrally from window.GPN_MANIFEST
+ * - Normalizes EVERY Cloudflare R2 asset (gpn-big-merge/, app-top-bar-icons/,
+ *   app-badges/, social/, admin/, gpn-logo1.jpg, gpn-yt.jpg, and static
+ *   <img> tags in digital/*.html / pages.json) to ?v=${R2_ICON_VER}
+ * - Central source for API_ORIGIN/API_URL, URLS, OFFICE_HOURS defaults,
+ *   OFFICIAL_CHANNELS, FACULTY_PROFILES, CLASSES (Nursery–Class 12),
+ *   WIDGET_PAGES/ZONES, POLICY_MAP, STORAGE_KEYS, MONTHS_SHORT, SVG_META,
+ *   HUMAN_LABEL_MAP, path resolvers, syncR2Images(), and hydrateAssets().
+ * Requires: assets/gpn-manifest.js (fallback 2026.6.1)
+ * Exposes: window.GPN_URLS & merges into window.GPN_REGISTRY
  * ============================================================================ */
 
 (function (global) {
@@ -18,14 +21,14 @@
    * 01. VERSION, LIVE CONTABO VPS ORIGIN & CENTRAL R2 CACHE-BUST REGISTRY
    * ========================================================================== */
   var MAN = global.GPN_MANIFEST || {};
-  var VERSION = String(MAN.APP_VERSION || MAN.VERSION || '2026.6.0');
+  var VERSION = String(MAN.APP_VERSION || MAN.VERSION || '2026.6.1');
   var R2_ICON_VER = String(MAN.R2_ICON_VER || VERSION);
 
   var API_ORIGIN = 'https://api.guidedpathnoida.in';
   var API_URL = API_ORIGIN + '/api';
   var R2_ASSET_ORIGIN = 'https://assets.guidedpathnoida.in';
 
-  /* Permanent Office Hours Override (Never display personal staff phones in public Help) */
+  /* Default Office Hours Fallback (Live Admin-editable values override at runtime) */
   var OFFICE_HOURS = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
   var OFFICE_HOURS_HI = 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
 
@@ -41,7 +44,9 @@
 
     var ver = String(verOverride || R2_ICON_VER).trim();
     var full = raw;
-    if (!/^https?:\/\//i.test(full)) {
+    if (/^assets\.guidedpathnoida\.in\//i.test(full)) {
+      full = 'https://' + full;
+    } else if (!/^https?:\/\//i.test(full)) {
       full = R2_ASSET_ORIGIN + '/' + full.replace(/^\/+/, '');
     }
 
@@ -123,10 +128,10 @@
   }
 
   /* ==========================================================================
-   * 03. PRODUCTION URLS & R2 ICON REGISTRY (ALL R2 ICONS VERSIONED VIA r2Url)
-   *     Branding Separation Guardrail:
-   *     - hub-emblem.png (text-free emblem) -> PWA icons, topbar crests, drawer
-   *     - gpn-logo1.jpg (original full logo) -> website & printed A4 documents
+   * 03. PRODUCTION URLS & R2 ICON REGISTRY (ALL R2 ASSETS VERSIONED VIA r2Url)
+   * Branding Separation Guardrail:
+   * - hub-emblem.png (text-free emblem) -> PWA icons, topbar crests, drawer
+   * - gpn-logo1.jpg (original full logo) -> website & printed A4 documents
    * ========================================================================== */
   var URLS = {
     WEBSITE: 'https://www.guidedpathnoida.in',
@@ -175,10 +180,10 @@
     GOOGLE_MAPS_LARGER: 'https://www.google.com/maps/place/Guided+Path+Noida/@28.6195391,77.3673361,17z/data=!3m1!4b1!4m6!3m5!1s0x390ce5be092ebbcd:0x27af712ea4a43cb0!8m2!3d28.6195391!4d77.3673361!16s%2Fg%2F11s3llhdsh',
     GOOGLE_BUSINESS_PROFILE: 'https://share.google/C3RqTNRv2CsBG7jLc',
 
-    /* Strict Branding Separation */
+    /* Strict Branding Separation (R2 Institute Logo versioned via r2Url) */
     LOGO: 'https://my.guidedpathnoida.in/assets/icons/hub-emblem.png',
     HUB_EMBLEM: 'assets/icons/hub-emblem.png',
-    INSTITUTE_LOGO: 'https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg',
+    INSTITUTE_LOGO: r2Url('gpn/gpn-logo1.jpg'),
 
     /* R2 Base Paths */
     ICON_BASE: R2_ASSET_ORIGIN + '/gpn/gpn-big-merge/',
@@ -499,6 +504,8 @@
     OFFLINE: 'Offline',
     ONLINE: 'Online',
     BOTH: 'Both',
+    STANDARD: 'Standard Batch',
+    PREMIUM: 'Premium Batch',
     MINOR: 'Minor',
     MAJOR: 'Major',
     DRAFT: 'Draft',
@@ -534,17 +541,10 @@
   };
 
   /* ==========================================================================
-   * 07. DECLARATIVE ASSET & LINK HYDRATOR (GPN.hydrateAssets)
-   *     Hydrates thin HTML shells without hardcoded R2 URLs or version query
-   *     strings in HTML markup:
-   *       - data-gpn-icon="ICON_STUDENT_PORTAL" | "student-portal.png"
-   *       - data-gpn-badge="badge-rare-consistent.png" | "PODIUM_RANK_1"
-   *       - data-gpn-social="youtube.png"
-   *       - data-gpn-topbar="nav-help.png"
-   *       - data-gpn-asset="assets/icons/hub-emblem.png"
-   *       - data-gpn-url="WEBSITE" | "digital/#contact"
-   *       - data-gpn-office-hours (fills permanent Office Hours)
-   *       - data-gpn-version (fills v2026.6.0)
+   * 07. DECLARATIVE ASSET, R2 VERSION NORMALIZER & LINK HYDRATOR
+   * Automatically upgrades ALL assets.guidedpathnoida.in <img> tags across
+   * root HTML shells, digital/*.html subpages, and pages.json to ?v=R2_ICON_VER
+   * so one bump in assets/gpn-manifest.js busts every Cloudflare R2 image.
    * ========================================================================== */
   function resolveIconToken(token) {
     var key = String(token || '').trim();
@@ -557,6 +557,20 @@
     if (/^https?:\/\//i.test(key)) return r2Url(key);
     if (/\.(png|jpg|jpeg|webp|svg|gif)$/i.test(key)) return r2IconUrl(key);
     return r2IconUrl(key + '.png');
+  }
+
+  function syncR2Images(root) {
+    var scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+
+    scope.querySelectorAll('img[src]').forEach(function (img) {
+      var rawSrc = String(img.getAttribute('src') || '').trim();
+      if (!rawSrc || rawSrc.indexOf('assets.guidedpathnoida.in') < 0) return;
+      var nextSrc = r2Url(rawSrc);
+      if (nextSrc && rawSrc !== nextSrc) {
+        img.setAttribute('src', nextSrc);
+      }
+    });
   }
 
   function hydrateAssets(root) {
@@ -577,21 +591,21 @@
       var raw = String(el.getAttribute('data-gpn-badge') || '').trim();
       if (!raw) return;
       var url = URLS[raw] || URLS[raw.toUpperCase()] || r2BadgeUrl(raw);
-      if (el.tagName === 'IMG' && url) el.setAttribute('src', url);
+      if (el.tagName === 'IMG' && url && el.getAttribute('src') !== url) el.setAttribute('src', url);
     });
 
     scope.querySelectorAll('[data-gpn-social]').forEach(function (el) {
       var raw = String(el.getAttribute('data-gpn-social') || '').trim();
       if (!raw) return;
       var url = r2SocialUrl(raw);
-      if (el.tagName === 'IMG' && url) el.setAttribute('src', url);
+      if (el.tagName === 'IMG' && url && el.getAttribute('src') !== url) el.setAttribute('src', url);
     });
 
     scope.querySelectorAll('[data-gpn-topbar]').forEach(function (el) {
       var raw = String(el.getAttribute('data-gpn-topbar') || '').trim();
       if (!raw) return;
       var url = URLS[raw] || r2TopbarUrl(raw);
-      if (el.tagName === 'IMG' && url) el.setAttribute('src', url);
+      if (el.tagName === 'IMG' && url && el.getAttribute('src') !== url) el.setAttribute('src', url);
     });
 
     scope.querySelectorAll('[data-gpn-asset]').forEach(function (el) {
@@ -611,14 +625,31 @@
       }
     });
 
+    /* Normalize every remaining hardcoded R2 <img> (digital/*.html, pages.json, etc.) */
+    syncR2Images(scope);
+
+    var liveGetOh = (global.GPN_UI_UTILS && typeof global.GPN_UI_UTILS.getOfficeHours === 'function')
+      ? global.GPN_UI_UTILS.getOfficeHours
+      : null;
+
     scope.querySelectorAll('[data-gpn-office-hours]').forEach(function (el) {
-      var lang = el.getAttribute('data-gpn-office-hours');
-      el.textContent = (lang === 'hi') ? OFFICE_HOURS_HI : OFFICE_HOURS;
+      var lang = el.getAttribute('data-gpn-office-hours') === 'hi' ? 'hi' : 'en';
+      el.textContent = liveGetOh ? liveGetOh(lang) : (lang === 'hi' ? OFFICE_HOURS_HI : OFFICE_HOURS);
     });
 
     scope.querySelectorAll('[data-gpn-version]').forEach(function (el) {
       el.textContent = 'v' + VERSION;
     });
+  }
+
+  /* Auto-normalize any static R2 <img> tags present in the initial HTML shell */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function onSyncR2() {
+      document.removeEventListener('DOMContentLoaded', onSyncR2);
+      syncR2Images(document);
+    });
+  } else {
+    syncR2Images(document);
   }
 
   /* ==========================================================================
@@ -644,6 +675,7 @@
     isEmbedMode: isEmbedMode,
     isHomePage: isHomePage,
     homeHref: homeHref,
+    syncR2Images: syncR2Images,
     hydrateAssets: hydrateAssets,
     URLS: URLS,
     OFFICIAL_CHANNELS: OFFICIAL_CHANNELS,

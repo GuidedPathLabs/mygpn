@@ -1,9 +1,10 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/assets/core-ui-utils.js
- * Role: Pass 2 (Split Companion to core-ui.js) — Formatters, IST Date Engine,
- *       HTML Sanitizers, Broken-Image Fallbacks, Pure-White A4 PDF Printer,
- *       OBS-27 SVG Trend Chart (.gpn-chart-*), and OBS-16 IST Date Picker.
+ * Role: Core UI Utilities — Formatters, IST Date Engine, Live Office Hours
+ *       Helper (EN + HI), HTML Sanitizers, Broken-Image Fallbacks,
+ *       Full-Scale Pure-White A4 PDF Printer, SVG Trend Chart with visible %
+ *       value labels & unclipped X-axis dates, and IST Date Picker.
  * Exposes: window.GPN_UI_UTILS
  * ============================================================================ */
 
@@ -20,6 +21,10 @@
   const HMAP = U.HUMAN_LABEL_MAP || {};
   const EYE_O = U.SVG_EYE_OPEN || '';
   const resolveAsset = U.resolveAsset || ((p) => String(p || ''));
+
+  const DEFAULT_OFFICE_HOURS_EN = U.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const DEFAULT_OFFICE_HOURS_HI = U.OFFICE_HOURS_HI || 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
+  const OFFICE_HOURS_STORAGE_KEY = 'gpn_office_hours_v1';
 
   /* ==========================================================================
    * 01. TEXT, CURRENCY, PHONE & IST DATE FORMATTERS
@@ -158,6 +163,165 @@
     }
     return String((c.Value !== undefined && c.Value !== '') ? c.Value : (c.Manual_Value || '0'));
   }
+
+  /* ==========================================================================
+   * 01B. LIVE ADMIN-EDITABLE OFFICE HOURS ENGINE (EN + HI)
+   *      Reads live values from bootstrap / public bundle / settings cache
+   *      and falls back seamlessly to permanent institutional timings.
+   * ========================================================================== */
+  let _officeHoursState = {
+    en: DEFAULT_OFFICE_HOURS_EN,
+    hi: DEFAULT_OFFICE_HOURS_HI
+  };
+
+  (function loadCachedOfficeHours() {
+    try {
+      const raw = localStorage.getItem(OFFICE_HOURS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (String(parsed.en || '').trim()) _officeHoursState.en = String(parsed.en).trim();
+        if (String(parsed.hi || '').trim()) _officeHoursState.hi = String(parsed.hi).trim();
+      }
+    } catch (e) {}
+  })();
+
+  function extractOfficeHoursFromPayload(src) {
+    if (!src || typeof src !== 'object') return null;
+    const nested = (src.officeHours && typeof src.officeHours === 'object') ? src.officeHours : null;
+    const settings = (src.settings && typeof src.settings === 'object') ? src.settings : null;
+
+    const enCandidates = [
+      src.officeHoursEn,
+      src.OFFICE_HOURS_EN,
+      typeof src.officeHours === 'string' ? src.officeHours : '',
+      nested && (nested.en || nested.EN || nested.officeHoursEn),
+      settings && (settings.OFFICE_HOURS_EN || settings.officeHoursEn)
+    ];
+    const hiCandidates = [
+      src.officeHoursHi,
+      src.OFFICE_HOURS_HI,
+      nested && (nested.hi || nested.HI || nested.officeHoursHi),
+      settings && (settings.OFFICE_HOURS_HI || settings.officeHoursHi)
+    ];
+
+    const enVal = enCandidates.map((x) => String(x || '').trim()).find(Boolean) || '';
+    const hiVal = hiCandidates.map((x) => String(x || '').trim()).find(Boolean) || '';
+    if (!enVal && !hiVal) return null;
+    return { en: enVal, hi: hiVal };
+  }
+
+  function getActiveLangCode() {
+    try {
+      if (global.GPN_I18N && typeof global.GPN_I18N.getLang === 'function') {
+        return global.GPN_I18N.getLang() === 'hi' ? 'hi' : 'en';
+      }
+    } catch (e) {}
+    return 'en';
+  }
+
+  function getOfficeHours(lang) {
+    const mode = String(lang || '').trim().toLowerCase();
+    const en = _officeHoursState.en || DEFAULT_OFFICE_HOURS_EN;
+    const hi = _officeHoursState.hi || DEFAULT_OFFICE_HOURS_HI;
+    if (mode === 'both' || mode === 'all' || mode === 'object') {
+      return { en, hi };
+    }
+    if (mode === 'hi') return hi;
+    if (mode === 'en') return en;
+    return getActiveLangCode() === 'hi' ? hi : en;
+  }
+
+  function formatOfficeHoursParts(rawStr, lang) {
+    const str = String(rawStr || getOfficeHours(lang) || '').trim();
+    if (!str) return [];
+    return str.split(/\s*\|\s*|\r?\n/).map((part) => part.trim()).filter(Boolean);
+  }
+
+  function hydrateOfficeHours(root) {
+    try {
+      const scope = root || document;
+      if (!scope || !scope.querySelectorAll) return;
+      const nodes = scope.querySelectorAll('[data-gpn-office-hours]');
+      const activeLang = getActiveLangCode();
+
+      nodes.forEach((el) => {
+        const attr = String(el.getAttribute('data-gpn-office-hours') || 'auto').trim().toLowerCase();
+        const isList = attr === 'list' || attr === 'list-en' || attr === 'list-hi' || el.tagName === 'UL' || el.tagName === 'OL';
+        const targetLang = (attr === 'hi' || attr === 'list-hi')
+          ? 'hi'
+          : ((attr === 'en' || attr === 'list-en') ? 'en' : activeLang);
+        const text = getOfficeHours(targetLang);
+
+        if (isList) {
+          const parts = formatOfficeHoursParts(text, targetLang);
+          el.innerHTML = parts.map((p) => `<li>${esc(p)}</li>`).join('');
+        } else {
+          el.textContent = text;
+        }
+      });
+    } catch (e) {}
+  }
+
+  function setOfficeHours(enOrPayload, hiMaybe) {
+    let nextEn = '';
+    let nextHi = '';
+
+    if (enOrPayload && typeof enOrPayload === 'object') {
+      const extracted = extractOfficeHoursFromPayload(enOrPayload);
+      if (!extracted) return { en: _officeHoursState.en, hi: _officeHoursState.hi };
+      nextEn = extracted.en;
+      nextHi = extracted.hi;
+    } else {
+      nextEn = String(enOrPayload || '').trim();
+      nextHi = String(hiMaybe || '').trim();
+    }
+
+    let changed = false;
+    if (nextEn && nextEn !== _officeHoursState.en) {
+      _officeHoursState.en = nextEn;
+      changed = true;
+    }
+    if (nextHi && nextHi !== _officeHoursState.hi) {
+      _officeHoursState.hi = nextHi;
+      changed = true;
+    }
+
+    try {
+      if (global.GPN_URLS) {
+        global.GPN_URLS.OFFICE_HOURS = _officeHoursState.en;
+        global.GPN_URLS.OFFICE_HOURS_HI = _officeHoursState.hi;
+      }
+      if (global.GPN_REGISTRY) {
+        global.GPN_REGISTRY.OFFICE_HOURS = _officeHoursState.en;
+        global.GPN_REGISTRY.OFFICE_HOURS_HI = _officeHoursState.hi;
+      }
+      if (global.GPN) {
+        global.GPN.OFFICE_HOURS = _officeHoursState.en;
+        global.GPN.OFFICE_HOURS_HI = _officeHoursState.hi;
+      }
+    } catch (e) {}
+
+    if (changed) {
+      try {
+        localStorage.setItem(OFFICE_HOURS_STORAGE_KEY, JSON.stringify(_officeHoursState));
+      } catch (e) {}
+      try {
+        global.dispatchEvent(new CustomEvent('gpn:officehours', {
+          detail: { en: _officeHoursState.en, hi: _officeHoursState.hi }
+        }));
+      } catch (e) {}
+    }
+
+    hydrateOfficeHours(document);
+    return { en: _officeHoursState.en, hi: _officeHoursState.hi };
+  }
+
+  global.addEventListener('gpn:langchange', () => hydrateOfficeHours(document));
+  global.addEventListener('gpn:bundleupdated', (ev) => {
+    const b = ev && ev.detail && ev.detail.bundle;
+    if (b) setOfficeHours(b);
+  });
 
   /* ==========================================================================
    * 02. FORM HELPERS, STATUS BADGES & SAFE HTML SANITIZER
@@ -378,10 +542,13 @@
   );
 
   /* ==========================================================================
-   * 04. PURE-WHITE A4 PDF ENGINE & OBS-27 SVG TREND CHART (.gpn-chart-*)
+   * 04. FULL-SCALE PURE-WHITE A4 PDF ENGINE & OFFLINE TREND GRAPH
+   *     - Eliminates 25% corner print shrink on mobile/tablet/desktop
+   *     - Renders visible % value labels above every plotted point
+   *     - Eliminates clipped X-axis dates across both Portal & Report Card
    * ========================================================================== */
   function printPureWhitePdf(title, bodyHtml, opts = {}) {
-    const win = global.open('', '_blank', 'width=860,height=920');
+    const win = global.open('', '_blank');
     if (!win) {
       if (global.GPN_UI && global.GPN_UI.ui && global.GPN_UI.ui.toast) {
         global.GPN_UI.ui.toast('Please allow popups in your browser to print or save as PDF.', 'warn');
@@ -391,60 +558,81 @@
 
     const printCss =
       "@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap');" +
-      "@page{size:A4;margin:14mm}" +
+      "@page{size:A4 portrait;margin:12mm}" +
       "*{box-sizing:border-box}" +
-      "html,body{margin:0;padding:0;background:#FFF!important;color:#111827;font-family:'Segoe UI',Roboto,'Noto Sans Devanagari',Arial,sans-serif;font-size:13px;line-height:1.48}" +
-      ".wrap{max-width:790px;margin:0 auto;padding:18px 20px;background:#FFF}" +
+      "html,body{width:100%;min-width:100%;margin:0;padding:0;background:#FFF!important;color:#111827;font-family:'Segoe UI',Roboto,'Noto Sans Devanagari',Arial,sans-serif;font-size:13.5px;line-height:1.5;-webkit-text-size-adjust:100%;text-size-adjust:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}" +
+      ".wrap{width:100%;max-width:820px;margin:0 auto;padding:18px 20px 28px;background:#FFF}" +
       "h1,h2,h3,h4{color:#0A192F;margin:0 0 8px;font-weight:800}" +
       "a{color:#0A192F}" +
+      "img{max-width:100%;height:auto}" +
       ".hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0A192F;padding-bottom:10px;margin-bottom:14px}" +
       ".hdr-left{display:flex;align-items:center;gap:12px}" +
-      ".hdr img{width:54px;height:54px;border-radius:50%;border:2px solid #0A192F;object-fit:cover}" +
-      ".box{border:1px solid #CBD5E1;border-radius:4px;padding:10px 12px;margin-bottom:12px;background:#FFF;break-inside:avoid}" +
+      ".hdr img{width:54px;height:54px;border-radius:50%;border:2px solid #0A192F;object-fit:cover;flex-shrink:0}" +
+      ".box{border:1px solid #CBD5E1;border-radius:4px;padding:10px 12px;margin-bottom:12px;background:#FFF;break-inside:avoid;page-break-inside:avoid}" +
       ".meta{font-size:11.5px;color:#334155}" +
       "table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;background:#FFF}" +
       "th,td{border:1px solid #CBD5E1;padding:7px 9px;text-align:left;background:#FFF;color:#111827;vertical-align:top}" +
       "thead th{background:#FFF!important;color:#0A192F!important;font-weight:800;border-bottom:2px solid #0A192F!important}" +
-      ".gpn-chart-wrap{width:100%;overflow:hidden}" +
-      ".gpn-chart-svg{width:100%;height:auto;display:block}" +
+      ".gpn-chart-wrap{width:100%;overflow:visible}" +
+      ".gpn-chart-svg{width:100%;height:auto;display:block;overflow:visible}" +
       ".gpn-chart-legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:#111827;margin-top:4px}" +
       ".gpn-chart-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}" +
       ".gpn-chart-dot-minor{background:#0369A1}" +
       ".gpn-chart-dot-major{background:#B45309}" +
-      ".no-print{display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}" +
-      ".pbtn{padding:8px 16px;border-radius:4px;border:1px solid #0A192F;background:#FFF;color:#0A192F;font-weight:700;cursor:pointer}" +
+      ".no-print{position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}" +
+      ".pbtn{padding:8px 16px;border-radius:4px;border:1px solid #0A192F;background:#FFF;color:#0A192F;font-weight:700;cursor:pointer;font-size:13px}" +
       ".pbtn-main{background:#0A192F;color:#FFF}" +
-      "@media print{.no-print{display:none!important}.wrap{padding:0}}";
+      "@media print{" +
+        "html,body{width:100%!important;min-width:0!important;zoom:1!important;transform:none!important;font-size:12.5px!important;background:#FFF!important}" +
+        ".no-print{display:none!important}" +
+        ".wrap{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}" +
+      "}";
 
     win.document.open();
     win.document.write(
       '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2">' +
       `<title>${esc(title || 'Guided Path Noida Document')}</title>` +
       `<style>${printCss}${opts.extraCss || ''}</style></head><body>` +
       '<div class="no-print">' +
-        '<button class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
-        '<button class="pbtn" onclick="window.close()">✕ Close</button>' +
+        '<button type="button" class="pbtn pbtn-main" onclick="window.print()">Print / Save as PDF</button>' +
+        '<button type="button" class="pbtn" onclick="window.close()">✕ Close</button>' +
       '</div>' +
       `<div class="wrap">${bodyHtml}</div>` +
       '</body></html>'
     );
     win.document.close();
+    try { win.focus(); } catch (e) {}
   }
 
-  function fmtChartX(raw) {
+  function fmtChartX(raw, showFullYear) {
     const s = String(raw || '').trim();
     if (!s) return '';
+
     const iso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
     if (iso) {
       const mo = parseInt(iso[2], 10) - 1;
-      if (mo >= 0 && mo < 12) return `${iso[3]}-${MONTHS[mo]}`;
+      if (mo >= 0 && mo < 12) {
+        return showFullYear
+          ? `${iso[3]}-${MONTHS[mo]}-${iso[1]}`
+          : `${iso[3]}-${MONTHS[mo]}`;
+      }
     }
-    const ist = s.match(/(\d{1,2})-([A-Za-z]{3})(?:-\d{4})?/);
+
+    const ist = s.match(/(\d{1,2})[-\/\s]([A-Za-z]{3})(?:[-\/\s](\d{4}))?/);
     if (ist) {
-      return `${pad2(parseInt(ist[1], 10))}-${ist[2][0].toUpperCase()}${ist[2].slice(1, 3).toLowerCase()}`;
+      const mon = ist[2][0].toUpperCase() + ist[2].slice(1, 3).toLowerCase();
+      const day = pad2(parseInt(ist[1], 10));
+      return (showFullYear && ist[3]) ? `${day}-${mon}-${ist[3]}` : `${day}-${mon}`;
     }
-    return s.length > 9 ? s.slice(0, 9) : s;
+
+    return s.length > 14 ? (s.slice(0, 13) + '…') : s;
+  }
+
+  function formatPctLabel(val) {
+    const n = Math.max(0, Math.min(100, Number(val) || 0));
+    const rounded = Math.round(n * 10) / 10;
+    return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + '%';
   }
 
   function renderSvgTrendChart(points, opts = {}) {
@@ -454,39 +642,52 @@
     }
 
     const pm = Boolean(opts.printMode);
-    const W = 560;
-    const H = 208;
-    const padL = 42;
-    const padR = 26;
-    const padT = 20;
-    const padB = 38;
+    const W = 580;
+    const H = 224;
+    const padL = 46;
+    const padR = 34;
+    const padT = 32;
+    const padB = 40;
     const pW = W - padL - padR;
     const pH = H - padT - padB;
 
-    const aC = pm ? '#475569' : '#64748B';
+    const aC = pm ? '#475569' : '#94A3B8';
     const gC = pm ? '#E2E8F0' : 'rgba(56,189,248,0.16)';
     const tC = pm ? '#111827' : '#CBD5E1';
+    const haloC = pm ? '#FFFFFF' : '#0A192F';
     const minC = pm ? '#0369A1' : '#38BDF8';
+    const minLblC = pm ? '#0369A1' : '#7DD3FC';
     const majC = pm ? '#B45309' : '#FBBF24';
 
     const xAt = (i) => padL + (data.length === 1 ? pW / 2 : (i / (data.length - 1)) * pW);
     const yAt = (p) => padT + pH - (Math.max(0, Math.min(100, Number(p) || 0)) / 100) * pH;
 
     let grid = '';
+    let singleGuide = '';
     let dots = '';
+    let valLbls = '';
     let xLbls = '';
-    let lastLabeled = -999;
+    let lastXLabelPos = -999;
+    let prevValX = -999;
+    let prevValY = -999;
 
     [0, 25, 50, 75, 100].forEach((v) => {
       const y = yAt(v).toFixed(1);
       grid +=
         `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gC}" stroke-width="1"/>` +
-        `<text x="${padL - 7}" y="${Number(y) + 3.5}" text-anchor="end" font-size="10" fill="${aC}">${v}%</text>`;
+        `<text x="${padL - 8}" y="${Number(y) + 3.5}" text-anchor="end" font-size="10" fill="${aC}">${v}%</text>`;
     });
 
+    const showFullYear = data.length <= 4;
     const majPts = [];
     const lastX = xAt(data.length - 1);
-    const minGap = 58;
+    const minXGap = showFullYear ? 86 : 62;
+
+    if (data.length === 1) {
+      const sy = yAt(data[0].pct).toFixed(1);
+      const isSingleMaj = String(data[0].type || '').toUpperCase() === 'MAJOR';
+      singleGuide = `<line x1="${padL}" y1="${sy}" x2="${W - padR}" y2="${sy}" stroke="${isSingleMaj ? majC : minC}" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+    }
 
     data.forEach((pt, idx) => {
       const x = xAt(idx);
@@ -494,25 +695,50 @@
       const isMaj = String(pt.type || '').toUpperCase() === 'MAJOR';
       if (isMaj) majPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
 
-      const lbl = fmtChartX(pt.date || pt.label || ('T' + (idx + 1)));
+      const pctTxt = formatPctLabel(pt.pct);
+      const lbl = fmtChartX(pt.date || pt.label || ('T' + (idx + 1)), showFullYear);
+      const dotR = data.length === 1 ? 6 : (isMaj ? 5.5 : 4.5);
+
       dots +=
-        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isMaj ? 5.5 : 4}" fill="${isMaj ? majC : minC}" stroke="${pm ? '#FFF' : '#0A192F'}" stroke-width="1.5">` +
-          `<title>${esc((pt.label || lbl) + ': ' + Math.round(Number(pt.pct) || 0) + '% (' + (isMaj ? 'Major' : 'Minor') + ')')}</title>` +
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR}" fill="${isMaj ? majC : minC}" stroke="${haloC}" stroke-width="1.8">` +
+          `<title>${esc((pt.label || lbl) + ': ' + pctTxt + ' (' + (isMaj ? 'Major' : 'Minor') + ')')}</title>` +
         '</circle>';
 
+      /* Visible % value label above each plotted point (anti-overlap aware) */
+      let ly = y - 10;
+      if ((x - prevValX) < 38 && Math.abs(ly - prevValY) < 15) {
+        ly = (y + 17 <= padT + pH + 2) ? (y + 17) : Math.max(14, y - 18);
+      }
+      if (ly < 13) ly = 13;
+
+      const vAnc = (data.length > 1 && idx === 0)
+        ? 'start'
+        : ((data.length > 1 && idx === data.length - 1) ? 'end' : 'middle');
+      const vx = (vAnc === 'start')
+        ? (x - 2)
+        : ((vAnc === 'end') ? (x + 2) : x);
+
+      valLbls +=
+        `<text x="${vx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${vAnc}" font-size="11" font-weight="700" fill="${isMaj ? majC : minLblC}" stroke="${haloC}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(pctTxt)}</text>`;
+
+      prevValX = x;
+      prevValY = ly;
+
       const isLast = idx === data.length - 1;
-      const fits = (x - lastLabeled) >= minGap;
-      const room = isLast || ((lastX - x) >= minGap);
+      const fits = (x - lastXLabelPos) >= minXGap;
+      const room = isLast || ((lastX - x) >= minXGap);
       if (idx === 0 || (isLast && fits) || (fits && room)) {
         const anc = (idx === 0 && data.length > 1)
           ? 'start'
           : ((isLast && data.length > 1) ? 'end' : 'middle');
-        xLbls += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="${anc}" font-size="9.5" fill="${tC}">${esc(lbl)}</text>`;
-        lastLabeled = x;
+        xLbls += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="${anc}" font-size="10" fill="${tC}">${esc(lbl)}</text>`;
+        lastXLabelPos = x;
       }
     });
 
-    const allLine = data.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.pct).toFixed(1)}`).join(' ');
+    const allLine = data.length > 1
+      ? `<polyline fill="none" stroke="${minC}" stroke-opacity="0.56" stroke-width="2" points="${data.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.pct).toFixed(1)}`).join(' ')}"/>`
+      : '';
     const majLine = majPts.length > 1
       ? `<polyline fill="none" stroke="${majC}" stroke-width="2.5" stroke-dasharray="5,3" points="${majPts.join(' ')}"/>`
       : '';
@@ -521,9 +747,11 @@
       '<div class="gpn-chart-wrap">' +
         `<svg class="gpn-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Minor and Major Test Performance Chart">` +
           grid +
-          `<polyline fill="none" stroke="${minC}" stroke-opacity="0.48" stroke-width="2" points="${allLine}"/>` +
+          singleGuide +
+          allLine +
           majLine +
           dots +
+          valLbls +
           xLbls +
         '</svg>' +
         '<div class="gpn-chart-legend">' +
@@ -535,7 +763,7 @@
   }
 
   /* ==========================================================================
-   * 05. OBS-16 IST CALENDAR DATE PICKER (CSS IN 02-controls.css §08)
+   * 05. IST CALENDAR DATE PICKER (CSS IN 02-controls.css §08)
    * ========================================================================== */
   const CAL_ICO =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -634,6 +862,7 @@
   function startDpObs() {
     if (!document.body) return;
     initDatePickers(document.body);
+    hydrateOfficeHours(document.body);
     if (_dpMo || typeof MutationObserver !== 'function') return;
     _dpMo = new MutationObserver(() => {
       if (_dpRaf) return;
@@ -668,6 +897,11 @@
     isWithinISTWindow,
     computeDailyRangeValue,
     resolveCounterValue,
+    getOfficeHours,
+    setOfficeHours,
+    formatOfficeHoursParts,
+    hydrateOfficeHours,
+    extractOfficeHoursFromPayload,
     classOptionsHtml,
     statusBadge,
     sanitizeRichHtml,

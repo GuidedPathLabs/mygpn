@@ -1,13 +1,14 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/assets/core-shell.js
- * Role: Pass 2 (File 3B) — App Chrome & Navigation Shell: 2-Row Sticky Topbar,
- *       PWA Install Bar, OBS-30 Standalone Bottom Back Bar, Unified PWA App
- *       Shell + OBS-31 Strict Sorted Drawer (synced to GPN.VERSION), OBS-22
- *       Zero WhatsApp FAB, and Full window.GPN_SHELL Re-Export.
+ * Role: App Chrome & Navigation Shell — 2-Row Sticky Topbar, PWA Install Bar,
+ *       Chrome-Free ?embed=1 Guard, Pinned Bottom Back Bar Removal (Clean
+ *       5-Layer Layout), Live Office Hours Sync (Bootstrap & Public Bundle),
+ *       Unified PWA App Shell + Sorted Drawer (synced to GPN.VERSION),
+ *       and Full window.GPN_SHELL Re-Export.
  * Requires: assets/core-urls.js, assets/core-i18n.js, assets/core-ui.js,
  *           assets/core-shell-fx.js
- * Exposes:  window.GPN_SHELL
+ * Exposes: window.GPN_SHELL
  * ============================================================================ */
 
 (function (global) {
@@ -23,9 +24,6 @@
   const VER = String(MAN.APP_VERSION || U.VERSION || '2026.6.0');
   const URLS = U.URLS || {};
   const IOS_KEY = (U.STORAGE_KEYS && U.STORAGE_KEYS.IOS_INSTALL_TAPPED_KEY) || 'gpn_ios_install_tapped';
-  const NO_BB = Array.isArray(MAN.NO_STANDALONE_BACKBAR_PAGES)
-    ? MAN.NO_STANDALONE_BACKBAR_PAGES
-    : ['home', 'portal', 'admin', 'estore'];
 
   const $ = (id) => document.getElementById(id);
   const Q = (s, r) => (r || document).querySelector(s);
@@ -47,6 +45,8 @@
   const imgFb = UI.imgWithFallback || (() => '');
   const svgFb = UI.svgFallback || (() => '');
   const sweepImg = UI.sweepBrokenImages || noop;
+  const setOfficeHours = UI.setOfficeHours || UIM.setOfficeHours || noop;
+  const hydrateOfficeHours = UI.hydrateOfficeHours || UIM.hydrateOfficeHours || noop;
 
   const syncLock = UIM.syncBodyScrollLock || noop;
   const inSub = U.isInSubfolder || (() => /\/digital(\/|$)/i.test(String(global.location.pathname || '')));
@@ -69,8 +69,8 @@
   );
   const tbA = (href, ico, fk, lk, fb, cls, nk, ext) => (
     `<a class="gpn-nav-ico-btn with-lbl${cls ? ' ' + cls : ''}"` +
-      (nk ? ` data-nav-key="${nk}"` : '') +
-      ` href="${esc(href)}"${ext ? extA : ''} title="${esc(fb)}" aria-label="${esc(fb)}">` +
+    (nk ? ` data-nav-key="${nk}"` : '') +
+    ` href="${esc(href)}"${ext ? extA : ''} title="${esc(fb)}" aria-label="${esc(fb)}">` +
       imgFb(ico, fk, fb) +
       `<span class="gpn-nav-ico-lbl" data-i18n="${lk}">${esc(t(lk, fb))}</span>` +
     '</a>'
@@ -84,11 +84,119 @@
   }
 
   /* ==========================================================================
+   * 00. EARLY CHROME-FREE ?embed=1 GUARD & LIVE OFFICE HOURS SYNC
+   * ========================================================================== */
+  function applyEmbedBodyClass() {
+    if (!isEmbed()) return;
+    if (document.documentElement) document.documentElement.classList.add('gpn-embed');
+    if (document.body) {
+      document.body.classList.add('is-embed');
+      document.body.classList.remove('gpn-has-bottom-nav', 'gpn-has-back-bar', 'gpn-has-standalone-backbar');
+    }
+    ['gpnTopbarSlot', 'gpnFooter', 'gpnZoneTop', 'gpnZoneMiddle', 'gpnZoneBottom', 'gpnMarqueeBar', 'gpnStandaloneBackBar', 'gpnBottomNav'].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.innerHTML = '';
+        el.classList.add('gpn-hidden');
+      }
+    });
+  }
+
+  let _officeHoursSynced = false;
+
+  function applyOfficeHoursPayload(data) {
+    if (!data || typeof data !== 'object') return false;
+    const beforeEn = (UI.getOfficeHours && UI.getOfficeHours('en')) || '';
+    const beforeHi = (UI.getOfficeHours && UI.getOfficeHours('hi')) || '';
+    const hasFields = Boolean(
+      data.officeHoursEn || data.OFFICE_HOURS_EN ||
+      data.officeHoursHi || data.OFFICE_HOURS_HI ||
+      data.officeHours ||
+      (data.settings && (data.settings.OFFICE_HOURS_EN || data.settings.OFFICE_HOURS_HI))
+    );
+    if (!hasFields) return false;
+    setOfficeHours(data);
+    const afterEn = (UI.getOfficeHours && UI.getOfficeHours('en')) || beforeEn;
+    const afterHi = (UI.getOfficeHours && UI.getOfficeHours('hi')) || beforeHi;
+    if (global.GPN) {
+      if (afterEn) global.GPN.OFFICE_HOURS = afterEn;
+      if (afterHi) global.GPN.OFFICE_HOURS_HI = afterHi;
+    }
+    return true;
+  }
+
+  function syncLiveOfficeHours(force) {
+    if (_officeHoursSynced && !force) return;
+    const g = global.GPN;
+    if (!g) return;
+    _officeHoursSynced = true;
+
+    try {
+      if (typeof g.getCachedPublicBundle === 'function') {
+        applyOfficeHoursPayload(g.getCachedPublicBundle());
+      }
+    } catch (e) {}
+
+    let fetchedFromBundle = false;
+    const checkBootstrapFallback = () => {
+      if (fetchedFromBundle || typeof g.getBootstrap !== 'function') return;
+      g.getBootstrap(Boolean(force))
+        .then((boot) => {
+          if (boot) applyOfficeHoursPayload(boot);
+          hydrateOfficeHours(document);
+        })
+        .catch(noop);
+    };
+
+    if (typeof g.getPublicBundle === 'function') {
+      g.getPublicBundle({
+        force: Boolean(force),
+        onFresh: (bundle) => {
+          if (bundle && applyOfficeHoursPayload(bundle)) {
+            fetchedFromBundle = true;
+          }
+          hydrateOfficeHours(document);
+        }
+      })
+        .then((bundle) => {
+          if (bundle && applyOfficeHoursPayload(bundle)) {
+            fetchedFromBundle = true;
+          }
+          hydrateOfficeHours(document);
+          if (!fetchedFromBundle) checkBootstrapFallback();
+        })
+        .catch(checkBootstrapFallback);
+    } else {
+      checkBootstrapFallback();
+    }
+  }
+
+  on(global, 'gpn:ready', () => {
+    applyEmbedBodyClass();
+    syncLiveOfficeHours(false);
+  });
+
+  on(global, 'gpn:bundleupdated', (ev) => {
+    const b = ev && ev.detail && ev.detail.bundle;
+    if (b) applyOfficeHoursPayload(b);
+  });
+
+  if (document.readyState === 'loading') {
+    on(document, 'DOMContentLoaded', applyEmbedBodyClass, { once: true });
+  } else {
+    applyEmbedBodyClass();
+  }
+
+  /* ==========================================================================
    * 01. TOPBAR, PWA INSTALL BAR & GLOBAL HOME NAVIGATION (SUPPRESSED IN EMBED)
    * ========================================================================== */
   let _tbObs = null;
 
   function syncTopbarHeightVar() {
+    if (isEmbed()) {
+      document.documentElement.style.setProperty('--gpn-topbar-h', '0px');
+      return;
+    }
     const el = Q('.gpn-topbar-wrap,.gpn-topbar');
     if (!el) return;
     const h = Math.ceil(el.getBoundingClientRect().height || 0);
@@ -156,7 +264,7 @@
   }
 
   function wireGlobalHomeNavigation() {
-    if (isHome()) return;
+    if (isHome() || isEmbed()) return;
     const target = homeHref();
     QA('.gpn-topbar .gpn-brand').forEach((b) => {
       if (b.dataset.gpnHomeWired === '1') return;
@@ -178,14 +286,12 @@
       });
     });
 
-    if (!isEmbed()) {
-      const act = Q('.gpn-topbar:not(.gpn-topbar-2row) .gpn-topbar-actions');
-      if (act && !Q('a[href*="index.html"]', act)) {
-        const a = mk('a', '', 'gpn-btn gpn-btn-sm');
-        a.href = target;
-        a.innerHTML = r2Ico(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + ' <span class="gpn-hide-xs">Home</span>';
-        act.insertBefore(a, act.firstChild);
-      }
+    const act = Q('.gpn-topbar:not(.gpn-topbar-2row) .gpn-topbar-actions');
+    if (act && !Q('a[href*="index.html"]', act)) {
+      const a = mk('a', '', 'gpn-btn gpn-btn-sm');
+      a.href = target;
+      a.innerHTML = r2Ico(URLS.NAV_HOME, 'nav-home', 'gpn-r2-ico-xs') + ' <span class="gpn-hide-xs">Home</span>';
+      act.insertBefore(a, act.firstChild);
     }
   }
 
@@ -193,14 +299,17 @@
     const host = typeof targetId === 'string' ? $(targetId) : targetId;
     if (!host) return null;
     if (isEmbed()) {
+      applyEmbedBodyClass();
       host.innerHTML = '';
       host.classList.add('gpn-hidden');
+      syncTopbarHeightVar();
       return null;
     }
 
     const hm = isHome();
     const hmUrl = hm ? '#top' : homeHref();
     host.classList.add('gpn-topbar-wrap', 'gpn-no-print');
+    host.classList.remove('gpn-hidden');
     host.innerHTML =
       '<header class="gpn-topbar gpn-topbar-2row">' +
         '<div class="gpn-tb-row1">' +
@@ -250,6 +359,7 @@
     syncTopbarActiveState();
     syncTopbarInstallState();
     syncTopbarHeightVar();
+    syncLiveOfficeHours(false);
 
     if (typeof ResizeObserver === 'function') {
       if (_tbObs) {
@@ -265,34 +375,41 @@
   on(global, 'resize', syncTopbarHeightVar, { passive: true });
 
   /* ==========================================================================
-   * 02. OBS-30 STANDALONE FIXED BOTTOM BACK BAR (ZERO EMBED / ZERO 5-ICON)
+   * 02. PINNED BOTTOM BACK BAR PERMANENTLY REMOVED (CLEAN 5-LAYER LAYOUT)
+   *     Every standalone page already exposes Home + clickable Brand in the
+   *     sticky topbar. Keep this function as a clean teardown no-op for API
+   *     compatibility so zero triple Home bars ever appear.
    * ========================================================================== */
   function initStandaloneBackBar() {
-    if (isEmbed() || isHome()) return;
-    const pk = String(
-      (document.body && document.body.getAttribute('data-gpn-page')) ||
-      (global.GPN_BOOT && global.GPN_BOOT.pageKey) || ''
-    ).trim().toLowerCase();
-
-    if (NO_BB.includes(pk) || document.body.classList.contains('gpn-has-bottom-nav') || $('gpnBottomNav') || $('gpnStandaloneBackBar')) {
-      return;
+    const existing = $('gpnStandaloneBackBar');
+    if (existing) existing.remove();
+    if (document.body) {
+      document.body.classList.remove('gpn-has-standalone-backbar', 'gpn-has-back-bar');
     }
-
-    const hi = getLang() === 'hi';
-    const digSub = inSub() && !/\/digital\/?(index\.html)?$/i.test(String(global.location.pathname || ''));
-    const bar = mk('div', 'gpnStandaloneBackBar', 'gpn-standalone-backbar gpn-no-print');
-    const href = digSub ? resPage('digital/index.html') : homeHref();
-    const label = digSub
-      ? t('back_hub', hi ? '« इन्फो हब पर लौटें' : '« Back to Info Hub')
-      : t('back_home', hi ? '« होम पर लौटें' : '« Back to Home');
-
-    bar.innerHTML = `<a class="gpn-btn gpn-btn-sm" href="${esc(href)}">${esc(label)}</a>`;
-    document.body.appendChild(bar);
-    document.body.classList.add('gpn-has-standalone-backbar');
   }
 
   /* ==========================================================================
-   * 03. UNIFIED PWA APP SHELL & OBS-31 STRICT SORTED SLIDE-OUT DRAWER
+   * 03. CLEAN 2-LINE FOOTER & LIVE OFFICE HOURS HOOK (CHROME-FREE IN EMBED)
+   * ========================================================================== */
+  function initFooter(targetId, opts = {}) {
+    if (isEmbed()) {
+      applyEmbedBodyClass();
+      const el = $(targetId || 'gpnFooter');
+      if (el) {
+        el.innerHTML = '';
+        el.classList.add('gpn-hidden');
+      }
+      return;
+    }
+    if (typeof FX.initFooter === 'function') {
+      FX.initFooter(targetId, opts);
+    }
+    syncLiveOfficeHours(false);
+    hydrateOfficeHours(document);
+  }
+
+  /* ==========================================================================
+   * 04. UNIFIED PWA APP SHELL & STRICT SORTED SLIDE-OUT DRAWER
    * ========================================================================== */
   const shIco = (it) => (
     (it && it.iconUrl)
@@ -317,7 +434,10 @@
   );
 
   function renderAppShell(cfg = {}) {
-    if (isEmbed()) return null;
+    if (isEmbed()) {
+      applyEmbedBodyClass();
+      return null;
+    }
 
     const auth = global.GPN && global.GPN.auth;
     const push = global.GPN && global.GPN.push;
@@ -327,10 +447,7 @@
     const onSelect = typeof cfg.onSelect === 'function' ? cfg.onSelect : noop;
 
     document.body.classList.add('gpn-has-bottom-nav');
-    if ($('gpnStandaloneBackBar')) {
-      $('gpnStandaloneBackBar').remove();
-      document.body.classList.remove('gpn-has-standalone-backbar');
-    }
+    initStandaloneBackBar();
     ['gpnBottomNav', 'gpnDrawerBackdrop', 'gpnMenuDrawer'].forEach((id) => $(id) && $(id).remove());
 
     /* Desktop Left Rail (>= 1024px) */
@@ -340,7 +457,7 @@
         it.href
           ? `<a class="gpn-nav-btn" href="${esc(it.href)}"${it.external ? extA : ''}>${shIco(it)}<span>${esc(it.label)}</span></a>`
           : `<button type="button" class="gpn-nav-btn" data-shell-id="${esc(it.id)}">${shIco(it)}<span>${esc(it.label)}</span>` +
-            (it.badge ? `<span class="gpn-nav-badge" data-badge-for="${esc(it.id)}">${esc(it.badge)}</span>` : '') +
+              (it.badge ? `<span class="gpn-nav-badge" data-badge-for="${esc(it.id)}">${esc(it.badge)}</span>` : '') +
             '</button>'
       );
       rail.innerHTML =
@@ -378,7 +495,7 @@
     document.body.appendChild(bnav);
     sweepImg(bnav);
 
-    /* OBS-31 Strict Sorted Drawer: #1 Home -> Portal/Study -> Info/External -> Account/Controls */
+    /* Strict Sorted Drawer: #1 Home -> Portal/Study -> Info/External -> Account/Controls */
     const ovf = items.slice(4);
     const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(String(user.role || '').toUpperCase());
     const isDup = (x) => {
@@ -496,6 +613,8 @@
     on($('gpnDrawerReportBtn'), 'click', () => { closeDrawer(); callAcct('openReportErrorModal', cfg.pageName || document.title, 'Menu'); });
     on($('gpnDrawerLogoutBtn'), 'click', () => { closeDrawer(); if (global.GPN && global.GPN.auth) global.GPN.auth.logout(); });
 
+    QA('a.gpn-drawer-item', dr).forEach((a) => on(a, 'click', closeDrawer));
+
     const setActive = (id) => QA('[data-shell-id]').forEach((el) => el.classList.toggle('active', el.dataset.shellId === id));
 
     [rail, bnav, dr].forEach((r) => {
@@ -504,10 +623,15 @@
         on(b, 'click', () => {
           closeDrawer();
           setActive(b.dataset.shellId);
+          if (!document.body.classList.contains('exam-room-active')) {
+            try { global.scrollTo(0, 0); } catch (e) {}
+          }
           onSelect(b.dataset.shellId);
         });
       });
     });
+
+    syncLiveOfficeHours(false);
 
     return {
       openDrawer,
@@ -523,13 +647,14 @@
   }
 
   /* ==========================================================================
-   * 04. EXPORT FULL BACKWARDS-COMPATIBLE window.GPN_SHELL
+   * 05. EXPORT FULL BACKWARDS-COMPATIBLE window.GPN_SHELL
    * ========================================================================== */
   global.GPN_SHELL = {
     renderTopbar,
     syncTopbarHeightVar,
     syncTopbarActiveState,
     syncTopbarInstallState,
+    syncLiveOfficeHours,
     hasIosInstallTapped,
     markIosInstallTapped,
     openIosInstallGuideModal,
@@ -538,7 +663,7 @@
     initWidgets: FX.initWidgets || noop,
     injectHtmlWithScripts: FX.injectHtmlWithScripts || noop,
     initMarquee: FX.initMarquee || noop,
-    initFooter: FX.initFooter || noop,
+    initFooter,
     hydrateDynamicSocials: FX.hydrateDynamicSocials || noop,
     renderAppShell,
     openProfileModal: (o) => callAcct('openProfileModal', o),
