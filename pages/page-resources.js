@@ -1,15 +1,17 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-resources.js
- * Role: Pass 4B (File 8) — Free Study Resources Hub Controller (resources.html)
- *       - 100% Admin-controlled gpn_hubs (strictly empty default — zero
- *         hardcoded fallback study-hub cards)
- *       - 0ms cached public bundle paint + live VPS background sync
- *       - Live search, dynamic category tabs, SVG badge fallback & EN/HI sync
- *       - Full ?embed=1 compatibility
+ * Role: Free Study Resources Hub Controller (resources.html)
+ *   - 100% Admin-controlled gpn_hubs (strictly empty default — zero hardcoded
+ *     fallback study-hub cards)
+ *   - Clean empty state without duplicate Full Library button (hero already
+ *     provides the concise Full Library link)
+ *   - 0ms cached public bundle paint + live VPS background sync & Office Hours
+ *   - Live search, dynamic category tabs, vector SVG fallback & EN/HI sync
+ *   - Full ?embed=1 chrome-free compatibility
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN)
  * Rules: Zero injected stylesheets, zero inline styling, 4 honest button
- *        variants only (OBS-21 P0), real Pass 1 CSS classes, strictly < 25 KB.
+ *        variants only, strictly < 25 KB.
  * ============================================================================ */
 
 (function (global) {
@@ -25,8 +27,6 @@
   const WEB_RES_URL = (GPN.URLS && GPN.URLS.WEBSITE_RESOURCES) || 'https://www.guidedpathnoida.in/resources';
   const ICO_FILES = (GPN.URLS && GPN.URLS.ICON_STUDY_FILES) ||
     (typeof GPN.r2IconUrl === 'function' ? GPN.r2IconUrl('icon-study-files.png') : '');
-  const ICO_WEB = (GPN.URLS && GPN.URLS.NAV_WEBSITE) ||
-    (typeof GPN.r2TopbarUrl === 'function' ? GPN.r2TopbarUrl('nav-website.png') : '');
 
   if (isEmbed) {
     document.body.classList.add('is-embed');
@@ -152,7 +152,7 @@
 
     let html =
       '<button type="button" class="gpn-cat-btn' + (activeCategory === 'ALL' ? ' active' : '') +
-        '" data-cat="ALL" role="tab" aria-selected="' + (activeCategory === 'ALL' ? 'true' : 'false') + '">' +
+      '" data-cat="ALL" role="tab" aria-selected="' + (activeCategory === 'ALL' ? 'true' : 'false') + '">' +
         (hi ? 'सभी हब (' + allHubs.length + ')' : 'All Hubs (' + allHubs.length + ')') +
       '</button>';
 
@@ -160,7 +160,7 @@
       const isAct = activeCategory === c;
       html +=
         '<button type="button" class="gpn-cat-btn' + (isAct ? ' active' : '') +
-          '" data-cat="' + esc(c) + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' +
+        '" data-cat="' + esc(c) + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' +
           esc(c) +
         '</button>';
     });
@@ -180,21 +180,17 @@
     const hi = isHi();
 
     if (!allHubs.length) {
-      if (countPillEl) countPillEl.textContent = '0' + (hi ? ' हब उपलब्ध' : ' Hubs');
+      if (countPillEl) countPillEl.textContent = '0' + (hi ? ' हब' : ' Hubs');
       if (!hasResolvedBundle) return;
       gridEl.innerHTML =
         '<div class="gpn-card gpn-center res-empty-card">' +
           '<div class="gpn-mb-sm">' + r2Icon(ICO_FILES, 'icon-study-files', 'gpn-r2-ico-xl gpn-r2-ico-cyan') + '</div>' +
           '<div class="gpn-fw-700 gpn-text-md gpn-text-cyan">' + (hi ? 'अध्ययन हब जल्द उपलब्ध होंगे' : 'Study Hubs Coming Soon') + '</div>' +
-          '<p class="gpn-muted gpn-mt-sm gpn-mb gpn-mx-auto gpn-maxw-md">' +
+          '<p class="gpn-muted gpn-mt-sm gpn-mb-0 gpn-mx-auto gpn-maxw-md">' +
             (hi
-              ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा प्रकाशित होते ही निःशुल्क CBSE व NCERT अध्ययन हब यहाँ दिखाई देंगे। तब तक पूरी लाइब्रेरी www.GuidedPathNoida.in पर देखें।'
-              : 'Free CBSE & NCERT study hubs will appear here as soon as they are published by Guided Path Noida faculty. Meanwhile, browse the full library on www.GuidedPathNoida.in.') +
+              ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा प्रकाशित होते ही निःशुल्क CBSE व NCERT अध्ययन हब यहाँ दिखाई देंगे। तब तक ऊपर "पूरी लाइब्रेरी" बटन से www.GuidedPathNoida.in पर अध्ययन सामग्री देखें।'
+              : 'Free CBSE & NCERT study hubs will appear here as soon as they are published by Guided Path Noida faculty. Meanwhile, tap Full Library above to browse www.GuidedPathNoida.in.') +
           '</p>' +
-          '<a class="gpn-btn gpn-btn-sm gpn-btn-wrap" href="' + esc(WEB_RES_URL) + '" target="_blank" rel="noopener noreferrer">' +
-            r2Icon(ICO_WEB, 'nav-website', 'gpn-r2-ico-xs') +
-            '<span>' + (hi ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर' : 'Full Library on www.GuidedPathNoida.in') + '</span>' +
-          '</a>' +
         '</div>';
       sweepBrokenImages(gridEl);
       return;
@@ -215,7 +211,7 @@
     });
 
     if (countPillEl) {
-      countPillEl.textContent = filtered.length + (hi ? ' हब उपलब्ध' : (filtered.length === 1 ? ' Hub' : ' Hubs'));
+      countPillEl.textContent = filtered.length + (hi ? ' हब' : (filtered.length === 1 ? ' Hub' : ' Hubs'));
     }
 
     if (!filtered.length) {
@@ -224,7 +220,7 @@
           '<div class="gpn-mb-sm">' + r2Icon(ICO_FILES, 'icon-study-files', 'gpn-r2-ico-lg') + '</div>' +
           '<div class="gpn-fw-700 gpn-text-cyan">' + (hi ? 'कोई मिलान हब नहीं मिला' : 'No matching study hubs found') + '</div>' +
           '<p class="gpn-muted gpn-mt-sm gpn-mb">' + (hi ? 'कृपया खोज शब्द बदलें या सभी हब देखें।' : 'Try clearing your search or switching back to All Hubs.') + '</p>' +
-          '<button type="button" class="gpn-btn gpn-btn-sm" id="btnResetResFilter">' + (hi ? 'फ़िल्टर रीसेट करें' : 'Show All Study Hubs') + '</button>' +
+          '<button type="button" class="gpn-btn gpn-btn-sm" id="btnResetResFilter">' + (hi ? 'फ़िल्टर रीसेट करें' : 'Show All Hubs') + '</button>' +
         '</div>';
       sweepBrokenImages(gridEl);
       const rBtn = $('btnResetResFilter');
@@ -287,26 +283,16 @@
     setTxt('resHeroSub', hi
       ? 'गाइडेड पाथ नोएडा के शिक्षकों द्वारा तैयार निःशुल्क CBSE व NCERT नोट्स, अध्याय समाधान, अंग्रेज़ी व हिन्दी व्याकरण हब, साहित्य सारांश और अभ्यास वर्कशीट।'
       : 'Free CBSE & NCERT Notes, Chapter Solutions, English & Hindi Grammar Hubs, Literature Summaries, and Practice Worksheets curated by Guided Path Noida faculty.');
-    setTxt('lblAllWebResources', hi
-      ? 'पूरी लाइब्रेरी www.GuidedPathNoida.in पर'
-      : 'Full Library on www.GuidedPathNoida.in');
+    setTxt('lblAllWebResources', hi ? 'पूरी लाइब्रेरी' : 'Full Library');
     if (searchInput) {
       searchInput.placeholder = hi
         ? 'हब खोजें (जैसे: Class 10, गणित, English Grammar, हिन्दी, Worksheets)...'
         : 'Search hubs (e.g., Class 10, Maths, English Grammar, Hindi, Worksheets)...';
     }
-    setTxt('resNextHeading', hi ? 'नियमित कोचिंग व परीक्षा अभ्यास' : 'Structured Coaching & Exam Practice');
-    setTxt('resCoursesSub', hi
-      ? 'सेक्टर 62 ऑफ़लाइन बैच (Nursery–Class 12) · मासिक 5-टेस्ट प्रणाली व व्यक्तिगत मार्गदर्शन'
-      : 'Small-group Offline Batches (Nursery–Class 12) with Monthly 5-Test discipline');
-    setTxt('resStoreTag', hi ? 'टेस्ट पैक' : 'Exam Packs');
-    setTxt('resStoreSub', hi
-      ? 'शिक्षकों द्वारा तैयार रिवीज़न बुकलेट, टेस्ट सीरीज़ और तुरंत सुरक्षित PDF पैक'
-      : 'Curated revision booklets, sample test series & instant secure PDF packs');
 
     const footLabels = hi
-      ? { schedule: 'लाइव शेड्यूल', board: 'टॉपर्स बोर्ड', contact: 'संपर्क करें', locate: 'लोकेशन' }
-      : { schedule: 'Live Schedule', board: 'Toppers Board', contact: 'Contact Us', locate: 'Locate Us' };
+      ? { courses: 'कोर्स व फीस', estore: 'GPN ई-स्टोर', schedule: 'लाइव शेड्यूल', board: 'टॉपर्स बोर्ड' }
+      : { courses: 'Courses & Fees', estore: 'GPN E-Store', schedule: 'Live Schedule', board: 'Toppers Board' };
     Object.keys(footLabels).forEach((k) => {
       const node = document.querySelector('[data-res-nav="' + k + '"]');
       if (node) node.textContent = footLabels[k];
@@ -321,6 +307,9 @@
   }
 
   function paintFromBundle(bundle, resolved) {
+    if (bundle && typeof GPN.ui.setOfficeHours === 'function') {
+      GPN.ui.setOfficeHours(bundle);
+    }
     if (resolved) hasResolvedBundle = true;
     allHubs = resolveHubList(bundle);
     renderCategoryBar();
@@ -331,6 +320,8 @@
   const cached = GPN.getCachedPublicBundle();
   if (cached && resolveHubList(cached).length) {
     paintFromBundle(cached, true);
+  } else if (cached && typeof GPN.ui.setOfficeHours === 'function') {
+    GPN.ui.setOfficeHours(cached);
   }
 
   const bundleReq = GPN.getPublicBundle({

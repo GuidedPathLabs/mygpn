@@ -1,15 +1,17 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-home.js
- * Role: Pass 4 (File 5) — Public Homepage Controller (index.html)
- *   - Paint-synced 3D PWA Splash Screen choreography (~4.35s, live %, 1.8s
- *     tap-to-skip, 6.5s failsafe, releases .gpn-domino entrance cascade)
- *   - ?embed=1 Blogger iframe mode adjustments
+ * Role: Public Homepage Controller (index.html)
+ *   - Cooperates seamlessly with index.html's Frame-1 instant splash starter
+ *     (never double-starts or resets a splash already running; acts as safe
+ *     fallback if an older cached shell is loaded)
+ *   - ?embed=1 Blogger iframe mode adjustments (chrome-free)
  *   - Unified 2-row sticky Topbar, 3-Zone Widgets, Marquee & 2-line Footer
  *   - Active Session Resume Banner with lazy auth.me full-name hydration
- *   - 0ms cached "At a Glance" Counters & APP_HOME Announcements + background sync
+ *   - 0ms cached "At a Glance" Counters, APP_HOME Announcements & live Office
+ *     Hours sync + single deduplicated background refresh
  *   - Bilingual EN/HI live updates (gpn:langchange)
- *   - OBS-22: Zero WhatsApp FAB | Zero inline styling
+ *   - Zero WhatsApp FAB | Zero inline styling | Zero diagonal arrows
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN)
  * ============================================================================ */
 
@@ -20,17 +22,27 @@
   let booted = false;
 
   /* ==========================================================================
-   * 01. PAINT-SYNCED 3D SPLASH CHOREOGRAPHY (~4.35s • LIVE % • 6.5s FAILSAFE)
+   * 01. SPLASH SCREEN HANDOFF & FALLBACK CHOREOGRAPHY
+   *     If index.html's inline Frame-1 starter already launched the splash,
+   *     respect its live timer and avoid attaching duplicate listeners/loops.
    * ========================================================================== */
-  function initSplashChoreography() {
+  function initSplashFallback() {
     const el = $('gpnSplash');
     const root = document.documentElement;
     if (!el) return;
 
     if (root.classList.contains('gpn-splash-skip') || global.__GPN_SPLASH_DONE__) {
       if (el.parentNode) el.parentNode.removeChild(el);
+      root.classList.remove('gpn-splash-active');
+      root.classList.add('gpn-anim-ready');
       return;
     }
+
+    /* Frame-1 starter in index.html is already running cleanly */
+    if (global.__GPN_SPLASH_STARTED__) {
+      return;
+    }
+    global.__GPN_SPLASH_STARTED__ = true;
 
     const pctEl = $('gpnSplashPct');
     let started = false;
@@ -45,7 +57,7 @@
     const MAX_FAILSAFE_MS = 6500;
 
     function dismissSplash() {
-      if (dismissed) return;
+      if (dismissed || global.__GPN_SPLASH_DONE__) return;
       dismissed = true;
       global.__GPN_SPLASH_DONE__ = true;
       if (pctRafId) {
@@ -54,7 +66,6 @@
       }
       if (pctEl) pctEl.textContent = '100%';
       el.classList.add('is-exiting');
-      /* Release .gpn-domino cards immediately so they slide in cleanly as splash clears */
       root.classList.remove('gpn-splash-active');
       root.classList.add('gpn-anim-ready');
       global.setTimeout(() => {
@@ -64,7 +75,7 @@
     }
 
     function tickProgressPct() {
-      if (dismissed || !pctEl) return;
+      if (dismissed || global.__GPN_SPLASH_DONE__ || !pctEl) return;
       const elapsed = Date.now() - animStartTs;
       if (elapsed <= BAR_DELAY_MS) {
         pctEl.textContent = '0%';
@@ -78,51 +89,44 @@
     }
 
     function beginChoreography() {
-      if (started || dismissed) return;
+      if (started || dismissed || global.__GPN_SPLASH_DONE__) return;
       started = true;
       const raf = global.requestAnimationFrame || ((fn) => global.setTimeout(fn, 16));
-      /* Double rAF guarantees CSS is painted & visible before 4.35s clock begins */
       raf(() => {
-        raf(() => {
-          if (dismissed) return;
-          animStartTs = Date.now();
-          el.classList.add('is-running');
-          if (pctEl && global.requestAnimationFrame) {
-            pctRafId = global.requestAnimationFrame(tickProgressPct);
-          }
-          global.setTimeout(dismissSplash, SHOW_DURATION_MS);
-        });
+        if (dismissed || global.__GPN_SPLASH_DONE__) return;
+        animStartTs = Date.now();
+        global.__GPN_SPLASH_START_TS__ = animStartTs;
+        el.classList.add('is-running');
+        if (pctEl && global.requestAnimationFrame) {
+          pctRafId = global.requestAnimationFrame(tickProgressPct);
+        }
+        global.setTimeout(dismissSplash, SHOW_DURATION_MS);
       });
     }
 
-    function waitUntilVisibleAndReady() {
-      if (document.visibilityState === 'hidden') {
-        document.addEventListener('visibilitychange', function onVis() {
-          if (document.visibilityState !== 'hidden') {
-            document.removeEventListener('visibilitychange', onVis);
-            beginChoreography();
-          }
-        });
-      } else {
-        beginChoreography();
-      }
+    global.__GPN_DISMISS_SPLASH__ = dismissSplash;
+
+    if (document.visibilityState === 'hidden') {
+      document.addEventListener('visibilitychange', function onVis() {
+        if (document.visibilityState !== 'hidden') {
+          document.removeEventListener('visibilitychange', onVis);
+          beginChoreography();
+        }
+      });
+    } else {
+      beginChoreography();
     }
 
-    waitUntilVisibleAndReady();
-
-    /* Tap-to-skip unlocked after 1.8s of visible playback for returning users */
     el.addEventListener('click', () => {
       if (animStartTs && (Date.now() - animStartTs) > SKIP_UNLOCK_MS) {
         dismissSplash();
       }
     });
 
-    /* Hard safety failsafe guarantees homepage is always accessible */
     global.setTimeout(dismissSplash, MAX_FAILSAFE_MS);
   }
 
-  /* Start splash choreography as soon as this script executes */
-  initSplashChoreography();
+  initSplashFallback();
 
   /* ==========================================================================
    * 02. HOMEPAGE RUNTIME CONTROLLER
@@ -159,8 +163,10 @@
       });
     }
 
-    /* 2. Mount Unified 2-Row Frameless Sticky Topbar */
-    GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'home' });
+    /* 2. Mount Unified 2-Row Frameless Sticky Topbar (Suppressed in ?embed=1) */
+    if (!isEmb) {
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: 'home' });
+    }
 
     function syncLocalizedBadges() {
       const isHi = GPN.i18n && GPN.i18n.getLang() === 'hi';
@@ -267,8 +273,8 @@
         const ico = String(c.Icon || '').trim();
         const icoHtml = ico
           ? (/^https:\/\//i.test(ico)
-            ? '<div class="gpn-stat-ico" aria-hidden="true">' + r2Icon(GPN.r2Url(ico), 'logo', 'gpn-r2-ico-md') + '</div>'
-            : '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>')
+              ? '<div class="gpn-stat-ico" aria-hidden="true">' + r2Icon(GPN.r2Url(ico), 'logo', 'gpn-r2-ico-md') + '</div>'
+              : '<div class="gpn-stat-ico" aria-hidden="true">' + esc(ico) + '</div>')
           : '';
         return (
           '<div class="gpn-stat-box">' +
@@ -338,20 +344,30 @@
       GPN.ui.sweepBrokenImages(listEl);
     }
 
+    function syncBundleOfficeHours(bundle) {
+      if (bundle && typeof GPN.ui.setOfficeHours === 'function') {
+        GPN.ui.setOfficeHours(bundle);
+      }
+    }
+
     /* 6. Boot Sequence: 0ms Instant Paint + Single Deduplicated Background Sync */
     const cachedBundle = GPN.getCachedPublicBundle();
+    syncBundleOfficeHours(cachedBundle);
     syncLocalizedBadges();
     renderSessionResume();
     renderCounters(cachedBundle);
     renderHomeAnnouncements(cachedBundle);
 
-    GPN.initWidgets('HOMEPAGE');
-    GPN.initMarquee('gpnMarqueeBar');
-    GPN.initFooter('gpnFooter');
+    if (!isEmb) {
+      GPN.initWidgets('HOMEPAGE');
+      GPN.initMarquee('gpnMarqueeBar');
+      GPN.initFooter('gpnFooter');
+    }
     GPN.registerSW();
 
     GPN.getPublicBundle({
       onFresh: (fresh, changed) => {
+        syncBundleOfficeHours(fresh);
         const grid = $('homeStatGrid');
         if (changed || (grid && !grid.innerHTML)) {
           renderCounters(fresh);

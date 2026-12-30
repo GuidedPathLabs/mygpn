@@ -1,17 +1,19 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-login.js
- * Role: Pass 4 (File 8B) — Student & Parent Login Page Controller
+ * Role: Student & Parent Login Page Controller
  *   - Role tab switching (STUDENT / PARENT) + ?role= & ?register=online
  *   - Credential sign-in (auth.login) with PENDING_APPROVAL & INACTIVE_90D
  *     reactivation flow
- *   - Bilingual EN/HI copy sync, contextual policy links & OBS-32 lower-nav
+ *   - Balanced bilingual Register Free CTA copy (no orphan trailing word)
+ *   - Live Office Hours sync from bootstrap/public bundle in Parent guidance
+ *   - Bilingual EN/HI copy sync, contextual policy links & portal switcher
  *   - Coordinates pages/page-login-claim.js, pages/page-login-register.js &
  *     pages/page-login-gis.js
  *   - Strictly 4 honest button variants & zero visual inline styling
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN) +
- *   pages/page-login-claim.js + pages/page-login-register.js +
- *   pages/page-login-gis.js
+ *           pages/page-login-claim.js + pages/page-login-register.js +
+ *           pages/page-login-gis.js
  * ============================================================================ */
 
 (function (global) {
@@ -67,15 +69,30 @@
     });
   }
 
+  function getLiveOfficeHours(GPN, isHi) {
+    if (GPN.ui && typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(isHi ? 'hi' : 'en');
+    }
+    return isHi
+      ? (GPN.OFFICE_HOURS_HI || 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00')
+      : (GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM');
+  }
+
   function applyLoginLanguageCopy() {
     const GPN = getGpn();
     const { esc } = GPN.ui;
     const isHi = isHiLang();
     const isStu = currentRole === 'STUDENT';
+    const liveHours = getLiveOfficeHours(GPN, isHi);
 
     setText('tabStudentLbl', isHi ? 'छात्र (Student)' : 'Student');
     setText('tabParentLbl', isHi ? 'अभिभावक (Parent)' : 'Parent');
-    setText('promoRegText', isHi ? 'Google या WhatsApp से निःशुल्क रजिस्टर करें · कोई कार्ड नहीं »' : 'Register Free with Google or WhatsApp · No Card Required »');
+    setText(
+      'promoRegText',
+      isHi
+        ? 'Google या WhatsApp से निःशुल्क रजिस्टर करें \u2022 कोई\u00A0कार्ड\u00A0नहीं\u00A0\u00BB'
+        : 'Register Free with Google or WhatsApp \u2022 No\u00A0Card\u00A0Needed\u00A0\u00BB'
+    );
     setText('stuGoogleOrSep', isStu ? (isHi ? 'या छात्र GOOGLE लॉगिन' : 'OR STUDENT GOOGLE SIGN IN') : (isHi ? 'या अभिभावक GOOGLE लॉगिन' : 'OR PARENT GOOGLE SIGN IN'));
     setText('stuGoogleLoginHint', isStu
       ? (isHi ? 'सक्रिय GPN छात्रों के लिए जिनका Gmail खाते से जुड़ा है (साझा परिवार ईमेल पर निजी पासवर्ड आवश्यक)।' : 'For active GPN Students with a linked Gmail (shared family emails prompt for your personal password).')
@@ -104,7 +121,7 @@
       if (loginId) loginId.placeholder = isHi ? 'Parent ID या 10 अंकों का मोबाइल दर्ज करें' : 'Enter Parent ID or 10-digit mobile';
     }
     if (loginPw) loginPw.placeholder = isHi ? 'अपना पासवर्ड दर्ज करें' : 'Enter your password';
-    setHtml('loginSubmitBtn', '<span>' + esc(GPN.t('sign_in', 'Sign In »')) + '</span>');
+    setHtml('loginSubmitBtn', '<span>' + esc(GPN.t('sign_in', 'Sign In \u00BB')) + '</span>');
 
     setText('infoOnlineTitleTxt', isHi ? 'ऑनलाइन छात्र (निःशुल्क खाता रजिस्ट्रेशन)' : 'Online Students (Free Account Registration)');
     setHtml('infoOnlineList', isHi
@@ -126,10 +143,10 @@
     setHtml('infoParentList', isHi
       ? '<li>अपनी आधिकारिक <strong>Parent ID</strong>, पंजीकृत <strong>10 अंकों के मोबाइल नंबर</strong>, या <strong>Continue with Google + Parent पासवर्ड</strong> से लॉगिन करें।</li>' +
         '<li>एक ही खाते से अपने सभी बच्चों की उपस्थिति, लाइव शेड्यूल, मासिक 5-टेस्ट प्रगति, ऑनलाइन टेस्ट परिणाम, <a href="./digital/#fees">GPN Center Fees</a> (Razorpay भुगतान) और <a href="./estore.html">E-Store</a> कार्ट देखें।</li>' +
-        '<li>सहायता हेतु <a href="./digital/#contact">संपर्क करें</a> (कार्यालय समय: सोम–शनि 8:00 AM–10:00 PM | रवि 10:00 AM–8:00 PM)।</li>'
+        '<li>सहायता हेतु <a href="./digital/#contact">संपर्क करें</a> (कार्यालय समय: ' + esc(liveHours) + ')।</li>'
       : '<li>Sign in with your official <strong>Parent ID</strong>, registered <strong>10-digit mobile number</strong>, or <strong>Continue with Google + Parent password</strong>.</li>' +
         '<li>Track all linked children from one account — daily attendance, live schedules, Monthly 5-Test progress, online test results, <a href="./digital/#fees">GPN Center Fees</a> (secure Razorpay payment), and child <a href="./estore.html">E-Store</a> cart approvals.</li>' +
-        '<li>Need help? Visit <a href="./digital/#contact">Contact Us</a> (Office Hours: Mon&ndash;Sat 8:00 AM&ndash;10:00 PM | Sun 10:00 AM&ndash;8:00 PM).</li>');
+        '<li>Need help? Visit <a href="./digital/#contact">Contact Us</a> (Office Hours: ' + esc(liveHours) + ').</li>');
 
     ['inlineOpenRegLink', 'inlineUpgradeLink'].forEach((lid) => {
       on(lid, 'click', (ev) => { ev.preventDefault(); showRegisterMode(); });
@@ -164,7 +181,6 @@
       toggleHidden('studentGoogleLoginWrap', false);
       toggleHidden('studentInfoCards', !isStu);
       toggleHidden('parentInfoCard', isStu);
-      if (!isEmbed) toggleHidden('loginQuickNav', false);
       if (typeof gis.mountLoginButton === 'function') gis.mountLoginButton();
     }
   }
@@ -176,7 +192,7 @@
     toggleHidden('registerCard', true);
     toggleHidden('loginCard', false);
     const zm = $('gpnZoneMiddle');
-    if (zm && zm.innerHTML.trim()) zm.classList.remove('gpn-hidden');
+    if (zm && !isEmbed && zm.innerHTML.trim()) zm.classList.remove('gpn-hidden');
     if (!preserveStatus) { toggleHidden('loginStatusBox', true); setHtml('loginStatusBox', ''); }
     applyRoleUI();
   }
@@ -186,7 +202,7 @@
     inPromoteConfirmView = false;
     const gis = getGis();
     if (typeof gis.clearGooglePwGate === 'function') gis.clearGooglePwGate();
-    ['promoteConfirmCard', 'btnOpenSelfReg', 'loginCard', 'studentInfoCards', 'parentInfoCard', 'loginQuickNav', 'gpnZoneMiddle']
+    ['promoteConfirmCard', 'btnOpenSelfReg', 'loginCard', 'studentInfoCards', 'parentInfoCard', 'gpnZoneMiddle']
       .forEach((id) => toggleHidden(id, true));
     toggleHidden('registerCard', false);
     toggleHidden('regDisabledBox', selfRegEnabled);
@@ -201,7 +217,7 @@
     inRegisterView = false;
     const gis = getGis();
     if (typeof gis.clearGooglePwGate === 'function') gis.clearGooglePwGate();
-    ['btnOpenSelfReg', 'loginCard', 'registerCard', 'studentInfoCards', 'parentInfoCard', 'loginQuickNav', 'gpnZoneMiddle']
+    ['btnOpenSelfReg', 'loginCard', 'registerCard', 'studentInfoCards', 'parentInfoCard', 'gpnZoneMiddle']
       .forEach((id) => toggleHidden(id, true));
     toggleHidden('promoteConfirmCard', false);
     global.setTimeout(() => { try { const p = $('promotePw'); if (p) p.focus(); } catch (e) {} }, 80);
@@ -243,7 +259,7 @@
         if (btn) { btn.disabled = true; btn.textContent = GPN.t('signing_in', 'Signing in...'); }
 
         const res = await GPN.api('auth.login', { portal: currentRole, identifier, password }, { silentAuthRedirect: true });
-        if (btn) { btn.disabled = false; btn.innerHTML = '<span>' + esc(GPN.t('sign_in', 'Sign In »')) + '</span>'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<span>' + esc(GPN.t('sign_in', 'Sign In \u00BB')) + '</span>'; }
 
         if (!res || !res.ok) {
           if (res && res.code === 'PENDING_APPROVAL') {
@@ -283,12 +299,14 @@
     booted = true;
 
     const GPN = getGpn();
-    if (isEmbed) document.body.classList.add('is-embed');
-
-    GPN.renderTopbar('gpnTopbarSlot', { helpTopic: initialRole === 'PARENT' ? 'parent-login' : 'student-login' });
-    GPN.initWidgets('LOGIN');
-    GPN.initMarquee('gpnMarqueeBar');
-    GPN.initFooter('gpnFooter');
+    if (isEmbed) {
+      document.body.classList.add('is-embed');
+    } else {
+      GPN.renderTopbar('gpnTopbarSlot', { helpTopic: initialRole === 'PARENT' ? 'parent-login' : 'student-login' });
+      GPN.initWidgets('LOGIN');
+      GPN.initMarquee('gpnMarqueeBar');
+      GPN.initFooter('gpnFooter');
+    }
     GPN.registerSW();
 
     const existingUser = GPN.auth && GPN.auth.getUser ? GPN.auth.getUser() : null;
@@ -346,6 +364,9 @@
 
     GPN.getBootstrap().then((bootCfg) => {
       if (bootCfg) {
+        if (GPN.ui && typeof GPN.ui.setOfficeHours === 'function') {
+          GPN.ui.setOfficeHours(bootCfg);
+        }
         selfRegEnabled = bootCfg.onlineSelfRegEnabled !== false;
         const cid = bootCfg.googleClientId || bootCfg.googleOAuthClientId || bootCfg.GOOGLE_OAUTH_CLIENT_ID || '';
         if (cid && typeof gis.setClientId === 'function') gis.setClientId(cid);
@@ -356,6 +377,7 @@
     });
 
     global.addEventListener('gpn:langchange', applyLoginLanguageCopy);
+    global.addEventListener('gpn:officehours', applyLoginLanguageCopy);
     if (GPN.ui && typeof GPN.ui.sweepBrokenImages === 'function') GPN.ui.sweepBrokenImages(document);
   }
 

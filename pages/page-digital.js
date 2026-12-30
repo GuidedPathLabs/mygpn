@@ -1,19 +1,20 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-digital.js
- * Role: Pass 4B Final Sprint — Digital Info Hub Controller (digital/index.html)
- *   - DEF-01: Topbar height sync for clipped sticky channel rail & zero top
- *     dead space, horizontal active-pill centering, and clean top-scroll on
- *     channel switch.
- *   - DEF-02: Contact Us & Locate Us bottom quick-nav R2 icons wired cleanly
- *     via verified core-urls.js keys (U.NAV_CONTACT / U.NAV_LOCATE).
- *   - Clean DOMParser #gpnDigitalContent extraction (zero duplicate chrome),
- *     stale-response loadSeq race guard, bilingual EN/HI live switching,
- *     Online Channels Admin HTML override, #gpnContactForm VPS submission,
- *     Pure-White A4 print export, and full ?embed=1 protection.
+ * Role: Digital Info Hub Controller (digital/index.html)
+ *   - Topbar height sync for clipped sticky channel rail, horizontal active
+ *     pill centering, and clean scroll-to-top on channel switch
+ *   - Clean DOMParser #gpnDigitalContent extraction (zero duplicate chrome)
+ *   - Live Admin-Editable Office Hours sync (EN + HI) across Contact, Locate
+ *     & all Info Hub articles + live gpn:officehours listener
+ *   - Normalized #gpnContactForm payload aligned with VPS public.contact.submit
+ *     (sends both canonical & legacy keys + live Office Hours confirmation)
+ *   - Slim bottom navigation strip without duplicate Home / Contact / Locate
+ *   - Online Channels Admin HTML override, Pure-White A4 print export
+ *     (gpn-logo1.jpg), stale-response race guard & chrome-free ?embed=1 mode
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN)
  * Rules: Zero injected stylesheets, zero inline styling, 4 honest button
- *        variants only (OBS-21 P0), real Pass 1 CSS classes, strictly < 25 KB.
+ *        variants only, strictly < 38 KB.
  * ============================================================================ */
 
 (function (global) {
@@ -48,11 +49,13 @@
       : 'https://assets.guidedpathnoida.in/gpn/app-top-bar-icons/' + file
   );
 
-  /* Verified R2 Icons from core-urls.js (DEF-02: NAV_CONTACT & NAV_LOCATE) */
+  /* Verified R2 Icons from core-urls.js */
   const R2_PRINT_ICO = U.ICON_PRINT || r2Ico('icon-print.png');
   const R2_WEB_ICO = U.NAV_WEBSITE || r2Top('nav-website.png');
   const R2_HOME_ICO = U.NAV_HOME || r2Top('nav-home.png');
   const R2_SCHEDULE_ICO = U.ICON_CLASS_SCHEDULES || r2Ico('icon-class-schedules.png');
+  const R2_FILES_ICO = U.ICON_STUDY_FILES || r2Ico('icon-study-files.png');
+  const R2_ESTORE_ICO = U.ICON_ESTORE || r2Ico('estore-shop.png');
   const R2_CONTACT_ICO = U.NAV_CONTACT || U.ICON_INFO_CONTACT || r2Ico('contact-us.png');
   const R2_LOCATE_ICO = U.NAV_LOCATE || r2Ico('locate-us.png');
   const R2_ABOUT_ICO = U.NAV_ABOUT || U.ICON_INFO_ABOUT || r2Ico('about-us.png');
@@ -94,8 +97,8 @@
     { re: /^\s*(?:\u2139\uFE0F?|\u{1F3DB}\uFE0F?)\s*/u, url: R2_ABOUT_ICO, key: 'about-us' },
     { re: /^\s*(?:\u{1F3E0})\s*/u, url: R2_HOME_ICO, key: 'nav-home' },
     { re: /^\s*(?:\u{1F310})\s*/u, url: R2_WEB_ICO, key: 'nav-website' },
-    { re: /^\s*(?:\u{1F4DA}|\u{1F4D6})\s*/u, url: U.ICON_STUDY_FILES || r2Ico('icon-study-files.png'), key: 'icon-study-files' },
-    { re: /^\s*(?:\u{1F6D2})\s*/u, url: U.ICON_ESTORE || r2Ico('estore-shop.png'), key: 'estore-shop' },
+    { re: /^\s*(?:\u{1F4DA}|\u{1F4D6})\s*/u, url: R2_FILES_ICO, key: 'icon-study-files' },
+    { re: /^\s*(?:\u{1F6D2})\s*/u, url: R2_ESTORE_ICO, key: 'estore-shop' },
     { re: /^\s*(?:\u{1F3C6})\s*/u, url: U.ICON_TOPPERS || r2Ico('icon-toppers-leaderboard.png'), key: 'icon-toppers-leaderboard' },
     { re: /^\s*(?:\u{1F4C5}|\u{1F5D3}\uFE0F?)\s*/u, url: R2_SCHEDULE_ICO, key: 'icon-class-schedules' },
     { re: /^\s*(?:\u{1F393})\s*/u, url: U.ICON_STUDENT_PORTAL || r2Ico('student-portal.png'), key: 'student-portal' },
@@ -111,12 +114,62 @@
   const htmlCache = {};
 
   /* ==========================================================================
-   * 01. SHELL CHROME & DEF-01 STICKY OFFSET SYNC (?embed=1 PROTECTED)
+   * 01. SHELL CHROME & STICKY OFFSET SYNC (?embed=1 PROTECTED)
    * ========================================================================== */
   function syncStickyMetrics() {
     if (isEmbed) return;
     if (typeof GPN.syncTopbarHeightVar === 'function') GPN.syncTopbarHeightVar();
     if (typeof GPN.syncTopbarActiveState === 'function') GPN.syncTopbarActiveState();
+  }
+
+  function getLiveOfficeHours(lang) {
+    if (GPN.ui && typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(lang);
+    }
+    const wantHi = lang ? (lang === 'hi') : isHi();
+    return wantHi
+      ? (GPN.OFFICE_HOURS_HI || 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00')
+      : (GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM');
+  }
+
+  function splitOfficeHours(raw) {
+    if (GPN.ui && typeof GPN.ui.formatOfficeHoursParts === 'function') {
+      return GPN.ui.formatOfficeHoursParts(raw);
+    }
+    return String(raw || '').split(/\s*\|\s*|\r?\n/).map((x) => x.trim()).filter(Boolean);
+  }
+
+  function renderOfficeHoursItems(parts) {
+    return parts.map((part) => {
+      const idx = part.indexOf(':');
+      return idx > 0
+        ? '<li><strong>' + esc(part.slice(0, idx + 1)) + '</strong> ' + esc(part.slice(idx + 1).trim()) + '</li>'
+        : '<li>' + esc(part) + '</li>';
+    }).join('');
+  }
+
+  function syncArticleOfficeHours(root) {
+    const scope = root || $('activeChannelArticle');
+    if (!scope) return;
+
+    if (GPN.ui && typeof GPN.ui.hydrateOfficeHours === 'function') {
+      GPN.ui.hydrateOfficeHours(scope);
+    }
+
+    const enParts = splitOfficeHours(getLiveOfficeHours('en'));
+    const hiParts = splitOfficeHours(getLiveOfficeHours('hi'));
+
+    scope.querySelectorAll('ul.gpn-arrow-list').forEach((ul) => {
+      if (ul.hasAttribute('data-gpn-office-hours')) return;
+      const txt = String(ul.textContent || '');
+      const isEnOh = /Mon[–\-]Sat:/i.test(txt) && /Sun(?:day)?:/i.test(txt) && ul.children.length <= 3;
+      const isHiOh = /सोम[–\-]शनि:/i.test(txt) && /रवि(?:वार)?:/i.test(txt) && ul.children.length <= 3;
+      if (isEnOh && enParts.length) {
+        ul.innerHTML = renderOfficeHoursItems(enParts);
+      } else if (isHiOh && hiParts.length) {
+        ul.innerHTML = renderOfficeHoursItems(hiParts);
+      }
+    });
   }
 
   if (isEmbed) {
@@ -131,7 +184,7 @@
   if (typeof GPN.registerSW === 'function') GPN.registerSW();
 
   /* ==========================================================================
-   * 02. CHANNEL LOOKUP, ASSET RESOLUTION & RAIL CENTERING (DEF-01)
+   * 02. CHANNEL LOOKUP, ASSET RESOLUTION & RAIL CENTERING
    * ========================================================================== */
   function normalizeChannelId(raw) {
     const clean = String(raw || '').replace(/^#\/?/, '').trim().toLowerCase();
@@ -317,16 +370,21 @@
       const nameEl = contactForm.querySelector('#cntName');
       const phoneEl = contactForm.querySelector('#cntPhone');
       const emailEl = contactForm.querySelector('#cntEmail');
-      const msgEl = contactForm.querySelector('#cntMessage');
+      const subjEl = contactForm.querySelector('#cntSubject');
+      const msgEl = contactForm.querySelector('#cntMessage, #cntMsg');
       const statusEl = contactForm.querySelector('#cntStatus');
       const submitBtn = contactForm.querySelector('#btnCntSubmit');
       if (!statusEl || !submitBtn) return;
 
-      const dept = deptEl ? deptEl.value : 'admin@guidedpathnoida.in';
+      const dept = deptEl ? String(deptEl.value || '').trim() : 'admin@guidedpathnoida.in';
+      const deptLabel = (deptEl && deptEl.selectedOptions && deptEl.selectedOptions[0])
+        ? String(deptEl.selectedOptions[0].textContent || '').trim()
+        : dept;
       const name = nameEl ? nameEl.value.trim() : '';
       const phoneRaw = phoneEl ? phoneEl.value.trim() : '';
       const phone = phoneRaw ? cleanPhone10(phoneRaw) : '';
       const email = emailEl ? emailEl.value.trim() : '';
+      const subject = subjEl ? subjEl.value.trim() : '';
       const message = msgEl ? msgEl.value.trim() : '';
 
       const showErr = (txt) => {
@@ -347,12 +405,17 @@
       statusEl.classList.add('gpn-hidden');
 
       const res = await GPN.api('public.contact.submit', {
+        name,
+        phone,
+        email,
+        department: dept,
         departmentEmail: dept,
-        departmentLabel: deptEl && deptEl.selectedOptions[0] ? deptEl.selectedOptions[0].textContent : dept,
+        departmentLabel: deptLabel,
         senderName: name,
         senderPhone: phone,
         senderEmail: email,
-        message: message
+        subject,
+        message
       }, { silentAuthRedirect: true });
 
       submitBtn.disabled = false;
@@ -360,12 +423,17 @@
 
       if (res && res.ok) {
         contactForm.reset();
-        const hours = GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+        const hi = isHi();
+        const hours = getLiveOfficeHours(hi ? 'hi' : 'en');
         statusEl.className = 'gpn-alert gpn-alert-ok gpn-mt-sm';
         statusEl.innerHTML =
-          '<strong>Enquiry Sent!</strong> ' +
-          esc((res.data && res.data.message) || ('Routed directly to ' + dept + '. We will respond during Office Hours (' + hours + ').'));
-        toast('Enquiry sent to ' + dept + '!', 'ok');
+          '<strong>' + (hi ? 'संदेश भेज दिया गया!' : 'Enquiry Sent!') + '</strong> ' +
+          esc((res.data && res.data.message) || (
+            hi
+              ? ('आपका संदेश सीधे ' + dept + ' को भेजा गया है। कार्यालय समय (' + hours + ') में शीघ्र उत्तर दिया जाएगा।')
+              : ('Routed directly to ' + dept + '. We will respond during Office Hours (' + hours + ').')
+          ));
+        toast((hi ? 'संदेश भेज दिया गया: ' : 'Enquiry sent to ') + dept, 'ok');
       } else {
         const mailHref = 'mailto:' + encodeURIComponent(dept) +
           '?subject=' + encodeURIComponent('GPN Enquiry from ' + name) +
@@ -430,9 +498,9 @@
     centerActiveChannelBtn(Boolean(opts.instant));
     syncStickyMetrics();
 
-    if (opts.scrollTop && global.scrollY > 120) {
+    if (opts.scrollTop && global.scrollY > 0) {
       try {
-        global.scrollTo({ top: 0, behavior: 'smooth' });
+        global.scrollTo({ top: 0, behavior: opts.instant ? 'auto' : 'smooth' });
       } catch (e) {
         global.scrollTo(0, 0);
       }
@@ -476,11 +544,8 @@
 
       const iconSrc = resolveChannelIcon(page);
       const websiteUrl = resolveOfficialWebsiteUrl(page);
-      const pidLower = String(page.id || '').toLowerCase();
-      const isContactAct = pidLower === 'contact' ? ' is-active' : '';
-      const isLocateAct = pidLower === 'locate' ? ' is-active' : '';
 
-      /* Stage Header + Honest 4-Variant Actions + DEF-02 Verified R2 Quick Nav */
+      /* Clean Stage Header + Slim Non-Duplicate Bottom Strip (Zero Repeated Home / Contact / Locate) */
       stage.innerHTML =
         '<div class="dh-stage-head">' +
           '<div class="dh-stage-title-wrap">' +
@@ -502,24 +567,20 @@
           '</div>' +
         '</div>' +
         '<article class="gpn-digital-article" id="activeChannelArticle">' + extractedHtml + '</article>' +
-        '<div class="dh-stage-foot gpn-no-print embed-hide">' +
-          '<a class="gpn-btn gpn-btn-sm" href="../index.html">' +
-            r2Icon(R2_HOME_ICO, 'nav-home', 'gpn-r2-ico-sm') +
-            '<span>' + (hi ? 'होम' : 'App Home') + '</span>' +
-          '</a>' +
+        '<nav class="dh-stage-foot gpn-no-print embed-hide" aria-label="Explore More">' +
           '<a class="gpn-btn gpn-btn-sm" href="../schedule.html">' +
             r2Icon(R2_SCHEDULE_ICO, 'icon-class-schedules', 'gpn-r2-ico-sm') +
             '<span>' + (hi ? 'लाइव शेड्यूल' : 'Live Schedule') + '</span>' +
           '</a>' +
-          '<a class="gpn-btn gpn-btn-sm' + isContactAct + '" href="./index.html#contact">' +
-            r2Icon(R2_CONTACT_ICO, 'contact-us', 'gpn-r2-ico-sm') +
-            '<span>' + (hi ? 'संपर्क करें' : 'Contact Us') + '</span>' +
+          '<a class="gpn-btn gpn-btn-sm" href="../resources.html">' +
+            r2Icon(R2_FILES_ICO, 'icon-study-files', 'gpn-r2-ico-sm') +
+            '<span>' + (hi ? 'रिसोर्स हब' : 'Resources Hub') + '</span>' +
           '</a>' +
-          '<a class="gpn-btn gpn-btn-sm' + isLocateAct + '" href="./index.html#locate">' +
-            r2Icon(R2_LOCATE_ICO, 'locate-us', 'gpn-r2-ico-sm') +
-            '<span>' + (hi ? 'लोकेशन' : 'Locate Us') + '</span>' +
+          '<a class="gpn-btn gpn-btn-sm" href="../estore.html">' +
+            r2Icon(R2_ESTORE_ICO, 'estore-shop', 'gpn-r2-ico-sm') +
+            '<span>' + (hi ? 'GPN ई-स्टोर' : 'GPN E-Store') + '</span>' +
           '</a>' +
-        '</div>';
+        '</nav>';
 
       const printBtn = $('btnPrintChannel');
       if (printBtn) printBtn.addEventListener('click', () => printActiveChannel(page));
@@ -528,8 +589,12 @@
 
       if (typeof GPN.hydrateAssets === 'function') GPN.hydrateAssets(stage);
 
+      const cached = typeof GPN.getCachedPublicBundle === 'function' ? GPN.getCachedPublicBundle() : null;
+      if (cached && GPN.ui && typeof GPN.ui.setOfficeHours === 'function') {
+        GPN.ui.setOfficeHours(cached);
+      }
+
       if (isOnlineChannelsPage(page)) {
-        const cached = typeof GPN.getCachedPublicBundle === 'function' ? GPN.getCachedPublicBundle() : null;
         const overridden = applyOnlineChannelsAdminOverride(articleEl, cached);
         if (!overridden && typeof GPN.hydrateDynamicSocials === 'function') {
           GPN.hydrateDynamicSocials(stage);
@@ -537,6 +602,9 @@
         if (typeof GPN.getPublicBundle === 'function') {
           GPN.getPublicBundle({
             onFresh: (fresh) => {
+              if (fresh && GPN.ui && typeof GPN.ui.setOfficeHours === 'function') {
+                GPN.ui.setOfficeHours(fresh);
+              }
               if (seq === loadSeq && isOnlineChannelsPage(findPageById(activeId)) && document.contains(articleEl)) {
                 const freshOverridden = applyOnlineChannelsAdminOverride(articleEl, fresh);
                 if (!freshOverridden && typeof GPN.hydrateDynamicSocials === 'function') {
@@ -556,6 +624,7 @@
         GPN.i18n.applyI18nToDom(stage);
       }
       applyArticleLang();
+      syncArticleOfficeHours(articleEl);
       if (typeof sweepBrokenImages === 'function') sweepBrokenImages(stage);
       syncStickyMetrics();
     } catch (err) {
@@ -577,6 +646,10 @@
   global.addEventListener('gpn:langchange', () => {
     renderChannelRail();
     loadChannel(activeId, { instant: true, scrollTop: false });
+  });
+
+  global.addEventListener('gpn:officehours', () => {
+    syncArticleOfficeHours($('activeChannelArticle'));
   });
 
   global.addEventListener('resize', () => {
@@ -615,6 +688,6 @@
     const initialPage = findPageById(getRequestedChannelId());
     if (initialPage) activeId = initialPage.id;
     renderChannelRail();
-    loadChannel(activeId, { instant: true, scrollTop: false });
+    loadChannel(activeId, { instant: true, scrollTop: true });
   })();
 })(window);

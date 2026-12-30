@@ -1,16 +1,21 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-admission.js
- * Role: Pass 4B (File 4B) — Native Offline Admission Form Controller
- *       - Dynamic Admin-controlled config (public.admissions.config)
- *       - OBS-20: Privacy-safe family & existing ONLINE student recognition
- *         (public.admissions.checkFamily with phone + email) letting applicants
- *         flag Upgrade Existing Online Student -> BOTH (isOnlineUpgrade) vs
- *         Sibling Admission (isSiblingClaim), with network-retry resilience
- *       - Locked Nursery–Class 12 dropdown, validation, submit & sibling loop
+ * Role: Native Offline Admission Form Controller (admission.html)
+ *   - Dynamic Admin-controlled config (public.admissions.config) + fallback
+ *     public.fees.matrix loader
+ *   - Standard (20-25 students) vs. Premium (max 12 students) batch tier
+ *     selector with live feature summary & Live Monthly Fee Transparency box
+ *   - Live Admin-Editable Center Office Hours (EN + HI) rendered into the
+ *     bottom Office Hours card and synced on gpn:officehours / gpn:langchange
+ *   - Privacy-safe family & existing ONLINE student recognition
+ *     (public.admissions.checkFamily with phone + email) letting applicants
+ *     flag Upgrade Existing Online Student -> BOTH vs. Sibling Admission
+ *   - Locked Nursery–Class 12 dropdown, validation, submit (persisting
+ *     batchTier & quotedMonthlyFee), confirmation summary & sibling loop
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS + pages/page-admission-docs.js
  * Rules: Zero injected stylesheets, zero inline styling, 4 honest button
- *        variants only (OBS-21 P0), real Pass 1 CSS classes, strictly < 25 KB.
+ *        variants only, strictly < 38 KB.
  * ============================================================================ */
 
 (function (global) {
@@ -22,7 +27,7 @@
 
   const {
     esc, isValidPhone10, cleanPhone10, classOptionsHtml,
-    todayISTStr, toast, r2Icon, sweepBrokenImages
+    formatINR, todayISTStr, toast, r2Icon, sweepBrokenImages
   } = GPN.ui;
 
   const $ = (id) => document.getElementById(id);
@@ -38,9 +43,10 @@
   if (typeof GPN.registerSW === 'function') GPN.registerSW();
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const isHi = () => Boolean(GPN.i18n && GPN.i18n.getLang() === 'hi');
 
   /* ==========================================================================
-   * 01. DYNAMIC ADMIN-CONTROLLED CONFIG & PREVIEW MODAL DELEGATION
+   * 01. DYNAMIC CONFIG, LIVE OFFICE HOURS & SESSION FEE MATRIX
    * ========================================================================== */
   let activeCfg = {
     isOpen: true,
@@ -53,6 +59,10 @@
     feesUrl: './digital/#fees',
     catalogueUrl: DOCS.DEFAULT_CATALOGUE_URL
   };
+
+  let feeMatrixRows = [];
+  let feeMatrixLoaded = false;
+  let activeQuotedFee = null;
 
   document.addEventListener('click', (e) => {
     const link = e.target && e.target.closest ? e.target.closest('[data-gpn-preview]') : null;
@@ -70,6 +80,160 @@
   const submitBtn = $('btnAdmSubmit');
   if (!formEl) return;
 
+  function renderOfficeHoursStrip() {
+    const row = $('admHoursRow');
+    if (!row) return;
+    const raw = (typeof GPN.ui.getOfficeHours === 'function')
+      ? GPN.ui.getOfficeHours(isHi() ? 'hi' : 'en')
+      : (isHi() ? GPN.OFFICE_HOURS_HI : GPN.OFFICE_HOURS);
+    const parts = (typeof GPN.ui.formatOfficeHoursParts === 'function')
+      ? GPN.ui.formatOfficeHoursParts(raw)
+      : String(raw || '').split(/\s*\|\s*|\r?\n/).map((x) => x.trim()).filter(Boolean);
+
+    if (!parts.length) return;
+    row.innerHTML = parts.map((p) => {
+      const idx = p.indexOf(':');
+      if (idx > 0) {
+        return '<span class="adm-time-badge"><b>' + esc(p.slice(0, idx + 1)) + '</b> ' + esc(p.slice(idx + 1).trim()) + '</span>';
+      }
+      return '<span class="adm-time-badge">' + esc(p) + '</span>';
+    }).join('');
+  }
+
+  function normalizeMatrixRow(r) {
+    if (!r || typeof r !== 'object') return null;
+    const publishedRaw = r.is_published ?? r.isPublished ?? r.published;
+    if (publishedRaw === false || String(publishedRaw).toLowerCase() === 'false') return null;
+    const cls = String(r.class_name || r.className || r.Class || '').trim();
+    const brd = String(r.board || r.Board || '').trim();
+    const tier = String(r.batch_tier || r.batchTier || r.tier || 'STANDARD').trim().toUpperCase();
+    const fee = Number(r.monthly_fee ?? r.monthlyFee ?? r.fee ?? 0);
+    if (!cls || !Number.isFinite(fee) || fee <= 0) return null;
+    return {
+      sessionLabel: String(r.session_label || r.sessionLabel || '').trim(),
+      board: brd || 'ALL',
+      className: cls,
+      batchTier: tier === 'PREMIUM' ? 'PREMIUM' : 'STANDARD',
+      monthlyFee: Math.round(fee)
+    };
+  }
+
+  function setFeeMatrix(rawList) {
+    const src = Array.isArray(rawList)
+      ? rawList
+      : (rawList && Array.isArray(rawList.rows) ? rawList.rows
+        : (rawList && Array.isArray(rawList.items) ? rawList.items
+          : (rawList && Array.isArray(rawList.matrix) ? rawList.matrix : [])));
+    feeMatrixRows = src.map(normalizeMatrixRow).filter(Boolean);
+    feeMatrixLoaded = true;
+    updateFeeTransparencyBox();
+  }
+
+  function normKey(v) {
+    return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function lookupMatrixFee(className, board, batchTier) {
+    const cKey = normKey(className);
+    const bKey = normKey(board);
+    const tKey = String(batchTier || 'STANDARD').trim().toUpperCase() === 'PREMIUM' ? 'PREMIUM' : 'STANDARD';
+    if (!cKey || !feeMatrixRows.length) return null;
+
+    /* 1. Exact Class + Board + Tier match */
+    let hit = feeMatrixRows.find((r) => (
+      normKey(r.className) === cKey &&
+      normKey(r.board) === bKey &&
+      r.batchTier === tKey
+    ));
+    if (hit) return hit;
+
+    /* 2. Class + ALL-boards + Tier match */
+    hit = feeMatrixRows.find((r) => (
+      normKey(r.className) === cKey &&
+      ['all', 'any', '*'].includes(normKey(r.board)) &&
+      r.batchTier === tKey
+    ));
+    if (hit) return hit;
+
+    /* 3. Class + CBSE fallback for same tier when board-specific fee is not differentiated */
+    hit = feeMatrixRows.find((r) => (
+      normKey(r.className) === cKey &&
+      normKey(r.board) === 'cbse' &&
+      r.batchTier === tKey
+    ));
+    return hit || null;
+  }
+
+  function getCheckedVal(name) {
+    const r = formEl.querySelector('input[name="' + name + '"]:checked');
+    return r ? r.value : '';
+  }
+
+  function formatTierLabel(tier) {
+    return String(tier || '').toUpperCase() === 'PREMIUM'
+      ? 'Premium Batch (Max 12)'
+      : 'Standard Batch (20–25)';
+  }
+
+  function updateTierSummary() {
+    const summaryEl = $('admTierSummary');
+    if (!summaryEl) return;
+    const tier = String(getCheckedVal('batchTier') || 'STANDARD').toUpperCase();
+    if (tier === 'PREMIUM') {
+      summaryEl.innerHTML =
+        '<strong>Premium Batch (Max 12 students):</strong> Smaller focused batch for closer individual attention, more regular printouts, coloured diagram prints, plus regular discounts on paid online study material.';
+    } else {
+      summaryEl.innerHTML =
+        '<strong>Standard Batch (20&ndash;25 students):</strong> Structured classroom teaching, Monthly 5-Test cycle (4 Minor + 1 Major), regular practice worksheets &amp; parent progress tracking.';
+    }
+  }
+
+  function updateFeeTransparencyBox() {
+    const titleEl = $('admFeeBoxTitle');
+    const subEl = $('admFeeBoxSub');
+    const amtEl = $('admFeeBoxAmount');
+    const noteEl = $('admFeeBoxNote');
+    if (!titleEl || !subEl || !amtEl) return;
+
+    const className = ($('admClass') && $('admClass').value.trim()) || '';
+    const board = getCheckedVal('board') || 'CBSE';
+    const tier = String(getCheckedVal('batchTier') || 'STANDARD').toUpperCase() === 'PREMIUM' ? 'PREMIUM' : 'STANDARD';
+    const tierLbl = formatTierLabel(tier);
+
+    updateTierSummary();
+
+    if (!className) {
+      activeQuotedFee = null;
+      titleEl.textContent = 'Monthly GPN Center Fee';
+      subEl.textContent = 'Select Class, Board & Batch Tier above to view the published monthly fee.';
+      amtEl.textContent = '\u2014';
+      if (noteEl) noteEl.textContent = 'DOJ-anchored monthly billing \u00B7 Full-cycle settlement \u00B7 Zero hidden charges.';
+      return;
+    }
+
+    const match = lookupMatrixFee(className, board, tier);
+    if (match && match.monthlyFee > 0) {
+      activeQuotedFee = match.monthlyFee;
+      titleEl.textContent = 'Published Monthly GPN Center Fee';
+      subEl.textContent = className + ' \u00B7 ' + board + ' \u00B7 ' + tierLbl + (activeCfg.sessionLabel ? (' \u00B7 Session ' + activeCfg.sessionLabel) : '');
+      amtEl.textContent = formatINR(match.monthlyFee) + ' / mo';
+      if (noteEl) {
+        noteEl.textContent = 'DOJ-anchored monthly cycle \u00B7 Full-cycle billing \u00B7 Any sibling or merit concession is applied by Admin during center verification.';
+      }
+      return;
+    }
+
+    activeQuotedFee = null;
+    titleEl.textContent = 'Monthly GPN Center Fee';
+    subEl.textContent = className + ' \u00B7 ' + board + ' \u00B7 ' + tierLbl;
+    amtEl.textContent = feeMatrixLoaded ? 'Confirm at Center' : 'Loading...';
+    if (noteEl) {
+      noteEl.textContent = feeMatrixLoaded
+        ? 'Fee schedule for this selection is confirmed at our Sector 62 center desk or via WhatsApp Catalogue.'
+        : 'Fetching latest published Session Fee Matrix...';
+    }
+  }
+
   function formatTitleHtml(rawTitle, sessionLabel) {
     let base = String(rawTitle || 'GPN Offline Admission Form').trim();
     if (sessionLabel) {
@@ -84,6 +248,15 @@
   function applyAdmissionConfig(cfg) {
     if (!cfg || typeof cfg !== 'object') return;
     activeCfg = Object.assign({}, activeCfg, cfg);
+
+    if (typeof GPN.ui.setOfficeHours === 'function') {
+      GPN.ui.setOfficeHours(cfg);
+    }
+    renderOfficeHoursStrip();
+
+    if (cfg.feeMatrix || cfg.fee_matrix) {
+      setFeeMatrix(cfg.feeMatrix || cfg.fee_matrix);
+    }
 
     const sessClean = String(activeCfg.sessionLabel || '').trim();
     let rawTitle = String(activeCfg.title || 'GPN Offline Admission Form').trim();
@@ -164,19 +337,55 @@
         formEl.classList.remove('gpn-hidden');
       }
     }
+
+    updateFeeTransparencyBox();
   }
 
-  GPN.api('public.admissions.config', {}, { silentAuthRedirect: true })
-    .then((r) => { if (r && r.ok && r.data) applyAdmissionConfig(r.data); })
-    .catch(() => {});
+  async function loadAdmissionConfigAndMatrix() {
+    let hasMatrix = false;
+    try {
+      const r = await GPN.api('public.admissions.config', {}, { silentAuthRedirect: true });
+      if (r && r.ok && r.data) {
+        applyAdmissionConfig(r.data);
+        if (r.data.feeMatrix || r.data.fee_matrix) hasMatrix = true;
+      }
+    } catch (e) {}
+
+    if (!hasMatrix) {
+      try {
+        const mr = await GPN.api('public.fees.matrix', { sessionLabel: activeCfg.sessionLabel || '' }, { silentAuthRedirect: true });
+        if (mr && mr.ok && mr.data) {
+          setFeeMatrix(mr.data.matrix || mr.data.rows || mr.data.items || mr.data);
+        } else {
+          feeMatrixLoaded = true;
+          updateFeeTransparencyBox();
+        }
+      } catch (e) {
+        feeMatrixLoaded = true;
+        updateFeeTransparencyBox();
+      }
+    }
+  }
 
   const clsSel = $('admClass');
   if (clsSel) {
     clsSel.innerHTML = classOptionsHtml('', { placeholder: '-- Select Class / क्लास चुनें --' });
+    clsSel.addEventListener('change', updateFeeTransparencyBox);
   }
 
+  formEl.querySelectorAll('input[name="board"], input[name="batchTier"]').forEach((el) => {
+    el.addEventListener('change', updateFeeTransparencyBox);
+  });
+
+  renderOfficeHoursStrip();
+  updateFeeTransparencyBox();
+  loadAdmissionConfigAndMatrix();
+
+  global.addEventListener('gpn:officehours', renderOfficeHoursStrip);
+  global.addEventListener('gpn:langchange', renderOfficeHoursStrip);
+
   /* ==========================================================================
-   * 02. OBS-20: PRIVACY-SAFE EXISTING FAMILY & ONLINE STUDENT RECOGNITION
+   * 02. PRIVACY-SAFE EXISTING FAMILY & ONLINE STUDENT RECOGNITION
    *     Calls public.admissions.checkFamily({ phone, email }) — zero PII leaked.
    * ========================================================================== */
   const phoneInp = $('admPhone');
@@ -250,7 +459,6 @@
     }
     if (seq !== famSeq) return;
     if (!res || !res.ok || !res.data) {
-      /* Reset signature on transient network failure so next blur/input cleanly retries */
       lastCheckedSig = '';
       return;
     }
@@ -326,11 +534,6 @@
     errBox.textContent = '';
   }
 
-  function getCheckedVal(name) {
-    const r = formEl.querySelector('input[name="' + name + '"]:checked');
-    return r ? r.value : '';
-  }
-
   const clearBtn = $('btnAdmClear');
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
@@ -339,6 +542,7 @@
       clearErr();
       if (clsSel) clsSel.value = '';
       resetFamilyHints();
+      updateFeeTransparencyBox();
     });
   }
 
@@ -355,6 +559,7 @@
     const schoolName = $('admSchool').value.trim();
     const className = $('admClass').value.trim();
     const board = getCheckedVal('board');
+    const batchTier = String(getCheckedVal('batchTier') || 'STANDARD').toUpperCase() === 'PREMIUM' ? 'PREMIUM' : 'STANDARD';
     const languagePref = getCheckedVal('languagePref');
     const rawPhone = $('admPhone').value.trim();
     const rawWa = $('admWhatsapp').value.trim();
@@ -381,6 +586,9 @@
     if (currentAddress.length < 5) return showErr('Please enter your current residential address (वर्तमान पता).');
     if (!policyAccepted) return showErr('Please tick the confirmation checkbox before submitting.');
 
+    const matchedFee = lookupMatrixFee(className, board, batchTier);
+    const quotedMonthlyFee = (matchedFee && matchedFee.monthlyFee > 0) ? matchedFee.monthlyFee : (activeQuotedFee || 0);
+
     const payload = {
       studentName,
       fatherName,
@@ -391,6 +599,10 @@
       schoolName,
       className,
       board,
+      batchTier,
+      batch_tier: batchTier,
+      quotedMonthlyFee,
+      quoted_monthly_fee: quotedMonthlyFee,
       languagePref,
       parentPhone: cleanPhone10(rawPhone),
       parentWhatsapp: rawWa ? cleanPhone10(rawWa) : cleanPhone10(rawPhone),
@@ -422,6 +634,10 @@
     }
 
     const rd = res.data || {};
+    const finalQuotedFee = Number(rd.quotedMonthlyFee ?? rd.quoted_monthly_fee ?? quotedMonthlyFee ?? 0) || 0;
+    payload.quotedMonthlyFee = finalQuotedFee;
+    payload.quoted_monthly_fee = finalQuotedFee;
+
     lastSubmitted = {
       applicationId: rd.applicationId || 'AD0001',
       submittedAt: rd.submittedAt || todayISTStr(),
@@ -434,6 +650,10 @@
     const reqTypeRow = payload.isOnlineUpgrade
       ? '<tr><th>Application Type</th><td><span class="gpn-badge gpn-badge-gold">Online Upgrade &rarr; Offline + Online (BOTH)</span></td></tr>'
       : (payload.isSiblingClaim ? '<tr><th>Application Type</th><td><span class="gpn-badge gpn-badge-ok">Sibling Admission (Existing Family)</span></td></tr>' : '');
+
+    const feeRow = finalQuotedFee > 0
+      ? '<tr><th>Monthly GPN Center Fee</th><td><strong>' + esc(formatINR(finalQuotedFee)) + ' / month</strong> (' + esc(formatTierLabel(batchTier)) + ')</td></tr>'
+      : '<tr><th>Batch Tier</th><td><strong>' + esc(formatTierLabel(batchTier)) + '</strong> (Fee confirmed at center)</td></tr>';
 
     formEl.classList.add('gpn-hidden');
     if (successCard) {
@@ -453,6 +673,7 @@
           '<tr><th>Application ID</th><td><strong>' + esc(lastSubmitted.applicationId) + '</strong>' + (lastSubmitted.sessionLabel ? (' (<span class="adm-nowrap">' + esc(lastSubmitted.sessionLabel).replace(/-/g, '&#8209;') + '</span>)') : '') + '</td></tr>' +
           '<tr><th>Student Name</th><td><strong>' + esc(payload.studentName) + '</strong> (' + esc(payload.gender) + ' · DOB: ' + esc(DOCS.formatIsoToIstDisplay(payload.dob)) + ')</td></tr>' +
           '<tr><th>Class &amp; Board</th><td>' + esc(payload.className) + ' • ' + esc(payload.board) + ' • ' + esc(payload.languagePref) + '</td></tr>' +
+          feeRow +
           '<tr><th>School</th><td>' + esc(payload.schoolName) + '</td></tr>' +
           '<tr><th>Father / Mother</th><td>' + esc(payload.fatherName) + ' / ' + esc(payload.motherName) + '</td></tr>' +
           '<tr><th>Mobile / Email</th><td>' + esc(payload.parentPhone) + ' · ' + esc(payload.parentEmail) + '</td></tr>' +
@@ -462,13 +683,12 @@
 
         '<div class="gpn-flex gpn-jc-center gpn-mt">' +
           '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnPrintAdmSlip">' +
-            r2Icon(DOCS.PRINT_ICO, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print / Save Application Slip PDF</span>' +
+            r2Icon(DOCS.PRINT_ICO, 'icon-print', 'gpn-r2-ico-xs') + '<span>Print / Save Slip PDF</span>' +
           '</button>' +
           '<a class="gpn-btn gpn-btn-ok gpn-btn-sm" href="' + esc(activeCfg.catalogueUrl) + '" target="_blank" rel="noopener noreferrer">' +
-            r2Icon(DOCS.WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>WhatsApp Fee Catalogue</span>' +
+            r2Icon(DOCS.WA_ICO, 'whatsapp', 'gpn-r2-ico-xs') + '<span>Fee Catalogue</span>' +
           '</a>' +
-          '<button type="button" class="gpn-btn gpn-btn-sm" id="btnAddSibling">+ Submit Sibling Application</button>' +
-          '<a class="gpn-btn gpn-btn-sm embed-hide" href="./index.html">&laquo; Back to Home</a>' +
+          '<button type="button" class="gpn-btn gpn-btn-sm" id="btnAddSibling">+ Submit Sibling</button>' +
         '</div>';
 
       sweepBrokenImages(successCard);
@@ -498,6 +718,7 @@
           successCard.classList.add('gpn-hidden');
           formEl.classList.remove('gpn-hidden');
           lastCheckedSig = '';
+          updateFeeTransparencyBox();
           checkExistingFamily();
           $('admStudentName').focus();
           formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });

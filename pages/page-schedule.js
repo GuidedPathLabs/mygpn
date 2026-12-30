@@ -1,15 +1,18 @@
 /* ============================================================================
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
  * File: gpn-hub/pages/page-schedule.js
- * Role: Pass 4B (File 6) — Live Class Schedule (Today IST) Controller
- *       - Live IST clock & Today-only faculty calendars (offline.calendars.today
- *         + offline.calendars.publicList) with multi-key deduplication
- *       - 1-Tap Add to My Google Calendar (?cid=) & Apple/Outlook (.ics)
- *       - 1-Tap Share Schedule (Web Share API + WhatsApp / Copy Link modal)
- *       - Full ?embed=1 compatibility & bilingual EN/HI live switching
+ * Role: Live Class Schedule (Today IST) Controller (schedule.html)
+ *   - Live IST clock & Today-only faculty calendars (offline.calendars.today
+ *     + offline.calendars.publicList) with multi-key deduplication
+ *   - Live Admin-Editable Center Office Hours (EN + HI) synced automatically
+ *     into the reminder guide on load, gpn:officehours & gpn:langchange
+ *   - 1-Tap Add to My Google Calendar (?cid=) & Apple/Outlook (.ics)
+ *   - 1-Tap Share Schedule (Web Share API + WhatsApp / Copy Link modal)
+ *   - Slim 3-button bottom navigation label sync (Student, Parent, Toppers)
+ *   - Full ?embed=1 chrome-free compatibility & bilingual EN/HI live switching
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN)
  * Rules: Zero injected stylesheets, zero inline styling, 4 honest button
- *        variants only (OBS-21 P0), real Pass 1 CSS classes, strictly < 25 KB.
+ *        variants only, strictly < 25 KB.
  * ============================================================================ */
 
 (function (global) {
@@ -29,6 +32,9 @@
     ? GPN.r2SocialUrl('whatsapp.png')
     : 'https://assets.guidedpathnoida.in/social/whatsapp.png';
 
+  const DEFAULT_OH_EN = 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM';
+  const DEFAULT_OH_HI = 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00';
+
   if (isEmbed) {
     document.body.classList.add('is-embed');
     const embBar = $('schEmbedBar');
@@ -47,8 +53,17 @@
 
   const isHi = () => Boolean(GPN.i18n && GPN.i18n.getLang() === 'hi');
 
+  function getLiveOfficeHours(hi) {
+    if (GPN.ui && typeof GPN.ui.getOfficeHours === 'function') {
+      return GPN.ui.getOfficeHours(hi ? 'hi' : 'en');
+    }
+    return hi
+      ? (GPN.OFFICE_HOURS_HI || DEFAULT_OH_HI)
+      : (GPN.OFFICE_HOURS || DEFAULT_OH_EN);
+  }
+
   /* ==========================================================================
-   * 01. LIVE IST CLOCK & BILINGUAL COPY SYNC
+   * 01. LIVE IST CLOCK & BILINGUAL COPY + LIVE OFFICE HOURS SYNC
    * ========================================================================== */
   function updateIstClock() {
     const el = $('schIstClock');
@@ -69,6 +84,7 @@
   function applyPageCopy() {
     const hi = isHi();
     const setTxt = (id, v) => { const n = $(id); if (n) n.textContent = v; };
+    const liveHours = getLiveOfficeHours(hi);
 
     setTxt('schPageTitle', hi ? 'आज की लाइव क्लास समय-सारणी (IST)' : "Today's Live Class Schedule (IST)");
     setTxt('schHeroSub', hi
@@ -93,16 +109,16 @@
         ? '<li>ऊपर अपने शिक्षक के कार्ड पर <strong>Google Calendar में जोड़ें</strong> पर टैप करें — Google Calendar एक टैप में जुड़ जाएगा।</li>' +
           '<li>iPhone, iPad या Outlook का उपयोग कर रहे हैं? डिवाइस में सीधे जोड़ने के लिए <strong>Apple / Outlook (.ics)</strong> पर टैप करें।</li>' +
           '<li>जब भी कक्षा के समय में बदलाव, अवकाश या अतिरिक्त कक्षा घोषित होगी, आपका कैलेंडर अपने आप अपडेट होकर रिमाइंडर देगा।</li>' +
-          '<li><strong>केंद्र कार्यालय समय (सेक्टर 62, नोएडा):</strong> ' + esc(GPN.OFFICE_HOURS_HI || 'सोम–शनि: सुबह 8:00 – रात 10:00 | रवि: सुबह 10:00 – रात 8:00') + '।</li>'
+          '<li><strong>केंद्र कार्यालय समय (सेक्टर 62, नोएडा):</strong> <span data-gpn-office-hours="hi">' + esc(liveHours) + '</span>।</li>'
         : '<li>Tap <strong>Add to My Google Calendar</strong> on your teacher\'s card above — Google Calendar opens with a single confirmation prompt.</li>' +
           '<li>Using iPhone, iPad, or Outlook? Tap <strong>Apple / Outlook (.ics)</strong> to subscribe natively on your device.</li>' +
           '<li>Whenever a class timing is updated or a holiday/extra class is announced by faculty, your calendar updates automatically with reminders.</li>' +
-          '<li><strong>Center Office Hours (Sector 62, Noida):</strong> ' + esc(GPN.OFFICE_HOURS || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 10:00 AM – 8:00 PM') + '.</li>';
+          '<li><strong>Center Office Hours (Sector 62, Noida):</strong> <span data-gpn-office-hours="en">' + esc(liveHours) + '</span>.</li>';
     }
 
     const navLabels = hi
-      ? { student: 'छात्र पोर्टल', parent: 'अभिभावक पोर्टल', board: 'टॉपर्स बोर्ड', contact: 'संपर्क करें', locate: 'लोकेशन' }
-      : { student: 'Student Portal', parent: 'Parent Portal', board: 'Toppers Board', contact: 'Contact Us', locate: 'Locate Us' };
+      ? { student: 'छात्र पोर्टल', parent: 'अभिभावक पोर्टल', board: 'टॉपर्स बोर्ड' }
+      : { student: 'Student Portal', parent: 'Parent Portal', board: 'Toppers Board' };
     Object.keys(navLabels).forEach((k) => {
       const node = document.querySelector('[data-nav-lbl="' + k + '"]');
       if (node) node.textContent = navLabels[k];
@@ -297,7 +313,7 @@
   }
 
   /* ==========================================================================
-   * 03. CARD RENDERER & LIVE FETCHER (OBS-21 P0 CLEAN OBSIDIAN-CYAN)
+   * 03. CARD RENDERER & LIVE FETCHER
    * ========================================================================== */
   const ICS_SVG =
     '<svg class="gpn-svg-ico gpn-svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -453,7 +469,11 @@
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnCopySchUrl">' + (hi ? 'लिंक कॉपी करें' : 'Copy Link') + '</button>' +
       '</div>';
 
-    openModal(hi ? 'शेड्यूल शेयर करें' : 'Share Live Schedule', html, { size: 'sm', centeredZoom: true });
+    openModal(hi ? 'शेड्यूल शेयर करें' : 'Share Live Schedule', html, {
+      size: 'sm',
+      centeredZoom: true,
+      footerHtml: '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">' + (hi ? 'बंद करें' : 'Close') + '</button>'
+    });
     sweepBrokenImages($('gpnModalBody'));
     const cpBtn = $('btnCopySchUrl');
     if (cpBtn) {
@@ -494,6 +514,8 @@
     applyPageCopy();
     drawCards();
   });
+
+  global.addEventListener('gpn:officehours', applyPageCopy);
 
   applyPageCopy();
   updateIstClock();

@@ -1,13 +1,15 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/pages/page-estore-checkout.js
- * Role: Pass 4 (File 12D) — E-Store Shopping Cart, Coupons & 7-Layer Checkout
- *   - Parent Pay-on-Behalf child selector & Saved Cart loader (estore.savedCart.get)
- *   - Student Save-for-Parent cart sync (estore.savedCart.save)
- *   - Coupon validation (estore.coupons.validate) & Pre-Payment Lock-In summary
- *   - 1-Step Atomic Razorpay Checkout + Free (₹0) + Exam Wallet Checkout
- *   - Delegates Flow 2/4a elevation & welcome perk box to GPN_ESTORE_ELEVATE
- *   - Strictly 4 honest button variants & zero visual inline styling
+ * Role: E-Store Shopping Cart, Coupons & 7-Layer Checkout
+ * - Parent Pay-on-Behalf child selector displaying full child name + class
+ *   (e.g., Kalpana Srivastava (S0018) · Class 9) hydrated from
+ *   user.linkedStudents, auth.me, or master.students.get
+ * - Saved Cart loader (estore.savedCart.get) & Student Save-for-Parent sync
+ * - Coupon validation (estore.coupons.validate) & Pre-Payment Lock-In summary
+ * - 1-Step Atomic Razorpay Checkout + Free (₹0) + Exam Wallet Checkout
+ * - Delegates Flow 2/4a elevation & welcome perk box to GPN_ESTORE_ELEVATE
+ * - Strictly 4 honest button variants & zero visual inline styling
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN) +
  *   pages/page-estore-auth.js + pages/page-estore-perks.js +
  *   pages/page-estore-elevate.js
@@ -40,6 +42,11 @@
   let appliedCoupon = null;
   let eventsBound = false;
 
+  /* Child profile cache for Parent Pay-on-Behalf dropdown (sid -> { studentId, name, className }) */
+  const childProfileMap = Object.create(null);
+  let hydratedParentId = '';
+  let childHydrationInFlight = false;
+
   function getIco() {
     const GPN = getGpn();
     const U = GPN.URLS || {};
@@ -54,6 +61,122 @@
   function buildApiCartItems() {
     const GPN = getGpn();
     return GPN.cart.get().map((x) => ({ productId: x.productId, quantity: x.qty || 1 }));
+  }
+
+  /* ==========================================================================
+   * 00. LINKED CHILD PROFILE HYDRATION (FULL NAME + CLASS IN DROPDOWN)
+   * ========================================================================== */
+  function normalizeChildRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const sid = String(raw.Student_ID || raw.studentId || raw.student_id || raw.id || '').trim();
+    if (!sid) return null;
+    const name = String(
+      raw.Student_Name || raw.studentName || raw.student_name ||
+      raw.Full_Name || raw.fullName || raw.full_name ||
+      raw.Display_Name || raw.displayName || raw.name || ''
+    ).trim();
+    const cls = String(raw.Class || raw.className || raw.class_name || raw.class || '').trim();
+    return { studentId: sid, name, className: cls };
+  }
+
+  function absorbLinkedStudents(user) {
+    if (!user || user.role !== 'PARENT') return;
+    const list = Array.isArray(user.linkedStudents)
+      ? user.linkedStudents
+      : (Array.isArray(user.children) ? user.children : []);
+    list.forEach((entry) => {
+      const rec = normalizeChildRecord(entry);
+      if (!rec) return;
+      const prev = childProfileMap[rec.studentId] || {};
+      childProfileMap[rec.studentId] = {
+        studentId: rec.studentId,
+        name: rec.name || prev.name || '',
+        className: rec.className || prev.className || ''
+      };
+    });
+  }
+
+  function getChildOptionLabel(sid) {
+    const id = String(sid || '').trim();
+    const rec = childProfileMap[id];
+    if (!rec || !rec.name) return id;
+    return rec.className
+      ? (rec.name + ' (' + id + ') \u00B7 ' + rec.className)
+      : (rec.name + ' (' + id + ')');
+  }
+
+  function getChildShortLabel(sid) {
+    const id = String(sid || '').trim();
+    const rec = childProfileMap[id];
+    return (rec && rec.name) ? (rec.name + ' (' + id + ')') : id;
+  }
+
+  function getChildFirstName(sid) {
+    const id = String(sid || '').trim();
+    const rec = childProfileMap[id];
+    if (!rec || !rec.name) return id;
+    return rec.name;
+  }
+
+  async function hydrateLinkedChildrenIfNeeded(user) {
+    const GPN = getGpn();
+    if (!user || user.role !== 'PARENT' || !Array.isArray(user.linkedStudentIds) || !user.linkedStudentIds.length) {
+      return;
+    }
+
+    absorbLinkedStudents(user);
+    const missingIds = () => user.linkedStudentIds.filter((sid) => {
+      const rec = childProfileMap[sid];
+      return !rec || !rec.name;
+    });
+
+    if (!missingIds().length) return;
+    if (childHydrationInFlight || hydratedParentId === user.userId) return;
+
+    childHydrationInFlight = true;
+    hydratedParentId = user.userId;
+
+    try {
+      let updatedAny = false;
+
+      /* Step 1: Hydrate linkedStudents from live auth.me if missing */
+      const meRes = await GPN.api('auth.me', {}, { silentAuthRedirect: true });
+      const liveUser = (meRes && meRes.ok && meRes.data) ? (meRes.data.user || meRes.data) : null;
+      if (liveUser && liveUser.role === 'PARENT') {
+        const beforeCount = missingIds().length;
+        absorbLinkedStudents(liveUser);
+        if (Array.isArray(liveUser.linkedStudents) && liveUser.linkedStudents.length) {
+          const mergedUser = Object.assign({}, user, { linkedStudents: liveUser.linkedStudents });
+          ctx.setUser(mergedUser);
+          if (GPN.auth && typeof GPN.auth.getToken === 'function' && GPN.auth.getToken()) {
+            GPN.auth.setSession(GPN.auth.getToken(), mergedUser);
+          }
+        }
+        if (missingIds().length < beforeCount) updatedAny = true;
+      }
+
+      /* Step 2: Fallback to master.students.get for any still-missing child profile */
+      const stillMissing = missingIds();
+      if (stillMissing.length) {
+        const results = await Promise.all(
+          stillMissing.map((sid) => GPN.api('master.students.get', { studentId: sid }, { silentAuthRedirect: true }))
+        );
+        results.forEach((res) => {
+          const stu = res && res.ok && res.data && res.data.student;
+          const rec = normalizeChildRecord(stu);
+          if (rec && rec.name) {
+            childProfileMap[rec.studentId] = rec;
+            updatedAny = true;
+          }
+        });
+      }
+
+      if (updatedAny) {
+        renderCartView();
+      }
+    } finally {
+      childHydrationInFlight = false;
+    }
   }
 
   /* ==========================================================================
@@ -119,6 +242,9 @@
       return;
     }
 
+    absorbLinkedStudents(user);
+    hydrateLinkedChildrenIfNeeded(user);
+
     const kids = user.linkedStudentIds;
     let benefId = ctx.getBeneficiaryId();
     if (!benefId || !kids.includes(benefId)) {
@@ -133,7 +259,7 @@
           r2Icon(ICO.parent, 'parent-portal', 'gpn-r2-ico-sm') +
           '<strong>Buying on behalf of Child:</strong>' +
           '<select class="gpn-select" id="selParentBeneficiary">' +
-            kids.map((sid) => '<option value="' + esc(sid) + '"' + (sid === benefId ? ' selected' : '') + '>' + esc(sid) + '</option>').join('') +
+            kids.map((sid) => '<option value="' + esc(sid) + '"' + (sid === benefId ? ' selected' : '') + '>' + esc(getChildOptionLabel(sid)) + '</option>').join('') +
           '</select>' +
         '</div>' +
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLoadChildCart">' +
@@ -153,6 +279,7 @@
 
     on('btnLoadChildCart', 'click', async () => {
       const targetId = ctx.getBeneficiaryId();
+      const targetLbl = getChildShortLabel(targetId);
       const res = await GPN.api('estore.savedCart.get', { studentId: targetId });
       if (!res || !res.ok) {
         toast((res && res.error) || 'Could not load child cart.', 'err');
@@ -160,7 +287,7 @@
       }
       const savedItems = (res.data && Array.isArray(res.data.items)) ? res.data.items : [];
       if (!savedItems.length) {
-        toast('No saved cart found for ' + targetId + '.', 'info');
+        toast('No saved cart found for ' + targetLbl + '.', 'info');
         return;
       }
       const mapped = savedItems.map((it) => ({
@@ -174,7 +301,7 @@
       GPN.cart.set(mapped);
       const ci = $('couponInput');
       if (ci && res.data.couponCode) ci.value = res.data.couponCode;
-      toast('Loaded ' + savedItems.length + ' item(s) saved by ' + targetId + '!', 'ok');
+      toast('Loaded ' + savedItems.length + ' item(s) saved by ' + targetLbl + '!', 'ok');
       renderCartView();
     });
   }
@@ -241,9 +368,10 @@
     const subtotal = GPN.cart.subtotal();
     const discount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
     const finalTotal = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
-    const payerText = user ? (user.displayName + ' (' + user.userId + ')') : 'Sign in required at checkout';
+    const payerText = user ? ((user.displayName || user.fullName || user.userId) + ' (' + user.userId + ')') : 'Sign in required at checkout';
     const benefId = ctx.getBeneficiaryId();
-    const benefText = benefId ? ('Beneficiary Student: <strong>' + esc(benefId) + '</strong>') : '';
+    const benefDisplay = (user && user.role === 'PARENT' && benefId) ? getChildShortLabel(benefId) : benefId;
+    const benefText = benefDisplay ? ('Beneficiary Student: <strong>' + esc(benefDisplay) + '</strong>') : '';
 
     const lockBox = $('prePayLockIn');
     if (lockBox) {
@@ -275,8 +403,9 @@
 
     const lblPay = $('lblPayRazorpay');
     if (lblPay) {
+      const targetName = (isParent && benefId) ? getChildFirstName(benefId) : benefId;
       lblPay.textContent = (isParent && benefId && !isFree)
-        ? ('Pay ' + formatINR(finalTotal) + ' for ' + benefId + ' \u00BB')
+        ? ('Pay ' + formatINR(finalTotal) + ' for ' + targetName + ' \u00BB')
         : ('Pay ' + formatINR(finalTotal) + ' Securely Online \u00BB');
     }
   }
@@ -393,9 +522,12 @@
 
     const benefId = ctx.getBeneficiaryId();
     if (method === 'WALLET') {
+      const walletOwner = (user && user.role === 'PARENT' && benefId)
+        ? (getChildShortLabel(benefId) + "'s")
+        : (benefId ? (benefId + "'s") : 'your');
       const ok = await GPN.ui.confirm(
         'Confirm Exam Wallet Spend',
-        'Deduct the order total from ' + (benefId ? (benefId + "'s") : 'your') + ' Exam Wallet?',
+        'Deduct the order total from ' + walletOwner + ' Exam Wallet?',
         { okText: 'Pay via Wallet' }
       );
       if (!ok) return;

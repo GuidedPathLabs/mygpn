@@ -1,15 +1,18 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/pages/page-estore.js
- * Role: Pass 4 (File 12G) — Main E-Store Shell, Header & Bootstrap Controller
- *   - Unified PWA App Shell (OBS-31 drawer + 5-icon bottom nav) & ?embed=1 mode
- *   - Always-visible Profile + Logout header sync for signed-in users
- *   - 0ms cached ESTORE_PERK announcements + live estore.public.list bootstrap
- *   - Coordinates all 6 E-Store companions: page-estore-auth, page-estore-perks,
- *     page-estore-elevate, page-estore-checkout, page-estore-purchases &
- *     page-estore-catalog
- *   - Hash routing (#cart / #purchases) & shareable ?item=K0001 deep-linking
- *   - Strictly 4 honest button variants & zero visual inline styling
+ * Role: Main E-Store Shell, Header & Bootstrap Controller
+ * - Unified PWA App Shell (drawer + 5-icon bottom nav) & ?embed=1 mode
+ * - Always-visible Profile + Logout header sync for signed-in users
+ * - Seamless Portal <-> E-Store state preservation & return restoration
+ *   (restores saved Parent/Student Portal tab + selected child via Portal /
+ *   Back to My Portal)
+ * - 0ms cached ESTORE_PERK announcements + live estore.public.list bootstrap
+ * - Coordinates all 6 E-Store companions: page-estore-auth, page-estore-perks,
+ *   page-estore-elevate, page-estore-checkout, page-estore-purchases &
+ *   page-estore-catalog
+ * - Hash routing (#cart / #purchases) & shareable ?item=K0001 deep-linking
+ * - Strictly 4 honest button variants & zero visual inline styling
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN) +
  *   page-estore-auth.js, page-estore-perks.js, page-estore-elevate.js,
  *   page-estore-checkout.js, page-estore-purchases.js, page-estore-catalog.js
@@ -33,6 +36,13 @@
   const isEmbed = params.get('embed') === '1';
   const deepItemId = String(params.get('item') || '').trim().toUpperCase();
 
+  const PORTAL_STATE_KEY = 'gpn_portal_return_state';
+  const PORTAL_STATE_TTL_MS = 6 * 60 * 60 * 1000;
+  const VALID_PORTAL_SECTIONS = {
+    STUDENT: ['home', 'academics', 'toppers', 'hubs', 'vault'],
+    PARENT: ['home', 'fees-cart', 'toppers', 'hubs', 'vault']
+  };
+
   let currentUser = null;
   let storeOpen = true;
   let allProducts = [];
@@ -44,6 +54,7 @@
   let ICO = {};
   let DEFAULT_COVER = '';
   let booted = false;
+  let portalReturnHookBound = false;
 
   function buildIcons(GPN) {
     const U = GPN.URLS || {};
@@ -87,6 +98,116 @@
       const surfs = parseJsonArr(a.Target_Surfaces_JSON).map((x) => String(x || '').trim().toUpperCase());
       return surfs.includes('ESTORE_PERK');
     });
+  }
+
+  /* ==========================================================================
+   * 00. PORTAL <-> E-STORE RETURN STATE PRESERVATION (TAB + SELECTED CHILD)
+   * ========================================================================== */
+  function readSavedPortalState(user) {
+    if (!user || !['STUDENT', 'PARENT'].includes(user.role)) return null;
+    try {
+      const raw = global.sessionStorage.getItem(PORTAL_STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.role !== user.role) return null;
+      if (user.userId && parsed.userId && String(parsed.userId).trim() !== String(user.userId).trim()) {
+        return null;
+      }
+      if (parsed.ts && (Date.now() - Number(parsed.ts)) > PORTAL_STATE_TTL_MS) {
+        global.sessionStorage.removeItem(PORTAL_STATE_KEY);
+        return null;
+      }
+      const allowed = VALID_PORTAL_SECTIONS[user.role] || ['home'];
+      const sec = String(parsed.section || 'home').trim().toLowerCase();
+      return {
+        role: user.role,
+        userId: String(parsed.userId || user.userId || ''),
+        section: allowed.includes(sec) ? sec : 'home',
+        childId: String(parsed.childId || '').trim(),
+        pendingRestore: Boolean(parsed.pendingRestore),
+        ts: Number(parsed.ts || Date.now())
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function persistPortalReturnState(user, overrides) {
+    if (!user || !['STUDENT', 'PARENT'].includes(user.role)) return null;
+    const GPN = getGpn();
+    const existing = readSavedPortalState(user) || {
+      role: user.role,
+      userId: String(user.userId || ''),
+      section: 'home',
+      childId: '',
+      pendingRestore: false
+    };
+    const allowed = VALID_PORTAL_SECTIONS[user.role] || ['home'];
+    const rawSec = overrides && overrides.section !== undefined ? overrides.section : existing.section;
+    const cleanSec = String(rawSec || 'home').trim().toLowerCase();
+    const nextSec = allowed.includes(cleanSec) ? cleanSec : 'home';
+
+    let nextChildId = '';
+    if (user.role === 'PARENT') {
+      const kids = Array.isArray(user.linkedStudentIds) ? user.linkedStudentIds : [];
+      const cand = String(
+        (overrides && overrides.childId !== undefined ? overrides.childId : '') ||
+        selectedBeneficiaryId ||
+        (GPN.auth && typeof GPN.auth.getActiveChildId === 'function' ? GPN.auth.getActiveChildId() : '') ||
+        existing.childId ||
+        ''
+      ).trim();
+      nextChildId = (cand && (!kids.length || kids.includes(cand))) ? cand : (kids[0] || '');
+      if (nextChildId && GPN.auth && typeof GPN.auth.setActiveChildId === 'function') {
+        GPN.auth.setActiveChildId(nextChildId);
+      }
+    }
+
+    const nextState = {
+      role: user.role,
+      userId: String(user.userId || existing.userId || ''),
+      section: nextSec,
+      childId: nextChildId,
+      pendingRestore: (overrides && overrides.pendingRestore !== undefined)
+        ? Boolean(overrides.pendingRestore)
+        : Boolean(existing.pendingRestore),
+      ts: Date.now()
+    };
+
+    try {
+      global.sessionStorage.setItem(PORTAL_STATE_KEY, JSON.stringify(nextState));
+    } catch (e) {}
+    return nextState;
+  }
+
+  function getPortalReturnHref(user) {
+    const saved = readSavedPortalState(user);
+    if (saved && saved.section && saved.section !== 'home') {
+      return './portal.html#' + encodeURIComponent(saved.section);
+    }
+    return './portal.html';
+  }
+
+  function bindPortalReturnHook() {
+    if (portalReturnHookBound) return;
+    portalReturnHookBound = true;
+    document.addEventListener('click', (ev) => {
+      const link = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('a[href]')
+        : null;
+      if (!link || !currentUser || !['STUDENT', 'PARENT'].includes(currentUser.role)) return;
+      const href = String(link.getAttribute('href') || '').trim();
+      if (!/(^|\/)portal\.html($|[?#])/i.test(href)) return;
+
+      const state = persistPortalReturnState(currentUser, {
+        childId: currentUser.role === 'PARENT' ? selectedBeneficiaryId : '',
+        pendingRestore: true
+      });
+      if (state && state.section && state.section !== 'home' && href.indexOf('#') < 0) {
+        link.setAttribute('href', './portal.html#' + encodeURIComponent(state.section));
+      }
+    }, true);
   }
 
   /* ==========================================================================
@@ -142,7 +263,7 @@
           iconUrl: currentUser.role === 'PARENT' ? ICO.parent : ICO.student,
           fallbackKey: currentUser.role === 'PARENT' ? 'parent-portal' : 'student-portal',
           label: 'Back to My Portal',
-          href: './portal.html'
+          href: getPortalReturnHref(currentUser)
         });
       } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
         drawerExtras.unshift({
@@ -217,9 +338,27 @@
       }
       if (logoutBtn) logoutBtn.classList.remove('gpn-hidden');
 
+      if (currentUser.role === 'PARENT') {
+        const kids = Array.isArray(currentUser.linkedStudentIds) ? currentUser.linkedStudentIds : [];
+        const savedPortal = readSavedPortalState(currentUser);
+        const activeChild = GPN.auth.getActiveChildId();
+        const savedChild = (savedPortal && savedPortal.childId) || '';
+        selectedBeneficiaryId =
+          (activeChild && kids.includes(activeChild) ? activeChild : '') ||
+          (savedChild && kids.includes(savedChild) ? savedChild : '') ||
+          (kids[0] || '');
+        if (selectedBeneficiaryId && GPN.auth && typeof GPN.auth.setActiveChildId === 'function') {
+          GPN.auth.setActiveChildId(selectedBeneficiaryId);
+        }
+      } else if (currentUser.role === 'STUDENT') {
+        selectedBeneficiaryId = currentUser.userId;
+      } else {
+        selectedBeneficiaryId = '';
+      }
+
       if (backPortalBtn && backPortalIco && backPortalLbl) {
         if (['STUDENT', 'PARENT'].includes(currentUser.role)) {
-          backPortalBtn.href = './portal.html';
+          backPortalBtn.href = getPortalReturnHref(currentUser);
           backPortalIco.dataset.gpnFbApplied = '0';
           backPortalIco.src = currentUser.role === 'PARENT' ? ICO.parent : ICO.student;
           backPortalLbl.textContent = 'Portal';
@@ -233,16 +372,6 @@
         } else {
           backPortalBtn.classList.add('gpn-hidden');
         }
-      }
-
-      if (currentUser.role === 'PARENT') {
-        const kids = Array.isArray(currentUser.linkedStudentIds) ? currentUser.linkedStudentIds : [];
-        const savedChild = GPN.auth.getActiveChildId();
-        selectedBeneficiaryId = (savedChild && kids.includes(savedChild)) ? savedChild : (kids[0] || '');
-      } else if (currentUser.role === 'STUDENT') {
-        selectedBeneficiaryId = currentUser.userId;
-      } else {
-        selectedBeneficiaryId = '';
       }
     } else {
       if (subEl) subEl.textContent = GPN.t('estore_sub', 'Booklets \u00B7 Test Packs \u00B7 Study Materials');
@@ -275,6 +404,7 @@
     if (!GPN.ui) return;
 
     buildIcons(GPN);
+    bindPortalReturnHook();
 
     const clsFilter = $('storeClassFilter');
     if (clsFilter) clsFilter.innerHTML = GPN.ui.classOptionsHtml('ALL', { includeAll: true, allLabel: 'All Classes' });
@@ -308,7 +438,12 @@
       getCategories: () => allCategories,
       getPerkAnnouncements: () => estorePerkAnnouncements,
       getBeneficiaryId: () => selectedBeneficiaryId,
-      setBeneficiaryId: (id) => { selectedBeneficiaryId = String(id || ''); },
+      setBeneficiaryId: (id) => {
+        selectedBeneficiaryId = String(id || '').trim();
+        if (currentUser && currentUser.role === 'PARENT' && selectedBeneficiaryId) {
+          persistPortalReturnState(currentUser, { childId: selectedBeneficiaryId });
+        }
+      },
       getActiveView: () => activeView,
       setView,
       syncUserHeader,
