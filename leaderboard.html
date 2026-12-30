@@ -27,6 +27,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
+  <!-- Preload App Manifest for Faster Parallel Boot -->
+  <link rel="preload" as="script" href="./assets/gpn-manifest.js">
+
   <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
   <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
 </head>
@@ -42,7 +45,7 @@
   <!-- MODE A: DEDICATED ?embed=1&mode=peek BLOGGER SLIDING-CARD WIDGET -->
   <section id="lbPeekRoot" class="peek-shell gpn-hidden" aria-label="Toppers Leaderboard Preview"></section>
 
-  <!-- MODE B: FULL LEADERBOARD (DEF-03 RESPONSIVE HERO + 3D PODIUM + 16 BADGES) -->
+  <!-- MODE B: FULL LEADERBOARD (CLEAN RESPONSIVE HERO + 3D PODIUM + 16 BADGES) -->
   <main class="gpn-main lb-main peek-hide" id="lbFullRoot">
     <section class="gpn-card gpn-domino gpn-sheen" style="--domino-i:0">
       <div class="lb-hero-head">
@@ -70,7 +73,6 @@
                  alt="">
             <span id="lblTrophyGuideBtn">Offline Trophy Guide</span>
           </button>
-          <a class="gpn-btn gpn-btn-sm embed-hide" href="./index.html" data-i18n="back_home">&laquo; Back to Home</a>
         </div>
       </div>
 
@@ -146,60 +148,25 @@
     <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden embed-hide" role="region" aria-label="Featured Highlights"></div>
 
-    <!-- Tasteful Cross-Links With Flush Prominent R2 Tiles (Hidden in ?embed=1) -->
-    <section class="gpn-grid gpn-grid-2 embed-hide" aria-label="Explore Live Schedule, Courses and Store">
-      <a class="gpn-portal-card is-spotlight" href="./schedule.html">
-        <img class="gpn-portal-icon"
-             data-gpn-icon="ICON_CLASS_SCHEDULES"
-             data-fallback-key="icon-class-schedules"
-             alt="Today's Live Class Schedule"
-             loading="lazy" decoding="async">
-        <div class="gpn-portal-copy">
-          <div class="gpn-portal-title">
-            <span>Live Class Schedule</span>
-            <span class="gpn-spotlight-tag">Today IST</span>
-          </div>
-          <div class="gpn-portal-sub">Today's faculty timings &amp; 1-tap Add to Google Calendar</div>
-        </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
+    <!-- Slim Bottom Quick-Navigation Row (Short 2-Word Buttons; Zero Oversized Promo Cards or Duplicate Topbar Links) -->
+    <nav class="lb-nav-strip embed-hide" aria-label="Quick Navigation">
+      <a class="gpn-btn gpn-btn-sm" href="./schedule.html">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="ICON_CLASS_SCHEDULES" data-fallback-key="icon-class-schedules" alt="">
+        <span>Live Schedule</span>
       </a>
-
-      <a class="gpn-portal-card is-spotlight" href="./estore.html">
-        <img class="gpn-portal-icon"
-             data-gpn-icon="ICON_ESTORE"
-             data-fallback-key="estore-shop"
-             alt="GPN E-Store"
-             loading="lazy" decoding="async">
-        <div class="gpn-portal-copy">
-          <div class="gpn-portal-title">
-            <span data-i18n="card_estore">GPN E-Store</span>
-            <span class="gpn-spotlight-tag">Test Packs</span>
-          </div>
-          <div class="gpn-portal-sub" data-i18n="card_estore_sub">Booklets, Test Packs &amp; Study Materials</div>
-        </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
+      <a class="gpn-btn gpn-btn-sm" href="./estore.html">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="ICON_ESTORE" data-fallback-key="estore-shop" alt="">
+        <span>GPN E-Store</span>
       </a>
-    </section>
-
-    <!-- Bottom Quick Navigation Links -->
-    <div class="lb-nav-strip embed-hide">
       <a class="gpn-btn gpn-btn-sm" href="./digital/#courses">
         <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="ICON_INFO_FEES" data-fallback-key="info-fees" alt="">
         <span>Courses &amp; Fees</span>
       </a>
-      <a class="gpn-btn gpn-btn-sm" href="./digital/#about">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="NAV_ABOUT" data-fallback-key="about-us" alt="">
-        <span>About Us</span>
+      <a class="gpn-btn gpn-btn-sm" href="./resources.html">
+        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="ICON_STUDY_FILES" data-fallback-key="icon-study-files" alt="">
+        <span>Resources Hub</span>
       </a>
-      <a class="gpn-btn gpn-btn-sm" href="./digital/#contact">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="NAV_CONTACT" data-fallback-key="contact-us" alt="">
-        <span>Contact Us</span>
-      </a>
-      <a class="gpn-btn gpn-btn-sm" href="./digital/#locate">
-        <img class="gpn-r2-ico gpn-r2-ico-sm" data-gpn-icon="NAV_LOCATE" data-fallback-key="locate-us" alt="">
-        <span>Locate Us</span>
-      </a>
-    </div>
+    </nav>
 
     <!-- Embed-Only Report Link -->
     <div id="embedReportStrip" class="gpn-report-strip gpn-hidden gpn-mt">
@@ -216,7 +183,7 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide peek-hide"></footer>
 
-  <!-- Universal GPN Boot Loader (v2026.6.0) -->
-  <script src="./assets/gpn-boot.js?v=2026.6.0"></script>
+  <!-- Universal Parallel Ordered Boot Loader (v2026.6.0) -->
+  <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="leaderboard"></script>
 </body>
 </html>

@@ -27,6 +27,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
+  <!-- Preload App Manifest for Faster Parallel Boot -->
+  <link rel="preload" as="script" href="./assets/gpn-manifest.js">
+
   <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
   <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
 </head>
@@ -42,7 +45,7 @@
   <!-- Main Resources Hub Stage (100% Admin-Controlled gpn_hubs — Strictly Empty Default) -->
   <main class="gpn-home-wrap">
 
-    <!-- Page Header Banner -->
+    <!-- Page Header Banner (Clean Hero — Zero Duplicate Back to Home Button) -->
     <section class="res-hero gpn-domino gpn-sheen" style="--domino-i:0" aria-label="Resources Hub Overview">
       <div class="res-hero-copy">
         <h1 class="res-hero-title">
@@ -60,13 +63,9 @@
         </p>
       </div>
       <div class="res-hero-actions">
-        <a class="gpn-btn gpn-btn-sm gpn-btn-wrap" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer" id="btnAllWebResources">
+        <a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="https://www.guidedpathnoida.in/resources" target="_blank" rel="noopener noreferrer" id="btnAllWebResources">
           <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-topbar="NAV_WEBSITE" data-fallback-key="nav-website" alt="">
-          <span id="lblAllWebResources">Full Library on www.GuidedPathNoida.in</span>
-        </a>
-        <a class="gpn-btn gpn-btn-sm embed-hide" href="./index.html">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-topbar="NAV_HOME" data-fallback-key="nav-home" alt="">
-          <span data-i18n="back_home">&laquo; Back to Home</span>
+          <span id="lblAllWebResources">Full Library</span>
         </a>
       </div>
     </section>
@@ -97,46 +96,16 @@
     <!-- Zone 2: Middle Admin Widget Zone (Strict Empty = 0px Hidden) -->
     <div id="gpnZoneMiddle" class="gpn-widget-zone gpn-zone-middle gpn-hidden embed-hide gpn-p-0" role="region" aria-label="Featured Study Highlights"></div>
 
-    <!-- Tasteful Cross-Links (Courses & E-Store) -->
-    <h2 class="gpn-sec-label embed-hide" id="resNextHeading">Structured Coaching &amp; Exam Practice</h2>
-    <section class="res-next-grid embed-hide" aria-label="Structured Courses and Study Packs">
-
-      <a class="gpn-portal-card is-spotlight" href="./digital/#courses">
-        <img class="gpn-portal-icon"
-             data-gpn-icon="ICON_INFO_FEES"
-             data-fallback-key="courses"
-             alt="Courses and Fee Structure"
-             loading="lazy" decoding="async">
-        <div class="gpn-portal-copy">
-          <div class="gpn-portal-title">
-            <span data-i18n="qlink_courses">Courses &amp; Fee Structure</span>
-            <span class="gpn-spotlight-tag">Sector 62</span>
-          </div>
-          <div class="gpn-portal-sub" id="resCoursesSub">Small-group Offline Batches (Nursery&ndash;Class 12) with Monthly 5-Test discipline</div>
-        </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
+    <!-- Slim Bottom Quick-Navigation Row (Short 2-Word Buttons; Zero Oversized Promo Cards or Duplicate Topbar Links) -->
+    <nav class="res-foot-nav embed-hide" aria-label="Quick Navigation">
+      <a class="gpn-btn gpn-btn-sm" href="./digital/#courses">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="ICON_INFO_FEES" data-fallback-key="courses" alt="">
+        <span data-res-nav="courses">Courses &amp; Fees</span>
       </a>
-
-      <a class="gpn-portal-card is-spotlight" href="./estore.html">
-        <img class="gpn-portal-icon"
-             data-gpn-icon="ICON_ESTORE"
-             data-fallback-key="estore-shop"
-             alt="GPN E-Store"
-             loading="lazy" decoding="async">
-        <div class="gpn-portal-copy">
-          <div class="gpn-portal-title">
-            <span data-i18n="card_estore">GPN E-Store</span>
-            <span class="gpn-spotlight-tag" id="resStoreTag">Exam Packs</span>
-          </div>
-          <div class="gpn-portal-sub" id="resStoreSub">Curated revision booklets, sample test series &amp; instant secure PDF packs</div>
-        </div>
-        <span class="gpn-portal-arrow" aria-hidden="true">&rsaquo;</span>
+      <a class="gpn-btn gpn-btn-sm" href="./estore.html">
+        <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="ICON_ESTORE" data-fallback-key="estore-shop" alt="">
+        <span data-res-nav="estore">GPN E-Store</span>
       </a>
-
-    </section>
-
-    <!-- Lower Quick Navigation Bar -->
-    <div class="res-foot-nav embed-hide">
       <a class="gpn-btn gpn-btn-sm" href="./schedule.html">
         <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="ICON_CLASS_SCHEDULES" data-fallback-key="icon-class-schedules" alt="">
         <span data-res-nav="schedule">Live Schedule</span>
@@ -145,25 +114,17 @@
         <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="ICON_TOPPERS" data-fallback-key="icon-toppers-leaderboard" alt="">
         <span data-res-nav="board">Toppers Board</span>
       </a>
-      <a class="gpn-btn gpn-btn-sm" href="./digital/#contact">
-        <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="NAV_CONTACT" data-fallback-key="contact-us" alt="">
-        <span data-res-nav="contact">Contact Us</span>
-      </a>
-      <a class="gpn-btn gpn-btn-sm" href="./digital/#locate">
-        <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="NAV_LOCATE" data-fallback-key="locate-us" alt="">
-        <span data-res-nav="locate">Locate Us</span>
-      </a>
-    </div>
+    </nav>
 
   </main>
 
   <!-- Zone 3: Bottom Admin Widget Zone (Strict Empty = 0px Hidden) -->
   <div id="gpnZoneBottom" class="gpn-widget-zone gpn-zone-bottom gpn-no-print gpn-hidden embed-hide" role="region" aria-label="Footer Widgets"></div>
 
-  <!-- Fixed 2-Line Bottom Anchor -->
+  <!-- Fixed 2-Line Bottom Anchor (Hidden in ?embed=1) -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- Universal GPN Boot Loader (v2026.6.0) -->
-  <script src="./assets/gpn-boot.js?v=2026.6.0"></script>
+  <!-- Universal Parallel Ordered Boot Loader (v2026.6.0) -->
+  <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="resources"></script>
 </body>
 </html>

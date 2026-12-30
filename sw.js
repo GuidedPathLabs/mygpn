@@ -1,20 +1,20 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/sw.js
- * Role: Final Cutover — Root-Scope Network-First Service Worker (/sw.js, scope: '/')
- *   - Cache Version: gpn-hub-v4.0.0 (purges all legacy v3.x caches on activate)
- *   - Precaches all 9 modular CSS files (app.css + css/01..08), gpn-splash.css,
- *     all 12 modular Core JS files (gpn-boot, gpn-manifest, core-urls,
- *     core-badges, core-i18n, core-ui-utils, core-ui, core-modals,
- *     core-shell-fx, core-shell, core-services, core-api), root HTML shells,
- *     digital/ hub & subpages, icons, manifest & modules/modules.json.
- *   - Strictly Same-Origin Guard First: Zero interception of Contabo VPS API,
- *     Cloudflare Workers (download., secure-dl., comments.), Google, or Razorpay.
- *   - Preserves Web Push notifications, App Icon Badging & tap-to-open routing.
- *   - OBS-21 P0 compliant OFFLINE_HTML fallback (Obsidian-Navy + Cyan rim/ledge).
+ * Role: Root-Scope Network-First Service Worker (/sw.js, scope: '/')
+ * - Cache Version: gpn-hub-v4.0.1 (purges all older caches on activate)
+ * - Precaches all 9 modular CSS files (app.css + css/01..08), gpn-splash.css,
+ *   all 12 modular Core JS files (gpn-boot, gpn-manifest, core-urls,
+ *   core-badges, core-i18n, core-ui-utils, core-ui, core-modals,
+ *   core-shell-fx, core-shell, core-services, core-api), root HTML shells,
+ *   digital/ hub & subpages, icons, manifest & modules/modules.json.
+ * - Strictly Same-Origin Guard First: Zero interception of Contabo VPS API,
+ *   Cloudflare Workers (download., secure-dl., comments.), Google, or Razorpay.
+ * - Preserves Web Push notifications, App Icon Badging & tap-to-open routing.
+ * - Obsidian-Navy + Cyan rim/ledge OFFLINE_HTML fallback.
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v4.0.0';
+const CACHE_NAME = 'gpn-hub-v4.0.1';
 
 const CORE_ASSETS = [
   '/',
@@ -140,7 +140,7 @@ function safeSameOriginUrl(rawUrl) {
 }
 
 /* ============================================================================
- * INSTALL & ACTIVATE (Clean Cache Bump to gpn-hub-v4.0.0 & Immediate Takeover)
+ * INSTALL & ACTIVATE (Clean Cache Bump to gpn-hub-v4.0.1 & Immediate Takeover)
  * ============================================================================ */
 self.addEventListener('install', (event) => {
   event.waitUntil(

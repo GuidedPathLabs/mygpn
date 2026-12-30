@@ -16,8 +16,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Preload Hub Emblem for Instant Topbar & Card Crests -->
+  <!-- Preload Hub Emblem & App Manifest for Instant Topbar & Faster Parallel Boot -->
   <link rel="preload" as="image" href="./assets/icons/hub-emblem.png">
+  <link rel="preload" as="script" href="./assets/gpn-manifest.js">
 
   <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
   <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
@@ -25,7 +26,7 @@
 <body id="top" data-gpn-page="staff">
 
   <!-- Unified 2-Row Frameless 3D Sticky Topbar -->
-  <div id="gpnTopbarSlot"></div>
+  <div id="gpnTopbarSlot" class="embed-hide"></div>
 
   <!-- Main Staff & Faculty Sign-In Stage (Strict RBAC + Intent-Gated Google) -->
   <main class="gpn-login-wrap">
@@ -105,8 +106,8 @@
 
       <hr class="gpn-divider">
 
-      <!-- OBS-32 Lower-Nav: Row 1 = Student | Parent Side-by-Side; Row 2 = Full-Width Back Home -->
-      <div class="staff-foot-nav" aria-label="Portal Switcher Navigation">
+      <!-- Lower-Nav: Row 1 = Student | Parent Side-by-Side; Row 2 = Full-Width Back Home -->
+      <div class="staff-foot-nav embed-hide" aria-label="Portal Switcher Navigation">
         <a class="gpn-btn gpn-btn-sm" href="./login.html?role=student" id="btnSwitchStudent">
           <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-icon="ICON_STUDENT_PORTAL" data-fallback-key="student-portal" alt="">
           <span id="lblSwitchStudent">Student Portal</span>
@@ -116,7 +117,7 @@
           <span id="lblSwitchParent">Parent Portal</span>
         </a>
         <a class="gpn-btn gpn-btn-sm is-back-home" href="./index.html">
-          <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-topbar="nav-home.png" data-fallback-key="nav-home" alt="">
+          <img class="gpn-r2-ico gpn-r2-ico-xs" data-gpn-topbar="NAV_HOME" data-fallback-key="nav-home" alt="">
           <span data-i18n="back_home">&laquo; Back to Home</span>
         </a>
       </div>
@@ -124,9 +125,9 @@
   </main>
 
   <!-- Fixed 2-Line Bottom Anchor -->
-  <footer id="gpnFooter" class="gpn-footer gpn-no-print"></footer>
+  <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-staff.js) -->
+  <!-- Universal Parallel Ordered Boot Loader (loads CORE_SCRIPTS + pages/page-staff.js) -->
   <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="staff"></script>
 </body>
 </html>

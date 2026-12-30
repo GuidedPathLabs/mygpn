@@ -27,8 +27,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
 
-  <!-- Preload Hub Emblem for Instant Splash Frame 1 & Topbar -->
+  <!-- Preload Hub Emblem & Manifest (Matches Exact Boot Loader URL) -->
   <link rel="preload" as="image" href="./assets/icons/hub-emblem.png">
+  <link rel="preload" as="script" href="./assets/gpn-manifest.js">
 
   <!-- Modular Master Stylesheet (v2026.6.2) + Locked Brand Splash (Untouched) -->
   <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
@@ -56,7 +57,7 @@
 </head>
 <body id="top" data-gpn-page="home">
 
-  <!-- Locked Brand 3D PWA Splash Screen (Choreography Driven by pages/page-home.js) -->
+  <!-- Locked Brand 3D PWA Splash Screen (Starts Immediately on Frame 1) -->
   <div id="gpnSplash" class="gpn-no-print" role="status" aria-live="polite" aria-label="Loading GPN Central HUB">
     <span class="gpn-splash-arc-tl" aria-hidden="true"></span>
     <span class="gpn-splash-arc-br" aria-hidden="true"></span>
@@ -108,6 +109,98 @@
       <div class="gpn-splash-url">www.GuidedPathNoida.in</div>
     </div>
   </div>
+
+  <!-- Instant Frame-1 Splash Starter (Visibility-Safe, Zero 2-3s Blank Wait) -->
+  <script>
+    (function () {
+      try {
+        var el = document.getElementById('gpnSplash');
+        var root = document.documentElement;
+        if (!el || root.classList.contains('gpn-splash-skip') || window.__GPN_SPLASH_DONE__) {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+          return;
+        }
+        if (window.__GPN_SPLASH_STARTED__) return;
+        window.__GPN_SPLASH_STARTED__ = true;
+
+        var pctEl = document.getElementById('gpnSplashPct');
+        var SHOW_MS = 4350;
+        var BAR_DELAY_MS = 2100;
+        var BAR_DUR_MS = 1950;
+        var SKIP_MS = 1800;
+        var FAILSAFE_MS = 6500;
+        var startTs = 0;
+        var began = false;
+        var done = false;
+        var rafId = null;
+
+        function dismiss() {
+          if (done || window.__GPN_SPLASH_DONE__) return;
+          done = true;
+          window.__GPN_SPLASH_DONE__ = true;
+          if (rafId && window.cancelAnimationFrame) {
+            try { window.cancelAnimationFrame(rafId); } catch (e) {}
+            rafId = null;
+          }
+          if (pctEl) pctEl.textContent = '100%';
+          el.classList.add('is-exiting');
+          root.classList.remove('gpn-splash-active');
+          root.classList.add('gpn-anim-ready');
+          window.setTimeout(function () {
+            el.classList.add('is-gone');
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 500);
+        }
+
+        function tickPct() {
+          if (done || window.__GPN_SPLASH_DONE__ || !pctEl) return;
+          var elapsed = Date.now() - startTs;
+          if (elapsed <= BAR_DELAY_MS) {
+            pctEl.textContent = '0%';
+          } else {
+            var p = Math.min(1, (elapsed - BAR_DELAY_MS) / BAR_DUR_MS);
+            var eased = 1 - Math.pow(1 - p, 1.75);
+            pctEl.textContent = Math.min(100, Math.max(1, Math.round(eased * 100))) + '%';
+            if (p >= 1) return;
+          }
+          if (window.requestAnimationFrame) rafId = window.requestAnimationFrame(tickPct);
+        }
+
+        function beginNow() {
+          if (began || done || window.__GPN_SPLASH_DONE__) return;
+          began = true;
+          var raf = window.requestAnimationFrame || function (fn) { window.setTimeout(fn, 16); };
+          raf(function () {
+            if (done || window.__GPN_SPLASH_DONE__) return;
+            startTs = Date.now();
+            window.__GPN_SPLASH_START_TS__ = startTs;
+            el.classList.add('is-running');
+            if (pctEl && window.requestAnimationFrame) rafId = window.requestAnimationFrame(tickPct);
+            window.setTimeout(dismiss, SHOW_MS);
+          });
+        }
+
+        window.__GPN_DISMISS_SPLASH__ = dismiss;
+
+        el.addEventListener('click', function () {
+          if (startTs && (Date.now() - startTs) > SKIP_MS) dismiss();
+        });
+
+        if (document.visibilityState === 'hidden') {
+          document.addEventListener('visibilitychange', function onVis() {
+            if (document.visibilityState !== 'hidden') {
+              document.removeEventListener('visibilitychange', onVis);
+              beginNow();
+            }
+          });
+        } else {
+          beginNow();
+        }
+
+        window.setTimeout(dismiss, FAILSAFE_MS);
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Unified 2-Row Frameless 3D Sticky Topbar -->
   <div id="gpnTopbarSlot"></div>
@@ -295,7 +388,7 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer gpn-no-print embed-hide"></footer>
 
-  <!-- Universal Zero-HTML-Edit Sequential Boot Loader (loads CORE_SCRIPTS + pages/page-home.js) -->
+  <!-- Universal Parallel Ordered Boot Loader (loads CORE_SCRIPTS + pages/page-home.js) -->
   <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="home"></script>
 </body>
 </html>

@@ -7,14 +7,14 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="index, follow">
   <title>GPN Offline Admission Form — Guided Path Noida (Sector 62, Noida)</title>
-  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Offline Center Admission Form (Nursery to Class 12 — CBSE, UP Board, ICSE, NIOS).">
+  <meta name="description" content="Official Guided Path Noida (Sector 62, Noida) Offline Center Admission Form (Nursery to Class 12 — CBSE, UP Board, ICSE, NIOS) with Standard &amp; Premium batch tiers and transparent monthly GPN Center Fees.">
   <link rel="canonical" href="https://my.guidedpathnoida.in/admission.html">
 
   <!-- OpenGraph & WhatsApp Share Preview -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Guided Path Noida">
   <meta property="og:title" content="GPN Offline Admission Form — Guided Path Noida">
-  <meta property="og:description" content="Official Offline Center Admission Form for Nursery to Class 12 (CBSE, UP Board, ICSE, NIOS). Fill in English or Hindi.">
+  <meta property="og:description" content="Official Offline Center Admission Form for Nursery to Class 12 (CBSE, UP Board, ICSE, NIOS). Choose Standard or Premium batch and view transparent monthly GPN Center Fees.">
   <meta property="og:url" content="https://my.guidedpathnoida.in/admission.html">
   <meta property="og:image" content="https://assets.guidedpathnoida.in/gpn/gpn-logo1.jpg">
   <meta name="twitter:card" content="summary">
@@ -26,6 +26,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GPN Central HUB">
+
+  <!-- Preload App Manifest for Faster Parallel Boot -->
+  <link rel="preload" as="script" href="./assets/gpn-manifest.js">
 
   <!-- Modular Master Stylesheet Manifest (v2026.6.2) -->
   <link rel="stylesheet" href="./assets/app.css?v=2026.6.2">
@@ -55,7 +58,7 @@
             <span class="adm-offline-tag">Offline Center Only</span>
           </div>
           <p class="adm-hero-sub" id="admHeroSub">
-            Sector 62, Noida (Nursery–Class 12) &middot; Fill in English or हिंदी
+            Sector 62, Noida (Nursery&ndash;Class 12) &middot; Fill in English or हिंदी
           </p>
         </div>
       </div>
@@ -105,10 +108,9 @@
       <div class="gpn-flex gpn-jc-center">
         <a class="gpn-btn gpn-btn-ok gpn-btn-sm" id="lnkClosedCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
           <img class="adm-wa-ico" data-gpn-social="whatsapp.png" data-fallback-key="whatsapp" alt="">
-          <span>Enquire on WhatsApp Catalogue</span>
+          <span>WhatsApp Catalogue</span>
         </a>
-        <button type="button" class="adm-help-pill" data-gpn-preview="contact">Contact &amp; Directions</button>
-        <a class="adm-help-pill embed-hide" href="./index.html">&laquo; Back to Home</a>
+        <button type="button" class="adm-help-pill" data-gpn-preview="contact">Contact Us</button>
       </div>
     </section>
 
@@ -188,11 +190,11 @@
         </div>
       </section>
 
-      <!-- SECTION 2: ACADEMIC INFORMATION -->
+      <!-- SECTION 2: ACADEMIC INFORMATION, BATCH TIER & LIVE FEE TRANSPARENCY -->
       <section class="adm-sec-card gpn-domino" style="--domino-i:2">
         <div class="adm-sec-head">
           <span class="adm-sec-num">2</span>
-          <h2 class="adm-sec-title"><span>Academic Information</span> <small>(शैक्षिक जानकारी)</small></h2>
+          <h2 class="adm-sec-title"><span>Academic Information &amp; Batch Tier</span> <small>(शैक्षिक जानकारी व बैच चयन)</small></h2>
         </div>
 
         <div class="adm-grid">
@@ -237,9 +239,48 @@
             </div>
           </div>
 
+          <!-- 10. Standard vs Premium Offline Batch Tier Selector -->
           <div class="gpn-field adm-span-2">
             <span class="adm-q-label">
-              <span class="q-en">10. Language Preference<span class="adm-req">*</span></span>
+              <span class="q-en">10. Choose Batch Tier<span class="adm-req">*</span></span>
+              <span class="q-hi">(बैच श्रेणी चुनें — Standard या Premium)</span>
+            </span>
+            <div class="adm-radio-grid" role="radiogroup" aria-label="Offline Batch Tier">
+              <label class="adm-choice">
+                <input type="radio" name="batchTier" value="STANDARD" checked required>
+                <span>Standard (20&ndash;25)</span>
+              </label>
+              <label class="adm-choice">
+                <input type="radio" name="batchTier" value="PREMIUM" required>
+                <span>Premium (Max 12)</span>
+              </label>
+            </div>
+            <div class="adm-field-hint" id="admTierSummary">
+              <strong>Standard Batch (20&ndash;25 students):</strong> Structured classroom teaching, Monthly 5-Test cycle (4 Minor + 1 Major), regular practice worksheets &amp; parent progress tracking.
+            </div>
+          </div>
+
+          <!-- Live Monthly GPN Center Fee Transparency Box (Wired to Session Fee Matrix) -->
+          <div class="adm-span-2" id="admFeeTransparencyWrap" role="status" aria-live="polite">
+            <div class="gpn-act-summary gpn-mb-0" id="admFeeTransparencyBox">
+              <div class="gpn-between gpn-gap-sm">
+                <div class="gpn-minw-0">
+                  <div class="gpn-row-title" id="admFeeBoxTitle">Monthly GPN Center Fee</div>
+                  <div class="gpn-row-meta" id="admFeeBoxSub">Select Class, Board &amp; Batch Tier above to view the published monthly fee.</div>
+                </div>
+                <div class="gpn-row-right">
+                  <span class="gpn-row-metric" id="admFeeBoxAmount">&mdash;</span>
+                </div>
+              </div>
+              <div class="adm-field-hint gpn-mt-xs" id="admFeeBoxNote">
+                DOJ-anchored monthly billing &middot; Full-cycle settlement &middot; Zero hidden charges.
+              </div>
+            </div>
+          </div>
+
+          <div class="gpn-field adm-span-2">
+            <span class="adm-q-label">
+              <span class="q-en">11. Language Preference<span class="adm-req">*</span></span>
               <span class="q-hi">(भाषा वरीयता)</span>
             </span>
             <div class="adm-radio-grid" role="radiogroup" aria-label="Language Preference">
@@ -266,7 +307,7 @@
         <div class="adm-grid">
           <div class="gpn-field">
             <label class="adm-q-label" for="admPhone">
-              <span class="q-en">11. Mobile / WhatsApp Number<span class="adm-req">*</span></span>
+              <span class="q-en">12. Mobile / WhatsApp Number<span class="adm-req">*</span></span>
               <span class="q-hi">(मोबाइल नंबर)</span>
             </label>
             <input class="gpn-input" id="admPhone" name="parentPhone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile e.g. 9876543210" autocomplete="tel-national">
@@ -283,14 +324,14 @@
 
           <div class="gpn-field adm-span-2">
             <label class="adm-q-label" for="admEmail">
-              <span class="q-en">12. Email<span class="adm-req">*</span></span>
+              <span class="q-en">13. Email<span class="adm-req">*</span></span>
               <span class="q-hi">(ईमेल — रसीद, रिपोर्ट व खाता लिंकिंग हेतु अनिवार्य)</span>
             </label>
             <input class="gpn-input" id="admEmail" name="parentEmail" type="email" maxlength="140" required placeholder="parent@example.com" autocomplete="email">
             <div class="adm-field-hint">Use your existing GPN mobile &amp; email if you already have a Parent, Online, or E-Store account.</div>
           </div>
 
-          <!-- OBS-20: Privacy-Safe Boolean Family & Existing Online Student Recognition (Zero PII Leaked) -->
+          <!-- Privacy-Safe Boolean Family & Existing Online Student Recognition (Zero PII Leaked) -->
           <div id="admSiblingHint" class="adm-span-2 adm-sibling-box gpn-hidden" role="status" aria-live="polite">
             <div id="admFamilyNoticeText">
               <strong>Existing GPN Family Mobile Recognized:</strong>
@@ -308,7 +349,7 @@
 
           <div class="gpn-field adm-span-2">
             <label class="adm-q-label" for="admAddress">
-              <span class="q-en">13. Your Current Address<span class="adm-req">*</span></span>
+              <span class="q-en">14. Your Current Address<span class="adm-req">*</span></span>
               <span class="q-hi">(आपका वर्तमान पता)</span>
             </label>
             <textarea class="gpn-textarea" id="admAddress" name="currentAddress" rows="3" maxlength="400" required placeholder="House/Flat No., Sector/Area, Noida"></textarea>
@@ -316,7 +357,7 @@
 
           <div class="gpn-field adm-span-2">
             <label class="adm-q-label" for="admQueries">
-              <span class="q-en">14. Any Other Queries</span>
+              <span class="q-en">15. Any Other Queries</span>
               <span class="q-hi">(यदि आपका कोई प्रश्न है तो यहाँ लिखें)</span>
               <span class="adm-opt">Optional</span>
             </label>
@@ -349,7 +390,7 @@
     <!-- 3. CONFIRMATION CARD (SHOWN AFTER SUBMIT) -->
     <section id="admSuccessCard" class="adm-sec-card gpn-hidden" aria-live="polite"></section>
 
-    <!-- 4. CLEAN STACKED CENTER INFO, OFFICE HOURS & QUICK NAVIGATION -->
+    <!-- 4. CLEAN STACKED CENTER INFO, LIVE OFFICE HOURS & SLIM QUICK NAV -->
     <section class="adm-help-strip embed-hide" aria-label="Guided Path Noida Office Hours and Links">
       <div class="adm-help-brand">
         <strong>Guided Path Noida</strong>
@@ -358,9 +399,9 @@
 
       <div class="adm-hours-box">
         <div class="adm-hours-label">Center Office Hours</div>
-        <div class="adm-hours-row">
-          <span class="adm-time-badge"><b>Mon–Sat:</b> 8:00 AM – 10:00 PM</span>
-          <span class="adm-time-badge"><b>Sun:</b> 10:00 AM – 8:00 PM</span>
+        <div class="adm-hours-row" id="admHoursRow">
+          <span class="adm-time-badge"><b>Mon&ndash;Sat:</b> 8:00 AM &ndash; 10:00 PM</span>
+          <span class="adm-time-badge"><b>Sun:</b> 10:00 AM &ndash; 8:00 PM</span>
         </div>
       </div>
 
@@ -377,15 +418,11 @@
           </button>
           <a class="adm-help-pill" id="lnkFootCat" href="https://wa.me/c/919599411511" target="_blank" rel="noopener noreferrer">
             <img class="adm-wa-ico" data-gpn-social="whatsapp.png" data-fallback-key="whatsapp" alt="">
-            <span>WhatsApp Catalogue</span>
+            <span>Fee Catalogue</span>
           </a>
-          <button type="button" class="adm-help-pill" data-gpn-preview="contact">
-            <img class="adm-wa-ico" data-gpn-icon="NAV_CONTACT" data-fallback-key="contact-us" alt="">
-            <span>Contact &amp; Directions</span>
-          </button>
-          <a class="adm-help-pill" href="./index.html">
-            <img class="adm-wa-ico" data-gpn-topbar="NAV_HOME" data-fallback-key="nav-home" alt="">
-            <span>Back to Home</span>
+          <a class="adm-help-pill" href="./schedule.html">
+            <img class="adm-wa-ico" data-gpn-icon="ICON_CLASS_SCHEDULES" data-fallback-key="icon-class-schedules" alt="">
+            <span>Live Schedule</span>
           </a>
         </nav>
       </div>
@@ -395,7 +432,7 @@
   <!-- Fixed 2-Line Bottom Anchor -->
   <footer id="gpnFooter" class="gpn-footer embed-hide gpn-no-print"></footer>
 
-  <!-- Universal GPN Boot Loader (v2026.6.0) -->
-  <script src="./assets/gpn-boot.js?v=2026.6.0"></script>
+  <!-- Universal Parallel Ordered Boot Loader (v2026.6.0) -->
+  <script src="./assets/gpn-boot.js?v=2026.6.0" data-gpn-page="admission"></script>
 </body>
 </html>
