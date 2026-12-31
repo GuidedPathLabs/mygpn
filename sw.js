@@ -1,20 +1,20 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.2 / CSS 2026.6.4)
  * File: gpn-hub/sw.js
  * Role: Root-Scope Network-First Service Worker (/sw.js, scope: '/')
- * - Cache Version: gpn-hub-v4.0.1 (purges all older caches on activate)
- * - Precaches all 9 modular CSS files (app.css + css/01..08), gpn-splash.css,
- *   all 12 modular Core JS files (gpn-boot, gpn-manifest, core-urls,
- *   core-badges, core-i18n, core-ui-utils, core-ui, core-modals,
- *   core-shell-fx, core-shell, core-services, core-api), root HTML shells,
- *   digital/ hub & subpages, icons, manifest & modules/modules.json.
- * - Strictly Same-Origin Guard First: Zero interception of Contabo VPS API,
- *   Cloudflare Workers (download., secure-dl., comments.), Google, or Razorpay.
- * - Preserves Web Push notifications, App Icon Badging & tap-to-open routing.
- * - Obsidian-Navy + Cyan rim/ledge OFFLINE_HTML fallback.
+ *  - Cache Version: gpn-hub-v4.0.2 (purges all older caches on activate)
+ *  - Precaches all 9 modular CSS files (app.css + css/01..08), gpn-splash.css,
+ *    all 12 modular Core JS files (gpn-boot, gpn-manifest, core-urls,
+ *    core-badges, core-i18n, core-ui-utils, core-ui, core-modals,
+ *    core-shell-fx, core-shell, core-services, core-api), root HTML shells,
+ *    digital/ hub & subpages, icons, manifest & modules/modules.json.
+ *  - Strictly Same-Origin Guard First: Zero interception of Contabo VPS API,
+ *    Cloudflare Workers (download., secure-dl., comments.), Google, or Razorpay.
+ *  - Preserves Web Push notifications, App Icon Badging & tap-to-open routing.
+ *  - Solid Obsidian-Navy + Cyan rim/ledge OFFLINE_HTML fallback.
  * ============================================================================ */
 
-const CACHE_NAME = 'gpn-hub-v4.0.1';
+const CACHE_NAME = 'gpn-hub-v4.0.2';
 
 const CORE_ASSETS = [
   '/',
@@ -87,12 +87,12 @@ const OFFLINE_HTML = `<!DOCTYPE html>
   <meta name="theme-color" content="#050E1D">
   <title>Offline — GPN Central HUB</title>
   <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 18% 0%,#0E2242 0%,#071324 52%,#040B16 100%);color:#DCE7F7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:20px;text-align:center}
-    .card{max-width:410px;background:linear-gradient(180deg,#0E203C,#081428);border:1px solid rgba(56,189,248,0.52);border-radius:4px;padding:26px 22px;box-shadow:0 5px 0 #0C2542,0 16px 38px rgba(0,0,0,0.64),0 0 20px rgba(56,189,248,0.18),inset 0 1px 0 rgba(186,230,253,0.24)}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050E1D;color:#DCE7F7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:20px;text-align:center}
+    .card{max-width:410px;background:#0E203C;border:1px solid rgba(56,189,248,0.52);border-radius:4px;padding:26px 22px;box-shadow:0 5px 0 #0C2542,0 16px 38px rgba(0,0,0,0.64),0 0 20px rgba(56,189,248,0.18)}
     .badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#061325;border:1.5px solid #38BDF8;color:#67E8F9;font-weight:700;font-size:1.24rem;margin-bottom:12px;box-shadow:0 0 14px rgba(56,189,248,0.36)}
     h1{margin:0 0 8px;font-size:1.18rem;font-weight:700;color:#67E8F9}
     p{margin:0 0 18px;color:#B8CBE3;font-size:0.9rem;line-height:1.56}
-    button{padding:11px 22px;border-radius:4px;border:1px solid rgba(103,232,249,0.84);background:linear-gradient(180deg,#103A60,#082038);color:#FFFFFF;font-weight:700;font-size:0.92rem;cursor:pointer;box-shadow:0 5px 0 #103F66,0 0 16px rgba(56,189,248,0.24),inset 0 1px 0 rgba(186,230,253,0.24);transition:transform 0.13s ease,box-shadow 0.14s ease}
+    button{padding:11px 22px;border-radius:4px;border:1px solid rgba(103,232,249,0.84);background:#103A60;color:#FFFFFF;font-weight:700;font-size:0.92rem;cursor:pointer;box-shadow:0 5px 0 #103F66,0 0 16px rgba(56,189,248,0.24);transition:transform 0.13s ease,box-shadow 0.14s ease}
     button:active{transform:translateY(5px) scale(0.955);box-shadow:0 0 0 transparent,inset 0 3px 8px rgba(0,0,0,0.65)}
   </style>
 </head>
@@ -140,7 +140,7 @@ function safeSameOriginUrl(rawUrl) {
 }
 
 /* ============================================================================
- * INSTALL & ACTIVATE (Clean Cache Bump to gpn-hub-v4.0.1 & Immediate Takeover)
+ * INSTALL & ACTIVATE (Clean Cache Bump to gpn-hub-v4.0.2 & Immediate Takeover)
  * ============================================================================ */
 self.addEventListener('install', (event) => {
   event.waitUntil(
