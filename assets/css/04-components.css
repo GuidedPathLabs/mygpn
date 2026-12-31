@@ -1,16 +1,18 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/css/04-components.css
- * Scope: 3D cards, KPI grids, launcher cards, tables + nowrap actions +
- *        readable Description column widths, inline status badges, alerts,
- *        modals (policy modal, in-app page popup iframe & faculty popover),
- *        toasts, skeletons, unclipped SVG trend chart helpers, sleek list
- *        rows, 15-row attendance window, flush R2 icons, 16-badge chips &
- *        calendar slots.
+ * Scope: 3D cards, KPI grids, launcher cards, Live/Upcoming Exam Spotlight &
+ *        red countdown timer, tables + nowrap actions + readable Description
+ *        column widths, inline status badges, alerts, widened modals (96-100%
+ *        mobile / 92-96% tablet & desktop), Result Breakdown modal blocks,
+ *        over-max input error state, toasts, skeletons, unclipped SVG trend
+ *        chart helpers, sleek list rows (+ button.gpn-row light text lock),
+ *        tablet-safe search/filter dropdown widths, 15-row attendance window,
+ *        flush R2 icons, 16-badge chips & calendar slots.
  * Policy: Zero gold borders & zero orange ledges.
  * ============================================================================ */
 
-/* 01. 3D CARDS, RESPONSIVE GRIDS, KPIS & LAUNCHER CARDS */
+/* 01. 3D CARDS, RESPONSIVE GRIDS, KPIS, LAUNCHER CARDS & EXAM SPOTLIGHT */
 .gpn-card {
   background: linear-gradient(180deg, #0E203C 0%, #09162B 100%);
   border: 1px solid var(--gpn-rim);
@@ -25,6 +27,66 @@
   background: linear-gradient(155deg, #15315A 0%, #0B1B36 62%, #102442 100%);
   box-shadow: 0 5px 0 var(--gpn-ledge-cyan), 0 12px 26px rgba(2, 8, 20, 0.60), 0 0 20px rgba(56, 189, 248, 0.24), inset 0 2px 0 rgba(103, 232, 249, 0.44);
 }
+
+/* Unmissable Live / Upcoming Online Exam Spotlight Card (Crisp White + Bright Cyan Glow) */
+.gpn-exam-spotlight {
+  position: relative;
+  border: 2px solid rgba(224, 242, 254, 0.92);
+  border-radius: var(--gpn-radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #0E2548;
+  box-shadow:
+    0 6px 0 var(--gpn-ledge-cyan),
+    0 14px 32px rgba(2, 8, 20, 0.72),
+    0 0 26px rgba(56, 189, 248, 0.42),
+    0 0 10px rgba(224, 242, 254, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.gpn-exam-spotlight.is-live {
+  border-color: #FFFFFF;
+  box-shadow:
+    0 6px 0 var(--gpn-ledge-cyan),
+    0 16px 36px rgba(2, 8, 20, 0.78),
+    0 0 32px rgba(103, 232, 249, 0.54),
+    0 0 14px rgba(255, 255, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.gpn-exam-spotlight.is-backup {
+  border-color: rgba(103, 232, 249, 0.88);
+}
+.gpn-exam-spotlight-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.gpn-exam-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--gpn-radius-xs);
+  border: 1.5px solid rgba(248, 113, 113, 0.88);
+  background: #7F1D1D;
+  color: #FEF2F2;
+  font-family: var(--gpn-font-mono);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--gpn-ledge-err), 0 0 16px rgba(239, 68, 68, 0.42);
+}
+.gpn-exam-countdown.is-calm {
+  border-color: rgba(103, 232, 249, 0.78);
+  background: #0E3A5C;
+  color: #E0F7FF;
+  box-shadow: 0 3px 0 var(--gpn-ledge-cyan), 0 0 14px rgba(56, 189, 248, 0.3);
+}
+
 .gpn-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .gpn-card-title {
   margin: 0;
@@ -51,6 +113,7 @@
   .gpn-grid.gpn-grid-2, .gpn-grid-3, .gpn-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .gpn-app-main, .gpn-main { padding: 4px 10px 18px; }
   .gpn-card { padding: 12px; }
+  .gpn-exam-spotlight { padding: 13px; }
 }
 
 .gpn-kpi {
@@ -174,7 +237,7 @@
 .gpn-table td.gpn-col-actions { white-space: nowrap; min-width: 168px; }
 .gpn-table-actions { display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
 
-/* 03. INLINE STATUS BADGES (NO BOXED PILLS) & ALERTS */
+/* 03. INLINE STATUS BADGES (NO BOXED PILLS), ALERTS & VALIDATION ERRORS */
 .gpn-badge,
 .gpn-meta-tag {
   display: inline-flex;
@@ -210,7 +273,23 @@
 .gpn-alert-warn { background: rgba(16, 36, 66, 0.88); border-color: rgba(56, 189, 248, 0.46); border-left: 3px solid var(--gpn-cyan-bright); color: #FEF3C7; }
 .gpn-alert-err { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.52); color: #FEE2E2; }
 
-/* 04. MODALS (POLICY MODAL, IN-APP POPUP FRAME & FACULTY POPOVER), TOASTS & CHART */
+/* Over-max / Invalid Input State (Evaluation & Forms) */
+.gpn-input.is-invalid,
+.gpn-select.is-invalid,
+.gpn-textarea.is-invalid {
+  border-color: #F87171 !important;
+  background: rgba(69, 10, 10, 0.45) !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.32) !important;
+}
+.gpn-field-err {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #FCA5A5;
+  line-height: 1.35;
+}
+
+/* 04. WIDENED MODALS (96-100% MOBILE / 92-96% TABLET & DESKTOP), BREAKDOWN, TOASTS & CHART */
 .gpn-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -220,13 +299,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   animation: gpnFadeIn 0.18s var(--gpn-ease);
 }
 .gpn-modal-backdrop.gpn-confirm-backdrop { z-index: var(--z-confirm); }
 .gpn-modal {
-  width: min(640px, 100%);
-  max-height: 90dvh;
+  width: min(920px, 94vw);
+  max-width: 96vw;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #0F2240 0%, #081529 100%);
@@ -236,14 +316,14 @@
   overflow: hidden;
   animation: gpnModalPop 0.22s var(--gpn-ease);
 }
-.gpn-modal.gpn-modal-lg { width: min(860px, 100%); }
-.gpn-modal.gpn-modal-sm { width: min(460px, 100%); }
+.gpn-modal.gpn-modal-lg { width: min(1140px, 96vw); }
+.gpn-modal.gpn-modal-sm { width: min(560px, 92vw); }
 
-.gpn-modal-backdrop.is-centered-zoom { align-items: center !important; padding: 14px !important; }
+.gpn-modal-backdrop.is-centered-zoom { align-items: center !important; padding: 12px !important; }
 .gpn-modal-backdrop.is-centered-zoom .gpn-modal {
   border-radius: var(--gpn-radius) !important;
   border-bottom: 1px solid var(--gpn-rim-strong) !important;
-  max-height: 88dvh !important;
+  max-height: 90dvh !important;
   animation: gpnZoomIn 0.24s var(--gpn-ease) !important;
 }
 .gpn-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 18px; background: #102546; border-bottom: 1px solid var(--gpn-rim-soft); flex-shrink: 0; }
@@ -257,7 +337,59 @@
 :is(.gpn-policy-modal-body, .gpn-policy-modal-content) :is(h2, h3) { color: var(--gpn-cyan-bright); font-family: var(--gpn-font-display); margin: 14px 0 7px; line-height: 1.3; }
 :is(.gpn-policy-modal-body, .gpn-policy-modal-content) :is(h2, h3):first-child { margin-top: 0; }
 
-/* In-App Public Page Popup Frame (Session-Safe Dashboard Previews) */
+/* Detailed Result Breakdown Modal Blocks */
+.gpn-rb-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 560px) {
+  .gpn-rb-summary { grid-template-columns: minmax(0, 1fr); }
+}
+.gpn-rb-item {
+  padding: 12px 13px;
+  border-radius: var(--gpn-radius);
+  background: rgba(6, 17, 35, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  border-left: 3px solid var(--gpn-cyan);
+  margin-bottom: 10px;
+}
+.gpn-rb-item.is-correct { border-left-color: var(--gpn-ok); }
+.gpn-rb-item.is-wrong { border-left-color: var(--gpn-err); }
+.gpn-rb-qhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.gpn-rb-prompt { font-weight: 700; color: var(--gpn-text-strong); line-height: 1.4; }
+.gpn-rb-marks { font-family: var(--gpn-font-mono); font-size: 0.84rem; font-weight: 700; color: var(--gpn-gold); white-space: nowrap; }
+.gpn-rb-ans-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; font-size: 0.84rem; }
+@media (max-width: 560px) { .gpn-rb-ans-grid { grid-template-columns: minmax(0, 1fr); } }
+.gpn-rb-ans-box {
+  padding: 8px 10px;
+  border-radius: var(--gpn-radius-xs);
+  background: rgba(11, 25, 48, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  color: var(--gpn-text);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.gpn-rb-note {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: var(--gpn-radius-xs);
+  background: rgba(14, 58, 92, 0.34);
+  border-left: 2px solid var(--gpn-cyan-bright);
+  color: #E0F7FF;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* Legacy Popup Frame (kept styled for backward compatibility) */
 .gpn-popup-frame-wrap {
   width: 100%;
   height: min(70dvh, 620px);
@@ -277,8 +409,12 @@
 
 @media (max-width: 639px) {
   .gpn-modal-backdrop:not(.is-centered-zoom) { align-items: flex-end; padding: 0; }
-  .gpn-modal-backdrop:not(.is-centered-zoom) .gpn-modal { width: 100%; max-height: 92dvh; border-radius: 4px 4px 0 0; border-bottom: none; animation: gpnSheetUp 0.24s var(--gpn-ease); }
-  .gpn-modal-body { padding: 14px 15px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .gpn-modal-backdrop:not(.is-centered-zoom) .gpn-modal { width: 100%; max-width: 100vw; max-height: 94dvh; border-radius: 6px 6px 0 0; border-bottom: none; animation: gpnSheetUp 0.24s var(--gpn-ease); }
+  .gpn-modal-backdrop.is-centered-zoom { padding: 6px !important; }
+  .gpn-modal-backdrop.is-centered-zoom .gpn-modal { width: 97vw !important; max-width: 100vw !important; max-height: 92dvh !important; }
+  .gpn-modal-head { padding: 11px 14px; }
+  .gpn-modal-body { padding: 13px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .gpn-modal-foot { padding: 10px 14px; }
   .gpn-modal-body:has(.gpn-popup-frame-wrap) { padding: 6px; }
   .gpn-popup-frame-wrap { height: 68dvh; min-height: 320px; }
 }
@@ -322,7 +458,7 @@
 }
 .gpn-teacher-pop {
   position: relative;
-  width: min(370px, 100%);
+  width: min(390px, 96vw);
   background: linear-gradient(170deg, #11274A 0%, #081529 100%);
   border: 1px solid var(--gpn-rim-strong);
   border-radius: var(--gpn-radius);
@@ -381,12 +517,14 @@
 .gpn-chart-dot-minor { background: var(--gpn-cyan); }
 .gpn-chart-dot-major { background: var(--gpn-gold); }
 
-/* 05. SLEEK FULL-WIDTH LIST ROWS & 15-ROW ATTENDANCE WINDOW */
+/* 05. SLEEK FULL-WIDTH LIST ROWS (BUTTON TEXT LOCK) & 15-ROW ATTENDANCE WINDOW */
 .gpn-strip-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 13px; margin-bottom: 10px; border-radius: var(--gpn-radius); background: rgba(7, 18, 36, 0.9); border: 1px solid rgba(56, 189, 248, 0.28); font-size: 0.82rem; font-weight: 600; color: var(--gpn-cyan-bright); }
 .gpn-strip-bar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.gpn-search-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: nowrap; }
-.gpn-search-bar :is(.gpn-input, .gpn-select) { flex: 1 1 auto; min-width: 0; }
+/* Tablet-safe filter/search bars: prevent dropdown label truncation */
+.gpn-search-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.gpn-search-bar .gpn-input { flex: 1 1 200px; min-width: 160px; }
+.gpn-search-bar .gpn-select { flex: 1 1 190px; min-width: 185px; }
 .gpn-search-bar .gpn-btn { flex-shrink: 0; white-space: nowrap; }
 
 .gpn-row-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
@@ -398,8 +536,27 @@
   background: linear-gradient(180deg, #0E203C 0%, #081428 100%);
   border: 1px solid rgba(56, 189, 248, 0.28);
   border-left: 3px solid var(--gpn-cyan);
+  color: var(--gpn-text);
   box-shadow: 0 3px 0 #040B16, inset 0 1px 0 rgba(186, 230, 253, 0.14);
   transition: border-color 0.15s var(--gpn-ease), transform 0.12s var(--gpn-ease), background 0.15s var(--gpn-ease), box-shadow 0.15s var(--gpn-ease);
+}
+/* Explicit light theme text lock for native <button class="gpn-row"> (fixes black text on Parent Notes) */
+button.gpn-row {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--gpn-font);
+  font-size: inherit;
+  color: var(--gpn-text-strong, #F1F5F9);
+  text-align: left;
+}
+button.gpn-row .gpn-text-sm,
+button.gpn-row .gpn-row-title {
+  color: var(--gpn-text-strong, #F1F5F9);
+}
+button.gpn-row .gpn-muted,
+button.gpn-row .gpn-row-meta {
+  color: var(--gpn-muted);
 }
 .gpn-row.is-clickable { cursor: pointer; }
 @media (hover: hover) {

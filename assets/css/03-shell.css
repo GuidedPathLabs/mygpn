@@ -1,17 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/css/03-shell.css
  * Scope: 2-row sticky topbar, highlighted Install App conversion bar, marquee,
  *        3 widget zones (empty=0px), bottom nav (<1024px) & left rail
- *        (>=1024px), slide-out drawer, Parent child switcher row, clean
- *        5-layer layout (pinned bottom Back bar retired), chrome-free embed
- *        guard, social strip/cards, policy inline links & 2-line footer.
+ *        (>=1024px), slide-out drawer, Parent child switcher row, persistent
+ *        floating Back button (sessionStorage stack), chrome-free embed guard,
+ *        social strip/cards, policy inline links & 2-line footer.
  * Policy: Zero gold borders & zero orange ledges (gold active text only);
  *         floating WhatsApp FAB permanently removed.
  * ============================================================================ */
 
 /* 00. CHROME-FREE EMBED GUARD (?embed=1) */
-:is(html.gpn-embed, body.is-embed) :is(.gpn-topbar-wrap, .gpn-topbar, .gpn-install-tray, .gpn-marquee-bar, .gpn-footer, .gpn-bottom-nav, .gpn-rail, .gpn-back-bar, .gpn-standalone-backbar) {
+:is(html.gpn-embed, body.is-embed) :is(.gpn-topbar-wrap, .gpn-topbar, .gpn-install-tray, .gpn-marquee-bar, .gpn-footer, .gpn-bottom-nav, .gpn-rail, .gpn-back-bar, .gpn-standalone-backbar, .gpn-float-back) {
   display: none !important;
 }
 
@@ -339,6 +339,7 @@
 .gpn-app-main,
 .gpn-main { padding: 4px 14px 20px; max-width: 1240px; width: 100%; margin: 0 auto; }
 .gpn-has-bottom-nav :is(.gpn-app-main, .gpn-main) { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.gpn-has-float-back:not(.gpn-has-bottom-nav) :is(.gpn-app-main, .gpn-main) { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 
 .gpn-bottom-nav {
   position: fixed;
@@ -526,9 +527,91 @@
 .gpn-child-meta { display: block; width: 100%; font-family: var(--gpn-font); font-size: 0.72rem; font-weight: 500; line-height: 1.2; color: var(--gpn-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gpn-child-btn:is(.active, .is-active, [aria-selected="true"]) .gpn-child-meta { color: #BAE6FD; text-shadow: none; }
 
-/* 06. PINNED BOTTOM BACK BAR PERMANENTLY RETIRED (CLEAN 5-LAYER LAYOUT) */
+/* 06. PERSISTENT FLOATING BACK BUTTON (SESSION NAVIGATION STACK) */
 .gpn-back-bar,
 .gpn-standalone-backbar {
+  display: none !important;
+}
+
+.gpn-float-back {
+  position: fixed;
+  left: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: calc(var(--z-bottomnav, 900) + 6);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(103, 232, 249, 0.78);
+  background: #0D2242;
+  color: #FFFFFF;
+  font-family: var(--gpn-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 4px 0 var(--gpn-ledge-cyan),
+    0 10px 24px rgba(2, 8, 20, 0.68),
+    0 0 18px rgba(56, 189, 248, 0.32),
+    inset 0 1px 0 rgba(186, 230, 253, 0.36);
+  transition: transform 0.14s var(--gpn-ease), box-shadow 0.15s var(--gpn-ease), border-color 0.15s var(--gpn-ease), opacity 0.18s var(--gpn-ease);
+}
+.gpn-float-back-arrow {
+  color: var(--gpn-cyan-bright);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .gpn-float-back:hover {
+    transform: translateY(-2px);
+    border-color: var(--gpn-cyan-bright);
+    background: #13315C;
+    box-shadow:
+      0 6px 0 var(--gpn-ledge-cyan),
+      0 14px 28px rgba(6, 182, 212, 0.32),
+      0 0 22px rgba(56, 189, 248, 0.44),
+      inset 0 1px 0 rgba(224, 242, 254, 0.45);
+  }
+}
+.gpn-float-back:is(:active, .is-pressed) {
+  transform: translateY(3px) scale(0.95);
+  box-shadow: 0 1px 0 var(--gpn-ledge-cyan), var(--gpn-press-inset);
+}
+
+/* Position cleanly above mobile/tablet fixed bottom nav bar (<1024px) */
+@media (max-width: 1023px) {
+  body.gpn-has-bottom-nav .gpn-float-back {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .gpn-float-back {
+    left: 18px;
+    bottom: 20px;
+  }
+}
+@media (max-width: 420px) {
+  .gpn-float-back {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.79rem;
+  }
+}
+
+/* Auto-hide on App Home (empty stack), active timed Exam Room, or open modals/drawers */
+.gpn-float-back.gpn-hidden,
+.gpn-float-back[hidden],
+body.exam-room-active .gpn-float-back,
+body.gpn-modal-open .gpn-float-back {
   display: none !important;
 }
 
