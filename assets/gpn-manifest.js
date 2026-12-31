@@ -1,22 +1,22 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.2 / CSS 2026.6.4)
  * File: gpn-hub/assets/gpn-manifest.js
- * Role: Single-Source Control Plane Manifest (Chat A + Chat B Cache Bump)
- * Central registry for APP_VERSION, CSS_VERSION, R2_ICON_VER, SW_CACHE_NAME,
- * ordered CORE_SCRIPTS (10 modular core files), complete PAGE_SCRIPTS map
- * (all 12 page keys / 24 split page controllers verified in gpn-hub/pages/),
- * and shell metadata consumed by assets/gpn-boot.js, assets/core-urls.js,
- * assets/core-shell.js, and assets/core-api.js.
+ * Role: Single-Source Control Plane Manifest (Handoff 52 Cache Bump)
+ *       Central registry for APP_VERSION, CSS_VERSION, R2_ICON_VER, SW_CACHE_NAME,
+ *       ordered CORE_SCRIPTS (10 modular core files), complete PAGE_SCRIPTS map
+ *       (all 12 page keys / 24 split page controllers verified in gpn-hub/pages/),
+ *       and shell metadata consumed by assets/gpn-boot.js, assets/core-urls.js,
+ *       assets/core-shell.js, and assets/core-api.js.
  * Exposes: window.GPN_MANIFEST
  * ============================================================================ */
 
 (function (global) {
   'use strict';
 
-  var APP_VERSION = '2026.6.1';
-  var CSS_VERSION = '2026.6.3';
-  var R2_ICON_VER = '2026.6.1';
-  var SW_CACHE_NAME = 'gpn-hub-v4.0.1';
+  var APP_VERSION      = '2026.6.2';
+  var CSS_VERSION      = '2026.6.4';
+  var R2_ICON_VER      = '2026.6.1';
+  var SW_CACHE_NAME    = 'gpn-hub-v4.0.2';
   var MODULES_MANIFEST = 'modules/modules.json';
 
   /* Ordered core runtime scripts loaded sequentially (script.async = false)
@@ -125,18 +125,18 @@
   }
 
   global.GPN_MANIFEST = {
-    VERSION: APP_VERSION,
-    APP_VERSION: APP_VERSION,
-    CSS_VERSION: CSS_VERSION,
-    R2_ICON_VER: R2_ICON_VER,
-    SW_CACHE_NAME: SW_CACHE_NAME,
-    MODULES_MANIFEST: MODULES_MANIFEST,
-    CORE_SCRIPTS: CORE_SCRIPTS.slice(),
-    PAGE_SCRIPTS: PAGE_SCRIPTS,
-    SCRIPT_VERSION_OVERRIDES: SCRIPT_VERSION_OVERRIDES,
+    VERSION:                     APP_VERSION,
+    APP_VERSION:                 APP_VERSION,
+    CSS_VERSION:                 CSS_VERSION,
+    R2_ICON_VER:                 R2_ICON_VER,
+    SW_CACHE_NAME:               SW_CACHE_NAME,
+    MODULES_MANIFEST:            MODULES_MANIFEST,
+    CORE_SCRIPTS:                CORE_SCRIPTS.slice(),
+    PAGE_SCRIPTS:                PAGE_SCRIPTS,
+    SCRIPT_VERSION_OVERRIDES:    SCRIPT_VERSION_OVERRIDES,
     NO_STANDALONE_BACKBAR_PAGES: NO_STANDALONE_BACKBAR_PAGES.slice(),
-    getVersionFor: getVersionFor,
-    resolveVersionedUrl: resolveVersionedUrl,
-    getPageScripts: getPageScripts
+    getVersionFor:               getVersionFor,
+    resolveVersionedUrl:         resolveVersionedUrl,
+    getPageScripts:              getPageScripts
   };
 })(window);

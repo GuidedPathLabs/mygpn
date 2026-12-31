@@ -1,13 +1,13 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/core-ui.js
- * Role: Interactive UI Layer — Toasts, Modals, Confirm Dialog, Faculty Popover,
- *       In-Page Policy & Public Page Popup Modals (Close + top-right X only,
- *       stripped redundant standalone header bars),
- *       Dashboard Internal-Link Popup Interceptor, Live Office Hours Help Sync,
- *       Password Form Helper, Delegated Clicks, and Full window.GPN_UI Export.
+ * Role: Interactive UI Layer — Toasts, Widened Modals, Confirm Dialog,
+ *       Faculty Popover, In-Page Policy Modal (zero iframes), Universal [i]
+ *       ("What is this?") Help Triggers, Full-Width Internal Navigation with
+ *       sessionStorage Back-Stack Push, Live Office Hours Sync, Password Form
+ *       Helper, Delegated Clicks, and Full window.GPN_UI Export.
  * Requires: assets/core-urls.js, assets/core-i18n.js, assets/core-ui-utils.js
- * Exposes: window.GPN_UI
+ * Exposes:  window.GPN_UI
  * ============================================================================ */
 
 (function (global) {
@@ -50,6 +50,15 @@
   const setOfficeHours = UT.setOfficeHours || (() => ({ en: DEFAULT_OH_EN, hi: DEFAULT_OH_HI }));
   const formatOfficeHoursParts = UT.formatOfficeHoursParts || ((s) => String(s || '').split('|').map((x) => x.trim()).filter(Boolean));
   const hydrateOfficeHours = UT.hydrateOfficeHours || (() => {});
+
+  function pushNavBeforeLeave(nextHref) {
+    try {
+      const nav = global.GPN_NAV || (global.GPN_SHELL && global.GPN_SHELL.nav) || (global.GPN && global.GPN.nav);
+      if (nav && typeof nav.pushCurrent === 'function') {
+        nav.pushCurrent({ nextUrl: nextHref || '' });
+      }
+    } catch (e) {}
+  }
 
   /* ==========================================================================
    * 01. TOASTS (AUTO-DISMISS UNTOUCHED) & BODY SCROLL LOCK
@@ -175,6 +184,7 @@
 
     document.body.appendChild(bd);
     sweepBrokenImages(bd);
+    normalizeHelpTriggers(bd);
     initDatePickers(bd);
     hydrateOfficeHours(bd);
     syncBodyScrollLock();
@@ -194,22 +204,23 @@
       bd.className = 'gpn-modal-backdrop gpn-confirm-backdrop is-centered-zoom';
       const req = opts.requireText ? String(opts.requireText) : '';
       const bCls = opts.danger ? 'gpn-btn-danger' : 'gpn-btn-primary';
+      const hi = getLang() === 'hi';
 
       bd.innerHTML =
         '<div class="gpn-modal gpn-modal-sm" role="alertdialog" aria-modal="true">' +
           '<div class="gpn-modal-head">' +
-            `<h3 class="gpn-card-title">${esc(title || 'Confirm Action')}</h3>` +
+            `<h3 class="gpn-card-title">${esc(title || (hi ? 'पुष्टि करें' : 'Confirm Action'))}</h3>` +
             '<button type="button" class="gpn-btn gpn-btn-sm" id="gpnConfClose" aria-label="Close">✕</button>' +
           '</div>' +
           '<div class="gpn-modal-body">' +
-            `<p class="gpn-mt-0 gpn-mb">${esc(msg || 'Are you sure?')}</p>` +
+            `<p class="gpn-mt-0 gpn-mb">${esc(msg || (hi ? 'क्या आप निश्चित हैं?' : 'Are you sure?'))}</p>` +
             (req
-              ? `<div class="gpn-field gpn-mt"><label for="gpnConfInput">Type <strong>${esc(req)}</strong> to confirm:</label><input class="gpn-input" id="gpnConfInput" autocomplete="off" placeholder="${esc(req)}"></div>`
+              ? `<div class="gpn-field gpn-mt"><label for="gpnConfInput">${hi ? 'पुष्टि के लिए' : 'Type'} <strong>${esc(req)}</strong> ${hi ? 'लिखें:' : 'to confirm:'}</label><input class="gpn-input" id="gpnConfInput" autocomplete="off" placeholder="${esc(req)}"></div>`
               : '') +
           '</div>' +
           '<div class="gpn-modal-foot">' +
-            `<button type="button" class="gpn-btn gpn-btn-sm" id="gpnConfCancel">${esc(opts.cancelText || 'Cancel')}</button>` +
-            `<button type="button" class="gpn-btn ${bCls} gpn-btn-sm" id="gpnConfOk"${req ? ' disabled' : ''}>${esc(opts.okText || 'Confirm')}</button>` +
+            `<button type="button" class="gpn-btn gpn-btn-sm" id="gpnConfCancel">${esc(opts.cancelText || (hi ? 'रद्द करें' : 'Cancel'))}</button>` +
+            `<button type="button" class="gpn-btn ${bCls} gpn-btn-sm" id="gpnConfOk"${req ? ' disabled' : ''}>${esc(opts.okText || (hi ? 'पुष्टि करें' : 'Confirm'))}</button>` +
           '</div>' +
         '</div>';
 
@@ -237,7 +248,7 @@
   }
 
   /* ==========================================================================
-   * 04. IN-PAGE POLICY & PUBLIC PAGE POPUP MODALS (CLOSE + TOP-RIGHT X ONLY)
+   * 04. IN-PAGE POLICY MODAL (ZERO IFRAME) & FULL-WIDTH NAVIGATION BRIDGE
    * ========================================================================== */
   const _policyCache = {};
 
@@ -290,7 +301,6 @@
     const enParts = formatOfficeHoursParts(liveEn, 'en');
     const hiParts = formatOfficeHoursParts(liveHi, 'hi');
 
-    /* Update any static 2-item Office Hours arrow lists inside digital/*.html */
     root.querySelectorAll('ul.gpn-arrow-list').forEach((ul) => {
       if (ul.hasAttribute('data-gpn-office-hours')) return;
       const txt = String(ul.textContent || '');
@@ -399,7 +409,7 @@
     const hi = getLang() === 'hi';
     const title = hi ? (entry.labelHi || entry.label) : entry.label;
     const fp = entry.file || `digital/${key === 'online-channels' ? 'online-presence' : key}.html`;
-    const ver = String(MAN.APP_VERSION || U.VERSION || '2026.6.0');
+    const ver = String(MAN.APP_VERSION || U.VERSION || '2026.6.1');
 
     openModal(
       title,
@@ -427,7 +437,6 @@
           '.gpn-back-bar,.gpn-standalone-backbar,.dh-back-row,.dh-stage-head,.dh-stage-actions,.dh-stage-foot'
         ).forEach((n) => n.remove());
 
-        /* Strip any stray Back-to-Hub / View-on-Website standalone header links */
         root.querySelectorAll('a[data-i18n="back_hub"], a[data-i18n="back_home"]').forEach((a) => {
           const parent = a.parentElement;
           a.remove();
@@ -443,6 +452,7 @@
       applyI18n(bodyEl);
       syncInlineOfficeHoursText(bodyEl);
       sweepBrokenImages(bodyEl);
+      normalizeHelpTriggers(bodyEl);
       wirePopupContactForm(bodyEl);
       if (global.GPN && global.GPN.hydrateDynamicSocials) global.GPN.hydrateDynamicSocials(bodyEl);
     } catch (err) {
@@ -450,47 +460,45 @@
     }
   }
 
-  function buildEmbedPopupUrl(rawHref) {
-    try {
-      const parsed = new URL(rawHref, global.location.href);
-      parsed.searchParams.set('embed', '1');
-      return parsed.pathname + parsed.search + parsed.hash;
-    } catch (e) {
-      const parts = String(rawHref || '').split('#');
-      const base = parts[0];
-      const hash = parts[1] ? ('#' + parts[1]) : '';
-      const sep = base.indexOf('?') >= 0 ? '&' : '?';
-      return base + (/[?&]embed=1(?:&|$)/.test(base) ? '' : (sep + 'embed=1')) + hash;
-    }
-  }
-
-  function openPagePopupModal(url, title) {
+  /* Retired iframe popups: openPagePopupModal now navigates full-width cleanly
+   * while pushing the current screen onto the sessionStorage Back stack. */
+  function openPagePopupModal(url) {
     closeOpenDrawerIfAny();
-    const hi = getLang() === 'hi';
-    const embedSrc = buildEmbedPopupUrl(url);
-    const label = String(title || (hi ? 'जानकारी' : 'Preview')).trim();
-
-    openModal(
-      label,
-      `<div class="gpn-popup-frame-wrap">` +
-        `<iframe class="gpn-popup-frame" src="${esc(embedSrc)}" title="${esc(label)}" width="100%" height="540" frameborder="0" loading="eager"></iframe>` +
-      '</div>',
-      {
-        size: 'lg',
-        centeredZoom: true,
-        footerHtml:
-          `<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">${hi ? 'बंद करें' : 'Close'}</button>`
-      }
-    );
+    const target = String(url || '').trim();
+    if (!target) return;
+    pushNavBeforeLeave(target);
+    global.location.href = target;
   }
 
-  const helpIcon = (k) => (
-    `<button type="button" class="gpn-help-btn gpn-no-print" data-gpn-help="${esc(k)}" aria-label="Quick Help" title="Quick Help">!</button>`
-  );
+  /* ==========================================================================
+   * 05. UNIVERSAL [i] ("WHAT IS THIS?") HELP TRIGGER ENGINE
+   * ========================================================================== */
+  function getHelpTooltipText() {
+    return getLang() === 'hi' ? 'यह क्या है?' : 'What is this?';
+  }
+
+  const helpIcon = (k) => {
+    const lbl = getHelpTooltipText();
+    return `<button type="button" class="gpn-help-btn gpn-no-print" data-gpn-help="${esc(k)}" aria-label="${esc(lbl)}" title="${esc(lbl)}">i</button>`;
+  };
+
+  function normalizeHelpTriggers(root) {
+    const scope = root || document;
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    const lbl = getHelpTooltipText();
+    scope.querySelectorAll('.gpn-help-btn').forEach((btn) => {
+      const txt = String(btn.textContent || '').trim();
+      if (!txt || txt === '!' || txt === '?' || txt === 'ⓘ') {
+        btn.textContent = 'i';
+      }
+      btn.setAttribute('title', lbl);
+      btn.setAttribute('aria-label', lbl);
+    });
+  }
 
   let _activeHelp = null;
 
-  function applyLiveOfficeHoursToHelpItems(items, hi) {
+  function applyLiveOfficeHoursToHelpItems(items) {
     const liveEn = getOfficeHours('en');
     const liveHi = getOfficeHours('hi');
     return items.map((line) => {
@@ -531,12 +539,13 @@
       titleHtml: r2Icon(URLS.NAV_HELP, 'nav-help', 'gpn-r2-ico-sm') + `<span>${esc(title)}</span>`,
       size: 'sm',
       centeredZoom: true,
-      footerHtml: `<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">${hi ? 'बंद करें' : 'Got It'}</button>`
+      footerHtml: `<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" onclick="GPN.ui.closeModal()">${hi ? 'समझ गया' : 'Got It'}</button>`
     });
     if (bd) bd.dataset.gpnHelpModal = _activeHelp;
   }
 
   global.addEventListener('gpn:langchange', () => {
+    normalizeHelpTriggers(document);
     const bd = $('gpnModalBackdrop');
     if (bd && bd.dataset.gpnHelpModal) openHelp(bd.dataset.gpnHelpModal);
   });
@@ -547,91 +556,10 @@
     else if (bd) syncInlineOfficeHoursText(bd);
   });
 
-  /* ==========================================================================
-   * 05. DASHBOARD IN-APP POPUP INTERCEPTOR (ZERO SESSION-BREAKING TAB LEAKS)
-   *     Catches internal public links on admin.html, portal.html, estore.html,
-   *     and inside open modals — even when target="_blank" is set — while
-   *     leaving external websites, WhatsApp, Maps, Calendar, and PDFs intact.
-   * ========================================================================== */
-  function getCurrentPageKey() {
-    const attr = (document.body && document.body.getAttribute('data-gpn-page')) || '';
-    if (attr) return attr.trim().toLowerCase();
-    const p = String((global.location && global.location.pathname) || '').toLowerCase();
-    if (/\/admin\.html$/i.test(p)) return 'admin';
-    if (/\/portal\.html$/i.test(p)) return 'portal';
-    if (/\/estore\.html$/i.test(p)) return 'estore';
-    return '';
-  }
-
-  function resolveDashboardPopupTarget(anchor) {
-    if (!anchor || anchor.hasAttribute('download') || anchor.getAttribute('data-gpn-no-popup') === '1') {
-      return null;
-    }
-
-    const rawHref = String(anchor.getAttribute('href') || '').trim();
-    if (!rawHref || rawHref.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(rawHref)) {
-      return null;
-    }
-
-    let url;
-    try {
-      url = new URL(rawHref, global.location.href);
-    } catch (e) {
-      return null;
-    }
-
-    /* Leave all real external links (www.GuidedPathNoida.in, YouTube, WhatsApp, Maps, PDFs, etc.) untouched */
-    if (url.origin !== global.location.origin) return null;
-
-    const pageKey = getCurrentPageKey();
-    const inDashboard = pageKey === 'admin' || pageKey === 'portal' || pageKey === 'estore';
-    const inModal = Boolean(anchor.closest('#gpnModalBackdrop'));
-    if (!inDashboard && !inModal) return null;
-
-    const path = url.pathname.toLowerCase();
-    const hashKey = String(url.hash || '').replace(/^#/, '').trim().toLowerCase();
-
-    /* Digital Info & Policy Hub channels -> open clean in-page policy modal */
-    const digSub = path.match(/\/digital\/([a-z0-9_-]+)\.html$/i);
-    if (digSub) {
-      const slug = digSub[1];
-      if (slug === 'index') {
-        if (hashKey && CHANNEL_ALIAS_MAP[hashKey]) {
-          return { mode: 'policy', channel: CHANNEL_ALIAS_MAP[hashKey] };
-        }
-        return { mode: 'iframe', url: url.href, title: 'GPN Info & Policy Hub' };
-      }
-      if (CHANNEL_ALIAS_MAP[slug]) {
-        return { mode: 'policy', channel: CHANNEL_ALIAS_MAP[slug] };
-      }
-    }
-
-    if (/\/digital\/?$/i.test(path)) {
-      if (hashKey && CHANNEL_ALIAS_MAP[hashKey]) {
-        return { mode: 'policy', channel: CHANNEL_ALIAS_MAP[hashKey] };
-      }
-      return { mode: 'iframe', url: url.href, title: 'GPN Info & Policy Hub' };
-    }
-
-    /* Public interactive pages -> open embedded zero-chrome popup modal */
-    const PUBLIC_POPUP_TITLES = {
-      'resources.html': 'Free Study Resources Hub',
-      'schedule.html': 'Live Class Schedule',
-      'leaderboard.html': 'Hall of Excellence',
-      'admission.html': 'GPN Offline Admission Form'
-    };
-
-    const file = path.split('/').pop() || '';
-    if (Object.prototype.hasOwnProperty.call(PUBLIC_POPUP_TITLES, file)) {
-      return { mode: 'iframe', url: url.href, title: PUBLIC_POPUP_TITLES[file] };
-    }
-
-    /* E-Store from Admin Command Center -> open inside popup so Admin tab stays intact */
-    if (file === 'estore.html' && pageKey === 'admin') {
-      return { mode: 'iframe', url: url.href, title: 'GPN Study E-Store' };
-    }
-
-    return null;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => normalizeHelpTriggers(document), { once: true });
+  } else {
+    normalizeHelpTriggers(document);
   }
 
   /* ==========================================================================
@@ -742,17 +670,27 @@
       return;
     }
 
+    /* Full-width internal navigation: push current screen onto sessionStorage Back stack
+     * instead of intercepting into iframe popups. */
     const anchor = e.target.closest('a[href]');
-    if (anchor && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-      const popupTarget = resolveDashboardPopupTarget(anchor);
-      if (popupTarget) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (popupTarget.mode === 'policy') {
-          openPolicyModal(popupTarget.channel);
-        } else {
-          openPagePopupModal(popupTarget.url, popupTarget.title);
-        }
+    if (
+      anchor &&
+      !e.defaultPrevented &&
+      !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+      !anchor.hasAttribute('download') &&
+      String(anchor.getAttribute('target') || '').toLowerCase() !== '_blank'
+    ) {
+      const rawHref = String(anchor.getAttribute('href') || '').trim();
+      if (rawHref && !rawHref.startsWith('#') && !/^(mailto:|tel:|javascript:)/i.test(rawHref)) {
+        try {
+          const parsed = new URL(rawHref, global.location.href);
+          if (parsed.origin === global.location.origin) {
+            if (document.body && document.body.classList.contains('exam-room-active')) {
+              return;
+            }
+            pushNavBeforeLeave(parsed.href);
+          }
+        } catch (err) {}
       }
     }
   });
@@ -817,12 +755,16 @@
     closeTeacherPopover,
     confirm: confirmDialog,
     helpIcon,
+    normalizeHelpTriggers,
     openHelp,
     pwFieldHtml: UT.pwFieldHtml,
     imgWithFallback,
     r2Icon,
     svgFallback: UT.svgFallback,
-    sweepBrokenImages,
+    sweepBrokenImages: (scope) => {
+      sweepBrokenImages(scope);
+      normalizeHelpTriggers(scope);
+    },
     contextualPolicyLinks,
     renderAppShell: (cfg) => (global.GPN_SHELL && global.GPN_SHELL.renderAppShell)
       ? global.GPN_SHELL.renderAppShell(cfg)
@@ -832,12 +774,12 @@
     printHtml: UT.printPureWhitePdf,
     skeletonCards: (n) => (
       '<div class="gpn-grid gpn-grid-3">' +
-      Array.from({ length: n || 3 }).map(() => '<div class="gpn-skeleton gpn-skeleton-card"></div>').join('') +
+        Array.from({ length: n || 3 }).map(() => '<div class="gpn-skeleton gpn-skeleton-card"></div>').join('') +
       '</div>'
     ),
     skeletonRows: (n) => (
       '<div>' +
-      Array.from({ length: n || 4 }).map(() => '<div class="gpn-skeleton gpn-skeleton-line"></div>').join('') +
+        Array.from({ length: n || 4 }).map(() => '<div class="gpn-skeleton gpn-skeleton-line"></div>').join('') +
       '</div>'
     ),
     empty: (msg) => '<div class="gpn-center gpn-muted">' + esc(msg || 'No records found.') + '</div>',
@@ -860,6 +802,7 @@
     getOfficeHours,
     setOfficeHours,
     hydrateOfficeHours,
+    normalizeHelpTriggers,
     wirePasswordForm,
     openProfileModal: (o) => callModal('openProfileModal', o),
     openChangePasswordModal: (f, o) => callModal('openChangePasswordModal', f, o),

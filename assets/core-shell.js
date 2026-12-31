@@ -1,14 +1,16 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/assets/core-shell.js
  * Role: App Chrome & Navigation Shell — 2-Row Sticky Topbar, PWA Install Bar,
- *       Chrome-Free ?embed=1 Guard, Pinned Bottom Back Bar Removal (Clean
- *       5-Layer Layout), Live Office Hours Sync (Bootstrap & Public Bundle),
- *       Unified PWA App Shell + Sorted Drawer (synced to GPN.VERSION),
- *       and Full window.GPN_SHELL Re-Export.
+ *       Persistent Floating Back Button backed by sessionStorage Stack
+ *       ({ url, tab, childId }), Chrome-Free ?embed=1 Guard, Live Office Hours
+ *       Sync (Bootstrap & Public Bundle), Unified PWA App Shell + Sorted
+ *       Drawer (Rules & Info Hub -> digital/#exam-rules; Live Class Schedule
+ *       hidden for ONLINE-only students), and Full window.GPN_SHELL +
+ *       window.GPN_NAV Export.
  * Requires: assets/core-urls.js, assets/core-i18n.js, assets/core-ui.js,
  *           assets/core-shell-fx.js
- * Exposes: window.GPN_SHELL
+ * Exposes:  window.GPN_SHELL, window.GPN_NAV
  * ============================================================================ */
 
 (function (global) {
@@ -21,9 +23,14 @@
   const UI = UIM.ui || {};
   const FX = global.GPN_SHELL_FX || {};
 
-  const VER = String(MAN.APP_VERSION || U.VERSION || '2026.6.0');
+  const VER = String(MAN.APP_VERSION || U.VERSION || '2026.6.1');
   const URLS = U.URLS || {};
   const IOS_KEY = (U.STORAGE_KEYS && U.STORAGE_KEYS.IOS_INSTALL_TAPPED_KEY) || 'gpn_ios_install_tapped';
+
+  const NAV_STACK_KEY = 'gpn_nav_stack_v1';
+  const NAV_PENDING_KEY = 'gpn_nav_pending_restore_v1';
+  const PORTAL_RETURN_KEY = 'gpn_portal_return_state';
+  const MAX_NAV_STACK = 30;
 
   const $ = (id) => document.getElementById(id);
   const Q = (s, r) => (r || document).querySelector(s);
@@ -69,8 +76,8 @@
   );
   const tbA = (href, ico, fk, lk, fb, cls, nk, ext) => (
     `<a class="gpn-nav-ico-btn with-lbl${cls ? ' ' + cls : ''}"` +
-    (nk ? ` data-nav-key="${nk}"` : '') +
-    ` href="${esc(href)}"${ext ? extA : ''} title="${esc(fb)}" aria-label="${esc(fb)}">` +
+      (nk ? ` data-nav-key="${nk}"` : '') +
+      ` href="${esc(href)}"${ext ? extA : ''} title="${esc(fb)}" aria-label="${esc(fb)}">` +
       imgFb(ico, fk, fb) +
       `<span class="gpn-nav-ico-lbl" data-i18n="${lk}">${esc(t(lk, fb))}</span>` +
     '</a>'
@@ -84,16 +91,296 @@
   }
 
   /* ==========================================================================
-   * 00. EARLY CHROME-FREE ?embed=1 GUARD & LIVE OFFICE HOURS SYNC
+   * 00A. PERSISTENT FLOATING BACK BUTTON & SESSION NAVIGATION STACK
+   *      Stores [{ url, tab, childId }] in sessionStorage.
+   *      - Restores exact previous screen, active tab & selected child.
+   *      - Auto-hides on App Home (empty stack) & during active timed Exam Room.
+   *      - Never kicks direct-link visitors out of the app.
+   * ========================================================================== */
+  const _navCtx = {
+    tab: '',
+    childId: '',
+    role: '',
+    userId: '',
+    onRestore: null
+  };
+  let _restoringNav = false;
+
+  function normalizeNavUrl(rawUrl) {
+    try {
+      const u = new URL(rawUrl || global.location.href, global.location.href);
+      return u.pathname + u.search + u.hash;
+    } catch (e) {
+      return String(rawUrl || (global.location.pathname + global.location.search + global.location.hash));
+    }
+  }
+
+  function samePageWithoutHash(urlA, urlB) {
+    try {
+      const a = new URL(urlA, global.location.href);
+      const b = new URL(urlB, global.location.href);
+      return a.pathname === b.pathname && a.search === b.search;
+    } catch (e) {
+      return String(urlA || '').split('#')[0] === String(urlB || '').split('#')[0];
+    }
+  }
+
+  function readNavStack() {
+    try {
+      const raw = global.sessionStorage.getItem(NAV_STACK_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter((x) => x && typeof x === 'object' && x.url) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeNavStack(arr) {
+    try {
+      const trimmed = Array.isArray(arr) ? arr.slice(-MAX_NAV_STACK) : [];
+      global.sessionStorage.setItem(NAV_STACK_KEY, JSON.stringify(trimmed));
+    } catch (e) {}
+    syncFloatingBackVisibility();
+  }
+
+  function clearNavStack() {
+    try { global.sessionStorage.removeItem(NAV_STACK_KEY); } catch (e) {}
+    syncFloatingBackVisibility();
+  }
+
+  function getActiveAuthIdentity() {
+    try {
+      const u = global.GPN && global.GPN.auth && typeof global.GPN.auth.getUser === 'function'
+        ? global.GPN.auth.getUser()
+        : null;
+      return {
+        role: String((u && u.role) || _navCtx.role || '').trim().toUpperCase(),
+        userId: String((u && u.userId) || _navCtx.userId || '').trim()
+      };
+    } catch (e) {
+      return { role: _navCtx.role || '', userId: _navCtx.userId || '' };
+    }
+  }
+
+  function setNavContext(ctx = {}) {
+    if (ctx.tab !== undefined) _navCtx.tab = String(ctx.tab || '').trim();
+    if (ctx.childId !== undefined) _navCtx.childId = String(ctx.childId || '').trim();
+    if (ctx.role !== undefined) _navCtx.role = String(ctx.role || '').trim().toUpperCase();
+    if (ctx.userId !== undefined) _navCtx.userId = String(ctx.userId || '').trim();
+    if (typeof ctx.onRestore === 'function') _navCtx.onRestore = ctx.onRestore;
+  }
+
+  function pushCurrentState(opts = {}) {
+    if (_restoringNav || isEmbed()) return;
+    if (document.body && document.body.classList.contains('exam-room-active')) return;
+
+    const curUrl = normalizeNavUrl(opts.url || global.location.href);
+    const nextUrl = opts.nextUrl ? normalizeNavUrl(opts.nextUrl) : '';
+    const tab = opts.tab !== undefined ? String(opts.tab || '').trim() : _navCtx.tab;
+    const childId = opts.childId !== undefined ? String(opts.childId || '').trim() : _navCtx.childId;
+
+    // Avoid pushing a no-op duplicate when clicking the exact current URL without tab/child change
+    if (nextUrl && nextUrl === curUrl && opts.tab === undefined && opts.childId === undefined) {
+      return;
+    }
+
+    const stack = readNavStack();
+    const top = stack.length ? stack[stack.length - 1] : null;
+    if (top && top.url === curUrl && (top.tab || '') === (tab || '') && (top.childId || '') === (childId || '')) {
+      return;
+    }
+
+    const ident = getActiveAuthIdentity();
+    stack.push({
+      url: curUrl,
+      tab: tab || '',
+      childId: childId || '',
+      role: ident.role,
+      userId: ident.userId,
+      ts: Date.now()
+    });
+    writeNavStack(stack);
+  }
+
+  function consumePendingRestore() {
+    try {
+      const raw = global.sessionStorage.getItem(NAV_PENDING_KEY);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || typeof entry !== 'object') {
+        global.sessionStorage.removeItem(NAV_PENDING_KEY);
+        return null;
+      }
+      if (entry.url && !samePageWithoutHash(entry.url, global.location.href)) {
+        return null;
+      }
+      global.sessionStorage.removeItem(NAV_PENDING_KEY);
+      return entry;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function syncPortalReturnForEntry(entry) {
+    if (!entry || !/\/portal\.html(\?|$|#)/i.test(String(entry.url || ''))) return;
+    if (!entry.tab && !entry.childId) return;
+    const ident = getActiveAuthIdentity();
+    const role = entry.role || ident.role;
+    const userId = entry.userId || ident.userId;
+    if (!['STUDENT', 'PARENT'].includes(role)) return;
+    try {
+      global.sessionStorage.setItem(PORTAL_RETURN_KEY, JSON.stringify({
+        role,
+        userId,
+        section: entry.tab || 'home',
+        childId: entry.childId || '',
+        pendingRestore: true,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function goBackNav() {
+    if (document.body && document.body.classList.contains('exam-room-active')) return false;
+    const stack = readNavStack();
+    if (!stack.length) {
+      syncFloatingBackVisibility();
+      return false;
+    }
+
+    const entry = stack.pop();
+    writeNavStack(stack);
+    if (!entry || !entry.url) return false;
+
+    // Fast in-page restore when returning to a previous tab/child on the exact same page
+    if (samePageWithoutHash(entry.url, global.location.href) && typeof _navCtx.onRestore === 'function') {
+      _restoringNav = true;
+      try {
+        _navCtx.tab = entry.tab || '';
+        _navCtx.childId = entry.childId || '';
+        _navCtx.onRestore(entry);
+        try { global.scrollTo(0, 0); } catch (e) {}
+      } finally {
+        setTimeout(() => { _restoringNav = false; }, 60);
+      }
+      syncFloatingBackVisibility();
+      return true;
+    }
+
+    // Cross-page restore: persist target tab + childId for the destination page to consume
+    try {
+      global.sessionStorage.setItem(NAV_PENDING_KEY, JSON.stringify(entry));
+    } catch (e) {}
+    syncPortalReturnForEntry(entry);
+
+    global.location.href = entry.url;
+    return true;
+  }
+
+  function getBackLabel() {
+    return getLang() === 'hi' ? 'वापस' : 'Back';
+  }
+
+  function ensureFloatingBackButton() {
+    if (isEmbed() || !document.body) return null;
+    let el = $('gpnFloatBackBtn');
+    if (!el) {
+      el = mk('button', 'gpnFloatBackBtn', 'gpn-float-back gpn-no-print gpn-hidden');
+      el.type = 'button';
+      el.setAttribute('aria-label', getBackLabel());
+      el.innerHTML =
+        '<span class="gpn-float-back-arrow" aria-hidden="true">←</span>' +
+        `<span class="gpn-float-back-lbl">${esc(getBackLabel())}</span>`;
+      on(el, 'click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        goBackNav();
+      });
+      document.body.appendChild(el);
+    } else {
+      const lbl = Q('.gpn-float-back-lbl', el);
+      const txt = getBackLabel();
+      if (lbl) lbl.textContent = txt;
+      el.setAttribute('aria-label', txt);
+    }
+    return el;
+  }
+
+  function syncFloatingBackVisibility() {
+    if (!document.body) return;
+    if (isEmbed()) {
+      const ex = $('gpnFloatBackBtn');
+      if (ex) ex.classList.add('gpn-hidden');
+      document.body.classList.remove('gpn-has-float-back');
+      return;
+    }
+
+    // App Home always hides Back & resets stale cross-session stack
+    if (isHome()) {
+      const ex = $('gpnFloatBackBtn');
+      if (ex) ex.classList.add('gpn-hidden');
+      document.body.classList.remove('gpn-has-float-back');
+      return;
+    }
+
+    const el = ensureFloatingBackButton();
+    if (!el) return;
+
+    const stack = readNavStack();
+    const inExam = document.body.classList.contains('exam-room-active');
+    const shouldShow = stack.length > 0 && !inExam;
+
+    el.classList.toggle('gpn-hidden', !shouldShow);
+    el.hidden = !shouldShow;
+    document.body.classList.toggle('gpn-has-float-back', shouldShow);
+  }
+
+  function initFloatingBack() {
+    if (isEmbed()) return;
+    if (isHome()) {
+      clearNavStack();
+      return;
+    }
+    ensureFloatingBackButton();
+    syncFloatingBackVisibility();
+  }
+
+  on(global, 'gpn:langchange', () => {
+    const el = $('gpnFloatBackBtn');
+    if (el) {
+      const lbl = Q('.gpn-float-back-lbl', el);
+      const txt = getBackLabel();
+      if (lbl) lbl.textContent = txt;
+      el.setAttribute('aria-label', txt);
+    }
+  });
+
+  on(global, 'pageshow', syncFloatingBackVisibility);
+
+  const navApi = {
+    pushCurrent: pushCurrentState,
+    setContext: setNavContext,
+    goBack: goBackNav,
+    consumePendingRestore,
+    getStack: readNavStack,
+    clear: clearNavStack,
+    syncVisibility: syncFloatingBackVisibility,
+    isRestoring: () => _restoringNav
+  };
+  global.GPN_NAV = navApi;
+
+  /* ==========================================================================
+   * 00B. EARLY CHROME-FREE ?embed=1 GUARD & LIVE OFFICE HOURS SYNC
    * ========================================================================== */
   function applyEmbedBodyClass() {
     if (!isEmbed()) return;
     if (document.documentElement) document.documentElement.classList.add('gpn-embed');
     if (document.body) {
       document.body.classList.add('is-embed');
-      document.body.classList.remove('gpn-has-bottom-nav', 'gpn-has-back-bar', 'gpn-has-standalone-backbar');
+      document.body.classList.remove('gpn-has-bottom-nav', 'gpn-has-back-bar', 'gpn-has-standalone-backbar', 'gpn-has-float-back');
     }
-    ['gpnTopbarSlot', 'gpnFooter', 'gpnZoneTop', 'gpnZoneMiddle', 'gpnZoneBottom', 'gpnMarqueeBar', 'gpnStandaloneBackBar', 'gpnBottomNav'].forEach((id) => {
+    ['gpnTopbarSlot', 'gpnFooter', 'gpnZoneTop', 'gpnZoneMiddle', 'gpnZoneBottom', 'gpnMarqueeBar', 'gpnStandaloneBackBar', 'gpnBottomNav', 'gpnFloatBackBtn'].forEach((id) => {
       const el = $(id);
       if (el) {
         el.innerHTML = '';
@@ -172,7 +459,9 @@
   }
 
   on(global, 'gpn:ready', () => {
+    if (global.GPN) global.GPN.nav = navApi;
     applyEmbedBodyClass();
+    initFloatingBack();
     syncLiveOfficeHours(false);
   });
 
@@ -182,9 +471,13 @@
   });
 
   if (document.readyState === 'loading') {
-    on(document, 'DOMContentLoaded', applyEmbedBodyClass, { once: true });
+    on(document, 'DOMContentLoaded', () => {
+      applyEmbedBodyClass();
+      initFloatingBack();
+    }, { once: true });
   } else {
     applyEmbedBodyClass();
+    initFloatingBack();
   }
 
   /* ==========================================================================
@@ -359,6 +652,7 @@
     syncTopbarActiveState();
     syncTopbarInstallState();
     syncTopbarHeightVar();
+    initFloatingBack();
     syncLiveOfficeHours(false);
 
     if (typeof ResizeObserver === 'function') {
@@ -375,10 +669,7 @@
   on(global, 'resize', syncTopbarHeightVar, { passive: true });
 
   /* ==========================================================================
-   * 02. PINNED BOTTOM BACK BAR PERMANENTLY REMOVED (CLEAN 5-LAYER LAYOUT)
-   *     Every standalone page already exposes Home + clickable Brand in the
-   *     sticky topbar. Keep this function as a clean teardown no-op for API
-   *     compatibility so zero triple Home bars ever appear.
+   * 02. LEGACY STANDALONE BACK BAR TEARDOWN + FLOATING BACK SYNC
    * ========================================================================== */
   function initStandaloneBackBar() {
     const existing = $('gpnStandaloneBackBar');
@@ -386,6 +677,7 @@
     if (document.body) {
       document.body.classList.remove('gpn-has-standalone-backbar', 'gpn-has-back-bar');
     }
+    initFloatingBack();
   }
 
   /* ==========================================================================
@@ -446,6 +738,10 @@
     const extras = Array.isArray(cfg.drawerItems) ? cfg.drawerItems : [];
     const onSelect = typeof cfg.onSelect === 'function' ? cfg.onSelect : noop;
 
+    const userRole = String(user.role || '').toUpperCase();
+    const userMode = String(user.mode || '').toUpperCase();
+    const isOnlineOnlyStudent = userRole === 'STUDENT' && userMode === 'ONLINE';
+
     document.body.classList.add('gpn-has-bottom-nav');
     initStandaloneBackBar();
     ['gpnBottomNav', 'gpnDrawerBackdrop', 'gpnMenuDrawer'].forEach((id) => $(id) && $(id).remove());
@@ -469,10 +765,11 @@
       sweepImg(rail);
     }
 
-    /* Mobile / Tablet Fixed 5-Icon Bottom Nav (< 1024px) */
+    /* Mobile / Tablet Fixed Bottom Nav (< 1024px) */
     const bItems = (Array.isArray(cfg.bottomItems) && cfg.bottomItems.length) ? cfg.bottomItems.slice(0, 4) : items.slice(0, 4);
     const bnav = mk('nav', 'gpnBottomNav', 'gpn-bottom-nav gpn-no-print');
     bnav.setAttribute('aria-label', 'App Navigation');
+    bnav.style.gridTemplateColumns = `repeat(${bItems.length + 1}, minmax(0, 1fr))`;
     bnav.innerHTML = bItems.map((it) => {
       const ico = it.iconUrl
         ? r2Ico(it.iconUrl, it.fallbackKey || it.id || 'logo', 'gpn-r2-ico-sm')
@@ -497,7 +794,7 @@
 
     /* Strict Sorted Drawer: #1 Home -> Portal/Study -> Info/External -> Account/Controls */
     const ovf = items.slice(4);
-    const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(String(user.role || '').toUpperCase());
+    const isStaff = ['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(userRole);
     const isDup = (x) => {
       const h = String((x && x.href) || '').toLowerCase();
       const id = String((x && x.id) || '').toLowerCase();
@@ -516,12 +813,14 @@
       dLink(homeHref(), URLS.NAV_HOME, 'nav-home', t('nav_home', 'Home')),
       '<hr class="gpn-divider">',
       ovf.map(dItem).join(''),
-      dLink(resPage('schedule.html'), URLS.ICON_CLASS_SCHEDULES, 'icon-class-schedules', 'Live Class Schedule'),
+      !isOnlineOnlyStudent
+        ? dLink(resPage('schedule.html'), URLS.ICON_CLASS_SCHEDULES, 'icon-class-schedules', 'Live Class Schedule')
+        : '',
       vault ? dItem(vault) : '',
       custom.filter((x) => x !== vault).map(dItem).join(''),
       dLink(resPage('resources.html'), URLS.ICON_STUDY_FILES, 'icon-study-files', t('menu_hubs', 'Resources Hub')),
       '<hr class="gpn-divider">',
-      dLink(resPage('digital/index.html'), URLS.ICON_INFO_ABOUT, 'info-about', t('menu_digital', 'Rules & Info Hub')),
+      dLink(resPage('digital/#exam-rules'), URLS.ICON_INFO_EXAM_RULES || URLS.ICON_INFO_ABOUT, 'info-exam-rules', t('menu_digital', 'Rules & Info Hub')),
       dLink(URLS.WEBSITE, URLS.NAV_WEBSITE, 'nav-website', URLS.WEBSITE_LABEL, 1),
       '<hr class="gpn-divider">',
       (user && user.userId)
@@ -615,22 +914,46 @@
 
     QA('a.gpn-drawer-item', dr).forEach((a) => on(a, 'click', closeDrawer));
 
-    const setActive = (id) => QA('[data-shell-id]').forEach((el) => el.classList.toggle('active', el.dataset.shellId === id));
+    let currentActiveId = _navCtx.tab || (items[0] && items[0].id) || '';
+
+    const setActive = (id) => {
+      currentActiveId = String(id || '').trim();
+      setNavContext({ tab: currentActiveId, role: userRole, userId: user.userId || '' });
+      QA('[data-shell-id]').forEach((el) => el.classList.toggle('active', el.dataset.shellId === id));
+    };
+
+    // Register in-page tab restore handler for floating Back button
+    setNavContext({
+      tab: currentActiveId,
+      role: userRole,
+      userId: user.userId || '',
+      onRestore: (entry) => {
+        if (entry && entry.tab) {
+          setActive(entry.tab);
+          onSelect(entry.tab, { fromBack: true, childId: entry.childId || '' });
+        }
+      }
+    });
 
     [rail, bnav, dr].forEach((r) => {
       if (!r) return;
       QA('[data-shell-id]', r).forEach((b) => {
         on(b, 'click', () => {
+          const nextId = b.dataset.shellId;
           closeDrawer();
-          setActive(b.dataset.shellId);
+          if (nextId && nextId !== currentActiveId && !_restoringNav) {
+            pushCurrentState({ tab: currentActiveId });
+          }
+          setActive(nextId);
           if (!document.body.classList.contains('exam-room-active')) {
             try { global.scrollTo(0, 0); } catch (e) {}
           }
-          onSelect(b.dataset.shellId);
+          onSelect(nextId);
         });
       });
     });
 
+    syncFloatingBackVisibility();
     syncLiveOfficeHours(false);
 
     return {
@@ -650,6 +973,7 @@
    * 05. EXPORT FULL BACKWARDS-COMPATIBLE window.GPN_SHELL
    * ========================================================================== */
   global.GPN_SHELL = {
+    nav: navApi,
     renderTopbar,
     syncTopbarHeightVar,
     syncTopbarActiveState,
@@ -660,6 +984,7 @@
     openIosInstallGuideModal,
     wireGlobalHomeNavigation,
     initStandaloneBackBar,
+    initFloatingBack,
     initWidgets: FX.initWidgets || noop,
     injectHtmlWithScripts: FX.injectHtmlWithScripts || noop,
     initMarquee: FX.initMarquee || noop,
@@ -675,4 +1000,8 @@
     initDiagonalArrowGuard: FX.initDiagonalArrowGuard || noop,
     backGuard: FX.backGuard || { init: noop, rearm: noop, disable: noop, enable: noop, isArmed: () => false }
   };
+
+  if (global.GPN) {
+    global.GPN.nav = navApi;
+  }
 })(window);
