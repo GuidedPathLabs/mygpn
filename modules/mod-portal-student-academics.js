@@ -1,17 +1,24 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-portal-student-academics.js
- * Role: Pass 3 (File 7) — Student Portal Academics Companion
+ * Role: Student Portal Academics Companion
  *   - Mode-isolated Academics tab switcher (OFFLINE | ONLINE | BOTH)
+ *   - Auto-selects Online Exams tab when arriving from Live/5-Min Spotlight
  *   - Offline Coaching: OBS-26 student-scoped 1-Tap Google Calendar / .ics,
  *     Upcoming Live Schedule / Batches, Monthly 5-Test Scores, Attendance &
  *     Leave Notice modal (OBS-16), Public R2 GPN Study Files with view tracking
- *   - Online Exams & Wallet: Exam Wallet balance + Razorpay Top-Up, Programme
- *     Requests, Scheduled Exam Windows, Online Assessments (Enter / Resume Exam
- *     Room with windowId handoff), Private R2 Material Downloads & Results
+ *   - Online Exams & Wallet (Handoff 52 World-Class Order):
+ *     1. Live / Upcoming Exam Spotlight (30m red countdown, 5m auto-focus,
+ *        <15m live entry / >=15m +3h backup window countdown)
+ *     2. Available Online Assessments (active & unattempted only, zero Minor/Major)
+ *     3. Published Online Results (clickable -> full Question-by-Question
+ *        Result Breakdown Modal + Checked Answer Sheet PDF)
+ *     4. Exam Wallet & Programme Requests
+ *     5. Online Study Material (at bottom; collapsed when empty)
+ *   - Full bilingual EN / हिन्दी coverage across Online Exams UI
  * Companion: modules/mod-portal-student-docs.js (window.GPN_PORTAL_STUDENT_DOCS)
  * Rules: Zero JS-injected stylesheets, zero visual inline style attributes,
- *   4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
+ *        4 honest button variants only (.gpn-btn / -primary / -ok / -danger).
  * Exposes: window.GPN_PORTAL_STUDENT_ACADEMICS
  * ============================================================================ */
 
@@ -23,12 +30,35 @@
     sweepBrokenImages, empty, skeletonCards
   } = GPN.ui;
 
+  const isHindi = () => Boolean(GPN.i18n && typeof GPN.i18n.getLang === 'function' && GPN.i18n.getLang() === 'hi');
+
+  let _acadCountdownTimer = null;
+
+  function clearAcadCountdownTimer() {
+    if (_acadCountdownTimer) {
+      clearInterval(_acadCountdownTimer);
+      _acadCountdownTimer = null;
+    }
+  }
+
+  function formatExamModeLabel(rawMode, hi) {
+    const m = String(rawMode || '').trim().toUpperCase();
+    if (m === 'PDF_BOOK_UPLOAD') return hi ? 'PDF पेपर + उत्तर अपलोड' : 'PDF Paper & Upload';
+    if (m === 'EMBEDDED_UPLOAD') return hi ? 'इन-ऐप अपलोड' : 'Answer Sheet Upload';
+    if (m === 'GOOGLE_FORM') return hi ? 'गूगल फॉर्म' : 'Google Form';
+    if (m === 'HYBRID') return hi ? 'हाइब्रिड परीक्षा' : 'Hybrid Exam';
+    return hi ? 'इंटरैक्टिव फ़ील्ड्स' : 'Interactive Fields';
+  }
+
   /* ==========================================================================
    * 01. ACADEMICS TAB SHELL (OFFLINE COACHING / ONLINE EXAMS & WALLET)
    * ========================================================================== */
   async function renderAcademics(el, user, sid, ctx, DOCS, helpers) {
     const { ICO, icoHtml } = DOCS;
     const { getModes, getCached, setCached } = helpers;
+    const hi = isHindi();
+
+    clearAcadCountdownTimer();
 
     let stu = getCached('stu_' + sid);
     if (!stu) {
@@ -40,13 +70,19 @@
     }
 
     const modes = getModes(user, stu);
-    let sub = modes.hasOffline ? 'offline' : 'online';
+    const pendingFocus = typeof helpers.consumePendingExamFocus === 'function'
+      ? helpers.consumePendingExamFocus()
+      : null;
+
+    let sub = (pendingFocus && modes.hasOnline)
+      ? 'online'
+      : (modes.hasOffline ? 'offline' : 'online');
 
     el.innerHTML =
       (modes.hasOffline && modes.hasOnline
         ? '<div class="gpn-tabs">' +
-            '<button type="button" class="gpn-tab-btn active" data-sub="offline">' + icoHtml(ICO.batches, 'icon-batches', 'gpn-r2-ico-xs') + '<span>Offline Coaching</span></button>' +
-            '<button type="button" class="gpn-tab-btn" data-sub="online">' + icoHtml(ICO.online, 'icon-online-board', 'gpn-r2-ico-xs') + '<span>Online Exams &amp; Wallet</span></button>' +
+            '<button type="button" class="gpn-tab-btn' + (sub === 'offline' ? ' active' : '') + '" data-sub="offline">' + icoHtml(ICO.batches, 'icon-batches', 'gpn-r2-ico-xs') + '<span>' + (hi ? 'ऑफ़लाइन कोचिंग' : 'Offline Coaching') + '</span></button>' +
+            '<button type="button" class="gpn-tab-btn' + (sub === 'online' ? ' active' : '') + '" data-sub="online">' + icoHtml(ICO.online, 'icon-online-board', 'gpn-r2-ico-xs') + '<span>' + (hi ? 'ऑनलाइन परीक्षाएँ' : 'Online Exams &amp; Wallet') + '</span></button>' +
           '</div>'
         : '') +
       '<div id="acadBody">' + skeletonCards(3) + '</div>';
@@ -58,18 +94,19 @@
       b.addEventListener('click', () => {
         if (sub === b.dataset.sub) return;
         sub = b.dataset.sub;
+        clearAcadCountdownTimer();
         el.querySelectorAll('[data-sub]').forEach((x) => x.classList.toggle('active', x === b));
-        loadSub(false);
+        loadSub(false, null);
       });
     });
 
-    function loadSub(force) {
-      const subCtx = Object.assign({}, ctx, { forceRefresh: Boolean(force) });
+    function loadSub(force, focusObj) {
+      const subCtx = Object.assign({}, ctx, { forceRefresh: Boolean(force), examFocus: focusObj || null });
       if (sub === 'offline' && modes.hasOffline) return renderOfflineAcademics(bodyEl, sid, subCtx, DOCS, helpers);
       if (sub === 'online' && modes.hasOnline) return renderOnlineAcademics(bodyEl, user, sid, subCtx, DOCS, helpers);
-      bodyEl.innerHTML = empty('No academic section enabled for your account.');
+      bodyEl.innerHTML = empty(hi ? 'आपके खाते के लिए कोई शैक्षणिक अनुभाग सक्रिय नहीं है।' : 'No academic section enabled for your account.');
     }
-    loadSub(ctx.forceRefresh);
+    loadSub(ctx.forceRefresh, pendingFocus);
   }
 
   /* ==========================================================================
@@ -87,7 +124,6 @@
       const pubCals = bundle.pubCals || [];
       const att = d.attendance || { percentage: 0, recent: [] };
 
-      /* OBS-26: Calendar subscription card hidden when empty */
       const addCalCardHtml = pubCals.length
         ? '<div class="gpn-card gpn-mb">' +
             '<div class="gpn-card-header">' +
@@ -233,7 +269,6 @@
     if (cached) paint(cached);
     else el.innerHTML = skeletonCards(3);
 
-    /* OBS-26: Pass { studentId: sid } to calendars APIs so only assigned faculty calendars return */
     const [offRes, calRes, pubCalRes] = await Promise.all([
       GPN.api('offline.portalSummary', { studentId: sid }),
       GPN.api('offline.calendars.events', { studentId: sid, daysAhead: 14 }, { silentAuthRedirect: true }),
@@ -252,7 +287,7 @@
   }
 
   /* ==========================================================================
-   * 03. ONLINE EXAMS, WALLET, PRIVATE R2 MATERIAL & PROGRAMME REQUESTS
+   * 03. ONLINE EXAMS (SPOTLIGHT -> AVAILABLE -> PUBLISHED RESULTS -> WALLET -> MATERIAL)
    * ========================================================================== */
   async function renderOnlineAcademics(el, user, sid, ctx, DOCS, helpers) {
     const { ICO, icoHtml, fmtDateSafe } = DOCS;
@@ -260,76 +295,136 @@
     const cacheKey = 'acad_on_' + sid;
     const cached = !ctx.forceRefresh ? getCached(cacheKey) : null;
 
+    function launchExamRoom(d, attByTest, testObj, wid) {
+      if (!testObj) return;
+      clearAcadCountdownTimer();
+      if (global.GPN_PORTAL && typeof global.GPN_PORTAL.openExamRoom === 'function') {
+        invalidateCache();
+        global.GPN_PORTAL.openExamRoom({
+          test: testObj,
+          windowId: wid || undefined,
+          existingAttempt: attByTest[String(testObj.Test_ID || testObj.testId || '').toUpperCase()] || null,
+          policyNotice: d.policyNotice,
+          refundsUrl: d.refundsUrl
+        });
+      }
+    }
+
     function paint(d) {
+      clearAcadCountdownTimer();
+      const hi = isHindi();
+
+      const attempts = Array.isArray(d.attempts) ? d.attempts : [];
+      const windows = Array.isArray(d.windows || d.examWindows) ? (d.windows || d.examWindows) : [];
+      const allTests = Array.isArray(d.tests) ? d.tests : [];
+      const results = Array.isArray(d.results) ? d.results : [];
+      const materials = Array.isArray(d.studyMaterials) ? d.studyMaterials : [];
+
       const attByTest = {};
-      (d.attempts || []).forEach((a) => { if (!attByTest[a.Test_ID]) attByTest[a.Test_ID] = a; });
+      attempts.forEach((a) => {
+        const tid = String(a.Test_ID || a.testId || a.test_id || '').toUpperCase();
+        if (tid && !attByTest[tid]) attByTest[tid] = a;
+      });
       const winByTest = {};
-      (d.examWindows || []).forEach((w) => { if (!winByTest[w.Test_ID]) winByTest[w.Test_ID] = w; });
+      windows.forEach((w) => {
+        const tid = String(w.Test_ID || w.testId || '').toUpperCase();
+        if (tid && !winByTest[tid]) winByTest[tid] = w;
+      });
+
+      const spotlight = typeof helpers.pickTopSpotlight === 'function'
+        ? helpers.pickTopSpotlight(windows, attempts)
+        : null;
+
+      /* Active / Unattempted Online Assessments ONLY (exclude submitted/evaluated tests) */
+      const availableTests = allTests.filter((t) => {
+        const tid = String(t.Test_ID || t.testId || '').toUpperCase();
+        const att = attByTest[tid];
+        const attSt = att ? String(att.Status || att.status || '').toUpperCase() : '';
+        const alreadySub = ['SUBMITTED', 'EVALUATED', 'PENDING_EVAL', 'AUTO_GRADED', 'PUBLISHED'].includes(attSt);
+        const isOpen = ['AVAILABLE', 'ACTIVE', 'OPEN'].includes(String(t.Status || t.status || '').toUpperCase());
+        return isOpen && !alreadySub;
+      });
+
+      /* Submitted / Awaiting Evaluation count (not yet published) */
+      const pendingEvalCount = attempts.filter((a) => {
+        const st = String(a.Status || a.status || '').toUpperCase();
+        return ['SUBMITTED', 'PENDING_EVAL'].includes(st);
+      }).length;
+
+      const materialsHtml = materials.length
+        ? '<div class="gpn-card">' +
+            '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.privacy, 'info-privacy', 'gpn-r2-ico-sm') + '<span>' + (hi ? 'ऑनलाइन अध्ययन सामग्री' : 'Online Study Material') + ' (' + materials.length + ')</span></h3>' +
+            '<div class="gpn-row-list">' +
+              materials.map((m) =>
+                '<div class="gpn-row is-cyan">' +
+                  '<div class="gpn-row-body">' +
+                    '<div class="gpn-row-title">' + esc(m.Title) + '</div>' +
+                    '<div class="gpn-row-meta"><span>' + esc(m.Subject || m.Category) + (m.Description ? ' — ' + esc(m.Description) : '') + '</span></div>' +
+                    '<div class="gpn-flex gpn-mt-sm gpn-gap-sm">' +
+                      (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnDlOnlineMat" data-mid="' + esc(m.Material_ID) + '">' + (hi ? 'सुरक्षित डाउनलोड' : 'Secure Download') + '</button>' : '') +
+                      (m.Demo_View_URL ? '<a class="gpn-btn gpn-btn-xs" href="' + esc(m.Demo_View_URL) + '" target="_blank" rel="noopener noreferrer">' + (hi ? 'फ्री प्रीव्यू' : 'Free Preview') + '</a>' : '') +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              ).join('') +
+            '</div>' +
+          '</div>'
+        : '<details class="gpn-card">' +
+            '<summary class="gpn-card-title">' + icoHtml(ICO.privacy, 'info-privacy', 'gpn-r2-ico-sm') + '<span>' + (hi ? 'ऑनलाइन अध्ययन सामग्री (0)' : 'Online Study Material (0)') + '</span></summary>' +
+            '<div class="gpn-mt-sm">' + empty(hi ? 'अभी कोई ऑनलाइन अध्ययन सामग्री अनलॉक नहीं है।' : 'No online study material unlocked yet.') + '</div>' +
+          '</details>';
 
       el.innerHTML =
-        '<div class="gpn-card is-spotlight gpn-mb">' +
-          '<div class="gpn-between gpn-gap-md">' +
-            '<div class="gpn-flex gpn-gap-md">' +
-              icoHtml(ICO.finance, 'icon-finance', 'gpn-r2-ico-md') +
-              '<div>' +
-                '<div class="gpn-muted">Online Exam Wallet ' + helpIcon('wallet') + '</div>' +
-                '<div class="gpn-kpi-value gpn-text-gold">' + formatINR(d.walletBalance) + ' ' + statusBadge(d.walletStatus) + '</div>' +
-                '<div class="gpn-muted gpn-text-xs">Active Programmes: ' +
-                  ((d.enrolments || []).map((e) => esc(e.Programme_Name) + ' (' + esc(GPN.ui.humanLabel ? GPN.ui.humanLabel(e.Billing_Type) : e.Billing_Type) + ')').join(', ') || 'Open Class Access') +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="gpn-flex">' +
-              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnTopupWal">' + icoHtml(ICO.finance, 'icon-finance', 'gpn-r2-ico-xs') + '<span>Top Up via Razorpay</span></button>' +
-              '<button type="button" class="gpn-btn gpn-btn-sm" id="btnReqProg">Request Programme</button>' +
-            '</div>' +
-          '</div>' +
-          (d.walletStatus === 'HELD'
-            ? '<div class="gpn-alert gpn-alert-err gpn-mt-sm">Wallet On Hold — Please contact Guided Path Noida office before attempting paid exams.</div>'
+        /* 1. LIVE / UPCOMING EXAM SPOTLIGHT (TOP PRIORITY) */
+        '<div id="acadSpotlightHost">' +
+          (spotlight && typeof helpers.renderExamSpotlightHtml === 'function'
+            ? helpers.renderExamSpotlightHtml(spotlight, { ctaId: 'btnAcadSpotlightAction', inAcademics: true })
             : '') +
-          '<div class="gpn-mt-sm">' + contextualPolicyLinks(['exam-rules', 'refunds']) + '</div>' +
         '</div>' +
 
-        ((d.examWindows || []).length
-          ? '<div class="gpn-card gpn-mb">' +
-              '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.cal, 'icon-class-schedules', 'gpn-r2-ico-sm') + '<span>Scheduled Exam Windows (' + d.examWindows.length + ')</span></h3>' +
-              '<div class="gpn-row-list">' +
-                d.examWindows.map((w) =>
-                  '<div class="gpn-row is-cyan">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(w.Title || w.Test_ID) + '</span><span class="gpn-badge gpn-badge-gold">' + esc(w.Window_ID) + '</span>' + statusBadge(w.Status || 'OPEN') + '</div>' +
-                        '<div class="gpn-row-meta"><span>' + esc(fmtDateSafe(w.Date)) + '</span><span class="gpn-row-dot">&middot;</span><span>' + esc(w.Start_Time) + ' &ndash; ' + esc(w.End_Time) + ' IST</span></div>' +
-                      '</div>' +
-                    '</div>' +
-                  '</div>'
-                ).join('') +
-              '</div>' +
-            '</div>'
-          : '') +
-
+        /* 2. AVAILABLE ONLINE ASSESSMENTS (ACTIVE & UNATTEMPTED ONLY — ZERO MINOR/MAJOR) */
         '<div class="gpn-card gpn-mb">' +
-          '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.online, 'icon-online-board', 'gpn-r2-ico-sm') + '<span>Available Online Assessments (' + (d.tests || []).length + ')</span></h3>' +
-          ((d.tests || []).length
+          '<div class="gpn-card-header">' +
+            '<h3 class="gpn-card-title">' + icoHtml(ICO.online, 'icon-online-board', 'gpn-r2-ico-sm') + '<span>' + (hi ? 'उपलब्ध ऑनलाइन परीक्षाएँ' : 'Available Online Assessments') + ' (' + availableTests.length + ')</span></h3>' +
+            (pendingEvalCount > 0 ? '<span class="gpn-badge gpn-badge-gold">' + pendingEvalCount + ' ' + (hi ? 'मूल्यांकन लंबित' : 'Awaiting Result') + '</span>' : '') +
+          '</div>' +
+          (availableTests.length
             ? '<div class="gpn-row-list">' +
-                d.tests.map((t) => {
-                  const att = attByTest[t.Test_ID];
-                  const attSt = att ? String(att.Status || '').toUpperCase() : '';
-                  const isOpen = ['AVAILABLE', 'ACTIVE', 'OPEN'].includes(String(t.Status || '').toUpperCase());
-                  const priceLbl = t.Prepaid_Included ? 'PREPAID INCLUDED (₹0)' : (Number(t.Effective_Price) > 0 ? formatINR(t.Effective_Price) : 'FREE');
-                  const alreadySub = ['SUBMITTED', 'EVALUATED', 'PUBLISHED'].includes(attSt);
+                availableTests.map((t) => {
+                  const tid = String(t.Test_ID || t.testId || '').toUpperCase();
+                  const att = attByTest[tid];
+                  const attSt = att ? String(att.Status || att.status || '').toUpperCase() : '';
                   const inProg = ['ISSUED', 'IN_PROGRESS', 'UNLOCKED'].includes(attSt);
-                  const win = winByTest[t.Test_ID];
+                  const priceLbl = t.Prepaid_Included
+                    ? (hi ? 'प्रीपेड शामिल (₹0)' : 'PREPAID INCLUDED (₹0)')
+                    : (Number(t.Effective_Price) > 0 ? formatINR(t.Effective_Price) : (hi ? 'निःशुल्क' : 'FREE'));
+                  const win = winByTest[tid];
+                  const modeLbl = formatExamModeLabel(t.examMode || t.Exam_Mode || t.exam_mode, hi);
+                  const isFocused = Boolean(ctx.examFocus && String(ctx.examFocus.testId || '').toUpperCase() === tid);
+
                   return (
-                    '<div class="gpn-row ' + (isOpen && !alreadySub ? 'is-ok' : 'is-cyan') + '">' +
+                    '<div class="gpn-row ' + (isFocused || inProg ? 'is-ok' : 'is-cyan') + '" data-test-card="' + esc(tid) + '">' +
                       '<div class="gpn-row-main">' +
                         '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(t.Title) + '</span>' + statusBadge(alreadySub ? attSt : t.Status) + '</div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(t.Test_ID) + '</span><span class="gpn-row-dot">&middot;</span><span>' + esc(t.Test_Type || 'MINOR') + '</span><span class="gpn-row-dot">&middot;</span><span>' + esc(t.Total_Marks) + ' marks</span><span class="gpn-row-dot">&middot;</span><span>' + esc(t.Duration_Min) + ' min</span><span class="gpn-row-dot">&middot;</span><span><strong>' + esc(priceLbl) + '</strong></span></div>' +
+                          '<div class="gpn-row-head">' +
+                            '<span class="gpn-row-title">' + esc(t.Title || t.title) + '</span>' +
+                            statusBadge(inProg ? 'IN_PROGRESS' : 'AVAILABLE') +
+                          '</div>' +
+                          '<div class="gpn-row-meta">' +
+                            '<span>' + esc(tid) + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + esc(modeLbl) + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + esc(t.Total_Marks || t.maxMarks || 20) + ' ' + (hi ? 'अंक' : 'marks') + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + esc(t.Duration_Min || t.durationMins || 60) + ' ' + (hi ? 'मिनट' : 'min') + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span><strong>' + esc(priceLbl) + '</strong></span>' +
+                          '</div>' +
                           '<div class="gpn-mt-sm">' +
-                            (isOpen && !alreadySub
-                              ? '<button type="button" class="gpn-btn ' + (inProg ? 'gpn-btn-ok' : 'gpn-btn-primary') + ' gpn-btn-xs btnEnterExam" data-tid="' + esc(t.Test_ID) + '" data-wid="' + esc((win && win.Window_ID) || '') + '">' + (inProg ? 'Resume Exam Room' : 'Enter Exam Room &raquo;') + '</button>'
-                              : '<span class="gpn-muted gpn-text-xs">' + (alreadySub ? 'Submitted (' + esc(attSt) + ')' : 'Window currently ' + esc(t.Status)) + '</span>') +
+                            '<button type="button" class="gpn-btn ' + (inProg ? 'gpn-btn-ok' : 'gpn-btn-primary') + ' gpn-btn-xs btnEnterExam" data-tid="' + esc(tid) + '" data-wid="' + esc((win && (win.Window_ID || win.windowId)) || '') + '">' +
+                              (inProg ? (hi ? 'परीक्षा कक्ष जारी रखें »' : 'Resume Exam Room »') : (hi ? 'परीक्षा कक्ष में प्रवेश करें »' : 'Enter Exam Room »')) +
+                            '</button>' +
                           '</div>' +
                         '</div>' +
                       '</div>' +
@@ -337,49 +432,135 @@
                   );
                 }).join('') +
               '</div>'
-            : empty('No online exams available for your enrolled programmes yet.')) +
+            : empty(hi ? 'अभी कोई नई सक्रिय ऑनलाइन परीक्षा उपलब्ध नहीं है।' : 'No active unattempted online exams right now.')) +
         '</div>' +
 
+        /* 3. PUBLISHED ONLINE RESULTS (DIRECTLY BELOW EXAMS — CLICKABLE BREAKDOWN) */
         '<div class="gpn-card gpn-mb">' +
-          '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.privacy, 'info-privacy', 'gpn-r2-ico-sm') + '<span>Online Study Material (' + (d.studyMaterials || []).length + ')</span></h3>' +
-          ((d.studyMaterials || []).length
+          '<div class="gpn-card-header">' +
+            '<h3 class="gpn-card-title">' + icoHtml(ICO.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>' + (hi ? 'प्रकाशित ऑनलाइन परिणाम' : 'Published Online Results') + ' (' + results.length + ')</span></h3>' +
+            '<span class="gpn-muted gpn-text-xs">' + (hi ? 'विवरण के लिए किसी भी परिणाम पर टैप करें' : 'Tap any result for full breakdown') + '</span>' +
+          '</div>' +
+          (results.length
             ? '<div class="gpn-row-list">' +
-                d.studyMaterials.map((m) =>
-                  '<div class="gpn-row is-cyan">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-title">' + esc(m.Title) + '</div>' +
-                      '<div class="gpn-row-meta"><span>' + esc(m.Subject || m.Category) + (m.Description ? ' — ' + esc(m.Description) : '') + '</span></div>' +
-                      '<div class="gpn-flex gpn-mt-sm gpn-gap-sm">' +
-                        (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnDlOnlineMat" data-mid="' + esc(m.Material_ID) + '">Secure Download</button>' : '') +
-                        (m.Demo_View_URL ? '<a class="gpn-btn gpn-btn-xs" href="' + esc(m.Demo_View_URL) + '" target="_blank" rel="noopener noreferrer">Free Preview</a>' : '') +
+                results.map((r, rIdx) => {
+                  const dt = fmtDateSafe(r.Published_At || r.publishedAt || r.Test_Date || r.Date || '-');
+                  const subj = r.Subject || r.subject || '';
+                  return (
+                    '<button type="button" class="gpn-row is-ok is-clickable gpn-ta-left gpn-w-full btnAcadResultDetail" data-ridx="' + rIdx + '">' +
+                      '<div class="gpn-row-main">' +
+                        '<div class="gpn-row-body">' +
+                          '<div class="gpn-row-head">' +
+                            '<span class="gpn-row-title">' + esc(r.Test_Title || r.testTitle || 'Online Exam') + '</span>' +
+                            (subj ? '<span class="gpn-badge gpn-badge-info">' + esc(subj) + '</span>' : '') +
+                            (r.hasCheckedPdf ? '<span class="gpn-badge gpn-badge-ok">' + (hi ? 'जाँची गई PDF' : 'Checked PDF') + '</span>' : '') +
+                          '</div>' +
+                          '<div class="gpn-row-meta">' +
+                            '<span>' + esc(dt) + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + (hi ? 'अंक:' : 'Marks:') + ' <strong>' + esc(r.Marks_Obtained ?? r.marksObtained ?? 0) + '/' + esc(r.Max_Marks ?? r.maxMarks ?? 0) + '</strong></span>' +
+                            (r.Remarks || r.remarks ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(r.Remarks || r.remarks) + '</span>' : '') +
+                          '</div>' +
+                        '</div>' +
+                        '<div class="gpn-row-right">' +
+                          '<span class="gpn-row-metric">' + esc(Math.round(Number(r.Percentage ?? r.percentage ?? 0))) + '%</span>' +
+                          '<span class="gpn-row-chev" aria-hidden="true">›</span>' +
+                        '</div>' +
                       '</div>' +
-                    '</div>' +
-                  '</div>'
-                ).join('') +
+                    '</button>'
+                  );
+                }).join('') +
               '</div>'
-            : empty('No online study material unlocked yet.')) +
+            : empty(hi ? 'अभी कोई ऑनलाइन परीक्षा परिणाम प्रकाशित नहीं हुआ है।' : 'No published online results yet.')) +
         '</div>' +
 
-        '<div class="gpn-card">' +
-          '<h3 class="gpn-card-title gpn-mb-sm">' + icoHtml(ICO.tests, 'icon-monthly-tests', 'gpn-r2-ico-sm') + '<span>Published Online Results (' + (d.results || []).length + ')</span></h3>' +
-          ((d.results || []).length
-            ? '<div class="gpn-row-list">' +
-                d.results.map((r) =>
-                  '<div class="gpn-row is-ok">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head"><span class="gpn-row-title">' + esc(r.Test_Title) + '</span>' + statusBadge(r.Test_Type) + '</div>' +
-                        '<div class="gpn-row-meta"><span>' + esc(fmtDateSafe(r.Test_Date)) + '</span><span class="gpn-row-dot">&middot;</span><span>' + esc(r.Marks_Obtained) + '/' + esc(r.Max_Marks) + '</span>' + (r.Remarks ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(r.Remarks) + '</span>' : '') + '</div>' +
-                      '</div>' +
-                      '<div class="gpn-row-right"><span class="gpn-row-metric">' + esc(r.Percentage) + '%</span></div>' +
-                    '</div>' +
-                  '</div>'
-                ).join('') +
-              '</div>'
-            : empty('No published online results yet.')) +
-        '</div>';
+        /* 4. EXAM WALLET & PROGRAMME REQUESTS */
+        '<div class="gpn-card gpn-mb">' +
+          '<div class="gpn-between gpn-gap-md">' +
+            '<div class="gpn-flex gpn-gap-md">' +
+              icoHtml(ICO.finance, 'icon-finance', 'gpn-r2-ico-md') +
+              '<div>' +
+                '<div class="gpn-muted">' + (hi ? 'ऑनलाइन परीक्षा वॉलेट' : 'Online Exam Wallet') + ' ' + helpIcon('wallet') + '</div>' +
+                '<div class="gpn-kpi-value gpn-text-gold">' + formatINR(d.walletBalance) + ' ' + statusBadge(d.walletStatus) + '</div>' +
+                '<div class="gpn-muted gpn-text-xs">' + (hi ? 'सक्रिय प्रोग्राम:' : 'Active Programmes:') + ' ' +
+                  ((d.enrolments || []).map((e) => esc(e.Programme_Name) + ' (' + esc(GPN.ui.humanLabel ? GPN.ui.humanLabel(e.Billing_Type) : e.Billing_Type) + ')').join(', ') || (hi ? 'ओपन क्लास एक्सेस' : 'Open Class Access')) +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="gpn-flex">' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnTopupWal">' + icoHtml(ICO.finance, 'icon-finance', 'gpn-r2-ico-xs') + '<span>' + (hi ? 'वॉलेट टॉप-अप' : 'Top Up via Razorpay') + '</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-sm" id="btnReqProg">' + (hi ? 'प्रोग्राम अनुरोध' : 'Request Programme') + '</button>' +
+            '</div>' +
+          '</div>' +
+          (d.walletStatus === 'HELD'
+            ? '<div class="gpn-alert gpn-alert-err gpn-mt-sm">' + (hi ? 'वॉलेट होल्ड पर है — कृपया सशुल्क परीक्षा से पहले गाइडेड पाथ नोएडा कार्यालय से संपर्क करें।' : 'Wallet On Hold — Please contact Guided Path Noida office before attempting paid exams.') + '</div>'
+            : '') +
+          '<div class="gpn-mt-sm">' + contextualPolicyLinks(['exam-rules', 'refunds']) + '</div>' +
+        '</div>' +
+
+        /* 5. ONLINE STUDY MATERIAL (AT BOTTOM, COLLAPSED WHEN EMPTY) */
+        materialsHtml;
 
       sweepBrokenImages(el);
+
+      const wireSpotlightBtn = () => {
+        const spBtn = el.querySelector('#btnAcadSpotlightAction');
+        if (!spBtn) return;
+        spBtn.addEventListener('click', () => {
+          const tid = String(spBtn.dataset.tid || '').toUpperCase();
+          const wid = String(spBtn.dataset.wid || '');
+          const testObj = allTests.find((x) => String(x.Test_ID || x.testId || '').toUpperCase() === tid);
+          if (spBtn.dataset.direct === '1' && testObj) {
+            launchExamRoom(d, attByTest, testObj, wid);
+            return;
+          }
+          const card = el.querySelector('[data-test-card="' + tid + '"]');
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (testObj) {
+            launchExamRoom(d, attByTest, testObj, wid);
+          } else {
+            toast(hi ? 'यह परीक्षा निर्धारित समय पर स्वतः अनलॉक होगी।' : 'This exam will unlock automatically at the scheduled time.', 'info');
+          }
+        });
+      };
+      wireSpotlightBtn();
+
+      /* Live 1-second countdown ticker on Academics Spotlight */
+      if (windows.length && typeof helpers.pickTopSpotlight === 'function') {
+        let lastPhase = spotlight ? spotlight.phase : '';
+        _acadCountdownTimer = setInterval(() => {
+          if (ctx.tok !== ctx.getToken() || !document.body.contains(el)) {
+            clearAcadCountdownTimer();
+            return;
+          }
+          const liveSpot = helpers.pickTopSpotlight(windows, attempts, Date.now());
+          const host = el.querySelector('#acadSpotlightHost');
+          if (!host) return;
+          if (!liveSpot) {
+            if (host.innerHTML) host.innerHTML = '';
+            return;
+          }
+          if (liveSpot.phase !== lastPhase) {
+            lastPhase = liveSpot.phase;
+            host.innerHTML = helpers.renderExamSpotlightHtml(liveSpot, { ctaId: 'btnAcadSpotlightAction', inAcademics: true });
+            wireSpotlightBtn();
+          } else {
+            const valEl = host.querySelector('[data-gpn-cd-val]');
+            if (valEl && typeof helpers.fmtCountdown === 'function') {
+              valEl.textContent = helpers.fmtCountdown(liveSpot.countdownMs);
+            }
+          }
+        }, 1000);
+      }
+
+      /* Scroll spotlight cleanly into view if auto-routed */
+      if (ctx.examFocus) {
+        const spHost = el.querySelector('#acadSpotlightHost');
+        if (spHost && spHost.innerHTML) {
+          try { global.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        }
+      }
 
       const topBtn = el.querySelector('#btnTopupWal');
       if (topBtn) {
@@ -393,17 +574,17 @@
 
       el.querySelectorAll('.btnEnterExam').forEach((b) => {
         b.addEventListener('click', () => {
-          const test = (d.tests || []).find((x) => x.Test_ID === b.dataset.tid);
-          if (!test) return;
-          if (global.GPN_PORTAL && typeof global.GPN_PORTAL.openExamRoom === 'function') {
-            invalidateCache();
-            global.GPN_PORTAL.openExamRoom({
-              test,
-              windowId: b.dataset.wid || undefined,
-              existingAttempt: attByTest[test.Test_ID] || null,
-              policyNotice: d.policyNotice,
-              refundsUrl: d.refundsUrl
-            });
+          const tid = String(b.dataset.tid || '').toUpperCase();
+          const testObj = allTests.find((x) => String(x.Test_ID || x.testId || '').toUpperCase() === tid);
+          launchExamRoom(d, attByTest, testObj, b.dataset.wid || '');
+        });
+      });
+
+      el.querySelectorAll('.btnAcadResultDetail').forEach((b) => {
+        b.addEventListener('click', () => {
+          const row = results[Number(b.dataset.ridx)];
+          if (row && typeof helpers.openOnlineResultBreakdownModal === 'function') {
+            helpers.openOnlineResultBreakdownModal(row, sid, fmtDateSafe);
           }
         });
       });
@@ -415,9 +596,13 @@
           b.disabled = false;
           if (sr.ok && sr.data && sr.data.url) {
             global.open(sr.data.url, '_blank', 'noopener');
-            toast('Secure download link ready (expires in ' + Math.round((sr.data.expiresInSeconds || 600) / 60) + ' min).', 'ok');
+            toast(
+              (hi ? 'सुरक्षित डाउनलोड लिंक तैयार है (समय-सीमा ' : 'Secure download link ready (expires in ') +
+              Math.round((sr.data.expiresInSeconds || 600) / 60) + (hi ? ' मिनट)।' : ' min).'),
+              'ok'
+            );
           } else {
-            toast(sr.error || 'Could not generate download link.', 'err');
+            toast(sr.error || (hi ? 'डाउनलोड लिंक नहीं बन सका।' : 'Could not generate download link.'), 'err');
           }
         });
       });

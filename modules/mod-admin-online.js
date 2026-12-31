@@ -1,19 +1,20 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.5.17 — 3-Mode Native Exam Engine,
- * Pluggable Storage, 6/12/18/24 MB Caps, Unfair-Means Review & Space Sweeper)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/modules/mod-admin-online.js
  * Module: admin-online
- * - 3-Mode Exam Builder:
- *     1) Custom Form (Interactive Fields: Radio MCQ, Checkboxes, True/False,
- *        One-Word, Subjective Textarea, File Upload + Bulk Paste + 1-Click Preview)
- *     2) R2 PDF Paper (Book-Flip Canvas Reader + Multi-Photo/PDF Answer Upload)
- *     3) Google Form (Backup Option)
- * - Per-Test Upload Limit (6 / 12 / 18 / 24 MB) & Storage Target (VPS / R2 / Google Drive)
- * - Test Lifecycle: Archive/Restore, Make Free & Public, Sweep PDFs Only, Hard Delete
- * - Live VPS Disk & Exam Storage Sweeper (keeps marks/Report Cards intact)
- * - Evaluation Queue with Unfair-Means Telemetry Flag, Binary PDF Viewer & Live Total
- * - Strict Online-Only Student Isolation & Pay-Per-Test Price Guard
- * - Plain-English labels (zero raw DB underscores) & clean inline colored metadata text
+ * Handoff 52 Batch 3 Fixes Applied:
+ *  - Removed Minor/Major Test Type dropdown from Create/Edit Online Test,
+ *    online test rows, and Board 2 Online Exams Leaderboard filter
+ *  - Aligned Update Status & Create/Edit status option value to AVAILABLE
+ *  - Bulk Paste Auto-Parse on direct Save Online Test click
+ *  - Schedule Window UX: native <input type="time"> clock pickers, CSV Student
+ *    IDs + class-matched multi-select checklist, and DRAFT warning + 1-tap
+ *    "Activate Test Now" checkbox (activateTestNow)
+ *  - Strict Class-Matching Guard on Enrol Online Student & Manual Score modals
+ *  - Evaluation Modal: visible over-max validation (red .is-invalid border +
+ *    warning + block), optional "Upload Checked / Annotated Answer Sheet PDF"
+ *    uploader + preview/delete, immediate Board 2 auto-refresh on publish
+ *  - Fixed truncated dropdown labels (Pending Evaluation, etc.) on tablet width
  * ============================================================================ */
 
 (function () {
@@ -52,6 +53,7 @@
     globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     archive: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
     harddrive: '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
     alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
   };
 
@@ -74,6 +76,40 @@
   function stuId(s) {
     return (s && (s.Student_ID || s.studentId)) || '';
   }
+  function stuClass(s) {
+    return String((s && (s.Class || s.className || s.class_name)) || '').trim();
+  }
+  function normClass(val) {
+    return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function isWildcardClass(val) {
+    const c = normClass(val);
+    return !c || c === 'all' || c === 'all classes' || c === 'any' || c === 'general';
+  }
+  function classMatches(studentCls, targetCls) {
+    if (isWildcardClass(targetCls) || isWildcardClass(studentCls)) return true;
+    return normClass(studentCls) === normClass(targetCls);
+  }
+  function parseCsvIds(raw) {
+    return Array.from(
+      new Set(
+        String(raw || '')
+          .split(/[\s,;]+/)
+          .map((x) => x.trim().toUpperCase())
+          .filter(Boolean)
+      )
+    );
+  }
+  function normTime24(val, fallback) {
+    const s = String(val || '').trim();
+    const m = s.match(/^(\d{1,2}):(\d{2})/);
+    if (m) {
+      const hh = String(Math.min(23, Math.max(0, Number(m[1])))).padStart(2, '0');
+      const mm = String(Math.min(59, Math.max(0, Number(m[2])))).padStart(2, '0');
+      return hh + ':' + mm;
+    }
+    return fallback || '17:00';
+  }
   function testMaxMarks(t) {
     return Number((t && (t.Max_Marks ?? t.Total_Marks ?? t.maxMarks)) || 20);
   }
@@ -85,6 +121,39 @@
     if (b <= 0) return '0 MB';
     if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB';
     return (b / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error('Could not read file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+  function openBase64Blob(data) {
+    try {
+      const bin = atob(String(data.contentBase64 || ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: data.mimeType || 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const w = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!w) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = data.fileName || 'checked-answer-sheet.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+    } catch (e) {
+      toast('Could not open checked file.', 'err');
+    }
   }
 
   /* ==========================================================================
@@ -111,9 +180,6 @@
 
   /* ==========================================================================
    * SMART BULK QUESTION PARSER (Supports Pipe |, Tab, or Quoted CSV)
-   * Format per line:
-   *   Type | Question | OptA | OptB | OptC | OptD | CorrectAnswer | Marks | DiagramURL
-   * Types: MCQ, CHECKBOX, TF, ONE_WORD, SUBJECTIVE, UPLOAD
    * ========================================================================== */
   function splitSmartRow(line) {
     const raw = String(line || '').trim();
@@ -122,7 +188,6 @@
     if (raw.indexOf('|') >= 0 && raw.split('|').length >= 3) {
       return raw.split('|').map((c) => c.trim());
     }
-    // RFC-4180 style quoted CSV splitter
     const cols = [];
     let cur = '';
     let inQ = false;
@@ -184,7 +249,6 @@
           return;
         }
         const rawAns = String(cols[6] || '').trim();
-        // Allow letter shortcuts A/B/C/D for MCQ or A;C for CHECKBOX
         const resolveOpt = (tok) => {
           const u = String(tok || '').trim().toUpperCase();
           if (u === 'A' && options[0]) return options[0];
@@ -230,7 +294,6 @@
         marks = Math.max(0, Number(mRaw) || 1);
         diagramUrl = String(cols[8] || cols[4] || '').trim();
       } else {
-        // SUBJECTIVE or UPLOAD
         const mRaw = cols[7] !== undefined && cols[7] !== '' ? cols[7] : (cols[2] || 3);
         marks = Math.max(0, Number(mRaw) || 3);
         diagramUrl = String(cols[8] || cols[3] || '').trim();
@@ -336,7 +399,7 @@
         (totalPending > 0
           ? '<div class="gpn-alert gpn-alert-warn gpn-between">' +
               '<span>' + svgIco('alert', 'gpn-svg-ico-xs') + ' <strong>' + totalPending + ' submitted test(s)</strong> waiting for your manual evaluation.</span>' +
-              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs" id="btnJumpEval">Evaluate Now &raquo;</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnJumpEval">Evaluate Now &raquo;</button>' +
             '</div>'
           : '') +
 
@@ -345,59 +408,58 @@
             '<h3 class="gpn-card-title">' + svgIco('monitor') + '<span>Online Tests (' + tests.length + ')</span></h3>' +
             '<div class="gpn-flex">' +
               (archivedCount > 0
-                ? '<button type="button" class="gpn-btn gpn-btn-ghost gpn-btn-sm" id="btnToggleArch">' + (showArchived ? 'Hide Archived' : ('Show Archived (' + archivedCount + ')')) + '</button>'
+                ? '<button type="button" class="gpn-btn gpn-btn-sm" id="btnToggleArch">' + (showArchived ? 'Hide Archived' : ('Show Archived (' + archivedCount + ')')) + '</button>'
                 : '') +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefOnTests">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-sm" id="btnRefOnTests">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
               '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnManSub">' + svgIco('edit', 'gpn-svg-ico-xs') + '<span>Manual Score</span></button>' +
-              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewOnTest">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Create Test</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="btnNewOnTest">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Create Test</span></button>' +
             '</div>' +
           '</div>' +
 
           (tests.length
             ? '<div class="gpn-row-list">' +
-              tests.map((t) => {
-                const st = String(t.Status || 'DRAFT').toUpperCase();
-                const isArch = Boolean(t.isArchived || st === 'ARCHIVED');
-                const accent = isArch ? 'is-muted' : (t.isPublicFree ? 'is-ok' : ((st === 'ACTIVE' || st === 'AVAILABLE' || st === 'PUBLISHED') ? 'is-gold' : 'is-cyan'));
-                const mode = String(t.Exam_Mode || t.examMode || 'CUSTOM_FIELDS').toUpperCase();
-                const qCount = Number(t.questionCount || (Array.isArray(t.questions) ? t.questions.length : 0));
-                const pendCnt = Number(t.pendingEvalCount || 0);
-                return (
-                  '<div class="gpn-row ' + accent + ' is-clickable onTestRow" data-id="' + esc(t.Test_ID) + '">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
-                          statusBadge(st) +
-                          (t.isPublicFree ? '<span class="gpn-txt-ok" style="font-size:0.75rem;font-weight:700">&middot; Free &amp; Public</span>' : '') +
-                          (pendCnt > 0 ? '<span class="gpn-txt-warn" style="font-size:0.75rem;font-weight:700">&middot; ' + pendCnt + ' Pending Check</span>' : '') +
+                tests.map((t) => {
+                  const st = String(t.Status || 'DRAFT').toUpperCase();
+                  const isArch = Boolean(t.isArchived || st === 'ARCHIVED');
+                  const accent = isArch ? 'is-muted' : (t.isPublicFree || st === 'AVAILABLE' || st === 'ACTIVE' || st === 'PUBLISHED' ? 'is-ok' : 'is-cyan');
+                  const mode = String(t.Exam_Mode || t.examMode || 'CUSTOM_FIELDS').toUpperCase();
+                  const qCount = Number(t.questionCount || (Array.isArray(t.questions) ? t.questions.length : 0));
+                  const pendCnt = Number(t.pendingEvalCount || 0);
+                  return (
+                    '<div class="gpn-row ' + accent + ' is-clickable onTestRow" data-id="' + esc(t.Test_ID) + '">' +
+                      '<div class="gpn-row-main">' +
+                        '<div class="gpn-row-body">' +
+                          '<div class="gpn-row-head">' +
+                            '<span class="gpn-row-id">' + esc(t.Test_ID) + '</span>' +
+                            '<span class="gpn-row-title">' + esc(t.Title) + '</span>' +
+                            statusBadge(st) +
+                            (t.isPublicFree ? '<span class="gpn-txt-ok" style="font-size:0.75rem;font-weight:700">&middot; Free &amp; Public</span>' : '') +
+                            (pendCnt > 0 ? '<span class="gpn-txt-warn" style="font-size:0.75rem;font-weight:700">&middot; ' + pendCnt + ' Pending Check</span>' : '') +
+                          '</div>' +
+                          '<div class="gpn-row-meta">' +
+                            '<span>' + esc(t.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + esc(humanLabel(mode)) + (mode === 'CUSTOM_FIELDS' ? (' (' + qCount + ' Qs)') : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                            '<span>Max <strong>' + esc(testMaxMarks(t)) + '</strong></span><span class="gpn-row-dot">&middot;</span>' +
+                            '<span>' + esc(testDuration(t)) + ' min</span><span class="gpn-row-dot">&middot;</span>' +
+                            '<span class="' + (t.isPublicFree || !Number(t.Price) ? 'gpn-txt-ok' : 'gpn-txt-gold') + '">' + (t.isPublicFree || !Number(t.Price) ? 'Free' : formatINR(t.Price)) + '</span>' +
+                          '</div>' +
+                          '<div class="gpn-row-meta" style="margin-top:3px">' +
+                            '<span>Programme: ' + esc(t.Programme_ID ? (pMap[t.Programme_ID] || t.Programme_ID) : 'Open Class Test') + '</span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>Upload Cap: <strong>' + esc(t.maxUploadMb || 6) + ' MB</strong></span>' +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>Storage: ' + esc(humanLabel(t.storageProvider || 'VPS')) + '</span>' +
+                            (t.pdfFiles > 0 ? '<span class="gpn-row-dot">&middot;</span><span class="gpn-txt-info">' + esc(t.pdfFiles) + ' PDF(s) · ' + fmtMb(t.pdfBytes) + '</span>' : '') +
+                          '</div>' +
                         '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          '<span>' + esc(t.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(humanLabel(mode)) + (mode === 'CUSTOM_FIELDS' ? (' (' + qCount + ' Qs)') : '') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(humanLabel(t.Test_Type || 'MINOR')) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>Max <strong>' + esc(testMaxMarks(t)) + '</strong></span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span>' + esc(testDuration(t)) + ' min</span><span class="gpn-row-dot">&middot;</span>' +
-                          '<span class="' + (t.isPublicFree || !Number(t.Price) ? 'gpn-txt-ok' : 'gpn-txt-gold') + '">' + (t.isPublicFree || !Number(t.Price) ? 'Free' : formatINR(t.Price)) + '</span>' +
-                        '</div>' +
-                        '<div class="gpn-row-meta" style="margin-top:3px">' +
-                          '<span>Programme: ' + esc(t.Programme_ID ? (pMap[t.Programme_ID] || t.Programme_ID) : 'Open Class Test') + '</span>' +
-                          '<span class="gpn-row-dot">&middot;</span>' +
-                          '<span>Upload Cap: <strong>' + esc(t.maxUploadMb || 6) + ' MB</strong></span>' +
-                          '<span class="gpn-row-dot">&middot;</span>' +
-                          '<span>Storage: ' + esc(humanLabel(t.storageProvider || 'VPS')) + '</span>' +
-                          (t.pdfFiles > 0 ? '<span class="gpn-row-dot">&middot;</span><span class="gpn-txt-info">' + esc(t.pdfFiles) + ' PDF(s) · ' + fmtMb(t.pdfBytes) + '</span>' : '') +
+                        '<div class="gpn-row-right">' +
+                          '<button type="button" class="gpn-btn gpn-btn-xs btnOpenTestAct" data-id="' + esc(t.Test_ID) + '">Manage</button>' +
                         '</div>' +
                       '</div>' +
-                      '<div class="gpn-row-right">' +
-                        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnOpenTestAct" data-id="' + esc(t.Test_ID) + '">Manage</button>' +
-                      '</div>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>'
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>'
             : empty('No online tests yet. Tap Create Test to build an Interactive Question Paper, R2 PDF Book-Flip Paper, or Google Form.')) +
         '</div>' +
 
@@ -405,8 +467,8 @@
           ? '<div class="gpn-card">' +
               '<div class="gpn-card-header">' +
                 '<h3 class="gpn-card-title">' + svgIco('harddrive') + '<span>Exam Storage &amp; Space Sweeper</span></h3>' +
-                '<div class="gpn-flex">' +
-                  '<select class="gpn-select" id="selGlobalStorage" style="max-width:175px;min-height:36px;padding:6px 10px;font-size:0.83rem">' +
+                '<div class="gpn-search-bar" style="margin-bottom:0">' +
+                  '<select class="gpn-select" id="selGlobalStorage">' +
                     '<option value="VPS"' + (defStorage === 'VPS' ? ' selected' : '') + '>Default: VPS Storage</option>' +
                     '<option value="R2"' + (defStorage === 'R2' ? ' selected' : '') + '>Default: Cloudflare R2</option>' +
                     '<option value="GDRIVE"' + (defStorage === 'GDRIVE' ? ' selected' : '') + '>Default: Google Drive</option>' +
@@ -422,10 +484,10 @@
               '<div class="gpn-storage-meter"><div class="gpn-storage-meter-fill" style="width:' + Math.min(100, Number(vps.pct || 0)) + '%"></div></div>' +
               '<p class="gpn-muted" style="font-size:0.79rem;margin:4px 0 10px">Switching storage affects new submissions without breaking older files. Sweeping evaluated PDFs frees disk space while keeping all student marks, Report Cards, and Board 2 ranks intact.</p>' +
               '<div class="gpn-flex">' +
-                '<button type="button" class="gpn-btn gpn-btn-warn gpn-btn-xs" id="btnSweepEval30">Sweep Evaluated PDFs (&gt;30d)</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-xs" id="btnSweepEval30">Sweep Evaluated PDFs (&gt;30d)</button>' +
                 '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs" id="btnSweepEvalAll">Sweep All Evaluated PDFs</button>' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnSweepDrafts">Sweep Unused Drafts (' + esc(obs.unusedDraftTests) + ')</button>' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnSweepEmptyProgs">Sweep Empty Programmes</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-xs" id="btnSweepDrafts">Sweep Unused Drafts (' + esc(obs.unusedDraftTests) + ')</button>' +
+                '<button type="button" class="gpn-btn gpn-btn-xs" id="btnSweepEmptyProgs">Sweep Empty Programmes</button>' +
               '</div>' +
             '</div>'
           : '');
@@ -451,7 +513,7 @@
         openOnlineTestModal(null, progs, defStorage, reload);
       });
       el.querySelector('#btnManSub').addEventListener('click', () => {
-        openManualScoreModal(allTests, onStudents, () => { invalidateCache(['eval']); });
+        openManualScoreModal(allTests, onStudents, () => { invalidateCache(['eval', 'eval_PENDING', 'eval_ALL']); });
       });
 
       const openPicker = (tid) => {
@@ -538,12 +600,15 @@
   function openTestActionsModal(t, progs, defStorage, isAdmin, onChanged) {
     const mode = String(t.Exam_Mode || t.examMode || 'CUSTOM_FIELDS').toUpperCase();
     const isArch = Boolean(t.isArchived || String(t.Status || '').toUpperCase() === 'ARCHIVED');
+    const curStRaw = String(t.Status || 'DRAFT').toUpperCase();
+    const curSt = curStRaw === 'ACTIVE' ? 'AVAILABLE' : curStRaw;
+
     const linksHtml = [];
     if (t.Form_URL) {
-      linksHtml.push('<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(t.Form_URL) + '" target="_blank" rel="noopener noreferrer">' + svgIco('link', 'gpn-svg-ico-xs') + '<span>Open Google Form</span></a>');
+      linksHtml.push('<a class="gpn-btn gpn-btn-xs" href="' + esc(t.Form_URL) + '" target="_blank" rel="noopener noreferrer">' + svgIco('link', 'gpn-svg-ico-xs') + '<span>Open Google Form</span></a>');
     }
     if (t.Question_Paper_URL) {
-      linksHtml.push('<a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(t.Question_Paper_URL) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>Question Paper PDF</span></a>');
+      linksHtml.push('<a class="gpn-btn gpn-btn-xs" href="' + esc(t.Question_Paper_URL) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>Question Paper PDF</span></a>');
     }
 
     openModal('Manage Online Test — ' + t.Test_ID,
@@ -559,13 +624,13 @@
       '</div>' +
       '<div class="gpn-act-grid">' +
         '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="actEditTest">' + svgIco('edit', 'gpn-svg-ico-xs') + '<span>Edit Test &amp; Questions</span></button>' +
-        '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actPreviewTest">' + svgIco('eye', 'gpn-svg-ico-xs') + '<span>Preview Paper</span></button>' +
-        '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="actStatusTest">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Change Status</span></button>' +
+        '<button type="button" class="gpn-btn gpn-btn-sm" id="actPreviewTest">' + svgIco('eye', 'gpn-svg-ico-xs') + '<span>Preview Paper</span></button>' +
+        '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="actStatusTest">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Change Status</span></button>' +
         '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="actPubTest">' + svgIco('send', 'gpn-svg-ico-xs') + '<span>Publish Results</span></button>' +
         (isAdmin
-          ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actFreeTest">' + svgIco('globe', 'gpn-svg-ico-xs') + '<span>' + (t.isPublicFree ? 'Remove from Public Free' : 'Make Free & Public') + '</span></button>' +
-            '<button type="button" class="gpn-btn gpn-btn-warn gpn-btn-sm" id="actArchTest">' + svgIco('archive', 'gpn-svg-ico-xs') + '<span>' + (isArch ? 'Restore from Archive' : 'Archive Test') + '</span></button>' +
-            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="actSweepTestPdf">' + svgIco('harddrive', 'gpn-svg-ico-xs') + '<span>Clear Answer PDFs Only</span></button>' +
+          ? '<button type="button" class="gpn-btn gpn-btn-sm" id="actFreeTest">' + svgIco('globe', 'gpn-svg-ico-xs') + '<span>' + (t.isPublicFree ? 'Remove from Public Free' : 'Make Free & Public') + '</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-sm" id="actArchTest">' + svgIco('archive', 'gpn-svg-ico-xs') + '<span>' + (isArch ? 'Restore from Archive' : 'Archive Test') + '</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-sm" id="actSweepTestPdf">' + svgIco('harddrive', 'gpn-svg-ico-xs') + '<span>Clear Answer PDFs Only</span></button>' +
             '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="actDelTest">' + svgIco('trash', 'gpn-svg-ico-xs') + '<span>Hard Delete Test</span></button>'
           : '') +
       '</div>',
@@ -588,12 +653,13 @@
         '<div class="gpn-field"><label>Select Status</label><select class="gpn-select" id="selNewTSt">' +
           [
             { v: 'DRAFT', l: 'Draft (Hidden from students)' },
-            { v: 'ACTIVE', l: 'Active / Live (Open for attempts)' },
+            { v: 'AVAILABLE', l: 'Available / Live (Open for attempts)' },
             { v: 'CLOSED', l: 'Closed (No new attempts)' },
+            { v: 'EVALUATED', l: 'Evaluated (Scores ready)' },
             { v: 'PUBLISHED', l: 'Published (Results live)' }
-          ].map((o) => '<option value="' + o.v + '"' + (String(t.Status).toUpperCase() === o.v ? ' selected' : '') + '>' + o.l + '</option>').join('') +
+          ].map((o) => '<option value="' + o.v + '"' + (curSt === o.v ? ' selected' : '') + '>' + o.l + '</option>').join('') +
         '</select></div>' +
-        '<button type="button" class="gpn-btn gpn-btn-gold gpn-mt" id="btnSaveTSt">Update Status</button>',
+        '<button type="button" class="gpn-btn gpn-btn-primary gpn-mt" id="btnSaveTSt">Update Status</button>',
         { size: 'sm', centeredZoom: true }
       );
       document.getElementById('btnSaveTSt').addEventListener('click', async () => {
@@ -676,10 +742,10 @@
             (Array.isArray(q.options) && q.options.length
               ? '<div class="gpn-exam-opts">' + q.options.map((o) => '<div class="gpn-exam-opt">' + esc(o) + '</div>').join('') + '</div>'
               : (q.type === 'ONE_WORD'
-                ? '<div class="gpn-muted" style="font-size:0.8rem">Short answer box &middot; Accepted: <strong>' + esc(q.correctAnswer) + '</strong></div>'
-                : (q.type === 'UPLOAD'
-                  ? '<div class="gpn-muted" style="font-size:0.8rem">Student photo / PDF upload slot (manual evaluation)</div>'
-                  : '<div class="gpn-muted" style="font-size:0.8rem">Typed subjective answer box (manual evaluation)</div>'))) +
+                  ? '<div class="gpn-muted" style="font-size:0.8rem">Short answer box &middot; Accepted: <strong>' + esc(q.correctAnswer) + '</strong></div>'
+                  : (q.type === 'UPLOAD'
+                      ? '<div class="gpn-muted" style="font-size:0.8rem">Student photo / PDF upload slot (manual evaluation)</div>'
+                      : '<div class="gpn-muted" style="font-size:0.8rem">Typed subjective answer box (manual evaluation)</div>'))) +
             (['MCQ', 'CHECKBOX', 'TF'].includes(q.type)
               ? '<div class="gpn-txt-ok" style="font-size:0.78rem;margin-top:7px;font-weight:700">Answer Key (Server-Only): ' + esc(Array.isArray(q.correctAnswer) ? q.correctAnswer.join(' | ') : q.correctAnswer) + '</div>'
               : '') +
@@ -696,13 +762,15 @@
   }
 
   /* ==========================================================================
-   * 3-MODE CREATE / EDIT ONLINE TEST MODAL (DYNAMIC FIELDS + BULK PASTE)
+   * 3-MODE CREATE / EDIT ONLINE TEST MODAL (NO MINOR/MAJOR, AUTO-PARSE ON SAVE)
    * ========================================================================== */
   function openOnlineTestModal(test, progs, defaultStorage, onSaved) {
     const isEdit = Boolean(test);
     const t = test || {};
     let mode = String(t.Exam_Mode || t.examMode || 'CUSTOM_FIELDS').toUpperCase();
     if (mode === 'EMBEDDED_UPLOAD') mode = 'PDF_BOOK_UPLOAD';
+    const rawSt = String(t.Status || 'DRAFT').toUpperCase();
+    const initSt = rawSt === 'ACTIVE' || rawSt === 'LIVE' ? 'AVAILABLE' : rawSt;
     let questions = Array.isArray(t.questions) ? JSON.parse(JSON.stringify(t.questions)) : [];
     const sets = (t.examSettings && typeof t.examSettings === 'object') ? t.examSettings : {};
 
@@ -717,23 +785,19 @@
             '<option value="GOOGLE_FORM"' + (mode === 'GOOGLE_FORM' ? ' selected' : '') + '>Google Form (Backup Option)</option>' +
           '</select></div>' +
           '<div class="gpn-field"><label>Status</label><select class="gpn-select" id="ontSt">' +
-            '<option value="DRAFT"' + ((t.Status || 'DRAFT') === 'DRAFT' ? ' selected' : '') + '>Draft (Hidden)</option>' +
-            '<option value="ACTIVE"' + (['ACTIVE', 'AVAILABLE', 'LIVE'].includes(String(t.Status || '').toUpperCase()) ? ' selected' : '') + '>Active (Live for Students)</option>' +
-            '<option value="CLOSED"' + (t.Status === 'CLOSED' ? ' selected' : '') + '>Closed</option>' +
-            '<option value="PUBLISHED"' + (t.Status === 'PUBLISHED' ? ' selected' : '') + '>Published</option>' +
+            '<option value="DRAFT"' + (initSt === 'DRAFT' ? ' selected' : '') + '>Draft (Hidden)</option>' +
+            '<option value="AVAILABLE"' + (initSt === 'AVAILABLE' ? ' selected' : '') + '>Available / Live (Open for Students)</option>' +
+            '<option value="CLOSED"' + (initSt === 'CLOSED' ? ' selected' : '') + '>Closed</option>' +
+            '<option value="PUBLISHED"' + (initSt === 'PUBLISHED' ? ' selected' : '') + '>Published</option>' +
           '</select></div>' +
         '</div>' +
 
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Class *</label><select class="gpn-select" id="ontCls">' + classOptionsHtml(t.Class || 'Class 10') + '</select></div>' +
           '<div class="gpn-field"><label>Subject</label><input class="gpn-input" id="ontSub" value="' + esc(t.Subject || '') + '" placeholder="e.g. Science / Mathematics"></div>' +
-        '</div>' +
-
-        '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Programme (Optional)</label><select class="gpn-select" id="ontProg"><option value="">-- Open Class Test --</option>' +
-            progs.map((p) => '<option value="' + esc(p.Programme_ID) + '"' + (t.Programme_ID === p.Programme_ID ? ' selected' : '') + '>' + esc(p.Name) + ' (' + esc(humanLabel(p.Billing_Type || 'PAY_PER_TEST')) + ')</option>').join('') +
+            progs.map((p) => '<option value="' + esc(p.Programme_ID) + '"' + (t.Programme_ID === p.Programme_ID ? ' selected' : '') + '>' + esc(p.Name) + ' (' + esc(p.Class || 'All') + ' · ' + esc(humanLabel(p.Billing_Type || 'PAY_PER_TEST')) + ')</option>').join('') +
           '</select></div>' +
-          '<div class="gpn-field"><label>Test Type</label><select class="gpn-select" id="ontType"><option value="MINOR"' + (t.Test_Type === 'MINOR' ? ' selected' : '') + '>Minor Test</option><option value="MAJOR"' + (t.Test_Type === 'MAJOR' ? ' selected' : '') + '>Major Test</option></select></div>' +
         '</div>' +
 
         '<div class="gpn-form-row gpn-mt-sm">' +
@@ -743,7 +807,6 @@
           '<div class="gpn-field"><label>Retest Cooldown (Hours)</label><input class="gpn-input" type="number" min="0" id="ontGap" value="' + esc(t.Gap_Hours ?? 3) + '"></div>' +
         '</div>' +
 
-        /* Storage & Upload Limit Row (Hidden for Google Form) */
         '<div id="ontUploadStorageRow" class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Max Answer Upload Size</label><select class="gpn-select" id="ontMaxMb">' +
             [
@@ -762,24 +825,23 @@
 
         '<label class="gpn-flex gpn-mt-sm" style="cursor:pointer;font-size:0.85rem"><input type="checkbox" id="ontPublicFree"' + (t.isPublicFree ? ' checked' : '') + '> <strong>Make Free &amp; Public</strong> (Sets fee to ₹0 and lists on Resources Hub for visitors)</label>' +
 
-        /* SECTION A: INTERACTIVE CUSTOM FIELDS BUILDER */
         '<div id="secCustomFields" class="gpn-mt">' +
           '<hr class="gpn-divider">' +
           '<div class="gpn-between gpn-mb">' +
             '<strong style="color:var(--gpn-cyan-bright)">Interactive Question Builder (<span id="qCountSpan">' + questions.length + '</span> Qs)</strong>' +
             '<div class="gpn-flex">' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs" id="btnAddOneQ">+ Add Question</button>' +
+              '<button type="button" class="gpn-btn gpn-btn-xs" id="btnAddOneQ">+ Add Question</button>' +
               '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnPreviewDraft">' + svgIco('eye', 'gpn-svg-ico-xs') + '<span>Preview</span></button>' +
             '</div>' +
           '</div>' +
 
           '<div class="gpn-field">' +
-            '<label>Quick Bulk Paste Questions (Pipe <code>|</code> or CSV — 1 question per line)</label>' +
+            '<label>Quick Bulk Paste Questions (Pipe <code>|</code> or CSV — auto-parsed on Save too!)</label>' +
             '<textarea class="gpn-textarea" id="ontBulkPaste" rows="4" placeholder="MCQ | Rusting of iron is a? | Physical change | Chemical change | Both | None | B | 2\nCHECKBOX | Metals are? | Conductors | Malleable | Brittle | Ductile | A;B;D | 3\nTF | Sound travels in vacuum | False | 1\nONE_WORD | SI unit of force | newton|N | 1\nSUBJECTIVE | Explain Ohm\'s Law with circuit diagram | 5\nUPLOAD | Solve Q5 on paper and upload photo/PDF | 5"></textarea>' +
           '</div>' +
           '<div class="gpn-flex gpn-mt-sm gpn-mb">' +
             '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnParseBulk">Parse &amp; Append Questions</button>' +
-            '<button type="button" class="gpn-btn gpn-btn-ghost gpn-btn-xs" id="btnClearQs">Clear All Questions</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-xs" id="btnClearQs">Clear All Questions</button>' +
           '</div>' +
           '<div id="ontParseErr" class="gpn-hidden"></div>' +
           '<div id="ontQListWrap"></div>' +
@@ -792,7 +854,6 @@
           '</div>' +
         '</div>' +
 
-        /* SECTION B: R2 PDF BOOK-FLIP PAPER */
         '<div id="secPdfBook" class="gpn-mt gpn-hidden">' +
           '<hr class="gpn-divider">' +
           '<div class="gpn-field">' +
@@ -802,7 +863,6 @@
           '<p class="gpn-muted" style="font-size:0.78rem;margin:5px 0 0">Renders inside a copy-protected, watermarked Book-Flip reader. Students upload multiple camera photos (stitched cleanly into 1 PDF) or a single PDF below the paper.</p>' +
         '</div>' +
 
-        /* SECTION C: GOOGLE FORM BACKUP */
         '<div id="secGoogleForm" class="gpn-mt gpn-hidden">' +
           '<hr class="gpn-divider">' +
           '<div class="gpn-field"><label>Google Form URL *</label><input class="gpn-input" type="url" id="ontFormUrl" value="' + esc(t.Form_URL || '') + '" placeholder="https://docs.google.com/forms/d/e/.../viewform"></div>' +
@@ -814,7 +874,7 @@
           '<textarea class="gpn-textarea" id="ontInstr" rows="2" placeholder="e.g. Write clearly on A4 sheet, keep phone steady while scanning photos.">' + esc(sets.instructions || '') + '</textarea>' +
         '</div>' +
 
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-btn-block gpn-mt" id="btnSaveOnT">Save Online Test</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-primary gpn-btn-block gpn-mt" id="btnSaveOnT">Save Online Test</button>' +
       '</form>',
       { titleHtml: svgIco('monitor', 'gpn-svg-ico-sm') + '<span>' + (isEdit ? ('Edit Online Test — ' + esc(t.Test_ID)) : 'Create Online Test') + '</span>', size: 'lg' }
     );
@@ -830,6 +890,8 @@
     const upStorRow = document.getElementById('ontUploadStorageRow');
     const qListWrap = document.getElementById('ontQListWrap');
     const qCountSpan = document.getElementById('qCountSpan');
+    const bulkBox = document.getElementById('ontBulkPaste');
+    const parseErrBox = document.getElementById('ontParseErr');
 
     function syncMarksFromQs() {
       if (modeSel.value === 'CUSTOM_FIELDS' && questions.length) {
@@ -874,7 +936,7 @@
               ' <span class="gpn-txt-gold" style="font-weight:700;font-size:0.8rem">(' + esc(q.marks) + 'm)</span>' +
             '</div>' +
             '<div class="gpn-flex">' +
-              (idx > 0 ? '<button type="button" class="gpn-btn gpn-btn-ghost gpn-btn-xs btnQUp" data-i="' + idx + '">Up</button>' : '') +
+              (idx > 0 ? '<button type="button" class="gpn-btn gpn-btn-xs btnQUp" data-i="' + idx + '">Up</button>' : '') +
               '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnQDel" data-i="' + idx + '">Remove</button>' +
             '</div>' +
           '</div>' +
@@ -906,27 +968,33 @@
       syncMarksFromQs();
     }
 
-    document.getElementById('btnParseBulk').addEventListener('click', () => {
-      const box = document.getElementById('ontBulkPaste');
-      const errBox = document.getElementById('ontParseErr');
-      const res = parseBulkQuestions(box.value);
+    function runBulkParse(silentEmpty) {
+      const raw = String(bulkBox.value || '').trim();
+      if (!raw) {
+        if (!silentEmpty) toast('Paste at least one formatted question line first.', 'warn');
+        return { added: 0, errors: [] };
+      }
+      const res = parseBulkQuestions(raw);
       if (res.errors.length) {
-        errBox.className = 'gpn-alert gpn-alert-warn';
-        errBox.innerHTML = '<strong>Check these lines:</strong><ul style="margin:4px 0 0 18px">' + res.errors.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+        parseErrBox.className = 'gpn-alert gpn-alert-warn';
+        parseErrBox.innerHTML = '<strong>Check these lines:</strong><ul style="margin:4px 0 0 18px">' + res.errors.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
       } else {
-        errBox.className = 'gpn-hidden';
+        parseErrBox.className = 'gpn-hidden';
       }
       if (res.questions.length) {
         res.questions.forEach((q) => {
           q.qNo = questions.length + 1;
           questions.push(q);
         });
-        box.value = '';
-        toast('Added ' + res.questions.length + ' question(s)!', 'ok');
+        bulkBox.value = '';
         paintQuestionsList();
-      } else if (!res.errors.length) {
-        toast('Paste at least one formatted question line first.', 'warn');
       }
+      return { added: res.questions.length, errors: res.errors };
+    }
+
+    document.getElementById('btnParseBulk').addEventListener('click', () => {
+      const out = runBulkParse(false);
+      if (out.added) toast('Added ' + out.added + ' question(s)!', 'ok');
     });
 
     document.getElementById('btnClearQs').addEventListener('click', () => {
@@ -965,6 +1033,9 @@
     });
 
     document.getElementById('btnPreviewDraft').addEventListener('click', () => {
+      if (modeSel.value === 'CUSTOM_FIELDS' && String(bulkBox.value || '').trim()) {
+        runBulkParse(true);
+      }
       const draft = {
         Title: document.getElementById('ontTitle').value.trim() || 'Draft Preview',
         Class: document.getElementById('ontCls').value,
@@ -989,8 +1060,21 @@
     document.getElementById('frmOnT').addEventListener('submit', async (e) => {
       e.preventDefault();
       const chosenMode = modeSel.value;
+
+      /* Auto-parse bulk-paste box if Admin pasted questions and tapped Save directly */
+      if (chosenMode === 'CUSTOM_FIELDS' && String(bulkBox.value || '').trim()) {
+        const autoOut = runBulkParse(true);
+        if (autoOut.errors.length && !autoOut.added && !questions.length) {
+          toast('Fix the highlighted bulk-paste formatting errors before saving.', 'warn');
+          return;
+        }
+        if (autoOut.added) {
+          toast('Auto-parsed ' + autoOut.added + ' question(s) from bulk paste.', 'info');
+        }
+      }
+
       if (chosenMode === 'CUSTOM_FIELDS' && !questions.length) {
-        toast('Add or parse at least 1 question for an Interactive Fields test.', 'warn');
+        toast('Add or paste at least 1 question for an Interactive Fields test.', 'warn');
         return;
       }
       if (chosenMode === 'PDF_BOOK_UPLOAD' && !document.getElementById('ontQp').value.trim()) {
@@ -1013,7 +1097,7 @@
         subject: document.getElementById('ontSub').value.trim(),
         programmeId: document.getElementById('ontProg').value,
         status: document.getElementById('ontSt').value,
-        testType: document.getElementById('ontType').value,
+        testType: 'ONLINE',
         examMode: chosenMode,
         maxMarks: Number(marksInp.value || 20),
         durationMins: Number(document.getElementById('ontDur').value || 45),
@@ -1052,44 +1136,88 @@
   function openManualScoreModal(tests, students, onSaved) {
     if (!tests.length) { toast('Create an online test first.', 'warn'); return; }
     if (!students.length) { toast('No active Online or Both students available yet.', 'warn'); return; }
+
     openModal('Manual Online Score Entry',
       '<form id="frmManSc">' +
         '<div class="gpn-field"><label>Online Test *</label><select class="gpn-select" id="msTest" required>' +
-          tests.map((t) => '<option value="' + esc(t.Test_ID) + '">' + esc(t.Test_ID) + ' — ' + esc(t.Title) + ' (Max ' + esc(testMaxMarks(t)) + ')</option>').join('') +
+          tests.map((t) => '<option value="' + esc(t.Test_ID) + '">' + esc(t.Test_ID) + ' — ' + esc(t.Title) + ' (' + esc(t.Class || 'All') + ' · Max ' + esc(testMaxMarks(t)) + ')</option>').join('') +
         '</select></div>' +
-        '<div class="gpn-field gpn-mt-sm"><label>Online-Eligible Student *</label><select class="gpn-select" id="msStu" required>' +
-          students.map((s) => '<option value="' + esc(stuId(s)) + '">' + esc(stuId(s)) + ' — ' + esc(stuName(s)) + ' (' + esc(s.Class || s.className || '') + ')</option>').join('') +
-        '</select></div>' +
+        '<div class="gpn-field gpn-mt-sm"><label>Online-Eligible Student (Class-Matched) *</label><select class="gpn-select" id="msStu" required></select><div id="msStuHint" class="gpn-muted gpn-text-xs gpn-mt-xs"></div></div>' +
         '<div class="gpn-form-row gpn-mt-sm">' +
-          '<div class="gpn-field"><label>Marks Obtained (0 allowed) *</label><input class="gpn-input" type="number" step="0.5" min="0" id="msObt" required></div>' +
+          '<div class="gpn-field"><label>Marks Obtained (0 allowed) *</label><input class="gpn-input" type="number" step="0.5" min="0" id="msObt" required><div id="msObtErr" class="gpn-field-err gpn-hidden"></div></div>' +
           '<div class="gpn-field"><label>Max Marks (Optional)</label><input class="gpn-input" type="number" step="0.5" min="1" id="msMax"></div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Faculty Remark (Optional)</label><input class="gpn-input" id="msRem" placeholder="e.g. Good step presentation"></div>' +
         '<label class="gpn-flex gpn-mt-sm" style="cursor:pointer"><input type="checkbox" id="msPub" checked> Publish result immediately to Portal &amp; Board 2</label>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnMsSave">Save Score</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt" id="btnMsSave">Save Score</button>' +
       '</form>',
       { titleHtml: svgIco('edit', 'gpn-svg-ico-sm') + '<span>Manual Online Score Entry</span>', size: 'sm', centeredZoom: true }
     );
+
+    const testSel = document.getElementById('msTest');
+    const stuSel = document.getElementById('msStu');
+    const stuHint = document.getElementById('msStuHint');
+    const obtInp = document.getElementById('msObt');
+    const maxInp = document.getElementById('msMax');
+    const obtErr = document.getElementById('msObtErr');
+    const saveBtn = document.getElementById('btnMsSave');
+
+    function syncClassStudents() {
+      const selTest = tests.find((x) => x.Test_ID === testSel.value);
+      const tCls = selTest ? (selTest.Class || '') : '';
+      const matched = students.filter((s) => classMatches(stuClass(s), tCls));
+      if (!matched.length) {
+        stuSel.innerHTML = '<option value="">No Online/Both students in ' + esc(tCls || 'this class') + '</option>';
+        stuHint.textContent = 'Strict class-matching active: only ' + (tCls || 'matching') + ' Online/Both students are eligible.';
+        saveBtn.disabled = true;
+      } else {
+        stuSel.innerHTML = matched.map((s) => '<option value="' + esc(stuId(s)) + '">' + esc(stuId(s)) + ' — ' + esc(stuName(s)) + ' (' + esc(stuClass(s)) + ')</option>').join('');
+        stuHint.textContent = matched.length + ' eligible student(s) in ' + (tCls || 'All Classes') + '.';
+        saveBtn.disabled = false;
+      }
+      if (selTest) {
+        obtInp.max = String(testMaxMarks(selTest));
+      }
+      validateMarks();
+    }
+
+    function validateMarks() {
+      const selTest = tests.find((x) => x.Test_ID === testSel.value);
+      const lim = maxInp.value ? Number(maxInp.value) : (selTest ? testMaxMarks(selTest) : 100);
+      const val = obtInp.value === '' ? null : Number(obtInp.value);
+      const over = val !== null && (isNaN(val) || val < 0 || val > lim);
+      obtInp.classList.toggle('is-invalid', over);
+      obtErr.classList.toggle('gpn-hidden', !over);
+      if (over) obtErr.textContent = 'Marks must be between 0 and ' + lim + '.';
+      return !over;
+    }
+
+    testSel.addEventListener('change', syncClassStudents);
+    obtInp.addEventListener('input', validateMarks);
+    maxInp.addEventListener('input', validateMarks);
+    syncClassStudents();
+
     document.getElementById('frmManSc').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById('btnMsSave');
-      btn.disabled = true;
+      if (!stuSel.value) { toast('No eligible class-matched student selected.', 'warn'); return; }
+      if (!validateMarks()) { toast('Marks cannot exceed Max Marks.', 'err'); return; }
+      saveBtn.disabled = true;
       const r = await GPN.api('online.tests.manualSubmit', {
-        testId: document.getElementById('msTest').value,
-        studentId: document.getElementById('msStu').value,
-        marksObtained: Number(document.getElementById('msObt').value),
-        maxMarks: document.getElementById('msMax').value ? Number(document.getElementById('msMax').value) : undefined,
+        testId: testSel.value,
+        studentId: stuSel.value,
+        marksObtained: Number(obtInp.value),
+        maxMarks: maxInp.value ? Number(maxInp.value) : undefined,
         remarks: document.getElementById('msRem').value.trim(),
         publishNow: document.getElementById('msPub').checked
       });
-      btn.disabled = false;
+      saveBtn.disabled = false;
       if (r.ok) { closeModal(true); toast('Score recorded (' + r.data.Percentage + '%).', 'ok'); if (onSaved) onSaved(); }
       else toast(r.error || 'Failed to record score.', 'err');
     });
   }
 
   /* ==========================================================================
-   * TAB 2: EVALUATION QUEUE (UNFAIR MEANS + BINARY PDF + LIVE TOTAL) & BOARD 2
+   * TAB 2: EVALUATION QUEUE (OVER-MAX + CHECKED PDF) & BOARD 2 (NO MINOR/MAJOR)
    * ========================================================================== */
   async function renderEvalAndBoardTab(el, opts) {
     opts = opts || {};
@@ -1099,25 +1227,24 @@
       '<div class="gpn-card gpn-mb">' +
         '<div class="gpn-card-header">' +
           '<h3 class="gpn-card-title">' + svgIco('edit') + '<span>Exam Evaluation Queue</span></h3>' +
-          '<div class="gpn-flex">' +
-            '<select class="gpn-select" id="selEvalScope" style="max-width:170px">' +
+          '<div class="gpn-search-bar" style="margin-bottom:0">' +
+            '<select class="gpn-select" id="selEvalScope">' +
               '<option value="PENDING">Pending Evaluation</option>' +
               '<option value="ALL">All Submitted &amp; Checked</option>' +
             '</select>' +
-            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnEvalRef">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-sm" id="btnEvalRef">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
           '</div>' +
         '</div>' +
         '<div id="evalQWrap">' + skeletonRows(3) + '</div>' +
       '</div>' +
 
-      '<div class="gpn-card gpn-card-gold">' +
+      '<div class="gpn-card is-spotlight">' +
         '<div class="gpn-card-header">' +
           '<h3 class="gpn-card-title">' + svgIco('trophy') + '<span>Board 2 — Online Exams Leaderboard</span></h3>' +
         '</div>' +
-        '<div class="gpn-filter-bar gpn-mb">' +
-          '<select class="gpn-select" id="lbOnView" style="max-width:165px"><option value="CLASS_WISE">Class-Wise</option><option value="BY_PROGRAMME">By Programme</option><option value="SINGLE_TEST">Single Test</option></select>' +
-          '<select class="gpn-select" id="lbOnCls" style="max-width:140px">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
-          '<select class="gpn-select" id="lbOnType" style="max-width:135px"><option value="ALL">Minor &amp; Major</option><option value="MINOR">Minor Only</option><option value="MAJOR">Major Only</option></select>' +
+        '<div class="gpn-search-bar gpn-mb">' +
+          '<select class="gpn-select" id="lbOnView"><option value="CLASS_WISE">Class-Wise</option><option value="BY_PROGRAMME">By Programme</option><option value="SINGLE_TEST">Single Test</option></select>' +
+          '<select class="gpn-select" id="lbOnCls">' + classOptionsHtml('ALL', { includeAll: true }) + '</select>' +
           '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnLbOnLoad">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh Board</span></button>' +
         '</div>' +
         '<div id="lbOnWrap">' + skeletonRows(3) + '</div>' +
@@ -1140,7 +1267,7 @@
             const unfairCnt = Number(a.unfairMeansCount || 0);
             const unfairRep = Boolean(a.unfairMeansReported);
             return (
-              '<div class="gpn-row ' + (unfairRep ? 'is-err' : (isEval ? 'is-ok' : 'is-gold')) + '">' +
+              '<div class="gpn-row ' + (unfairRep ? 'is-err' : (isEval ? 'is-ok' : 'is-cyan')) + '">' +
                 '<div class="gpn-row-main">' +
                   '<div class="gpn-row-body">' +
                     '<div class="gpn-row-head">' +
@@ -1163,7 +1290,7 @@
                     (a.finalMarks !== null && a.finalMarks !== undefined
                       ? '<span class="gpn-row-metric" style="margin-right:6px">' + esc(a.finalMarks) + '/' + esc(a.maxMarks) + '</span>'
                       : '') +
-                    '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-xs btnOpenEval" data-id="' + esc(aid) + '">' + (isEval ? 'Review' : 'Evaluate') + '</button>' +
+                    '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnOpenEval" data-id="' + esc(aid) + '">' + (isEval ? 'Review' : 'Evaluate') + '</button>' +
                   '</div>' +
                 '</div>' +
               '</div>'
@@ -1196,20 +1323,21 @@
 
     async function loadBoard2() {
       const wrap = el.querySelector('#lbOnWrap');
+      if (!wrap) return;
+      wrap.innerHTML = skeletonRows(3);
       const r = await GPN.api('online.leaderboard', {
         view: el.querySelector('#lbOnView').value,
-        className: el.querySelector('#lbOnCls').value,
-        testType: el.querySelector('#lbOnType').value
+        className: el.querySelector('#lbOnCls').value
       });
       if (opts.getToken && opts.tok !== opts.getToken()) return;
       if (!r.ok) { wrap.innerHTML = '<div class="gpn-alert gpn-alert-err">' + esc(r.error) + '</div>'; return; }
-      const rows = (r.data && r.data.leaderboard) || [];
+      const rows = (r.data && (r.data.leaderboard || r.data.rows)) || [];
       if (!rows.length) { wrap.innerHTML = empty((r.data && r.data.emptyMessage) || 'Upcoming Online Exam Results'); return; }
 
       wrap.innerHTML =
         '<div class="gpn-row-list">' +
           rows.map((x) =>
-            '<div class="gpn-row ' + (Number(x.Rank) === 1 ? 'is-gold' : 'is-cyan') + '">' +
+            '<div class="gpn-row ' + (Number(x.Rank) === 1 ? 'is-ok' : 'is-cyan') + '">' +
               '<div class="gpn-row-main">' +
                 '<div class="gpn-row-body">' +
                   '<div class="gpn-row-head">' +
@@ -1236,6 +1364,8 @@
     });
     el.querySelector('#btnEvalRef').addEventListener('click', () => loadPending(true));
     el.querySelector('#btnLbOnLoad').addEventListener('click', loadBoard2);
+    el.querySelector('#lbOnView').addEventListener('change', loadBoard2);
+    el.querySelector('#lbOnCls').addEventListener('change', loadBoard2);
     loadPending(Boolean(opts.forceRefresh));
     loadBoard2();
   }
@@ -1265,6 +1395,10 @@
     const manualQs = questions.filter((q) => !['MCQ', 'CHECKBOX', 'TF', 'ONE_WORD'].includes(String(q.type || '').toUpperCase()));
     const pdfUrl = d.hasAnswerPdf && GPN.examApi ? GPN.examApi.downloadUrl(attemptId) : '';
 
+    let hasCheckedPdf = Boolean(d.hasCheckedPdf);
+    let checkedFileName = d.checkedFileName || '';
+    let checkedFileSize = Number(d.checkedFileSize || 0);
+
     body.innerHTML =
       (unfairCnt > 0
         ? '<div class="gpn-exam-warn-bar ' + (unfairRep ? 'is-reported' : '') + '">' +
@@ -1274,7 +1408,7 @@
               : '<strong>Proctor Notice:</strong> Student left the exam screen ' + unfairCnt + ' time(s).') +
             (unfairLog.length
               ? '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:0.78rem">View switch timestamps</summary>' +
-                '<div style="font-size:0.76rem;margin-top:4px">' + unfairLog.map((x) => '#' + x.count + ' ' + esc(x.type) + ' at ' + esc(x.atIst)).join(' &middot; ') + '</div></details>'
+                  '<div style="font-size:0.76rem;margin-top:4px">' + unfairLog.map((x) => '#' + x.count + ' ' + esc(x.type) + ' at ' + esc(x.atIst)).join(' &middot; ') + '</div></details>'
               : '') +
           '</div>'
         : '') +
@@ -1288,7 +1422,7 @@
             '</div>' +
           '</div>' +
           (pdfUrl
-            ? '<a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>Open Answer PDF (' + fmtMb(d.answerFileSize) + ')</span></a>'
+            ? '<a class="gpn-btn gpn-btn-primary gpn-btn-sm" href="' + esc(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>Open Student Answer PDF (' + fmtMb(d.answerFileSize) + ')</span></a>'
             : '') +
         '</div>' +
       '</div>' +
@@ -1299,7 +1433,7 @@
             const qFileUrl = (ans.storage_key && GPN.examApi) ? GPN.examApi.downloadUrl(attemptId, q.qNo) : '';
             const curMk = (ans.marks_awarded !== null && ans.marks_awarded !== undefined) ? ans.marks_awarded : '';
             return (
-              '<div class="gpn-card gpn-mb" style="padding:12px" data-ev-qno="' + esc(q.qNo) + '">' +
+              '<div class="gpn-card gpn-mb" style="padding:12px" data-ev-qno="' + esc(q.qNo) + '" data-ev-qmax="' + esc(q.marks) + '">' +
                 '<div class="gpn-between">' +
                   '<strong>Q' + esc(q.qNo) + ': ' + esc(q.text) + '</strong>' +
                   '<span class="gpn-txt-gold" style="font-size:0.8rem;font-weight:700">Max ' + esc(q.marks) + '</span>' +
@@ -1308,57 +1442,218 @@
                   ? '<div style="background:rgba(4,12,25,0.72);border:1px solid rgba(56,189,248,0.18);padding:9px;border-radius:4px;margin:7px 0;font-size:0.86rem;white-space:pre-wrap">' + esc(ans.response_text) + '</div>'
                   : '<div class="gpn-muted" style="font-size:0.8rem;margin:6px 0">No typed text submitted.</div>') +
                 (qFileUrl
-                  ? '<div class="gpn-mb"><a class="gpn-btn gpn-btn-outline gpn-btn-xs" href="' + esc(qFileUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>View Uploaded Sheet (' + esc(ans.file_name || 'File') + ')</span></a></div>'
+                  ? '<div class="gpn-mb"><a class="gpn-btn gpn-btn-xs" href="' + esc(qFileUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIco('file', 'gpn-svg-ico-xs') + '<span>View Uploaded Sheet (' + esc(ans.file_name || 'File') + ')</span></a></div>'
                   : '') +
                 '<div class="gpn-form-row">' +
-                  '<div class="gpn-field"><label>Marks Awarded (0–' + esc(q.marks) + ')</label><input class="gpn-input evQMarks" type="number" step="0.5" min="0" max="' + esc(q.marks) + '" value="' + esc(curMk) + '" placeholder="0"></div>' +
+                  '<div class="gpn-field">' +
+                    '<label>Marks Awarded (0–' + esc(q.marks) + ')</label>' +
+                    '<input class="gpn-input evQMarks" type="number" step="0.5" min="0" max="' + esc(q.marks) + '" value="' + esc(curMk) + '" placeholder="0">' +
+                    '<div class="gpn-field-err evQErr gpn-hidden"></div>' +
+                  '</div>' +
                   '<div class="gpn-field"><label>Question Remark</label><input class="gpn-input evQNote" value="' + esc(ans.evaluator_note || '') + '" placeholder="Optional note"></div>' +
                 '</div>' +
               '</div>'
             );
           }).join('')
-        : '<div class="gpn-field gpn-mb"><label>Total Marks Awarded (0–' + esc(maxMarks) + '; 0 allowed) *</label>' +
+        : '<div class="gpn-field gpn-mb">' +
+            '<label>Total Marks Awarded (0–' + esc(maxMarks) + '; 0 allowed) *</label>' +
             '<input class="gpn-input" type="number" step="0.5" min="0" max="' + esc(maxMarks) + '" id="evDirectTotal" value="' + esc(d.finalMarks !== null && d.finalMarks !== undefined ? d.finalMarks : autoMarks) + '">' +
+            '<div class="gpn-field-err gpn-hidden" id="evDirectErr"></div>' +
           '</div>') +
+
+      /* Optional Checked / Annotated Answer Sheet PDF Uploader */
+      '<div class="gpn-card gpn-mb" style="padding:12px">' +
+        '<div class="gpn-between gpn-mb-xs">' +
+          '<strong style="color:var(--gpn-cyan-bright)">' + svgIco('upload', 'gpn-svg-ico-xs') + ' Optional: Upload Checked / Annotated Answer Sheet PDF</strong>' +
+          '<span class="gpn-muted gpn-text-xs">PDF / JPG / PNG · Max 10 MB</span>' +
+        '</div>' +
+        '<p class="gpn-muted gpn-text-xs gpn-mt-0 gpn-mb-sm">Returned securely to the Student &amp; Parent inside the Published Result Breakdown modal.</p>' +
+        '<div id="evCheckedStatus" class="gpn-mb-sm"></div>' +
+        '<div class="gpn-flex gpn-gap-sm" style="align-items:center;flex-wrap:wrap">' +
+          '<input type="file" class="gpn-input" id="evCheckedFile" accept="application/pdf,image/jpeg,image/png" style="flex:1 1 220px">' +
+          '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnEvUploadChecked">' + svgIco('upload', 'gpn-svg-ico-xs') + '<span>Upload Checked Copy</span></button>' +
+        '</div>' +
+      '</div>' +
 
       '<div class="gpn-field gpn-mb">' +
         '<label>Overall Teacher Remark</label>' +
         '<input class="gpn-input" id="evOverallRem" value="' + esc(d.remarks || '') + '" placeholder="e.g. Well structured steps, revise Q4 diagram">' +
       '</div>' +
 
+      '<div class="gpn-alert gpn-alert-err gpn-hidden" id="evValidationBanner"></div>' +
+
       '<div class="gpn-alert gpn-between" id="evLiveTotalBar">' +
         '<span>Final Score Preview (will be shown to student after publishing):</span>' +
-        '<strong style="font-size:1.05rem;color:var(--gpn-amber-bright)" id="evLiveTotalTxt">0 / ' + esc(maxMarks) + '</strong>' +
+        '<strong style="font-size:1.05rem;color:var(--gpn-gold)" id="evLiveTotalTxt">0 / ' + esc(maxMarks) + '</strong>' +
       '</div>' +
 
       '<div class="gpn-flex">' +
-        '<button type="button" class="gpn-btn gpn-btn-outline" id="btnSubEvalDraft">' + svgIco('check', 'gpn-svg-ico-xs') + '<span>Save Without Publishing</span></button>' +
+        '<button type="button" class="gpn-btn" id="btnSubEvalDraft">' + svgIco('check', 'gpn-svg-ico-xs') + '<span>Save Without Publishing</span></button>' +
         '<button type="button" class="gpn-btn gpn-btn-ok" id="btnSubAndPub">' + svgIco('send', 'gpn-svg-ico-xs') + '<span>Submit &amp; Publish Final Score</span></button>' +
       '</div>';
 
-    function calcLiveTotal() {
-      let total = autoMarks;
+    function paintCheckedStatus() {
+      const box = body.querySelector('#evCheckedStatus');
+      if (!box) return;
+      if (!hasCheckedPdf) {
+        box.innerHTML = '<div class="gpn-muted gpn-text-xs">No checked answer sheet attached yet.</div>';
+        return;
+      }
+      box.innerHTML =
+        '<div class="gpn-alert gpn-alert-ok gpn-between gpn-mb-0">' +
+          '<span><strong>Attached:</strong> ' + esc(checkedFileName || 'checked-sheet.pdf') + (checkedFileSize ? ' (' + fmtMb(checkedFileSize) + ')' : '') + '</span>' +
+          '<div class="gpn-flex gpn-gap-sm">' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs" id="btnEvViewChecked">View</button>' +
+            '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs" id="btnEvDelChecked">Remove</button>' +
+          '</div>' +
+        '</div>';
+
+      const vBtn = box.querySelector('#btnEvViewChecked');
+      if (vBtn) {
+        vBtn.addEventListener('click', async () => {
+          vBtn.disabled = true;
+          const pr = await GPN.api('online.results.getCheckedPdf', { attemptId });
+          vBtn.disabled = false;
+          if (!pr || !pr.ok || !pr.data) { toast((pr && pr.error) || 'Could not load checked PDF.', 'err'); return; }
+          openBase64Blob(pr.data);
+        });
+      }
+      const dBtn = box.querySelector('#btnEvDelChecked');
+      if (dBtn) {
+        dBtn.addEventListener('click', async () => {
+          dBtn.disabled = true;
+          const dr = await GPN.api('online.eval.deleteCheckedPdf', { attemptId });
+          dBtn.disabled = false;
+          if (dr && dr.ok) {
+            hasCheckedPdf = false;
+            checkedFileName = '';
+            checkedFileSize = 0;
+            toast('Checked answer sheet removed.', 'ok');
+            paintCheckedStatus();
+          } else {
+            toast((dr && dr.error) || 'Remove failed.', 'err');
+          }
+        });
+      }
+    }
+    paintCheckedStatus();
+
+    const upCheckedBtn = body.querySelector('#btnEvUploadChecked');
+    if (upCheckedBtn) {
+      upCheckedBtn.addEventListener('click', async () => {
+        const fileInp = body.querySelector('#evCheckedFile');
+        const file = fileInp && fileInp.files && fileInp.files[0];
+        if (!file) { toast('Choose a PDF, JPG, or PNG file first.', 'warn'); return; }
+        if (file.size > 10 * 1024 * 1024) { toast('Checked sheet exceeds 10 MB limit.', 'err'); return; }
+        upCheckedBtn.disabled = true;
+        try {
+          const b64 = await readFileAsBase64(file);
+          const ur = await GPN.api('online.eval.uploadCheckedPdf', {
+            attemptId,
+            fileName: file.name,
+            contentBase64: b64
+          });
+          if (ur && ur.ok && ur.data) {
+            hasCheckedPdf = true;
+            checkedFileName = ur.data.checkedFileName || file.name;
+            checkedFileSize = ur.data.checkedFileSize || file.size;
+            fileInp.value = '';
+            toast('Checked answer sheet uploaded!', 'ok');
+            paintCheckedStatus();
+          } else {
+            toast((ur && ur.error) || 'Upload failed.', 'err');
+          }
+        } catch (err) {
+          toast((err && err.message) || 'Could not upload checked file.', 'err');
+        } finally {
+          upCheckedBtn.disabled = false;
+        }
+      });
+    }
+
+    function validateAndCalcLiveTotal() {
+      const errors = [];
+      let rawTotal = autoMarks;
+
       if (manualQs.length) {
-        body.querySelectorAll('.evQMarks').forEach((inp) => {
-          total += Math.max(0, Number(inp.value || 0));
+        body.querySelectorAll('[data-ev-qno]').forEach((card) => {
+          const qNo = Number(card.dataset.evQno);
+          const qMax = Number(card.dataset.evQmax || 0);
+          const inp = card.querySelector('.evQMarks');
+          const errEl = card.querySelector('.evQErr');
+          const valStr = String(inp.value || '').trim();
+          const num = valStr === '' ? 0 : Number(valStr);
+          let qBad = '';
+          if (valStr !== '' && (isNaN(num) || num < 0)) {
+            qBad = 'Q' + qNo + ': Marks cannot be negative.';
+          } else if (qMax > 0 && num > qMax) {
+            qBad = 'Q' + qNo + ': Entered ' + num + ' exceeds Max ' + qMax + '!';
+          }
+          inp.classList.toggle('is-invalid', Boolean(qBad));
+          if (errEl) {
+            errEl.textContent = qBad;
+            errEl.classList.toggle('gpn-hidden', !qBad);
+          }
+          if (qBad) errors.push(qBad);
+          if (!isNaN(num) && num > 0) rawTotal += num;
         });
       } else {
         const dirEl = body.querySelector('#evDirectTotal');
-        total = Math.max(0, Number((dirEl && dirEl.value) || 0));
+        const dirErr = body.querySelector('#evDirectErr');
+        const valStr = String((dirEl && dirEl.value) || '').trim();
+        const num = valStr === '' ? 0 : Number(valStr);
+        let dBad = '';
+        if (valStr !== '' && (isNaN(num) || num < 0)) {
+          dBad = 'Total marks must be 0 or higher.';
+        } else if (num > maxMarks) {
+          dBad = 'Entered ' + num + ' exceeds test Max Marks (' + maxMarks + ')!';
+        }
+        if (dirEl) dirEl.classList.toggle('is-invalid', Boolean(dBad));
+        if (dirErr) {
+          dirErr.textContent = dBad;
+          dirErr.classList.toggle('gpn-hidden', !dBad);
+        }
+        if (dBad) errors.push(dBad);
+        rawTotal = isNaN(num) ? 0 : num;
       }
-      total = Math.min(maxMarks, Math.round(total * 100) / 100);
-      const pct = maxMarks > 0 ? Math.round((total / maxMarks) * 1000) / 10 : 0;
+
+      rawTotal = Math.round(rawTotal * 100) / 100;
+      if (rawTotal > maxMarks && !errors.some((e) => e.indexOf('Max Marks') >= 0)) {
+        errors.push('Combined score (' + rawTotal + ') exceeds test Max Marks (' + maxMarks + ')!');
+      }
+
+      const banner = body.querySelector('#evValidationBanner');
+      if (banner) {
+        banner.classList.toggle('gpn-hidden', !errors.length);
+        banner.innerHTML = errors.length ? ('<strong>Over-Max Validation Error:</strong> ' + esc(errors[0])) : '';
+      }
+
+      const draftBtn = body.querySelector('#btnSubEvalDraft');
+      const pubBtn = body.querySelector('#btnSubAndPub');
+      if (draftBtn) draftBtn.disabled = errors.length > 0;
+      if (pubBtn) pubBtn.disabled = errors.length > 0;
+
+      const pct = maxMarks > 0 ? Math.round((rawTotal / maxMarks) * 1000) / 10 : 0;
       const txtEl = body.querySelector('#evLiveTotalTxt');
-      if (txtEl) txtEl.textContent = total + ' / ' + maxMarks + ' (' + pct + '%)';
-      return total;
+      if (txtEl) {
+        txtEl.textContent = rawTotal + ' / ' + maxMarks + ' (' + pct + '%)';
+        txtEl.style.color = errors.length ? '#F87171' : 'var(--gpn-gold)';
+      }
+      return { valid: errors.length === 0, total: rawTotal, errors };
     }
 
     body.querySelectorAll('.evQMarks, #evDirectTotal').forEach((inp) => {
-      inp.addEventListener('input', calcLiveTotal);
+      inp.addEventListener('input', validateAndCalcLiveTotal);
     });
-    calcLiveTotal();
+    validateAndCalcLiveTotal();
 
     async function submitEvaluation(publishFlag) {
+      const check = validateAndCalcLiveTotal();
+      if (!check.valid) {
+        toast(check.errors[0] || 'Fix over-max marks before submitting.', 'err');
+        return;
+      }
+
       const payload = {
         attemptId,
         maxMarks,
@@ -1396,8 +1691,7 @@
   }
 
   /* ==========================================================================
-   * TAB 3: PROGRAMMES (NO FAKE BUNDLE PRICE ON PAY PER TEST), ONLINE-ONLY ENROL
-   * & DUAL-WINDOW EXAM SCHEDULE
+   * TAB 3: PROGRAMMES, CLASS-MATCHED ENROL & DUAL-WINDOW EXAM SCHEDULE
    * ========================================================================== */
   async function renderProgrammesAndWindowsTab(el, isAdmin, opts) {
     opts = opts || {};
@@ -1415,46 +1709,46 @@
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('layers') + '<span>Online Programmes (' + progs.length + ')</span></h3>' +
             '<div class="gpn-flex">' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefProg">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-sm" id="btnRefProg">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
               (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnNewEnr">' + svgIco('users', 'gpn-svg-ico-xs') + '<span>Enrol Online Student</span></button>' : '') +
-              (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewProg">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Add Programme</span></button>' : '') +
+              (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="btnNewProg">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Add Programme</span></button>' : '') +
             '</div>' +
           '</div>' +
 
           (progs.length
             ? '<div class="gpn-row-list">' +
-              progs.map((p) => {
-                const isPrepaid = String(p.Billing_Type || '').toUpperCase() === 'PREPAID_BUNDLE';
-                return (
-                  '<div class="gpn-row ' + (isPrepaid ? 'is-ok' : 'is-cyan') + '">' +
-                    '<div class="gpn-row-main">' +
-                      '<div class="gpn-row-body">' +
-                        '<div class="gpn-row-head">' +
-                          '<span class="gpn-row-id">' + esc(p.Programme_ID) + '</span>' +
-                          '<span class="gpn-row-title">' + esc(p.Name) + '</span>' +
-                          '<span class="' + (isPrepaid ? 'gpn-txt-ok' : 'gpn-txt-info') + '" style="font-size:0.76rem;font-weight:700">' + esc(humanLabel(p.Billing_Type || 'PAY_PER_TEST')) + '</span>' +
-                          statusBadge(p.Status) +
+                progs.map((p) => {
+                  const isPrepaid = String(p.Billing_Type || '').toUpperCase() === 'PREPAID_BUNDLE';
+                  return (
+                    '<div class="gpn-row ' + (isPrepaid ? 'is-ok' : 'is-cyan') + '">' +
+                      '<div class="gpn-row-main">' +
+                        '<div class="gpn-row-body">' +
+                          '<div class="gpn-row-head">' +
+                            '<span class="gpn-row-id">' + esc(p.Programme_ID) + '</span>' +
+                            '<span class="gpn-row-title">' + esc(p.Name) + '</span>' +
+                            '<span class="' + (isPrepaid ? 'gpn-txt-ok' : 'gpn-txt-info') + '" style="font-size:0.76rem;font-weight:700">' + esc(humanLabel(p.Billing_Type || 'PAY_PER_TEST')) + '</span>' +
+                            statusBadge(p.Status) +
+                          '</div>' +
+                          '<div class="gpn-row-meta">' +
+                            '<span>' + esc(p.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                            (p.Subject ? '<span>' + esc(p.Subject) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
+                            '<span>' + esc(p.Num_Weeks || 12) + ' wks (' + esc(p.Tests_Per_Week || 1) + '/wk)</span><span class="gpn-row-dot">&middot;</span>' +
+                            (isPrepaid ? ('<span>Bundle: <strong>' + formatINR(p.Price || 0) + '</strong></span>') : '<span>Billed per test</span>') +
+                            '<span class="gpn-row-dot">&middot;</span>' +
+                            '<span>Enrolled: <strong>' + esc(p.Enrolled_Count || 0) + '</strong></span>' +
+                          '</div>' +
                         '</div>' +
-                        '<div class="gpn-row-meta">' +
-                          '<span>' + esc(p.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                          (p.Subject ? '<span>' + esc(p.Subject) + '</span><span class="gpn-row-dot">&middot;</span>' : '') +
-                          '<span>' + esc(p.Num_Weeks || 12) + ' wks (' + esc(p.Tests_Per_Week || 1) + '/wk)</span><span class="gpn-row-dot">&middot;</span>' +
-                          (isPrepaid ? ('<span>Bundle: <strong>' + formatINR(p.Price || 0) + '</strong></span>') : '<span>Billed per test</span>') +
-                          '<span class="gpn-row-dot">&middot;</span>' +
-                          '<span>Enrolled: <strong>' + esc(p.Enrolled_Count || 0) + '</strong></span>' +
-                        '</div>' +
+                        (isAdmin
+                          ? '<div class="gpn-row-right">' +
+                              '<button type="button" class="gpn-btn gpn-btn-xs btnEdProg" data-id="' + esc(p.Programme_ID) + '">Edit</button>' +
+                              '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelProg" data-id="' + esc(p.Programme_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' +
+                            '</div>'
+                          : '') +
                       '</div>' +
-                      (isAdmin
-                        ? '<div class="gpn-row-right">' +
-                            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnEdProg" data-id="' + esc(p.Programme_ID) + '">Edit</button>' +
-                            '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelProg" data-id="' + esc(p.Programme_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' +
-                          '</div>'
-                        : '') +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>'
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>'
             : empty('No online programmes created yet.')) +
 
           (enrols.length
@@ -1478,34 +1772,34 @@
         '<div class="gpn-card">' +
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('calendar') + '<span>Dual-Window Exam Schedule (' + windows.length + ')</span></h3>' +
-            '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnNewWin">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Schedule Window</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnNewWin">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Schedule Window</span></button>' +
           '</div>' +
           (windows.length
             ? '<div class="gpn-row-list">' +
-              windows.map((w) =>
-                '<div class="gpn-row is-gold is-clickable onWinRow" data-id="' + esc(w.Window_ID) + '">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-head">' +
-                        '<span class="gpn-row-id">' + esc(w.Window_ID) + '</span>' +
-                        '<span class="gpn-row-title">' + esc(w.Title) + '</span>' +
-                        statusBadge(w.Status) +
+                windows.map((w) =>
+                  '<div class="gpn-row is-cyan is-clickable onWinRow" data-id="' + esc(w.Window_ID) + '">' +
+                    '<div class="gpn-row-main">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-head">' +
+                          '<span class="gpn-row-id">' + esc(w.Window_ID) + '</span>' +
+                          '<span class="gpn-row-title">' + esc(w.Title) + '</span>' +
+                          statusBadge(w.Status) +
+                        '</div>' +
+                        '<div class="gpn-row-meta">' +
+                          '<span>' + esc(w.Date) + ' (' + esc(w.Start_Time) + ' – ' + esc(w.End_Time) + ' IST)</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>Gap: ' + esc(w.Gap_Hours || 3) + 'h</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>Test: ' + esc(w.Test_ID) + '</span>' +
+                          (w.Programme_ID ? '<span class="gpn-row-dot">&middot;</span><span>Prog: ' + esc(w.Programme_ID) + '</span>' : '') +
+                          (w.Student_ID ? '<span class="gpn-row-dot">&middot;</span><span>Student(s): ' + esc(w.Student_ID) + '</span>' : '') +
+                        '</div>' +
                       '</div>' +
-                      '<div class="gpn-row-meta">' +
-                        '<span>' + esc(w.Date) + ' (' + esc(w.Start_Time) + ' – ' + esc(w.End_Time) + ' IST)</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>Gap: ' + esc(w.Gap_Hours || 3) + 'h</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>Test: ' + esc(w.Test_ID) + '</span>' +
-                        (w.Programme_ID ? '<span class="gpn-row-dot">&middot;</span><span>Prog: ' + esc(w.Programme_ID) + '</span>' : '') +
-                        (w.Student_ID ? '<span class="gpn-row-dot">&middot;</span><span>Student: ' + esc(w.Student_ID) + '</span>' : '') +
+                      '<div class="gpn-row-right">' +
+                        '<button type="button" class="gpn-btn gpn-btn-xs btnWinAct" data-id="' + esc(w.Window_ID) + '">Manage</button>' +
                       '</div>' +
                     '</div>' +
-                    '<div class="gpn-row-right">' +
-                      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnWinAct" data-id="' + esc(w.Window_ID) + '">Manage</button>' +
-                    '</div>' +
-                  '</div>' +
-                '</div>'
-              ).join('') +
-            '</div>'
+                  '</div>'
+                ).join('') +
+              '</div>'
             : empty('No dual-window exam schedules added yet.')) +
         '</div>';
 
@@ -1533,31 +1827,64 @@
             else toast(r.error || 'Delete failed.', 'err');
           });
         });
+
+        /* Strict Class-Matching Guard on Enrol Online Student */
         el.querySelector('#btnNewEnr').addEventListener('click', () => {
           if (!progs.length) { toast('Create an online programme first.', 'warn'); return; }
           if (!students.length) { toast('No active Online or Both students available yet.', 'warn'); return; }
+
           openModal('Enrol Online Student in Programme',
             '<form id="frmEnr">' +
-              '<div class="gpn-field"><label>Online-Eligible Student *</label><select class="gpn-select" id="enStu" required>' +
-                students.map((s) => '<option value="' + esc(stuId(s)) + '">' + esc(stuId(s)) + ' — ' + esc(stuName(s)) + ' (' + esc(s.Class || s.className || '') + ' &middot; ' + esc(humanLabel(s.Mode || s.mode)) + ')</option>').join('') +
+              '<div class="gpn-field"><label>Programme *</label><select class="gpn-select" id="enProg" required>' +
+                progs.map((p) => '<option value="' + esc(p.Programme_ID) + '">' + esc(p.Programme_ID) + ' — ' + esc(p.Name) + ' (' + esc(p.Class || 'All Classes') + ' · ' + esc(humanLabel(p.Billing_Type)) + ')</option>').join('') +
               '</select></div>' +
-              '<div class="gpn-field gpn-mt-sm"><label>Programme *</label><select class="gpn-select" id="enProg" required>' +
-                progs.map((p) => '<option value="' + esc(p.Programme_ID) + '">' + esc(p.Programme_ID) + ' — ' + esc(p.Name) + ' (' + esc(humanLabel(p.Billing_Type)) + ')</option>').join('') +
-              '</select></div>' +
-              '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Enrol Student</button>' +
+              '<div class="gpn-field gpn-mt-sm">' +
+                '<label>Class-Matched Online-Eligible Student *</label>' +
+                '<select class="gpn-select" id="enStu" required></select>' +
+                '<div id="enClassHint" class="gpn-muted gpn-text-xs gpn-mt-xs"></div>' +
+              '</div>' +
+              '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt" id="btnDoEnrol">Enrol Student</button>' +
             '</form>',
             { titleHtml: svgIco('users', 'gpn-svg-ico-sm') + '<span>Enrol Online Student</span>', size: 'sm', centeredZoom: true }
           );
+
+          const progSel = document.getElementById('enProg');
+          const stuSel = document.getElementById('enStu');
+          const hintEl = document.getElementById('enClassHint');
+          const subBtn = document.getElementById('btnDoEnrol');
+
+          function syncEnrolStudents() {
+            const p = progs.find((x) => x.Programme_ID === progSel.value);
+            const pCls = p ? (p.Class || '') : '';
+            const eligible = students.filter((s) => classMatches(stuClass(s), pCls));
+            if (!eligible.length) {
+              stuSel.innerHTML = '<option value="">No Online/Both students in ' + esc(pCls || 'this class') + '</option>';
+              hintEl.textContent = 'Strict class-matching guard: only ' + (pCls || 'matching') + ' Online/Both students can be enrolled in this programme.';
+              subBtn.disabled = true;
+            } else {
+              stuSel.innerHTML = eligible.map((s) => '<option value="' + esc(stuId(s)) + '">' + esc(stuId(s)) + ' — ' + esc(stuName(s)) + ' (' + esc(stuClass(s)) + ' · ' + esc(humanLabel(s.Mode || s.mode)) + ')</option>').join('');
+              hintEl.textContent = eligible.length + ' class-matched student(s) eligible for ' + (pCls || 'All Classes') + '.';
+              subBtn.disabled = false;
+            }
+          }
+
+          progSel.addEventListener('change', syncEnrolStudents);
+          syncEnrolStudents();
+
           document.getElementById('frmEnr').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!stuSel.value) { toast('No class-matched student available for this programme.', 'warn'); return; }
+            subBtn.disabled = true;
             const r = await GPN.api('online.enrolments.enrol', {
-              Student_ID: document.getElementById('enStu').value,
-              Programme_ID: document.getElementById('enProg').value
+              Student_ID: stuSel.value,
+              Programme_ID: progSel.value
             });
+            subBtn.disabled = false;
             if (r.ok) { closeModal(true); toast(r.data && r.data.alreadyEnrolled ? 'Already enrolled.' : 'Student enrolled cleanly!', 'ok'); reload(); }
             else toast(r.error || 'Enrolment failed.', 'err');
           });
         });
+
         el.querySelectorAll('.btnRemEnr').forEach((b) => {
           b.addEventListener('click', async () => {
             const r = await GPN.api('online.enrolments.remove', { enrolmentId: b.dataset.id });
@@ -1569,7 +1896,7 @@
 
       el.querySelector('#btnNewWin').addEventListener('click', () => {
         if (!tests.length) { toast('Create an online test first.', 'warn'); return; }
-        openWindowModal(null, tests, progs, reload);
+        openWindowModal(null, tests, progs, students, reload);
       });
 
       const openWinPopup = (wid) => {
@@ -1579,23 +1906,24 @@
           '<div class="gpn-act-summary gpn-mb">' +
             '<div style="font-weight:800;color:#FFF">' + esc(w.Title) + '</div>' +
             '<div class="gpn-muted" style="font-size:0.8rem;margin-top:3px">' + esc(w.Date) + ' &middot; ' + esc(w.Start_Time) + ' – ' + esc(w.End_Time) + ' IST &middot; Gap ' + esc(w.Gap_Hours || 3) + 'h</div>' +
+            (w.Student_ID ? '<div class="gpn-muted" style="font-size:0.78rem">Target Student(s): ' + esc(w.Student_ID) + '</div>' : '') +
             (w.Submission_End ? '<div class="gpn-muted" style="font-size:0.76rem">Closes: ' + esc(w.Submission_End) + '</div>' : '') +
           '</div>' +
           '<div class="gpn-act-grid">' +
             '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="waEdit">' + svgIco('edit', 'gpn-svg-ico-xs') + '<span>Edit Window</span></button>' +
-            '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="waMail">' + svgIco('mail', 'gpn-svg-ico-xs') + '<span>Send Email</span></button>' +
+            '<button type="button" class="gpn-btn gpn-btn-sm" id="waMail">' + svgIco('mail', 'gpn-svg-ico-xs') + '<span>Send Email</span></button>' +
             '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-sm" id="waSend">' + svgIco('send', 'gpn-svg-ico-xs') + '<span>WhatsApp Alert</span></button>' +
             '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-sm" id="waDel">' + svgIco('trash', 'gpn-svg-ico-xs') + '<span>Delete</span></button>' +
           '</div>',
           { titleHtml: svgIco('calendar', 'gpn-svg-ico-sm') + '<span>' + esc(w.Window_ID) + ' Actions</span>', size: 'sm', centeredZoom: true }
         );
-        document.getElementById('waEdit').addEventListener('click', () => { closeModal(true); openWindowModal(w, tests, progs, reload); });
+        document.getElementById('waEdit').addEventListener('click', () => { closeModal(true); openWindowModal(w, tests, progs, students, reload); });
         document.getElementById('waMail').addEventListener('click', async () => {
           const btn = document.getElementById('waMail');
           btn.disabled = true;
           const r = await GPN.api('online.windows.notify', { windowId: w.Window_ID, channel: 'EMAIL' });
           btn.disabled = false;
-          if (r.ok) { closeModal(true); toast('Emailed ' + r.data.sent + ' of ' + r.data.totalTargets + ' student(s).', 'ok'); }
+          if (r.ok) { closeModal(true); toast('Emailed ' + (r.data.sent ?? r.data.totalTargets) + ' of ' + r.data.totalTargets + ' student(s).', 'ok'); }
           else toast(r.error || 'Email dispatch failed.', 'err');
         });
         document.getElementById('waSend').addEventListener('click', async () => {
@@ -1630,7 +1958,6 @@
     if (cached) paint(cached);
     else el.innerHTML = skeletonRows(4);
 
-    /* Strict Online-Only Isolation: uses online.students.list (NEVER master.students.list) */
     const [pRes, eRes, wRes, tRes, sRes] = await Promise.all([
       GPN.api('online.programmes.list'),
       GPN.api('online.enrolments.list'),
@@ -1675,7 +2002,7 @@
           '<div class="gpn-field"><label>Tests / Week</label><input class="gpn-input" type="number" min="1" id="pgTpw" value="' + esc(p.Tests_Per_Week || 1) + '"></div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Description</label><textarea class="gpn-textarea" id="pgDesc" rows="2">' + esc(p.Description || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Save Programme</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt">Save Programme</button>' +
       '</form>',
       { titleHtml: svgIco('layers', 'gpn-svg-ico-sm') + '<span>' + (isEdit ? 'Edit Programme — ' + esc(p.Programme_ID) : 'Create Online Programme') + '</span>', size: 'sm', centeredZoom: true }
     );
@@ -1712,48 +2039,129 @@
     });
   }
 
-  function openWindowModal(win, tests, progs, onSaved) {
+  /* Schedule Window Modal: native <input type="time">, CSV Student IDs + class checklist, DRAFT warning + Activate Now */
+  function openWindowModal(win, tests, progs, students, onSaved) {
     const isEdit = Boolean(win);
     const w = win || {};
+    const allOnlineStudents = Array.isArray(students) ? students : [];
+
     openModal(isEdit ? 'Edit Exam Window — ' + w.Window_ID : 'Schedule Dual-Window Exam',
       '<form id="frmWin">' +
         '<div class="gpn-field"><label>Online Test *</label><select class="gpn-select" id="wnTest" required>' +
-          tests.map((t) => '<option value="' + esc(t.Test_ID) + '"' + (w.Test_ID === t.Test_ID ? ' selected' : '') + '>' + esc(t.Test_ID) + ' — ' + esc(t.Title) + '</option>').join('') +
+          tests.map((t) => '<option value="' + esc(t.Test_ID) + '"' + (w.Test_ID === t.Test_ID ? ' selected' : '') + '>' + esc(t.Test_ID) + ' — ' + esc(t.Title) + ' (' + esc(t.Class || 'All') + ' · ' + esc(String(t.Status || 'DRAFT').toUpperCase()) + ')</option>').join('') +
         '</select></div>' +
+
+        '<div id="wnDraftWarn" class="gpn-alert gpn-alert-warn gpn-mt-sm gpn-hidden">' +
+          '<div><strong>Draft Test Warning:</strong> This test is currently in <strong>DRAFT</strong> status and hidden from students.</div>' +
+          '<label class="gpn-flex gpn-mt-xs" style="cursor:pointer;font-size:0.84rem"><input type="checkbox" id="wnActivateNow" checked> <strong>Activate Test Now</strong> (set status to AVAILABLE when saving window)</label>' +
+        '</div>' +
+
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Programme Scope (Optional)</label><select class="gpn-select" id="wnProg"><option value="">-- Match Test Programme --</option>' +
-            progs.map((p) => '<option value="' + esc(p.Programme_ID) + '"' + (w.Programme_ID === p.Programme_ID ? ' selected' : '') + '>' + esc(p.Name) + '</option>').join('') +
+            progs.map((p) => '<option value="' + esc(p.Programme_ID) + '"' + (w.Programme_ID === p.Programme_ID ? ' selected' : '') + '>' + esc(p.Name) + ' (' + esc(p.Class || 'All') + ')</option>').join('') +
           '</select></div>' +
-          '<div class="gpn-field"><label>Specific Student ID (Optional)</label><input class="gpn-input" id="wnStu" value="' + esc(w.Student_ID || '') + '" placeholder="Leave blank for all"></div>' +
+          '<div class="gpn-field"><label>Specific Student IDs (Comma-Separated, Optional)</label><input class="gpn-input" id="wnStu" value="' + esc(w.Student_ID || '') + '" placeholder="e.g. S0014, S0020 (or blank for all)"></div>' +
         '</div>' +
+
+        '<div class="gpn-field gpn-mt-xs">' +
+          '<label class="gpn-muted gpn-text-xs">Quick Pick Class-Matched Students (auto-fills CSV above)</label>' +
+          '<div id="wnStuChecklist" class="gpn-flex" style="flex-wrap:wrap;gap:6px"></div>' +
+        '</div>' +
+
         '<div class="gpn-form-row gpn-mt-sm">' +
           '<div class="gpn-field"><label>Date (dd-MMM-yyyy) *</label><input class="gpn-input" id="wnDate" value="' + esc(w.Date || todayISTStr()) + '" required></div>' +
-          '<div class="gpn-field"><label>Start (HH:mm 24h) *</label><input class="gpn-input" id="wnStart" value="' + esc(w.Start_Time || '17:00') + '" required></div>' +
-          '<div class="gpn-field"><label>End (HH:mm 24h) *</label><input class="gpn-input" id="wnEnd" value="' + esc(w.End_Time || '18:00') + '" required></div>' +
-          '<div class="gpn-field"><label>Gap (Hrs)</label><input class="gpn-input" type="number" min="1" id="wnGap" value="' + esc(w.Gap_Hours || 3) + '"></div>' +
+          '<div class="gpn-field"><label>Start Time (IST) *</label><input class="gpn-input" type="time" id="wnStart" value="' + esc(normTime24(w.Start_Time, '17:00')) + '" required></div>' +
+          '<div class="gpn-field"><label>End Time (IST) *</label><input class="gpn-input" type="time" id="wnEnd" value="' + esc(normTime24(w.End_Time, '18:00')) + '" required></div>' +
+          '<div class="gpn-field"><label>Backup Gap (Hrs)</label><input class="gpn-input" type="number" min="1" id="wnGap" value="' + esc(w.Gap_Hours || 3) + '"></div>' +
         '</div>' +
+
         '<div class="gpn-field gpn-mt-sm"><label>Notes</label><input class="gpn-input" id="wnNote" value="' + esc(w.Notes || '') + '"></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Save Exam Window</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt" id="btnSaveWin">Save Exam Window</button>' +
       '</form>',
       { titleHtml: svgIco('calendar', 'gpn-svg-ico-sm') + '<span>' + (isEdit ? 'Edit Exam Window — ' + esc(w.Window_ID) : 'Schedule Dual-Window Exam') + '</span>', size: 'md', centeredZoom: true }
     );
+
+    const testSel = document.getElementById('wnTest');
+    const draftWarn = document.getElementById('wnDraftWarn');
+    const actChk = document.getElementById('wnActivateNow');
+    const stuInp = document.getElementById('wnStu');
+    const stuChkWrap = document.getElementById('wnStuChecklist');
+
+    function syncTestMeta() {
+      const selT = tests.find((x) => x.Test_ID === testSel.value);
+      const st = selT ? String(selT.Status || 'DRAFT').toUpperCase() : 'DRAFT';
+      const isDraft = st === 'DRAFT';
+      draftWarn.classList.toggle('gpn-hidden', !isDraft);
+      if (actChk) actChk.checked = isDraft;
+
+      const tCls = selT ? (selT.Class || '') : '';
+      const matched = allOnlineStudents.filter((s) => classMatches(stuClass(s), tCls));
+      const curSelected = new Set(parseCsvIds(stuInp.value));
+
+      if (!matched.length) {
+        stuChkWrap.innerHTML = '<span class="gpn-muted gpn-text-xs">No class-matched Online/Both students found for ' + esc(tCls || 'this test') + '.</span>';
+        return;
+      }
+
+      stuChkWrap.innerHTML = matched.map((s) => {
+        const id = stuId(s).toUpperCase();
+        return '<label style="font-size:0.8rem;padding:4px 8px;border-radius:4px;border:1px solid rgba(56,189,248,0.32);background:rgba(6,18,36,0.9);cursor:pointer">' +
+          '<input type="checkbox" class="wnStuPick" value="' + esc(id) + '"' + (curSelected.has(id) ? ' checked' : '') + '> ' +
+          esc(id) + ' · ' + esc(stuName(s)) +
+        '</label>';
+      }).join('');
+
+      stuChkWrap.querySelectorAll('.wnStuPick').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const ids = Array.from(stuChkWrap.querySelectorAll('.wnStuPick:checked')).map((x) => x.value);
+          stuInp.value = ids.join(', ');
+        });
+      });
+    }
+
+    stuInp.addEventListener('input', () => {
+      const curSelected = new Set(parseCsvIds(stuInp.value));
+      stuChkWrap.querySelectorAll('.wnStuPick').forEach((cb) => {
+        cb.checked = curSelected.has(cb.value);
+      });
+    });
+
+    testSel.addEventListener('change', syncTestMeta);
+    syncTestMeta();
+
     document.getElementById('frmWin').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const selT = tests.find((x) => x.Test_ID === testSel.value);
+      const isDraft = selT && String(selT.Status || 'DRAFT').toUpperCase() === 'DRAFT';
+      const csvIds = parseCsvIds(stuInp.value);
+
       const data = {
-        Test_ID: document.getElementById('wnTest').value,
+        Test_ID: testSel.value,
         Programme_ID: document.getElementById('wnProg').value,
-        Student_ID: document.getElementById('wnStu').value.trim().toUpperCase(),
+        Student_ID: csvIds.join(','),
+        studentIds: csvIds,
         Date: document.getElementById('wnDate').value.trim(),
         Start_Time: document.getElementById('wnStart').value.trim(),
         End_Time: document.getElementById('wnEnd').value.trim(),
         Gap_Hours: Number(document.getElementById('wnGap').value || 3),
-        Notes: document.getElementById('wnNote').value.trim()
+        Notes: document.getElementById('wnNote').value.trim(),
+        activateTestNow: Boolean(isDraft && actChk && actChk.checked)
       };
+
+      const btn = document.getElementById('btnSaveWin');
+      btn.disabled = true;
       const r = isEdit
-        ? await GPN.api('online.windows.update', { windowId: w.Window_ID, patch: data })
+        ? await GPN.api('online.windows.update', { windowId: w.Window_ID, patch: data, activateTestNow: data.activateTestNow })
         : await GPN.api('online.windows.create', data);
-      if (r.ok) { closeModal(true); toast('Exam window saved.', 'ok'); if (onSaved) onSaved(); }
-      else toast(r.error || 'Save failed.', 'err');
+      btn.disabled = false;
+
+      if (r.ok) {
+        closeModal(true);
+        toast(r.data && r.data.testAutoActivated ? 'Exam window saved & test activated to AVAILABLE!' : 'Exam window saved.', 'ok');
+        if (onSaved) onSaved();
+      } else {
+        toast(r.error || 'Save failed.', 'err');
+      }
     });
   }
 
@@ -1773,42 +2181,42 @@
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('lock') + '<span>Online Study Material — Private R2 (' + list.length + ')</span></h3>' +
             '<div class="gpn-flex">' +
-              '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefMat">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
-              '<button type="button" class="gpn-btn gpn-btn-gold gpn-btn-sm" id="btnAddMat">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Add Material</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-sm" id="btnRefMat">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
+              '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnAddMat">' + svgIco('plus', 'gpn-svg-ico-xs') + '<span>Add Material</span></button>' +
             '</div>' +
           '</div>' +
           '<p class="gpn-muted" style="margin-top:0">Stored in Private R2 (<code>gpn-estore-private</code>) with 10-minute expiring signed links for enrolled online students plus optional free Public R2 demo.</p>' +
 
           (list.length
             ? '<div class="gpn-row-list">' +
-              list.map((m) =>
-                '<div class="gpn-row is-cyan">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-head">' +
-                        '<span class="gpn-row-id">' + esc(m.Material_ID) + '</span>' +
-                        '<span class="gpn-row-title">' + esc(m.Title) + '</span>' +
-                        statusBadge(m.Status) +
+                list.map((m) =>
+                  '<div class="gpn-row is-cyan">' +
+                    '<div class="gpn-row-main">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-head">' +
+                          '<span class="gpn-row-id">' + esc(m.Material_ID) + '</span>' +
+                          '<span class="gpn-row-title">' + esc(m.Title) + '</span>' +
+                          statusBadge(m.Status) +
+                        '</div>' +
+                        '<div class="gpn-row-meta">' +
+                          '<span>' + esc(m.Class || 'All Classes') + '</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>' + esc(m.Subject || m.Category) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>Scope: <code>' + esc(m.Programme_IDs || 'All Online') + '</code></span>' +
+                        '</div>' +
+                        '<div class="gpn-row-meta" style="margin-top:3px">' +
+                          (m.R2_Key ? '<span>Private Key: <code>' + esc(m.R2_Key) + '</code></span>' : '') +
+                          (m.Demo_View_URL ? '<span class="gpn-row-dot">&middot;</span><a href="' + esc(m.Demo_View_URL) + '" target="_blank" rel="noopener noreferrer">Public Demo</a>' : '') +
+                        '</div>' +
                       '</div>' +
-                      '<div class="gpn-row-meta">' +
-                        '<span>' + esc(m.Class || 'All Classes') + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>' + esc(m.Subject || m.Category) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>Scope: <code>' + esc(m.Programme_IDs || 'All Online') + '</code></span>' +
-                      '</div>' +
-                      '<div class="gpn-row-meta" style="margin-top:3px">' +
-                        (m.R2_Key ? '<span>Private Key: <code>' + esc(m.R2_Key) + '</code></span>' : '') +
-                        (m.Demo_View_URL ? '<span class="gpn-row-dot">&middot;</span><a href="' + esc(m.Demo_View_URL) + '" target="_blank" rel="noopener noreferrer">Public Demo</a>' : '') +
+                      '<div class="gpn-row-right">' +
+                        (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnTestSign" data-id="' + esc(m.Material_ID) + '">Test Link</button>' : '') +
+                        '<button type="button" class="gpn-btn gpn-btn-xs btnEdMat" data-id="' + esc(m.Material_ID) + '">Edit</button>' +
+                        (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelMat" data-id="' + esc(m.Material_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' : '') +
                       '</div>' +
                     '</div>' +
-                    '<div class="gpn-row-right">' +
-                      (m.Has_Private_File ? '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnTestSign" data-id="' + esc(m.Material_ID) + '">Test Link</button>' : '') +
-                      '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnEdMat" data-id="' + esc(m.Material_ID) + '">Edit</button>' +
-                      (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelMat" data-id="' + esc(m.Material_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' : '') +
-                    '</div>' +
-                  '</div>' +
-                '</div>'
-              ).join('') +
-            '</div>'
+                  '</div>'
+                ).join('') +
+              '</div>'
             : empty('No online study material added yet.')) +
         '</div>';
 
@@ -1886,7 +2294,7 @@
           '</div>' +
         '</div>' +
         '<div class="gpn-field gpn-mt-sm"><label>Description</label><textarea class="gpn-textarea" id="mtDesc" rows="2">' + esc(m.Description || '') + '</textarea></div>' +
-        '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Save Material</button>' +
+        '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt">Save Material</button>' +
       '</form>',
       { titleHtml: svgIco('lock', 'gpn-svg-ico-sm') + '<span>' + (isEdit ? 'Edit Material — ' + esc(m.Material_ID) : 'Add Online Study Material') + '</span>', size: 'md', centeredZoom: true }
     );
@@ -1917,7 +2325,7 @@
 
     function paintShell(students) {
       el.innerHTML =
-        '<div class="gpn-card gpn-card-gold gpn-mb">' +
+        '<div class="gpn-card is-spotlight gpn-mb">' +
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('wallet') + '<span>Full Admin Wallet Authority</span></h3>' +
             '<span class="gpn-txt-info" style="font-size:0.78rem;font-weight:700">Self-Service: Razorpay Only</span>' +
@@ -1948,15 +2356,15 @@
               '<div class="gpn-field"><label>Method / Reference</label><input class="gpn-input" id="wlRef" placeholder="UPI / Cash / Bank Ref" value="UPI"></div>' +
               '<div class="gpn-field"><label>Mandatory Audit Reason *</label><input class="gpn-input" id="wlReason" required minlength="3" placeholder="e.g. Manual UPI top-up verified"></div>' +
             '</div>' +
-            '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt" id="btnWlGo">' + svgIco('shield', 'gpn-svg-ico-xs') + '<span>Execute Wallet Operation</span></button>' +
+            '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt" id="btnWlGo">' + svgIco('shield', 'gpn-svg-ico-xs') + '<span>Execute Wallet Operation</span></button>' +
           '</form>' +
         '</div>' +
 
         '<div class="gpn-card">' +
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('file') + '<span>Immutable Wallet Audit Ledger</span></h3>' +
-            '<div class="gpn-flex">' +
-              '<select class="gpn-select" id="wlFilterStu" style="max-width:210px"><option value="ALL">All Online Students</option>' +
+            '<div class="gpn-search-bar" style="margin-bottom:0">' +
+              '<select class="gpn-select" id="wlFilterStu"><option value="ALL">All Online Students</option>' +
                 students.map((s) => '<option value="' + esc(stuId(s)) + '">' + esc(stuId(s)) + ' — ' + esc(stuName(s)) + '</option>').join('') +
               '</select>' +
               '<button type="button" class="gpn-btn gpn-btn-primary gpn-btn-sm" id="btnWlLoad">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Load</span></button>' +
@@ -1997,7 +2405,7 @@
                     '<div class="gpn-row-right">' +
                       '<span class="gpn-row-metric" style="color:' + (isPos ? 'var(--gpn-ok)' : 'var(--gpn-err)') + '">' + (isPos ? '+' : '') + formatINR(amt) + '</span>' +
                       (isSuper
-                        ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-xs btnEdWl" data-id="' + esc(w.Entry_ID) + '">Edit</button>' +
+                        ? '<button type="button" class="gpn-btn gpn-btn-xs btnEdWl" data-id="' + esc(w.Entry_ID) + '">Edit</button>' +
                           '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnDelWl" data-id="' + esc(w.Entry_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>'
                         : '') +
                     '</div>' +
@@ -2018,7 +2426,7 @@
                   '<div class="gpn-field gpn-mt-sm"><label>Method</label><input class="gpn-input" id="ewMet" value="' + esc(w.Method || '') + '"></div>' +
                   '<div class="gpn-field gpn-mt-sm"><label>Reason *</label><input class="gpn-input" id="ewRea" required minlength="3" value="' + esc(w.Reason || '') + '"></div>' +
                   '<div class="gpn-field gpn-mt-sm"><label>Notes</label><input class="gpn-input" id="ewNot" value="' + esc(w.Notes || '') + '"></div>' +
-                  '<button type="submit" class="gpn-btn gpn-btn-gold gpn-mt">Save Metadata</button>' +
+                  '<button type="submit" class="gpn-btn gpn-btn-primary gpn-mt">Save Metadata</button>' +
                 '</form>',
                 { size: 'sm', centeredZoom: true }
               );
@@ -2114,43 +2522,43 @@
 
       el.innerHTML =
         (isAdmin
-          ? '<div class="gpn-card gpn-card-gold gpn-mb">' +
+          ? '<div class="gpn-card is-spotlight gpn-mb">' +
               '<div class="gpn-card-header">' +
                 '<h3 class="gpn-card-title">' + svgIco('clock') + '<span>Pending Online Self-Registrations (' + pending.length + ')</span></h3>' +
-                '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefApp">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
+                '<button type="button" class="gpn-btn gpn-btn-sm" id="btnRefApp">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' +
               '</div>' +
               (pending.length
                 ? '<div class="gpn-row-list">' +
-                  pending.map((s) =>
-                    '<div class="gpn-row is-gold">' +
-                      '<div class="gpn-row-main">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-head"><span class="gpn-row-id">' + esc(s.Student_ID) + '</span><span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' + statusBadge('PENDING_APPROVAL') + '</div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span><span>Mobile: ' + esc(s.Parent_Phone || s.Student_Phone) + '</span>' + (s.Student_Email ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(s.Student_Email) + '</span>' : '') + '</div>' +
+                    pending.map((s) =>
+                      '<div class="gpn-row is-cyan">' +
+                        '<div class="gpn-row-main">' +
+                          '<div class="gpn-row-body">' +
+                            '<div class="gpn-row-head"><span class="gpn-row-id">' + esc(s.Student_ID) + '</span><span class="gpn-row-title">' + esc(s.Student_Name) + '</span>' + statusBadge('PENDING_APPROVAL') + '</div>' +
+                            '<div class="gpn-row-meta"><span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span><span>Mobile: ' + esc(s.Parent_Phone || s.Student_Phone) + '</span>' + (s.Student_Email ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(s.Student_Email) + '</span>' : '') + '</div>' +
+                          '</div>' +
+                          '<div class="gpn-row-right">' +
+                            '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnAppReg" data-id="' + esc(s.Student_ID) + '" data-name="' + esc(s.Student_Name) + '" data-cls="' + esc(s.Class || '') + '">Approve</button>' +
+                            '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnRejReg" data-id="' + esc(s.Student_ID) + '">Reject</button>' +
+                          '</div>' +
                         '</div>' +
-                        '<div class="gpn-row-right">' +
-                          '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnAppReg" data-id="' + esc(s.Student_ID) + '" data-name="' + esc(s.Student_Name) + '">Approve</button>' +
-                          '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnRejReg" data-id="' + esc(s.Student_ID) + '">Reject</button>' +
-                        '</div>' +
-                      '</div>' +
-                    '</div>'
-                  ).join('') +
-                '</div>'
+                      '</div>'
+                    ).join('') +
+                  '</div>'
                 : empty('No pending online self-registrations.')) +
               (reacts.length
                 ? '<hr class="gpn-divider"><h4 style="margin:0 0 8px;color:var(--gpn-cyan-bright)">90-Day Inactivity Reactivation Requests (' + reacts.length + ')</h4>' +
                   '<div class="gpn-row-list">' +
-                  reacts.map((s) =>
-                    '<div class="gpn-row is-cyan">' +
-                      '<div class="gpn-row-main">' +
-                        '<div class="gpn-row-body">' +
-                          '<div class="gpn-row-head"><span class="gpn-row-id">' + esc(s.Student_ID) + '</span><span class="gpn-row-title">' + esc(s.Student_Name) + '</span></div>' +
-                          '<div class="gpn-row-meta"><span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span><span>Requested: ' + esc(s.Reactivation_Requested_At) + '</span></div>' +
+                    reacts.map((s) =>
+                      '<div class="gpn-row is-cyan">' +
+                        '<div class="gpn-row-main">' +
+                          '<div class="gpn-row-body">' +
+                            '<div class="gpn-row-head"><span class="gpn-row-id">' + esc(s.Student_ID) + '</span><span class="gpn-row-title">' + esc(s.Student_Name) + '</span></div>' +
+                            '<div class="gpn-row-meta"><span>' + esc(s.Class) + '</span><span class="gpn-row-dot">&middot;</span><span>Requested: ' + esc(s.Reactivation_Requested_At) + '</span></div>' +
+                          '</div>' +
+                          '<div class="gpn-row-right"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnReactStu" data-id="' + esc(s.Student_ID) + '">Reactivate</button></div>' +
                         '</div>' +
-                        '<div class="gpn-row-right"><button type="button" class="gpn-btn gpn-btn-primary gpn-btn-xs btnReactStu" data-id="' + esc(s.Student_ID) + '">Reactivate</button></div>' +
-                      '</div>' +
-                    '</div>'
-                  ).join('') +
+                      '</div>'
+                    ).join('') +
                   '</div>'
                 : '') +
             '</div>'
@@ -2159,38 +2567,38 @@
         '<div class="gpn-card">' +
           '<div class="gpn-card-header">' +
             '<h3 class="gpn-card-title">' + svgIco('inbox') + '<span>Student Programme &amp; Material Requests (' + requests.length + ')</span></h3>' +
-            (!isAdmin ? '<button type="button" class="gpn-btn gpn-btn-outline gpn-btn-sm" id="btnRefApp">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' : '') +
+            (!isAdmin ? '<button type="button" class="gpn-btn gpn-btn-sm" id="btnRefApp">' + svgIco('refresh', 'gpn-svg-ico-xs') + '<span>Refresh</span></button>' : '') +
           '</div>' +
           (requests.length
             ? '<div class="gpn-row-list">' +
-              requests.map((q) =>
-                '<div class="gpn-row ' + (q.Status === 'PENDING' ? 'is-gold' : (q.Status === 'FULFILLED' ? 'is-ok' : 'is-cyan')) + '">' +
-                  '<div class="gpn-row-main">' +
-                    '<div class="gpn-row-body">' +
-                      '<div class="gpn-row-head">' +
-                        '<span class="gpn-row-id">' + esc(q.Request_ID) + '</span>' +
-                        '<span class="gpn-row-title">' + esc(q.Student_Name || q.Student_ID) + '</span>' +
-                        statusBadge(q.Request_Type) +
-                        statusBadge(q.Status) +
+                requests.map((q) =>
+                  '<div class="gpn-row ' + (q.Status === 'FULFILLED' ? 'is-ok' : 'is-cyan') + '">' +
+                    '<div class="gpn-row-main">' +
+                      '<div class="gpn-row-body">' +
+                        '<div class="gpn-row-head">' +
+                          '<span class="gpn-row-id">' + esc(q.Request_ID) + '</span>' +
+                          '<span class="gpn-row-title">' + esc(q.Student_Name || q.Student_ID) + '</span>' +
+                          statusBadge(q.Request_Type) +
+                          statusBadge(q.Status) +
+                        '</div>' +
+                        '<div class="gpn-row-meta">' +
+                          '<span>' + esc(q.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>' + esc(q.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
+                          '<span>' + esc(q.Created_At) + '</span>' +
+                          (q.Subject || q.Programme_Title ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(q.Subject || q.Programme_Title) + '</span>' : '') +
+                        '</div>' +
+                        '<div style="font-size:0.84rem;margin-top:5px;color:#E2EEFF">' + esc(q.Message) + '</div>' +
+                        (q.Admin_Note ? '<div class="gpn-muted" style="font-size:0.75rem;margin-top:2px">Admin Note: ' + esc(q.Admin_Note) + '</div>' : '') +
                       '</div>' +
-                      '<div class="gpn-row-meta">' +
-                        '<span>' + esc(q.Student_ID) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>' + esc(q.Class) + '</span><span class="gpn-row-dot">&middot;</span>' +
-                        '<span>' + esc(q.Created_At) + '</span>' +
-                        (q.Subject || q.Programme_Title ? '<span class="gpn-row-dot">&middot;</span><span>' + esc(q.Subject || q.Programme_Title) + '</span>' : '') +
+                      '<div class="gpn-row-right">' +
+                        (q.Status !== 'FULFILLED' ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnReqSt" data-id="' + esc(q.Request_ID) + '" data-st="FULFILLED">Fulfill</button>' : '') +
+                        (q.Status !== 'DISMISSED' ? '<button type="button" class="gpn-btn gpn-btn-xs btnReqSt" data-id="' + esc(q.Request_ID) + '" data-st="DISMISSED">Dismiss</button>' : '') +
+                        (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnReqDel" data-id="' + esc(q.Request_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' : '') +
                       '</div>' +
-                      '<div style="font-size:0.84rem;margin-top:5px;color:#E2EEFF">' + esc(q.Message) + '</div>' +
-                      (q.Admin_Note ? '<div class="gpn-muted" style="font-size:0.75rem;margin-top:2px">Admin Note: ' + esc(q.Admin_Note) + '</div>' : '') +
                     '</div>' +
-                    '<div class="gpn-row-right">' +
-                      (q.Status !== 'FULFILLED' ? '<button type="button" class="gpn-btn gpn-btn-ok gpn-btn-xs btnReqSt" data-id="' + esc(q.Request_ID) + '" data-st="FULFILLED">Fulfill</button>' : '') +
-                      (q.Status !== 'DISMISSED' ? '<button type="button" class="gpn-btn gpn-btn-warn gpn-btn-xs btnReqSt" data-id="' + esc(q.Request_ID) + '" data-st="DISMISSED">Dismiss</button>' : '') +
-                      (isAdmin ? '<button type="button" class="gpn-btn gpn-btn-danger gpn-btn-xs btnReqDel" data-id="' + esc(q.Request_ID) + '">' + svgIco('trash', 'gpn-svg-ico-xs') + '</button>' : '') +
-                    '</div>' +
-                  '</div>' +
-                '</div>'
-              ).join('') +
-            '</div>'
+                  '</div>'
+                ).join('') +
+              '</div>'
             : empty('No programme or study material requests yet.')) +
         '</div>';
 
@@ -2206,9 +2614,11 @@
         b.addEventListener('click', () => {
           const sid = b.dataset.id;
           const sname = b.dataset.name;
+          const sCls = b.dataset.cls || '';
+          const matchingProgs = progs.filter((p) => classMatches(sCls, p.Class));
           openModal('Approve Online Student — ' + sid,
-            '<div class="gpn-field"><label>Auto-Enrol in Programme (Optional)</label><select class="gpn-select" id="appProg"><option value="">-- Enrol Later --</option>' +
-              progs.map((p) => '<option value="' + esc(p.Programme_ID) + '">' + esc(p.Name) + ' (' + esc(p.Class) + ')</option>').join('') +
+            '<div class="gpn-field"><label>Auto-Enrol in Class-Matched Programme (Optional)</label><select class="gpn-select" id="appProg"><option value="">-- Enrol Later --</option>' +
+              matchingProgs.map((p) => '<option value="' + esc(p.Programme_ID) + '">' + esc(p.Name) + ' (' + esc(p.Class) + ')</option>').join('') +
             '</select></div>' +
             '<label class="gpn-flex gpn-mt-sm" style="cursor:pointer"><input type="checkbox" id="appPar"> Also activate linked Parent login</label>' +
             '<button type="button" class="gpn-btn gpn-btn-ok gpn-mt" id="btnDoApprove">Approve &amp; Activate ' + esc(sid) + '</button>',
