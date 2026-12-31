@@ -1,16 +1,17 @@
 /* ============================================================================
- * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.0 / CSS 2026.6.2)
+ * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/pages/page-login.js
  * Role: Student & Parent Login Page Controller
- *   - Role tab switching (STUDENT / PARENT) + ?role= & ?register=online
- *   - Credential sign-in (auth.login) with PENDING_APPROVAL & INACTIVE_90D
- *     reactivation flow
- *   - Balanced bilingual Register Free CTA copy (no orphan trailing word)
- *   - Live Office Hours sync from bootstrap/public bundle in Parent guidance
- *   - Bilingual EN/HI copy sync, contextual policy links & portal switcher
- *   - Coordinates pages/page-login-claim.js, pages/page-login-register.js &
- *     pages/page-login-gis.js
- *   - Strictly 4 honest button variants & zero visual inline styling
+ *       - Role tab switching (STUDENT / PARENT) + ?role= & ?register=online
+ *       - Credential sign-in (auth.login) with PENDING_APPROVAL & INACTIVE_90D
+ *         reactivation flow
+ *       - Clean 2-line bilingual Register Free CTA copy:
+ *         "Register Now for Free" / "(No Credit Card Required)"
+ *       - Live Office Hours sync from bootstrap/public bundle in Parent guidance
+ *       - Bilingual EN/HI copy sync, contextual policy links & portal switcher
+ *       - Coordinates pages/page-login-claim.js, pages/page-login-register.js &
+ *         pages/page-login-gis.js
+ *       - Strictly 4 honest button variants & zero visual inline styling
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN) +
  *           pages/page-login-claim.js + pages/page-login-register.js +
  *           pages/page-login-gis.js
@@ -87,11 +88,11 @@
 
     setText('tabStudentLbl', isHi ? 'छात्र (Student)' : 'Student');
     setText('tabParentLbl', isHi ? 'अभिभावक (Parent)' : 'Parent');
-    setText(
+    setHtml(
       'promoRegText',
       isHi
-        ? 'Google या WhatsApp से निःशुल्क रजिस्टर करें \u2022 कोई\u00A0कार्ड\u00A0नहीं\u00A0\u00BB'
-        : 'Register Free with Google or WhatsApp \u2022 No\u00A0Card\u00A0Needed\u00A0\u00BB'
+        ? '<span class="gpn-promo-title">अभी निःशुल्क रजिस्टर करें</span><span class="gpn-promo-sub">(कोई क्रेडिट कार्ड आवश्यक नहीं)</span>'
+        : '<span class="gpn-promo-title">Register Now for Free</span><span class="gpn-promo-sub">(No Credit Card Required)</span>'
     );
     setText('stuGoogleOrSep', isStu ? (isHi ? 'या छात्र GOOGLE लॉगिन' : 'OR STUDENT GOOGLE SIGN IN') : (isHi ? 'या अभिभावक GOOGLE लॉगिन' : 'OR PARENT GOOGLE SIGN IN'));
     setText('stuGoogleLoginHint', isStu

@@ -2,21 +2,22 @@
  * GUIDED PATH NOIDA — GPN Central System 2026 (v2026.6.1 / CSS 2026.6.3)
  * File: gpn-hub/pages/page-estore.js
  * Role: Main E-Store Shell, Header & Bootstrap Controller
- * - Unified PWA App Shell (drawer + 5-icon bottom nav) & ?embed=1 mode
- * - Always-visible Profile + Logout header sync for signed-in users
- * - Seamless Portal <-> E-Store state preservation & return restoration
- *   (restores saved Parent/Student Portal tab + selected child via Portal /
- *   Back to My Portal)
- * - 0ms cached ESTORE_PERK announcements + live estore.public.list bootstrap
- * - Coordinates all 6 E-Store companions: page-estore-auth, page-estore-perks,
- *   page-estore-elevate, page-estore-checkout, page-estore-purchases &
- *   page-estore-catalog
- * - Hash routing (#cart / #purchases) & shareable ?item=K0001 deep-linking
- * - Strictly 4 honest button variants & zero visual inline styling
+ *       - Unified PWA App Shell (drawer + clean bottom nav: misleading bottom
+ *         Home button removed; prominent Portal / Admin nav slot for signed-in
+ *         students, parents & staff) & ?embed=1 mode
+ *       - Integrated with persistent floating Back button (GPN_NAV stack) +
+ *         Portal <-> E-Store state preservation (tab + selected child)
+ *       - Always-visible Profile + Logout header sync for signed-in users
+ *       - 0ms cached ESTORE_PERK announcements + live estore.public.list bootstrap
+ *       - Coordinates all 6 E-Store companions: page-estore-auth, page-estore-perks,
+ *         page-estore-elevate, page-estore-checkout, page-estore-purchases &
+ *         page-estore-catalog
+ *       - Hash routing (#cart / #purchases) & shareable ?item=K0001 deep-linking
+ *       - Strictly 4 honest button variants & zero visual inline styling
  * Requires: assets/gpn-boot.js + CORE_SCRIPTS (window.GPN) +
- *   page-estore-auth.js, page-estore-perks.js, page-estore-elevate.js,
- *   page-estore-checkout.js, page-estore-purchases.js, page-estore-catalog.js
- * Exposes: window.GPN_ESTORE
+ *           page-estore-auth.js, page-estore-perks.js, page-estore-elevate.js,
+ *           page-estore-checkout.js, page-estore-purchases.js, page-estore-catalog.js
+ * Exposes:  window.GPN_ESTORE
  * ============================================================================ */
 
 (function (global) {
@@ -26,6 +27,7 @@
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
 
   const getGpn = () => global.GPN || {};
+  const getNav = () => global.GPN_NAV || (global.GPN && global.GPN.nav) || null;
   const getAuth = () => global.GPN_ESTORE_AUTH || {};
   const getPerks = () => global.GPN_ESTORE_PERKS || {};
   const getCheckout = () => global.GPN_ESTORE_CHECKOUT || {};
@@ -213,8 +215,19 @@
   /* ==========================================================================
    * 01. VIEW ROUTING, CART BADGES, PWA APP SHELL & ACCOUNT HEADER SYNC
    * ========================================================================== */
-  function setView(viewName) {
-    activeView = viewName || 'store';
+  function setView(viewName, opts) {
+    const nextView = ['store', 'cart', 'purchases'].includes(viewName) ? viewName : 'store';
+    const nav = getNav();
+    const skipPush = Boolean(opts && (opts.fromBack || opts.silentNav));
+    if (!skipPush && nav && typeof nav.pushCurrent === 'function' && nextView !== activeView) {
+      nav.pushCurrent({ tab: activeView, childId: selectedBeneficiaryId });
+    }
+
+    activeView = nextView;
+    if (nav && typeof nav.setContext === 'function') {
+      nav.setContext({ tab: activeView, childId: selectedBeneficiaryId });
+    }
+
     if ($('viewStore')) $('viewStore').classList.toggle('gpn-hidden', activeView !== 'store');
     if ($('viewCart')) $('viewCart').classList.toggle('gpn-hidden', activeView !== 'cart');
     if ($('viewPurchases')) $('viewPurchases').classList.toggle('gpn-hidden', activeView !== 'purchases');
@@ -230,6 +243,7 @@
     if (activeView === 'purchases' && typeof getPurchases().loadMyPurchases === 'function') {
       getPurchases().loadMyPurchases();
     }
+    if (nav && typeof nav.syncVisibility === 'function') nav.syncVisibility();
   }
 
   function updateCartBadges() {
@@ -244,42 +258,57 @@
     const GPN = getGpn();
     if (!GPN.ui || typeof GPN.ui.renderAppShell !== 'function') return;
 
+    const hi = typeof GPN.getLang === 'function' && GPN.getLang() === 'hi';
     const isCust = currentUser && currentUser.role === 'CUSTOMER';
+
+    /* Removed confusing bottom Home button: keep Store, Cart, Purchases and
+     * surface Portal / Admin directly in the bottom bar when signed in. */
     const items = [
-      { id: 'home', iconUrl: ICO.home, fallbackKey: 'nav-home', label: GPN.t('nav_home', 'Home'), shortLabel: GPN.t('nav_home', 'Home'), href: './index.html' },
       { id: 'store', iconUrl: ICO.store, fallbackKey: 'estore-shop', label: GPN.t('nav_store', 'Store'), shortLabel: GPN.t('nav_store', 'Store') },
       { id: 'cart', iconUrl: ICO.cart, fallbackKey: 'icon-cart', label: GPN.t('nav_cart', 'Cart'), shortLabel: GPN.t('nav_cart', 'Cart'), badge: GPN.cart.count() || '' },
       { id: 'purchases', iconUrl: ICO.purchases, fallbackKey: 'icon-purchases', label: GPN.t('nav_purchases', 'Purchases'), shortLabel: GPN.t('nav_purchases', 'Purchases') }
     ];
 
     const drawerExtras = [
-      { id: 'courses-link', iconUrl: ICO.fees, fallbackKey: 'info-fees', label: 'Courses & Fee Structure', href: './digital/#courses' }
+      { id: 'courses-link', iconUrl: ICO.fees, fallbackKey: 'info-fees', label: hi ? 'कोर्स और फीस विवरण' : 'Courses & Fee Structure', href: './digital/#courses' }
     ];
 
     if (currentUser) {
       if (['STUDENT', 'PARENT'].includes(currentUser.role)) {
-        drawerExtras.unshift({
-          id: 'back-portal',
+        const portalItem = {
+          id: 'portal-return',
           iconUrl: currentUser.role === 'PARENT' ? ICO.parent : ICO.student,
           fallbackKey: currentUser.role === 'PARENT' ? 'parent-portal' : 'student-portal',
-          label: 'Back to My Portal',
+          label: hi ? 'मेरा पोर्टल' : 'My Portal',
+          shortLabel: hi ? 'पोर्टल' : 'Portal',
           href: getPortalReturnHref(currentUser)
-        });
+        };
+        items.push(portalItem);
+        drawerExtras.unshift(Object.assign({}, portalItem, {
+          id: 'back-portal',
+          label: hi ? 'मेरे पोर्टल पर वापस जाएँ' : 'Back to My Portal'
+        }));
       } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
-        drawerExtras.unshift({
-          id: 'back-admin',
+        const adminItem = {
+          id: 'admin-return',
           iconUrl: ICO.staff,
           fallbackKey: 'admin-staff',
-          label: 'Back to Command Center',
+          label: hi ? 'एडमिन पैनल' : 'Admin Panel',
+          shortLabel: hi ? 'एडमिन' : 'Admin',
           href: './admin.html'
-        });
+        };
+        items.push(adminItem);
+        drawerExtras.unshift(Object.assign({}, adminItem, {
+          id: 'back-admin',
+          label: hi ? 'कमांड सेंटर पर वापस जाएँ' : 'Back to Command Center'
+        }));
       }
     } else {
       drawerExtras.unshift({
         id: 'portal-login',
         iconUrl: ICO.student,
         fallbackKey: 'student-portal',
-        label: 'Student / Parent Login',
+        label: hi ? 'छात्र / अभिभावक लॉगिन' : 'Student / Parent Login',
         href: './login.html'
       });
     }
@@ -294,8 +323,10 @@
       drawerItems: drawerExtras,
       pageName: 'GPN E-Store',
       helpTopic: 'estore',
-      onSelect(id) {
-        if (id === 'store' || id === 'cart' || id === 'purchases') setView(id);
+      onSelect(id, meta) {
+        if (id === 'store' || id === 'cart' || id === 'purchases') {
+          setView(id, { fromBack: Boolean(meta && meta.fromBack) });
+        }
       }
     });
 
@@ -309,6 +340,7 @@
     const auth = getAuth();
     const perks = getPerks();
     const catalog = getCatalog();
+    const hi = typeof GPN.getLang === 'function' && GPN.getLang() === 'hi';
 
     const signInBtn = $('btnTopSignIn');
     const logoutBtn = $('btnStoreLogout');
@@ -323,7 +355,7 @@
         subEl.textContent = name + ' (' + currentUser.userId + ') \u00B7 ' + GPN.ui.humanLabel(currentUser.role);
       }
       if (signInBtn) {
-        signInBtn.innerHTML = r2Icon(ICO.profile, 'icon-profile', 'gpn-r2-ico-xs') + '<span>Profile</span>';
+        signInBtn.innerHTML = r2Icon(ICO.profile, 'icon-profile', 'gpn-r2-ico-xs') + `<span>${hi ? 'प्रोफ़ाइल' : 'Profile'}</span>`;
         signInBtn.className = 'gpn-btn gpn-btn-xs';
         signInBtn.onclick = () => GPN.openProfileModal({
           onUpdated(data) {
@@ -361,14 +393,14 @@
           backPortalBtn.href = getPortalReturnHref(currentUser);
           backPortalIco.dataset.gpnFbApplied = '0';
           backPortalIco.src = currentUser.role === 'PARENT' ? ICO.parent : ICO.student;
-          backPortalLbl.textContent = 'Portal';
-          backPortalBtn.classList.remove('gpn-hidden');
+          backPortalLbl.textContent = hi ? 'मेरा पोर्टल' : 'My Portal';
+          backPortalBtn.className = 'gpn-btn gpn-btn-primary gpn-btn-xs';
         } else if (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(currentUser.role)) {
           backPortalBtn.href = './admin.html';
           backPortalIco.dataset.gpnFbApplied = '0';
           backPortalIco.src = ICO.staff;
-          backPortalLbl.textContent = 'Admin';
-          backPortalBtn.classList.remove('gpn-hidden');
+          backPortalLbl.textContent = hi ? 'एडमिन' : 'Admin';
+          backPortalBtn.className = 'gpn-btn gpn-btn-primary gpn-btn-xs';
         } else {
           backPortalBtn.classList.add('gpn-hidden');
         }
@@ -376,7 +408,7 @@
     } else {
       if (subEl) subEl.textContent = GPN.t('estore_sub', 'Booklets \u00B7 Test Packs \u00B7 Study Materials');
       if (signInBtn) {
-        signInBtn.innerHTML = r2Icon(ICO.profile, 'icon-profile', 'gpn-r2-ico-xs') + '<span>Sign In / Join</span>';
+        signInBtn.innerHTML = r2Icon(ICO.profile, 'icon-profile', 'gpn-r2-ico-xs') + `<span>${hi ? 'लॉगिन / जुड़ें' : 'Sign In / Join'}</span>`;
         signInBtn.className = 'gpn-btn gpn-btn-primary gpn-btn-xs';
         signInBtn.onclick = () => {
           if (typeof auth.openVisitorAuthModal === 'function') auth.openVisitorAuthModal('google');
@@ -529,10 +561,18 @@
     if (typeof catalog.renderShelves === 'function') catalog.renderShelves();
     if (typeof catalog.renderCatalogGrid === 'function') catalog.renderCatalogGrid();
 
+    const nav = getNav();
+    const pendingNav = nav && typeof nav.consumePendingRestore === 'function' ? nav.consumePendingRestore() : null;
     const hash = String(global.location.hash || '').toLowerCase();
-    if (hash === '#purchases') setView('purchases');
-    else if (hash === '#cart') setView('cart');
-    else setView('store');
+    if (pendingNav && ['store', 'cart', 'purchases'].includes(pendingNav.tab)) {
+      setView(pendingNav.tab, { silentNav: true });
+    } else if (hash === '#purchases') {
+      setView('purchases', { silentNav: true });
+    } else if (hash === '#cart') {
+      setView('cart', { silentNav: true });
+    } else {
+      setView('store', { silentNav: true });
+    }
 
     if (deepItemId && typeof catalog.openProductDetailModal === 'function') {
       const found = allProducts.find((p) => String(p.Product_ID || '').toUpperCase() === deepItemId);
